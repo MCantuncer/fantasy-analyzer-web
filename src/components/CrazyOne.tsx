@@ -233,16 +233,18 @@ function World({ data, onDay }: { data: CrazyData; onDay: (d: number) => void })
         </div>
       </section>
 
-      <div className={`cz-stage${silent ? ' is-silent' : ''}`}>
-        <Sky data={data} booms={booms} filter={filter} onFilter={setFilter} ctx={ctx} />
-        {current ? (
-          <BoomCard call={current} booms={booms} onPick={(id) => pick(id)} />
-        ) : silent ? null : (
-          <aside className="cz-card cz-boom-card cz-empty" id="cz-card">
-            <p>No boom calls this night. Pick another night, or read what I believe below.</p>
-          </aside>
-        )}
-      </div>
+      {booms.length > 0 && (
+        <div className="cz-stage">
+          <Sky data={data} booms={booms} filter={filter} onFilter={setFilter} ctx={ctx} />
+          {current ? (
+            <BoomCard call={current} booms={booms} onPick={(id) => pick(id)} />
+          ) : (
+            <aside className="cz-card cz-boom-card cz-empty" id="cz-card">
+              <p>No boom calls this night. Pick another night, or read what I believe below.</p>
+            </aside>
+          )}
+        </div>
+      )}
 
       {calls.length > 0 && (
         <section className="cz-sec" aria-labelledby="cz-calls">
@@ -553,25 +555,23 @@ function Sky({
   )
   return (
     <section className="cz-sky-wrap" id="cz-sky" aria-label="Tonight’s sky of boom calls">
-      {booms.length > 0 && (
-        <div className="cz-sky-head">
-          <p className="cz-key" aria-hidden="true">
-            <span>
-              <i className="cz-mk cz-mk-star" /> My boom chance
-            </span>
-            <span>
-              <i className="cz-mk cz-mk-ours" /> Our chance
-            </span>
-          </p>
-          <div className="cz-seg" role="group" aria-label="Show">
-            {(['all', 'pts', 'reb'] as Filter[]).map((f) => (
-              <button key={f} type="button" aria-pressed={filter === f} onClick={() => onFilter(f)}>
-                {f === 'all' ? 'All' : f === 'pts' ? 'Points' : 'Rebounds'}
-              </button>
-            ))}
-          </div>
+      <div className="cz-sky-head">
+        <p className="cz-key" aria-hidden="true">
+          <span>
+            <i className="cz-mk cz-mk-star" /> My boom chance
+          </span>
+          <span>
+            <i className="cz-mk cz-mk-ours" /> Our chance
+          </span>
+        </p>
+        <div className="cz-seg" role="group" aria-label="Show">
+          {(['all', 'pts', 'reb'] as Filter[]).map((f) => (
+            <button key={f} type="button" aria-pressed={filter === f} onClick={() => onFilter(f)}>
+              {f === 'all' ? 'All' : f === 'pts' ? 'Points' : 'Rebounds'}
+            </button>
+          ))}
         </div>
-      )}
+      </div>
       <div className={`cz-sky${ctx.lit ? ' is-drawing' : ''}`}>
         <div className="cz-sky-axis" aria-hidden="true">
           {ticks.map((t) => (
