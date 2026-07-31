@@ -1,5 +1,6 @@
 import type { CrazyBoom, CrazyBoomRecord, CrazyGame } from '../api/client'
 import { movesWinner } from './crazyOne'
+import { clock } from './iddaaCompare'
 
 /* Crazy 1 hunts booms (api app/booms.py): the players he thinks go way over their line tonight, the
    beliefs behind each call, and his record of booms caught against what Our chance expected of the same
@@ -113,8 +114,15 @@ export function shown(booms: CrazyBoom[], filter: Filter): CrazyBoom[] {
 }
 
 /** The first-person line at the top of his world. */
-export function boomVoice(booms: CrazyBoom[]): string {
-  if (!booms.length) return 'No boom calls for this night yet. I write mine in the last 90 minutes before each tip.'
+export function boomVoice(
+  booms: CrazyBoom[],
+  night?: { slate?: { tip: string }[]; calls_from?: string | null },
+): string {
+  if (!booms.length) {
+    if (night?.calls_from) return `Silent till ${clock(night.calls_from)}. I call mine 90 minutes before each tip.`
+    if (night?.slate && !night.slate.length) return 'No games tonight, so I’m silent.'
+    return 'No boom calls for this night.'
+  }
   const settled = booms.filter((b) => b.boom != null)
   if (settled.length === booms.length) {
     const hit = settled.filter((b) => b.boom).length

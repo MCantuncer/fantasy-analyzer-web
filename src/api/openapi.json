@@ -9036,13 +9036,45 @@
             ],
             "title": "Day"
           },
+          "date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date",
+            "description": "The day's New York date (ISO), from ESPN's schedule"
+          },
           "days": {
             "items": {
               "type": "integer"
             },
             "type": "array",
             "title": "Days",
-            "description": "Days with Crazy One's calls"
+            "description": "Days with Crazy One's calls, and tonight even before any"
+          },
+          "slate": {
+            "items": {
+              "$ref": "#/components/schemas/CrazySlateGame"
+            },
+            "type": "array",
+            "title": "Slate",
+            "description": "The day's scheduled games in tip order, called or not"
+          },
+          "calls_from": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Calls From",
+            "description": "When the day's next calls land: 90 minutes before the first game still waiting for one"
           },
           "games": {
             "items": {
@@ -9110,7 +9142,7 @@
               }
             ],
             "title": "Day",
-            "description": "NBA day; the latest with Crazy One's calls when unset"
+            "description": "NBA day; tonight (as Scores opens) when unset"
           },
           "nights": {
             "type": "integer",
@@ -9198,6 +9230,34 @@
           "bold"
         ],
         "title": "CrazyRecord"
+      },
+      "CrazySlateGame": {
+        "properties": {
+          "game_id": {
+            "type": "integer",
+            "title": "Game Id"
+          },
+          "away": {
+            "type": "string",
+            "title": "Away"
+          },
+          "home": {
+            "type": "string",
+            "title": "Home"
+          },
+          "tip": {
+            "type": "string",
+            "title": "Tip"
+          }
+        },
+        "type": "object",
+        "required": [
+          "game_id",
+          "away",
+          "home",
+          "tip"
+        ],
+        "title": "CrazySlateGame"
       },
       "CrowdedDay": {
         "properties": {
@@ -17684,6 +17744,100 @@
         ],
         "title": "RecordBucket"
       },
+      "RecordLeg": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "player_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Player Id",
+            "description": "ESPN player id, when the book's name matched one"
+          },
+          "team": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Team",
+            "description": "ESPN pro team id"
+          },
+          "game_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Game Id",
+            "description": "ESPN game id"
+          },
+          "stat": {
+            "type": "string",
+            "title": "Stat",
+            "description": "three_pm, reb, ast, stl, blk or pts"
+          },
+          "n": {
+            "type": "integer",
+            "title": "N",
+            "description": "The rung: he needs n or more"
+          },
+          "odd": {
+            "type": "number",
+            "title": "Odd",
+            "description": "The book's odds at our last look"
+          },
+          "ours": {
+            "type": "number",
+            "title": "Ours",
+            "description": "Our chance he gets there"
+          },
+          "hit": {
+            "type": "boolean",
+            "title": "Hit",
+            "description": "He got there"
+          },
+          "actual": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actual",
+            "description": "What he got"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "player_id",
+          "team",
+          "stat",
+          "n",
+          "odd",
+          "ours",
+          "hit",
+          "actual"
+        ],
+        "title": "RecordLeg"
+      },
       "RecordNight": {
         "properties": {
           "day": {
@@ -17738,6 +17892,14 @@
             ],
             "title": "Top Hit",
             "description": "Odds of the biggest pick that landed"
+          },
+          "legs": {
+            "items": {
+              "$ref": "#/components/schemas/RecordLeg"
+            },
+            "type": "array",
+            "title": "Legs",
+            "description": "Every pick on its own, tip-off order"
           }
         },
         "type": "object",
