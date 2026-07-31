@@ -185,7 +185,7 @@ describe('CrazyOne', () => {
     fetchMock.mockResolvedValue(data())
     show()
     expect(await screen.findByText('Two players I think blow past their line tonight.')).toBeTruthy()
-    expect(screen.getByText('Persona · not Our call')).toBeTruthy()
+    expect(screen.getByText('Crazy 1’s call, not Our call')).toBeTruthy()
     const card = screen.getByRole('complementary', { name: 'Boom call: Anthony Edwards' })
     expect(card.textContent).toContain('Boom 40+')
     expect(card.textContent).toContain('Hot hand. 33.3 points a game over his last 3, on a 26.4 line.')
