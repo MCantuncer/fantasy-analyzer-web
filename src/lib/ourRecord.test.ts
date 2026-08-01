@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { COUPONS, candidates, couponOf } from './coupons'
+import { COUPONS, candidates, couponOf, couponsOf } from './coupons'
 import type { CouponSlot } from './coupons'
 import { linesOf } from './iddaaCompare'
 import type { BookCompare, CompareGame, CompareMarket, ComparePlayer, CompareTally, Line } from './iddaaCompare'
@@ -86,7 +86,7 @@ function night(final: boolean, tally: CompareTally[] = []): BookCompare {
 
 /** Highest Confidence and Matches Only with the same two game picks (one slip), and Players Only. */
 function slots(lines: Line[]): CouponSlot[] {
-  const pool = candidates(lines)
+  const pool = candidates(lines, true) // game bets on the slips, as before they were kept out
   const leg = (bet: string) => pool.find((c) => c.bet === bet)!
   const games = [leg('H1 to win'), leg('A3 to win')]
   const players = [pool.find((c) => c.line.name === 'Joel Embiid' && c.at === 20)!, pool.find((c) => c.line.name === 'Nikola Jokic' && c.at === 22)!]
@@ -105,7 +105,7 @@ describe('our record: the three counts', () => {
     const lines = linesOf(data, NOW)
     const c = recordCounts(data.games, lines, slots(lines))
     expect(c.bets).toEqual({ n: 8, game: 5, player: 3, settled: 0, won: 0, net: 0 })
-    expect(c.kupons).toEqual({ n: 2, settled: 0, won: 0, picksOpen: 4, paid: [] })
+    expect(c.kupons).toEqual({ n: 2, settled: 0, won: 0, picksOpen: 4, paid: [], waiting: false })
     expect(c.rungs).toEqual({ n: 7, judged: 0, ours: 0, book: 0, level: 0, open: 7 })
     expect(nothingYet(c)).toBe(false)
   })
@@ -121,6 +121,15 @@ describe('our record: the three counts', () => {
     expect(c.kupons.paid.map((x) => x.toFixed(4))).toEqual([(1.55 * 1.6).toFixed(4)])
     // Embiid 26: ours on all three; Jokic 18: book on 22+, level on 28+ (both 50%); Brunson 22: ours on both
     expect(c.rungs).toEqual({ n: 7, judged: 7, ours: 5, book: 1, level: 1, open: 0 })
+  })
+
+  it('says the Kupons wait while iddaa has not posted player bets', () => {
+    const data = night(false)
+    const bare = { ...data, games: data.games.map((g) => ({ ...g, players: [] })) }
+    const lines = linesOf(bare, NOW)
+    expect(recordCounts(bare.games, lines, couponsOf(lines)).kupons).toMatchObject({ n: 0, waiting: true })
+    // a night with player bets that still can't fill a slip is not waiting
+    expect(recordCounts(data.games, linesOf(data, NOW), []).kupons).toMatchObject({ n: 0, waiting: false })
   })
 
   it('a quiet night counts nothing', () => {

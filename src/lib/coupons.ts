@@ -1,5 +1,5 @@
 // Ready-made iddaa coupons for a night (Can 2026-11-22): a few picks whose odds multiply, built from
-// iddaa's own priced lines and our chance for each. Comparison only: nothing here feeds the model.
+// iddaa's own priced player rungs and our chance for each (game bets are out for now: GAME_LEGS). Comparison only: nothing here feeds the model.
 //
 // Rules: only the book's own lines with odds over MIN_ODD; at most two picks per game, and only ones
 // that barely move together (spec.perGame; Surprise keeps one), so their chances can be multiplied;
@@ -73,6 +73,14 @@ export interface Coupon {
 
 const GAME_PICKS: Stat[] = ['WIN', 'MAR', 'TOT']
 
+/** Game bets on the Kupons: off (Can 2026-11-28, "Engine chance, out of Kupons"). A game bet's chance
+ *  is the engine's own now, and on the bets it becomes it reads too sure: winner bets of 2021-22 to
+ *  2024-25 said 59-61% and won 59, 56, 53 and 56%; the 203 live game bets of Nov 21-27 said 57% and
+ *  won 45%. A Kupon multiplies its chances, so one that is too sure spoils the whole slip. Game bets
+ *  stay on the page and on the record with that chance; they come back here (and Matches Only with
+ *  them) once the record shows said and won agree. */
+export const GAME_LEGS = false
+
 /** How far over the book's own line ours may sit before we take it that the book knows something we
  *  don't (Can's rule, 2026-11-23: when we disagree strongly with the book, the book is usually right).
  *  Case: Brandon Ingram's first game back from his Achilles, 2026-11-23. Our line held last season's
@@ -93,16 +101,16 @@ export function bookFar(lines: Line[]): Set<string> {
   return out
 }
 
-/** Every pick the engine may use: our one bet on each game line, and for players every rung iddaa
- *  prices (not just our usual bet), each with our chance for it. Players the book plainly reads
- *  differently (bookFar) are left out. */
-export function candidates(lines: Line[]): Leg[] {
+/** Every pick the engine may use: for players every rung iddaa prices (not just our usual bet), each
+ *  with our chance for it; players the book plainly reads differently (bookFar) are left out. With
+ *  `games`, our one bet on each game line too (GAME_LEGS). */
+export function candidates(lines: Line[], games = GAME_LEGS): Leg[] {
   const out: Leg[] = []
   const far = bookFar(lines)
   for (const l of lines) {
     if (l.kind === 'game') {
       const b = l.barem
-      if (!GAME_PICKS.includes(l.stat) || !b || b.odd == null || b.odd <= MIN_ODD || b.sure == null) continue
+      if (!games || !GAME_PICKS.includes(l.stat) || !b || b.odd == null || b.odd <= MIN_ODD || b.sure == null) continue
       out.push({
         id: l.id,
         line: l,
@@ -265,14 +273,16 @@ export interface CouponSlot {
   same: CouponKind | null
 }
 
-/** The night's four coupons, always in the same order (Can 2026-11-22: Surprise stays 4th); one the
- *  night can't fill keeps its place, with why. */
-export function couponsOf(lines: Line[]): CouponSlot[] {
-  const pool = candidates(lines)
+/** The night's coupons, always in the same order (Can 2026-11-22: Surprise stays last); one the night
+ *  can't fill keeps its place, with why. Without `games` (GAME_LEGS) no game bet is used and Matches
+ *  Only is not built. */
+export function couponsOf(lines: Line[], games = GAME_LEGS): CouponSlot[] {
+  const pool = candidates(lines, games)
   const players = pool.some((c) => c.kind === 'player')
-  const out: CouponSlot[] = COUPONS.map((spec) => {
+  const out: CouponSlot[] = COUPONS.filter((spec) => games || spec.only !== 'game').map((spec) => {
     const mine = spec.only ? pool.filter((c) => c.kind === spec.only) : pool
-    if (spec.only === 'player' && !players) return { spec, coupon: null, why: 'waiting', same: null }
+    // with no game bets a Kupon is player bets only, so each waits for them
+    if ((spec.only === 'player' || !games) && !players) return { spec, coupon: null, why: 'waiting', same: null }
     const set = bestSet(mine, spec)
     return { spec, coupon: set ? couponOf(spec, set) : null, why: set ? null : 'short', same: null }
   })
