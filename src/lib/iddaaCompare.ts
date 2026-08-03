@@ -119,11 +119,30 @@ export interface QuarterRecordSums {
   returned: number
 }
 
+/** One night of the quarter trial: every settled pick, and the value picks alone. */
+export interface QuarterNight {
+  date: string
+  bets: number
+  won: number
+  returned: number
+  edge_bets: number
+  edge_won: number
+  edge_returned: number
+}
+
+/** The Kupons trial: quarter picks stay out of Kupons until the value picks beat the price. */
+export interface QuarterTrial {
+  start: string
+  review: string
+  series: QuarterNight[]
+}
+
 /** The settled quarter picks across the record's nights: all of them, and the ones with value. */
 export interface QuarterRecord {
   all: QuarterRecordSums
   edge: QuarterRecordSums
   by_market: Record<string, { all: QuarterRecordSums; edge: QuarterRecordSums }>
+  trial?: QuarterTrial | null
 }
 
 /** Our line for a player before the book posts a bet on him (its player bets mostly come after 19:00
