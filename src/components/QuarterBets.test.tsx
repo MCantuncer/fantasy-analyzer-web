@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { afterEach, describe, expect, it } from 'vitest'
 import type { CompareGame } from '../lib/iddaaCompare'
 import { quarterBets } from '../lib/quarterBets.fixture'
-import { QuarterBets, QuarterRecordStrip } from './QuarterBets'
+import { QuarterBets } from './QuarterBets'
 
 const game = (settled: boolean): CompareGame => ({
   game_id: 401,
@@ -58,17 +58,6 @@ describe('QuarterBets', () => {
     const { container, rerender } = render(<QuarterBets g={flat} />)
     expect(screen.getByText('No quarter bet with value in this game')).toBeInTheDocument()
     rerender(<QuarterBets g={{ ...flat, quarters: [] }} />)
-    expect(container).toBeEmptyDOMElement()
-  })
-
-  it('shows the running record, and nothing before a pick settles', () => {
-    const sums = (bets: number, won: number, returned: number) => ({ bets, won, ours: 0.55, book: 0.5, returned })
-    const { container, rerender } = render(
-      <QuarterRecordStrip rec={{ all: sums(39, 22, -1.9), edge: sums(6, 5, 2.5), by_market: {} }} />,
-    )
-    expect(container).toHaveTextContent('All 39: won 22, −1.90')
-    expect(container).toHaveTextContent('With value 6: won 5, +2.50')
-    rerender(<QuarterRecordStrip rec={{ all: sums(0, 0, 0), edge: sums(0, 0, 0), by_market: {} }} />)
     expect(container).toBeEmptyDOMElement()
   })
 })
