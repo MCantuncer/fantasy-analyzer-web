@@ -150,13 +150,14 @@
   transform: translateX(calc(-100% - 24px));
   text-align: right;
 }
-.qt-now b {
+.qt-now > b {
   font-size: 24px;
   line-height: 26px;
   font-weight: 600;
   color: var(--text);
 }
-.qt-now small {
+.qt-now small,
+.qt-flat small {
   margin-top: 2px;
   font-size: 12px;
   line-height: 16px;
@@ -217,7 +218,7 @@
   font-size: 13px;
   color: var(--muted);
 }
-.qt-flat b {
+.qt-flat > b {
   font-size: 20px;
 }
 .qt-flat .qt-kupon {
@@ -230,6 +231,36 @@
   margin: 14px -16px -10px;
   padding: 6px 16px 8px;
   border-top: 1px solid var(--divider);
+}
+.qt-split {
+  display: inline-flex;
+  justify-self: start;
+  gap: 2px;
+  margin: 4px 0 8px;
+  padding: 3px;
+  border-radius: var(--radius-sm);
+  background: var(--field);
+}
+.qt-split button {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: calc(var(--radius-sm) - 2px);
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  color: var(--muted);
+  cursor: pointer;
+}
+.qt-split button[aria-pressed='true'] {
+  background: var(--raised);
+  color: var(--text);
+  font-weight: 600;
+  box-shadow: var(--shadow);
+}
+.qt-split button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
 }
 .qt-mk {
   display: grid;
@@ -373,7 +404,7 @@
   .qt-plot {
     height: 76px;
   }
-  .qt-now b {
+  .qt-now > b {
     font-size: 22px;
     line-height: 24px;
   }
@@ -405,4 +436,17 @@
     grid-area: u;
     min-width: 52px;
   }
+}
+.qt-now small b,
+.qt-flat small b {
+  font-weight: 600;
+  color: var(--text);
+}
+.qt .qt-now small b.down,
+.qt .qt-flat small b.down {
+  color: var(--bad);
+}
+.qt .qt-now small b.up,
+.qt .qt-flat small b.up {
+  color: var(--good);
 }

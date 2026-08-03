@@ -4,7 +4,8 @@ import { CaretDown, LockSimple, Ticket } from '@phosphor-icons/react'
 import type { QuarterRecord } from '../lib/iddaaCompare'
 import { unitsSigned } from '../lib/ourRecord'
 import { markRows, markScale, shortDate, waterOf } from '../lib/quarterTrial'
-import type { MarkRow } from '../lib/quarterTrial'
+import type { MarkRow, MarkSplit } from '../lib/quarterTrial'
+import type { QuarterRecordSums } from '../lib/iddaaCompare'
 import './QuarterTrial.css'
 
 const pct = (v: number) => `${Math.round(v * 100)}%`
@@ -14,17 +15,20 @@ const tone = (v: number) => (v > 0 ? 'up' : v < 0 ? 'down' : '')
  *  record didn't say what it was or why it was there). The break-even line is the water: the value
  *  picks' running units sink below it or climb above it night by night, from the trial's first day
  *  to the review, where the Kupon they haven't earned yet sits locked on the line. Open: the same
- *  picks market by market, what the book's price said, what we said and what they won. */
+ *  picks market by market or by price: how often they had to win to break even at their odds, what we
+ *  said and how often they won (Can 2026-11-28: "236/454 won" looked green beside −73.20, so a win
+ *  rate never shows without the rate it needed). */
 export function QuarterTrial({ rec }: { rec: QuarterRecord | null | undefined }) {
   const [open, setOpen] = useState(false)
+  const [split, setSplit] = useState<MarkSplit>('market')
   const id = useId()
   if (!rec || rec.all.bets === 0) return null
   const trial = rec.trial ?? null
   const water = trial ? waterOf(trial) : null
   const edge = rec.edge
-  const rows = markRows(rec)
+  const rows = markRows(rec, split)
   const review = trial ? shortDate(trial.review) : null
-  const said = `Quarter bets on trial${review ? ` until ${review}` : ''}: value picks won ${edge.won} of ${edge.bets}, ${unitsSigned(edge.returned)} units. Not in Kupons.`
+  const said = `Quarter bets on trial${review ? ` until ${review}` : ''}: value picks won ${edge.won} of ${edge.bets}${edge.need != null ? ` (${pct(edge.need)} needed to break even)` : ''}, ${unitsSigned(edge.returned)} units. Not in Kupons.`
   return (
     <section className={`qt${open ? ' open' : ''}`} aria-label={said}>
       <div className="qt-head">
@@ -37,7 +41,7 @@ export function QuarterTrial({ rec }: { rec: QuarterRecord | null | undefined })
             className="qt-more"
             aria-expanded={open}
             aria-controls={id}
-            aria-label={open ? 'Hide the record by market' : 'Show the record by market'}
+            aria-label={open ? 'Hide the record by market and price' : 'Show the record by market and price'}
             onClick={() => setOpen((o) => !o)}
           >
             <CaretDown size={18} weight="bold" aria-hidden="true" />
@@ -45,18 +49,15 @@ export function QuarterTrial({ rec }: { rec: QuarterRecord | null | undefined })
         )}
       </div>
       {water && trial ? (
-        <Water water={water} won={edge.won} bets={edge.bets} start={shortDate(trial.start)} review={review ?? ''} />
+        <Water water={water} s={edge} start={shortDate(trial.start)} review={review ?? ''} />
       ) : (
         <p className="qt-flat">
           <b className={`num ${tone(edge.returned)}`}>{unitsSigned(edge.returned)}</b>
-          <span className="num">
-            {edge.won}/{edge.bets}
-          </span>{' '}
-          value picks
+          <Rate s={edge} />
           <Kupon />
         </p>
       )}
-      {open && rows.length > 0 && <Marks id={id} rows={rows} />}
+      {open && rows.length > 0 && <Marks id={id} rows={rows} split={split} onSplit={setSplit} />}
     </section>
   )
 }
@@ -72,16 +73,33 @@ function Kupon() {
   )
 }
 
+/** "49% won · 60% needed": a win rate never shows without what it had to be. */
+function Rate({ s }: { s: QuarterRecordSums }) {
+  if (s.need == null || s.bets === 0)
+    return (
+      <small>
+        <span className="num">
+          {s.won}/{s.bets}
+        </span>{' '}
+        won
+      </small>
+    )
+  const won = s.won / s.bets
+  return (
+    <small>
+      <b className={`num ${won >= s.need ? 'up' : 'down'}`}>{pct(won)}</b> won · <b className="num">{pct(s.need)}</b> needed
+    </small>
+  )
+}
+
 function Water({
   water,
-  won,
-  bets,
+  s,
   start,
   review,
 }: {
   water: NonNullable<ReturnType<typeof waterOf>>
-  won: number
-  bets: number
+  s: QuarterRecordSums
   start: string
   review: string
 }) {
@@ -127,12 +145,7 @@ function Water({
           style={{ left: `${end.x * 100}%`, top: `${last > 0 ? y(last) : line}%` }}
         >
           <b className={`num ${tone(last)}`}>{unitsSigned(last)}</b>
-          <small>
-            <span className="num">
-              {won}/{bets}
-            </span>{' '}
-            value picks
-          </small>
+          <Rate s={s} />
         </span>
         <span className="qt-gate" style={{ top: `${line}%` }}>
           <Kupon />
@@ -146,20 +159,42 @@ function Water({
   )
 }
 
-function Marks({ id, rows }: { id: string; rows: MarkRow[] }) {
+function Marks({
+  id,
+  rows,
+  split,
+  onSplit,
+}: {
+  id: string
+  rows: MarkRow[]
+  split: MarkSplit
+  onSplit: (s: MarkSplit) => void
+}) {
   const [lo, hi] = markScale(rows)
   const x = (v: number) => `${((v - lo) / (hi - lo)) * 100}%`
   return (
     <div className="qt-marks" id={id}>
+      <div className="qt-split" role="group" aria-label="Split the picks">
+        {(
+          [
+            ['market', 'By Market'],
+            ['odds', 'By Odds'],
+          ] as const
+        ).map(([k, label]) => (
+          <button key={k} type="button" aria-pressed={split === k} onClick={() => onSplit(k)}>
+            {label}
+          </button>
+        ))}
+      </div>
       {rows.map((r, i) => {
-        const book = r.s.book ?? r.won
+        const book = r.need
         const ours = r.s.ours ?? r.won
         const t = tone(r.s.returned)
-        const beat = r.won >= book ? 'up' : 'down' // the marks: did they win as often as the book's price said
+        const beat = r.won >= book ? 'up' : 'down' // the marks: did they win as often as their odds needed
         return (
           <div key={r.key} className={`qt-mk${i === 0 ? ' lead' : ''}${r.key === 'all' ? ' all' : ''}`}>
             <span className="qt-mk-n">{r.label}</span>
-            <span className="qt-mk-g" aria-label={`Book ${pct(book)}, ours ${pct(ours)}, won ${pct(r.won)}`}>
+            <span className="qt-mk-g" aria-label={`Needed ${pct(book)}, ours ${pct(ours)}, won ${pct(r.won)}`}>
               <i className="track" />
               <i
                 className="claim"
@@ -175,7 +210,7 @@ function Marks({ id, rows }: { id: string; rows: MarkRow[] }) {
               {i === 0 && (
                 <>
                   <em className="lb lb-book" style={{ left: x(book) }}>
-                    Book <b className="num">{pct(book)}</b>
+                    Needed <b className="num">{pct(book)}</b>
                   </em>
                   <em className="lb lb-ours" style={{ left: x(ours) }}>
                     Ours <b className="num">{pct(ours)}</b>

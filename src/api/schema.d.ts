@@ -6484,6 +6484,13 @@ export interface components {
             by_market?: {
                 [key: string]: components["schemas"]["QuarterRecordPart"];
             };
+            /**
+             * By Odds
+             * @description The same by the picked side's price: under 1.50, 1.50-1.79, 1.80-2.19, 2.20+
+             */
+            by_odds?: {
+                [key: string]: components["schemas"]["QuarterRecordPart"];
+            };
             /** @description The Kupons trial: its dates and the record night by night */
             trial?: components["schemas"]["QuarterTrial"] | null;
         };
@@ -6513,6 +6520,11 @@ export interface components {
              * @description Units back less units staked, one unit a pick at the book's price
              */
             returned: number;
+            /**
+             * Need
+             * @description How often they had to win to break even at their odds: picks over the sum of odds
+             */
+            need?: number | null;
         };
         /** QuarterSide */
         QuarterSide: {
