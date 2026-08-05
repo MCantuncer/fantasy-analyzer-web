@@ -1,4 +1,4 @@
-import { Check, Clock, Lightning, LinkSimple, ShieldCheck, Ticket, User, X } from '@phosphor-icons/react'
+import { CaretRight, Check, Clock, Lightning, LinkSimple, ShieldCheck, Ticket, User, X } from '@phosphor-icons/react'
 import { useMemo } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import { WHY_NOT, couponsOf, fmtOdds, legWhy, whyNot } from '../lib/coupons'
@@ -7,9 +7,11 @@ import { STAT_NAME, STAT_UNIT, betFace, clock, nightLabel } from '../lib/iddaaCo
 import type { BookCompare, Line } from '../lib/iddaaCompare'
 import { teamLight } from '../lib/nbaTeams'
 import { usePlayerCard } from '../lib/playerCard'
+import type { CardBet } from '../lib/playerCard'
 import { useMediaQuery } from '../lib/useMediaQuery'
 import { Chance } from './EstimateBits'
 import { KuponStack } from './KuponStack'
+import { WhyAnswer } from './KuponWhy'
 import { PlayerInline, PlayerList } from './PlayerInline'
 import { PlayerHead, TeamLogo } from './PlayerHead'
 import './Kupons.css'
@@ -257,7 +259,7 @@ function KuponSlip({
           <ol className="ic-ku-legs" aria-label={`${spec.title} picks`}>
             {c.legs.map((l, i) => (
               <li key={l.id} style={{ '--i': i } as CSSProperties} data-leg={l.line.id}>
-                <KuponLeg leg={l} onMatch={onMatch} />
+                <KuponLeg leg={l} onMatch={onMatch} kupon={c} />
               </li>
             ))}
           </ol>
@@ -341,8 +343,38 @@ function Disc({ team, size }: { team: string; size: number }) {
   )
 }
 
-/** One leg: a single 64px button. A player's leg opens his player card, a game's leg the match card. */
-function KuponLeg({ leg: l, onMatch }: { leg: Leg; onMatch?: OpenMatch }) {
+/** A player leg's card (Back of the Slip, Can 2026-11-28): the leg itself in the header, under the name
+ *  the Kupon that carries it (none on a Why not slip), and the card opens on Why. */
+function betOf(l: Leg, kupon: Coupon | null): CardBet {
+  const g = l.line.game
+  return {
+    meta: [STAT_NAME[l.stat], `${g.away} @ ${g.home}`, clock(g.tip)].join(' · '),
+    kupon: kupon ? (
+      <p className="ic-kw-ku">
+        <Ico k={kupon.spec.kind} />
+        <span>
+          {kupon.spec.title} · <span className="num">{fmtOdds(kupon.listed)}</span> ·{' '}
+          <span className="num">~{pctOf(kupon.chance)}%</span>
+        </span>
+      </p>
+    ) : null,
+    stub: (
+      <span className="ic-kw-stub">
+        <b className="num">
+          {l.bet}
+          <small> {STAT_UNIT[l.stat]}</small>
+        </b>
+        <b className="num">{oddOf(l).toFixed(2)}</b>
+        <Chance value={l.chance} />
+      </span>
+    ),
+    tabs: [{ id: 'why', label: 'Why', panel: <WhyAnswer leg={l} /> }],
+  }
+}
+
+/** One leg: a single 64px button. A player's leg opens his card on its whys (the caret says the leg
+ *  has a back), a game's leg the match card. */
+function KuponLeg({ leg: l, onMatch, kupon = null }: { leg: Leg; onMatch?: OpenMatch; kupon?: Coupon | null }) {
   const card = usePlayerCard()
   const g = l.line.game
   const player = l.kind === 'player'
@@ -355,7 +387,7 @@ function KuponLeg({ leg: l, onMatch }: { leg: Leg; onMatch?: OpenMatch }) {
   const who = whoOf(l)
   const open = player
     ? card && who.id > 0
-      ? () => card.open(who)
+      ? () => card.open(who, { bet: betOf(l, kupon) })
       : null
     : onMatch
       ? () => onMatch(g.game_id, sideOf)
@@ -392,6 +424,7 @@ function KuponLeg({ leg: l, onMatch }: { leg: Leg; onMatch?: OpenMatch }) {
       <b className="odd num">{oddOf(l).toFixed(2)}</b>
       <Chance value={l.chance} className="ch" />
       {why && <span className="why">{why}</span>}
+      {open && player && <CaretRight className="cv" size={14} weight="bold" aria-hidden="true" />}
     </span>
   )
   if (!open)
@@ -406,7 +439,7 @@ function KuponLeg({ leg: l, onMatch }: { leg: Leg; onMatch?: OpenMatch }) {
       type="button"
       className={cls}
       aria-haspopup="dialog"
-      aria-label={`${words}. Opens the ${player ? 'player' : 'match'} card`}
+      aria-label={`${words}. Opens ${player ? 'its whys' : 'the match card'}`}
       onPointerEnter={(e) => player && card && e.pointerType === 'mouse' && card.prefetch(who)}
       onPointerDown={() => player && card?.prefetch(who)}
       onClick={open}
