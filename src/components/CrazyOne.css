@@ -627,7 +627,7 @@
 .cz-vd .x {
   fill: none;
   stroke: var(--bad);
-  stroke-width: 2.2;
+  stroke-width: 1.5;
   stroke-linecap: round;
 }
 .cz-vd .h {

@@ -752,7 +752,7 @@ function Verdict({ hit, size = 16, seed = '' }: { hit: boolean; size?: number; s
       ) : (
         <>
           <ellipse className="h" cx="10" cy="7" rx="4.2" ry="1.45" transform="rotate(-7 10 7)" pathLength={1} />
-          <path className="x" d="M8.3 11.3 11.7 14.7M11.7 11.3 8.3 14.7" />
+          <path className="x" d="M8.6 11.4 11.4 14.2M11.4 11.4 8.6 14.2" />
         </>
       )}
     </svg>
