@@ -219,11 +219,11 @@ describe('CrazyOne', () => {
     show()
     const card = await screen.findByRole('complementary', { name: 'Boom call: Anthony Edwards' })
     expect(card.textContent).toContain('Told you · 44 PTS')
-    expect(card.querySelector('.cz-vd.is-lit')).toBeTruthy()
+    expect(card.querySelector('.cz-vd.is-told')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: /^Rudy Gobert, REB 18\+.*he behaved$/ }))
     const miss = screen.getByRole('complementary', { name: 'Boom call: Rudy Gobert' })
     expect(miss.textContent).toContain('He behaved · 9 REB')
-    expect(miss.querySelector('.cz-vd.is-out')).toBeTruthy()
+    expect(miss.querySelector('.cz-vd.is-angel')).toBeTruthy()
   })
 
   it('draws a belief through the calls it touches and dims the rest', async () => {
