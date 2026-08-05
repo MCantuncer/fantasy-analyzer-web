@@ -627,13 +627,13 @@
 .cz-vd .x {
   fill: none;
   stroke: var(--bad);
-  stroke-width: 2.6;
+  stroke-width: 2.2;
   stroke-linecap: round;
 }
 .cz-vd .h {
   fill: none;
   stroke: var(--cz-ink);
-  stroke-width: 1.6;
+  stroke-width: 1.4;
 }
 .cz-res {
   display: inline-flex;
