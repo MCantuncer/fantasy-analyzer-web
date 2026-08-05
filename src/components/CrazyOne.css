@@ -607,18 +607,173 @@
 .cz-loud .cz-settled {
   margin-top: 8px;
 }
+/* His verdict. Told you = his lit moon, side-eye and smirk, in his ink. He behaved = an angel: the ball in the miss
+   colour with his ink halo floating over it. */
+.cz-vd {
+  flex: none;
+  overflow: visible;
+}
+.cz-vd .m {
+  fill: var(--cz-ink);
+}
+.cz-vd .o {
+  fill: var(--cz-on-ink);
+}
+.cz-vd .e,
+.cz-vd .s {
+  fill: none;
+  stroke: var(--cz-on-ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.cz-vd .s {
+  stroke-width: 1.6;
+}
+.cz-vd .a {
+  fill: var(--bad);
+}
+.cz-vd .h {
+  fill: none;
+  stroke: var(--cz-ink);
+  stroke-width: 1.6;
+}
 .cz-res {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   font-size: 13px;
   font-weight: 650;
+  white-space: nowrap;
+}
+.cz-res .num {
+  font-weight: 700;
+}
+/* the pill echoes the glyph: filled when he gloats, a bare outline when the player behaved */
+.cz-row-chips .cz-res {
+  height: 24px;
+  padding: 0 9px 0 4px;
+  border-radius: 999px;
 }
 .cz-res.hit {
-  color: var(--good);
+  color: var(--cz-ink-strong);
+}
+.cz-row-chips .cz-res.hit {
+  background: var(--cz-ink-soft);
+  font-weight: 750;
 }
 .cz-res.miss {
+  color: var(--text-2);
+}
+.cz-row-chips .cz-res.miss {
+  box-shadow: inset 0 0 0 1px var(--cz-edge);
+}
+.cz-bc-after .cz-res:not(.is-big) {
+  vertical-align: -3px;
+  margin: 0 2px;
+}
+/* Big, on the card: the words are his handwriting, the number gets his pen. */
+.cz-res.is-big {
+  display: flex;
+  gap: 12px;
+  padding: 4px 0 2px;
+  font-size: 15px;
+  color: var(--text-2);
+}
+.cz-res.is-big .cz-res-dot {
+  display: none;
+}
+.cz-res.is-big .cz-res-w {
+  font-size: 22px;
+  line-height: 26px;
+  letter-spacing: -0.025em;
+}
+.cz-res.is-big.hit .cz-res-w {
+  color: var(--cz-ink);
+  font-weight: 800;
+  transform: rotate(-5deg);
+  transform-origin: left bottom;
+}
+.cz-res.is-big.miss .cz-res-w {
+  color: var(--text);
+  font-weight: 550;
+}
+.cz-res-n {
+  position: relative;
+}
+.cz-res.is-big .cz-res-n {
+  margin-left: auto;
+  padding: 6px 15px 6px 12px;
+  color: var(--text-2);
+  font-weight: 650;
+}
+.cz-res.is-big .cz-res-n .num {
+  color: var(--text);
+  font-size: 22px;
+}
+.cz-res-ink {
+  position: absolute;
+  inset: -2px -4px;
+  transform: rotate(-3deg);
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.cz-res-ink path {
+  fill: none;
+  stroke: var(--cz-ink);
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+/* the number keeps the site's outcome colour; the mark around it is his */
+.cz-res.hit .num,
+.cz-res.is-big.hit .cz-res-n .num {
+  color: var(--good);
+}
+.cz-res.miss .num,
+.cz-res.is-big.miss .cz-res-n .num {
   color: var(--bad);
+}
+/* he behaved: a halo floats over the number of the player who did nothing wrong */
+/* once, when the card opens: told you = the eye slides to the corner, the lid drops, a smirk, the word lands, the pen loops the number;
+   he behaved = the halo is drawn over the ball and keeps floating. Nothing bounces for a miss. */
+@media (prefers-reduced-motion: no-preference) {
+  .cz-res.is-big .cz-vd .o {
+    animation: cz-glance 420ms 120ms cubic-bezier(0.5, 0, 0.2, 1) both;
+  }
+  .cz-res.is-big .cz-vd .e {
+    stroke-dasharray: 1;
+    animation: cz-strike 220ms 480ms ease-out both;
+  }
+  .cz-res.is-big .cz-vd .s {
+    stroke-dasharray: 1;
+    animation: cz-strike 260ms 620ms ease-out both;
+  }
+  .cz-res.is-big.hit .cz-res-w {
+    animation: cz-ins 360ms 640ms cubic-bezier(0.2, 0.8, 0.2, 1.3) both;
+  }
+  .cz-res.is-big .cz-res-ink path {
+    stroke-dasharray: 1;
+    animation: cz-strike 520ms 820ms cubic-bezier(0.6, 0, 0.3, 1) both;
+  }
+  .cz-res.is-big .cz-vd .h {
+    stroke-dasharray: 1;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation:
+      cz-strike 600ms 200ms ease-out both,
+      cz-halo 3.2s 900ms ease-in-out infinite alternate;
+  }
+}
+@keyframes cz-halo {
+  to {
+    transform: translateY(-2px) rotate(-3deg);
+  }
+}
+@keyframes cz-glance {
+  from {
+    transform: translate(-4px, 1px);
+  }
 }
 
 /* Beliefs: flat cards it holds; lit when in play this night. */
@@ -1067,12 +1222,29 @@
     0 0 0 4px var(--cz-ink-soft),
     0 0 18px var(--cz-ink-glow);
 }
-.cz-star.is-boom .cz-star-dot {
-  background: var(--good);
+/* settled stars wear the verdict: the lit moon smirks, the one that behaved gets a halo */
+.cz-star.is-boom .cz-star-dot,
+.cz-star.is-dud .cz-star-dot {
+  width: max(var(--r), 22px);
+  height: max(var(--r), 22px);
+  display: grid;
+  place-items: center;
+  background: transparent;
 }
 .cz-star.is-dud .cz-star-dot {
   background: var(--cz-wall);
-  box-shadow: inset 0 0 0 2px var(--cz-ink);
+  color: var(--text-2);
+  box-shadow: none;
+}
+.cz-star.is-picked:is(.is-boom, .is-dud) .cz-star-dot {
+  box-shadow:
+    0 0 0 3px var(--cz-wall),
+    0 0 0 5px var(--cz-ink),
+    0 0 22px var(--cz-ink-glow);
+}
+.cz-star-dot .cz-vd {
+  width: 100%;
+  height: 100%;
 }
 .cz-star.is-picked .cz-star-dot {
   box-shadow:
@@ -1777,21 +1949,19 @@ body.cz-sheet-open {
   padding: 0;
 }
 .cz-mark {
-  width: 14px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
   padding: 0;
-  border: 2px solid var(--text-2);
-  border-radius: 7px;
+  border: 0;
+  border-radius: 50%;
   background: transparent;
+  color: var(--text-2);
   cursor: pointer;
 }
-.cz-mark.boom {
-  border-color: var(--good);
-  background: var(--good);
-}
 .cz-mark[aria-pressed='true'] {
-  box-shadow: 0 0 0 3px var(--cz-ink-soft);
-  border-color: var(--cz-ink);
+  box-shadow: 0 0 0 2px var(--cz-ink);
 }
 .cz-mark-read {
   padding: 10px 12px;
