@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import type { ReactNode } from 'react'
 import type { GameNote, GameStats, PlayerCard, PlayerCardExtras, PlayerGame, PlayerMove } from '../api/client'
 
 /** Enough to open a player's card: the name shows while the rest loads. */
@@ -7,8 +8,21 @@ export interface CardPlayer {
   name: string
 }
 
+/** A bet the card opens on (Can 2026-11-28, "Back of the Slip"): a Kupon leg's own header and its tabs
+ *  (Why first), ahead of the card's Game Log and News. */
+export interface CardBet {
+  /** "Assists · MIL @ DET · 23:27" */
+  meta: string
+  /** The Kupon that carries it, drawn by the caller. */
+  kupon: ReactNode
+  /** The bet itself, "8+ assists 1.50 70%", drawn by the caller. */
+  stub: ReactNode
+  tabs: { id: string; label: string; panel: ReactNode }[]
+}
+
 export interface PlayerCardApi {
-  open: (player: CardPlayer) => void
+  /** With a bet, the card opens on that bet's first tab instead of his game log. */
+  open: (player: CardPlayer, opts?: { bet?: CardBet }) => void
   /** Starts loading his card before the tap lands (hover, press), so it opens with data. */
   prefetch: (player: CardPlayer) => void
 }
