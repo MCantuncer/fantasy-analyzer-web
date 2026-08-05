@@ -714,44 +714,32 @@ function Fills({ ours, crazy, grow = false }: { ours: number; crazy: number; gro
   )
 }
 
-/** His verdict is his own face. Right: his moon side-eyes you with a smirk. Wrong: the same moon, cross with the
-    player, brow down and mouth turned. Smirk vs scowl: it reads before the words do. */
+/** His verdict, in the sky's own shape. Told you: the star flared, a lit four-point spark in his ink. He behaved:
+    the same star gone out, only its outline left. */
 function Verdict({ hit, size = 16 }: { hit: boolean; size?: number }) {
   return (
     <svg
-      className={`cz-vd ${hit ? 'is-sly' : 'is-cross'}`}
+      className={`cz-vd ${hit ? 'is-lit' : 'is-out'}`}
       viewBox="0 0 20 20"
       width={size}
       height={size}
       aria-hidden="true"
     >
-      {hit ? (
-        <>
-          {/* sly: one half-shut eye pushed to the side, and a smirk */}
-          <circle className="m" cx="10" cy="10" r="9.25" />
-          <path className="o" d="M11.7 7.9H17.3A2.8 2.8 0 0 1 11.7 7.9Z" />
-          <path className="s" d="M10.9 13.7Q14.2 15.1 16.5 12.2" pathLength={1} />
-        </>
-      ) : (
-        <>
-          {/* cross: the brow drops toward the side he looks, the mouth turns down */}
-          <circle className="m" cx="10" cy="10" r="9.25" />
-          <path className="b" d="M11.3 5.8L17 8" pathLength={1} />
-          <circle className="o" cx="14.8" cy="10.5" r="1.55" />
-          <path className="s" d="M11 14.9Q13.9 12.5 16.6 14.4" pathLength={1} />
-        </>
-      )}
+      <path d="M10 1.6C10.8 7.1 12.9 9.2 18.4 10 12.9 10.8 10.8 12.9 10 18.4 9.2 12.9 7.1 10.8 1.6 10 7.1 9.2 9.2 7.1 10 1.6Z" />
     </svg>
   )
 }
 
-/** Small (rows): a pill. Big (the card): his face plays once, and his pen circles the number when he was right. */
+/** Small (rows): a pill. Big (the card): the word, the number his pen loops when he was right, and the night drawn
+    as a run from zero to what the player got, past his boom bar or short of it. */
 function Result({ b, big }: { b: CrazyBoom; big?: boolean }) {
   if (b.boom == null) return null
   const hit = b.boom
+  const got = b.got ?? 0
+  const top = Math.max(b.bar, got) * 1.1 || 1
   return (
     <span className={`cz-res ${hit ? 'hit' : 'miss'}${big ? ' is-big' : ''}`}>
-      <Verdict hit={hit} size={big ? 34 : 16} />
+      <Verdict hit={hit} size={big ? 20 : 14} />
       <span className="cz-res-w">{hit ? 'Told you' : 'He behaved'}</span>
       <span className="cz-res-dot"> · </span>
       <span className="cz-res-n">
@@ -762,6 +750,21 @@ function Result({ b, big }: { b: CrazyBoom; big?: boolean }) {
           </svg>
         )}
       </span>
+      {big && (
+        <span
+          className="cz-res-run"
+          aria-hidden="true"
+          style={{ ['--got' as string]: got / top, ['--bar' as string]: b.bar / top }}
+        >
+          <i className="run" />
+          <i className="bar">
+            <b className="num">{b.bar}+</b>
+          </i>
+          <i className="end">
+            <Verdict hit={hit} size={16} />
+          </i>
+        </span>
+      )}
     </span>
   )
 }
