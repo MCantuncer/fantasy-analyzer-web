@@ -147,11 +147,19 @@ function Counts({ c }: { c: RecordCounts }) {
           n={kupons.n}
           label={
             <>
-              <i>{plural(kupons.n, 'Kupon', 'Kupons')}</i> {kupons.n === 0 ? 'tonight' : 'open'}
+              <i>{plural(kupons.n, 'Kupon', 'Kupons')}</i> {kupons.waiting ? 'yet' : kupons.n === 0 ? 'tonight' : 'open'}
             </>
           }
         >
-          {kupons.n === 0 ? 'The night couldn’t fill one' : picks}
+          {kupons.waiting ? (
+            <>
+              Player bets usually come in after <span className="num">19:00</span>
+            </>
+          ) : kupons.n === 0 ? (
+            'The night couldn’t fill one'
+          ) : (
+            picks
+          )}
         </Count>
       ) : (
         <Count

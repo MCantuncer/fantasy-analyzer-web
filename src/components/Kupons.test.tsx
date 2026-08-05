@@ -1,13 +1,23 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { linesOf } from '../lib/iddaaCompare'
-import type { BookCompare, CompareGame, CompareMarket, ComparePlayer } from '../lib/iddaaCompare'
+import type { BookCompare, CompareGame, CompareMarket, ComparePlayer, Line } from '../lib/iddaaCompare'
 import { setPlayerCardHost } from '../lib/playerCard'
 import { Kupons } from './Kupons'
+
+// These fixtures were built with game bets on the slips. Game bets are out of the Kupons for now
+// (lib/coupons GAME_LEGS); the parts of a slip that draw them (a game leg, the merged Matches Only
+// slip) stay, so these tests turn them on and one test below reads the rail as it ships.
+const gameBets = vi.hoisted(() => ({ on: true }))
+vi.mock('../lib/coupons', async (original) => {
+  const m = await original<typeof import('../lib/coupons')>()
+  return { ...m, couponsOf: (lines: Line[]) => m.couponsOf(lines, gameBets.on) }
+})
 
 afterEach(() => {
   cleanup()
   setPlayerCardHost(null)
+  gameBets.on = true
 })
 
 const NOW = new Date('2026-11-22T12:00:00Z')
@@ -110,10 +120,24 @@ describe("Tonight's Kupons", () => {
     expect(screen.queryByText(/How we build them/)).toBeNull()
   })
 
+  it('as it ships: player bets only, three slips, and nothing before player bets come in', () => {
+    gameBets.on = false
+    const { container, unmount } = show(night(true))
+    const rail = container.querySelector('.ic-ku-rail') as HTMLElement
+    expect(rail).toHaveClass('three')
+    expect([...rail.children].map((li) => li.id)).toEqual(['ic-ku-safe', 'ic-ku-players', 'ic-ku-surprise'])
+    expect(screen.queryByText('Matches Only')).toBeNull()
+    expect(screen.queryByRole('button', { name: /Match result/ })).toBeNull()
+    const players = container.querySelector('#ic-ku-players') as HTMLElement
+    expect(within(players).getAllByRole('listitem')).toHaveLength(2) // Ann Shooter 20+ and Bo Scorer 20+
+    unmount()
+    expect(show(night()).container.innerHTML).toBe('')
+  })
+
   it('writes the sum under the total odds and shows the probability beside it', () => {
     const { container } = show(night())
     const slip = container.querySelector('#ic-ku-safe') as HTMLElement
-    expect(slip.querySelector('.prod')!.textContent).toBe('1.50 × 1.55 × 1.80')
+    expect(slip.querySelector('.prod')!.textContent).toBe('1.55 × 1.50 × 1.80')
     expect(within(slip).getByText('Total odds')).toBeTruthy()
     expect(within(slip).getByText('Probability')).toBeTruthy()
   })
@@ -137,7 +161,7 @@ describe("Tonight's Kupons", () => {
     show(night(), onMatch)
     const leg = screen.getByRole('button', { name: /^IND @ NY, Match result NY to win.*Opens the match card$/ })
     expect(leg.querySelector('button')).toBeNull()
-    expect(leg.querySelector('.ic-ch')!.textContent).toBe('63%')
+    expect(leg.querySelector('.ic-ch')!.textContent).toBe('71%') // the engine's own chance
     fireEvent.click(leg)
     expect(onMatch).toHaveBeenCalledWith(2, 'home')
     expect(screen.queryByRole('button', { name: /^Our chance/ })).toBeNull()
