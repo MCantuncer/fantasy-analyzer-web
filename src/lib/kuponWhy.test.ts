@@ -56,10 +56,17 @@ describe('answerOf', () => {
     expect(a.cushion).toBe(1.6)
     expect(a.recent).toEqual([10, 8, 9, 12, 7, 10, 8, 6, 11, 9])
     expect(a.hits).toBe(8)
+    expect(a.minutes).toEqual(Array(10).fill(null)) // no minutes saved with these
   })
 
   it('reads a rung over our number as a negative cushion', () => {
     expect(answerOf(leg({ at: 11, chance: 0.31 }))!.cushion).toBe(-1.4)
+  })
+
+  it('lines his minutes up with each game, oldest first', () => {
+    const a = answerOf(leg({}, { build: { recent: [9, 3, 8], recent_minutes: [34, 12] } }))!
+    expect(a.recent).toEqual([8, 3, 9])
+    expect(a.minutes).toEqual([null, 12, 34])
   })
 
   it('counts only the games there are', () => {
