@@ -6635,7 +6635,7 @@ export interface components {
         QuarterTrial: {
             /**
              * Start
-             * @description The trial's first day, ISO
+             * @description The first night on the line: the trial's first day, or an earlier saved night, ISO
              */
             start: string;
             /**
