@@ -385,6 +385,8 @@ export interface Line {
   other: string // margin: the other team
   ladder: [number, number][]
   rungs: CompareRung[] // the book's priced rungs, odds over MIN_ODD
+  /** The book's rungs at MIN_ODD or under: priced, but too short for a Kupon. */
+  shortRungs: number
   /** Whose rung chances read the result better (rung_closer); null before the result. */
   rungCloser: Closer | null
   price: Price | null
@@ -467,6 +469,7 @@ export function linesOf(data: BookCompare, now: Date): Line[] {
       out.push(make(`${g.game_id}-${p.name}-${p.stat}`, 'player', stat, p.name, p.team, g, gameLabel, p, data.bands, tipped, {
         ladder: p.ladder ?? [],
         rungs,
+        shortRungs: (p.rungs ?? []).length - rungs.length,
         rungCloser: p.rung_closer ?? null,
         price: playerPrice(rungs, p.book, p.ours),
         played: p.played,
@@ -609,6 +612,7 @@ function make(
     other: '',
     ladder: [],
     rungs: [],
+    shortRungs: 0,
     rungCloser: null,
     price: null,
     played: null,
