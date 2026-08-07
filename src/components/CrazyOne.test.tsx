@@ -344,7 +344,11 @@ describe('CrazyOne', () => {
     // no empty sky: his moon rises toward the minute his calls land, the games wait under it by tip
     expect(screen.getByRole('region', { name: `My calls land at ${tenThirty}` })).toBeTruthy()
     const slateList = screen.getByRole('list', { name: 'Tonight’s games by tip' })
-    expect(within(slateList).getAllByText('@')).toHaveLength(2)
+    expect(
+      within(slateList)
+        .getAllByRole('listitem')
+        .map((li) => li.getAttribute('aria-label')),
+    ).toEqual([expect.stringContaining(' at '), expect.stringContaining(' at ')])
     expect(screen.queryByText('boom calls')).toBeNull() // no row of zeros
     expect(document.getElementById('cz-card')).toBeNull()
   })
