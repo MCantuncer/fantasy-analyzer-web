@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { COUPONS, couponsOf, kuponKey, kuponPicksOf } from '../lib/coupons'
 import type { CouponSlot } from '../lib/coupons'
 import { linesOf } from '../lib/iddaaCompare'
-import type { BookCompare, CompareGame, CompareMarket, Line } from '../lib/iddaaCompare'
+import type { BookCompare, CompareGame, CompareMarket, ComparePlayer, Line } from '../lib/iddaaCompare'
 import { Chance, KuponTag, useKuponPicks } from './EstimateBits'
 
 afterEach(cleanup)
@@ -67,6 +67,26 @@ const win = (team: string, ours: number, pick: number): CompareMarket => ({
   ],
 })
 
+const scorer = (name: string, team: string): ComparePlayer => ({
+  name,
+  player_id: null,
+  team,
+  stat: 'pts',
+  played: null,
+  ladder: [],
+  rungs: [
+    { n: 20, odd: 1.6, book: 0.5, ours: 0.7, value: null, hit: null },
+    { n: 25, odd: 2.2, book: 0.4, ours: 0.45, value: null, hit: null },
+  ],
+  ours: 24,
+  book: 22.5,
+  actual: null,
+  gap: 1.5,
+  ours_hit: null,
+  book_hit: null,
+  closer: null,
+})
+
 const game = (id: number, away: string, home: string, m: CompareMarket): CompareGame => ({
   game_id: id,
   away,
@@ -77,7 +97,7 @@ const game = (id: number, away: string, home: string, m: CompareMarket): Compare
   away_score: null,
   home_score: null,
   markets: [m],
-  players: [],
+  players: [scorer(`${home} Scorer`, home)],
 })
 
 function night(): BookCompare {
@@ -111,9 +131,10 @@ describe('useKuponPicks', () => {
       const titles = slots.filter((s) => s.coupon?.legs.some((l) => l.id === leg.id)).map((s) => s.spec.title)
       expect(result.current.get(kuponKey(leg.line, leg.kind === 'player' ? leg.at : null))).toEqual(titles)
     }
-    // a game line that is no leg carries no tag
-    const off = lines.find((l) => !legs.some((leg) => leg.id === l.id))
-    if (off) expect(result.current.get(off.id)).toBeUndefined()
+    // game bets are off the Kupons for now (GAME_LEGS), so no game line carries a tag
+    const off = lines.filter((l) => l.kind === 'game')
+    expect(off.length).toBeGreaterThan(0)
+    for (const l of off) expect(result.current.get(l.id)).toBeUndefined()
   })
 
   it('works the search out once per night', () => {

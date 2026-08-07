@@ -2,7 +2,7 @@ import { useId, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { CaretDown, Check, Ticket, X } from '@phosphor-icons/react'
 import { odds } from '../lib/iddaaCompare'
-import type { CompareGame, QuarterBet, QuarterRecord } from '../lib/iddaaCompare'
+import type { CompareGame, QuarterBet } from '../lib/iddaaCompare'
 import {
   gotText,
   isEdge,
@@ -15,7 +15,6 @@ import {
   sideLabel,
   valueText,
 } from '../lib/quarterBets'
-import { unitsSigned } from '../lib/ourRecord'
 import { teamLight } from '../lib/nbaTeams'
 import { scaleAround } from '../lib/gameStage'
 import { NumLine, Ring } from './GameLines'
@@ -304,28 +303,6 @@ export function QuarterBets({ g }: { g: CompareGame }) {
           </p>
         </div>
       )}
-    </div>
-  )
-}
-
-/** The running quarter record in the Game picks head: every settled pick and the ones with value. */
-export function QuarterRecordStrip({ rec }: { rec: QuarterRecord | null | undefined }) {
-  if (!rec || rec.all.bets === 0) return null
-  const part = (label: string, s: QuarterRecord['all']) => (
-    <span className="ic-gq-rp">
-      {label} <b className="num">{s.bets}</b>: won <b className="num">{s.won}</b>,{' '}
-      <b className="num">{unitsSigned(s.returned)}</b>
-    </span>
-  )
-  return (
-    <div className="ic-gq-rec" aria-label="Quarter bets record">
-      <b className="ic-gq-rt">Quarter record</b>
-      {part('All', rec.all)}
-      {part('With value', rec.edge)}
-      <span className="ic-gq-rk">
-        <Ticket size={14} aria-hidden="true" />
-        Not in Kupons yet
-      </span>
     </div>
   )
 }
