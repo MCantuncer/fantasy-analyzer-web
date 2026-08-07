@@ -25,6 +25,28 @@ interface Judged {
   why?: LossReason | null
 }
 
+/** One thing this game moved his number by, for this stat (the server's analysis/gamebox.py). */
+export interface BuildReason {
+  kind: string
+  text: string // "Against BKN", "Miller and Knueppel out"
+  minutes: number
+  change: number
+}
+
+/** How our number for a player's stat was built, saved at his last look before tip (Can 2026-11-28,
+ *  a "why" for every Kupon bet): usual + reasons + trees + rest = line, and his last games of it. */
+export interface BetBuild {
+  line: number
+  usual: number | null
+  usual_minutes: number | null
+  minutes: number | null
+  reasons: BuildReason[]
+  trees: number
+  rest: number
+  recent: number[] // newest first
+  recent_minutes: number[]
+}
+
 /** One of the book's "n+" rungs: its decimal odds and the chance they read as (margin taken out). */
 export interface CompareRung {
   n: number
@@ -47,6 +69,8 @@ export interface ComparePlayer extends Judged {
   best_value?: number | null
   /** Whose rung chances read the result better (Brier score); None until the result. */
   rung_closer?: Closer | null
+  /** How our number was built (absent from servers before it, and from nights saved before it). */
+  build?: BetBuild | null
 }
 
 /** One of the book's prices for a game market, from our pick's side (pick/other) or the line's
@@ -393,6 +417,8 @@ export interface Line {
   tipped: boolean
   /** Once final: why the result landed where it did (shown when our bet lost). */
   why: LossReason | null
+  /** A player's: how our number was built, and his last games of the stat. */
+  build: BetBuild | null
 }
 
 /** A player's price: the rung whose threshold (n - 0.5) sits nearest the book's line, or the top
@@ -471,6 +497,7 @@ export function linesOf(data: BookCompare, now: Date): Line[] {
         price: playerPrice(rungs, p.book, p.ours),
         played: p.played,
         playerId: p.player_id,
+        build: p.build ?? null,
       }))
     }
     for (const m of g.markets) {
@@ -614,6 +641,7 @@ function make(
     played: null,
     tipped,
     why: j.why ?? null,
+    build: null,
     ...extra,
   }
 }
