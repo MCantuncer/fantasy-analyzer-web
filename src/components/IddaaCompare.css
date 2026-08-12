@@ -2721,8 +2721,70 @@
   font-size: 12px;
   color: var(--muted);
 }
-.ic-gl-colh span:nth-child(n + 4) {
-  text-align: right;
+/* the column heads sort the list: the one in use in ink with its arrow (turned up for lowest first),
+   the others show a faint arrow on hover or focus. Numbers' arrows sit before the label so the label
+   stays flush with its column. */
+.ic-gl-sorticon {
+  visibility: hidden;
+}
+.ic-gl-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  justify-self: start;
+  min-height: 28px;
+  margin: -4px -6px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ic-gl-sort.end {
+  justify-self: end;
+}
+.ic-gl-sort:not(.end) .ar {
+  order: 2;
+}
+.ic-gl-sort .ar {
+  flex: none;
+  opacity: 0;
+}
+.ic-gl-sort .sh {
+  display: none;
+}
+.ic-gl-sort:hover {
+  color: var(--text-2);
+}
+.ic-gl-sort:hover .ar,
+.ic-gl-sort:focus-visible .ar {
+  opacity: 0.55;
+}
+.ic-gl-sort.on {
+  color: var(--text);
+  font-weight: 600;
+}
+.ic-gl-sort.on .ar {
+  opacity: 1;
+}
+.ic-gl-sort.up .ar {
+  transform: rotate(180deg);
+}
+.ic-gl-sort:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ic-gl-sort,
+  .ic-gl-sort .ar {
+    transition:
+      color 120ms ease,
+      opacity 120ms ease,
+      transform 220ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
 }
 .ic-gl-rows {
   list-style: none;
@@ -3196,9 +3258,44 @@ button.ic-gl-pw:hover .ic-gl-who b {
     left: 0;
     right: 0;
   }
-  .ic-gl-colh,
   .ic-gl-rk {
     display: none;
+  }
+  /* the heads fold into one row of sorts under a sort mark */
+  .ic-gl-colh {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    margin: 0 -6px 4px;
+    padding: 0;
+    font-size: 13px;
+  }
+  .ic-gl-sorticon {
+    visibility: visible;
+    flex: none;
+    margin: 0 2px 0 6px;
+    color: var(--faint);
+  }
+  .ic-gl-sort {
+    min-height: 44px;
+    margin: 0;
+  }
+  .ic-gl-sort {
+    padding: 0 4px;
+  }
+  /* no hover on a phone: only the column in use carries its arrow */
+  .ic-gl-sort .ar {
+    order: 2;
+  }
+  .ic-gl-sort:not(.on) .ar {
+    display: none;
+  }
+  .ic-gl-sort .lg.wide {
+    display: none;
+  }
+  .ic-gl-sort .sh {
+    display: inline;
   }
   .ic-gl-row,
   .ic-gl-row.top {
