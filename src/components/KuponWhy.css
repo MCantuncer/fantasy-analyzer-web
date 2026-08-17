@@ -316,6 +316,27 @@
 .ic-kw-keys li {
   position: relative;
   min-width: 0;
+  /* Each key sizes to its own column: full size where there is room, smaller only where it is tight
+     (a phone, or a night with many blocks). */
+  container-type: inline-size;
+}
+
+/* A key is its own stacking context (the container); the lit one rises so its tip clears what follows. */
+.ic-kw-keys li.on {
+  z-index: 6;
+}
+
+/* Pictures step down with the column; zoom scales the whole picture, crest and sparkline alike. */
+@container (max-width: 74px) {
+  .ic-kw-keys .pic {
+    zoom: 0.85;
+  }
+}
+
+@container (max-width: 56px) {
+  .ic-kw-keys .pic {
+    zoom: 0.74;
+  }
 }
 
 .ic-kw-keys .kb {
@@ -354,9 +375,14 @@
   gap: 2px;
   font-family: var(--font-num);
   font-stretch: var(--num-stretch);
-  font-size: 14px;
+  font-size: clamp(12px, 17cqi, 14px);
   font-weight: 700;
   color: var(--text);
+}
+
+.ic-kw-keys .push svg {
+  width: 0.8em;
+  height: 0.8em;
 }
 
 .ic-kw-keys .push.down {
@@ -370,7 +396,7 @@
   left: 50%;
   z-index: 5;
   width: max-content;
-  max-width: 240px;
+  max-width: min(240px, 72vw);
   padding: 9px 11px;
   border: 1px solid var(--divider);
   border-radius: 10px;
@@ -435,8 +461,8 @@
 
 .ic-kw-keys .kt {
   max-width: 100%;
-  font-size: 12px;
-  line-height: 15px;
+  font-size: clamp(10.5px, 14cqi, 12px);
+  line-height: 1.3;
   color: var(--text-2);
 }
 
@@ -762,11 +788,6 @@
 
   .ic-kw-stub b {
     font-size: 19px;
-  }
-
-  .ic-kw-keys .kt {
-    font-size: 11px;
-    line-height: 14px;
   }
 
   .ic-kw-tiles {
