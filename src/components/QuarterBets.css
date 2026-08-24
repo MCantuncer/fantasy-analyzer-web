@@ -337,35 +337,6 @@
   background: var(--text);
 }
 
-/* the running record under the Game picks head: one thin strip */
-.ic-gq-rec {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 16px;
-  margin: 0 0 16px;
-  padding: 10px 14px;
-  border-radius: var(--radius-tile);
-  background: var(--surface-2);
-  box-shadow: var(--recess);
-  font-size: 13px;
-  line-height: 18px;
-  color: var(--muted);
-}
-.ic-gq-rec b {
-  color: var(--text);
-  font-weight: 600;
-}
-.ic-gq-rt {
-  font-size: 14px;
-}
-.ic-gq-rk {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-left: auto;
-}
-
 /* phones: two cells across, each naming its quarter; the row head goes above them */
 @media (max-width: 719px) {
   .ic-gq-cols {
@@ -389,8 +360,5 @@
   .ic-gq-ours b {
     font-size: 22px;
     line-height: 26px;
-  }
-  .ic-gq-rk {
-    margin-left: 0;
   }
 }
