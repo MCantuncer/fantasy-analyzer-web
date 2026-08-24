@@ -408,12 +408,14 @@ function SameStamp({
   )
 }
 
-/** The dotted line from a copy's seal to its original's mark. It doesn't cut across the slips: it
- *  leaves the seal under the tear line, turns up the gap beside the copy, runs along the calm band
- *  under the slips' names and hooks up into the mark, every turn rounded. Drawn in over ~0.45s. */
+/** The dotted line from a copy's seal to its original's mark (Can 2026-11-28: dotted, not direct, a few
+ *  turns, bent a little). It doesn't cut through the slips' numbers: it swoops down off the seal into
+ *  the copy's empty seam row, rises up the gap beside the copy, then sweeps along the calm band under
+ *  the slips' names, sagging a little, and lifts into the mark with an arrowhead. It draws in, then its
+ *  dots keep drifting toward the original. */
 function PointLine({ from, to }: { from: CouponKind; to: CouponKind }) {
   const ref = useRef<SVGSVGElement>(null)
-  const [line, setLine] = useState<{ d: string; x: number; y: number } | null>(null)
+  const [line, setLine] = useState<{ d: string; head: string } | null>(null)
   const id = useId()
   useLayoutEffect(() => {
     const box = ref.current?.parentElement
@@ -431,25 +433,34 @@ function PointLine({ from, to }: { from: CouponKind; to: CouponKind }) {
     const gx = (at(prev.getBoundingClientRect()).r + at(copy.getBoundingClientRect()).l) / 2
     const sx = (sl.l + sl.r) / 2
     const sy = (sl.t + sl.b) / 2
-    const y1 = sl.b - 4 // under the tear line, in the copy's empty seam row
-    const band = nm.b + 8 // between the slips' names and their totals
-    const ex = (mk.l + mk.r) / 2
-    const r = 18
-    const end = { x: ex + 3, y: mk.b + 5 }
-    setLine({
-      x: end.x,
-      y: end.y,
-      d: [
-        `M ${sx - 16} ${sy + 12}`,
-        `Q ${sx - 22} ${y1} ${sx - 22 - r} ${y1}`,
-        `L ${gx + r} ${y1}`,
-        `Q ${gx} ${y1} ${gx} ${y1 - r}`,
-        `L ${gx} ${band + r}`,
-        `Q ${gx} ${band} ${gx - r} ${band}`,
-        `L ${ex + r + 6} ${band}`,
-        `Q ${ex + 6} ${band} ${end.x} ${end.y}`,
-      ].join(' '),
-    })
+    const rad = (sl.r - sl.l) / 2 + 6
+    const p0 = { x: sx - rad * 0.8, y: sy + rad * 0.6 } // off the seal's lower left
+    const low = sl.b - 6 // the copy's empty seam row, under the tear line
+    const band = nm.b + 9 // between the slips' names and their totals
+    const rise = { x: gx, y: (low + band) / 2 + 24 } // up the gap beside the copy
+    const turn = { x: gx - 44, y: band } // round onto the band
+    const end = { x: mk.r + 5, y: mk.b + 5 } // just off the mark's lower right
+    const run = turn.x - end.x
+    const c2 = { x: end.x + 22, y: end.y + 12 }
+    const f = (p: { x: number; y: number }) => `${Math.round(p.x * 10) / 10} ${Math.round(p.y * 10) / 10}`
+    const d = [
+      `M ${f(p0)}`,
+      `C ${f({ x: p0.x - 26, y: low + 10 })} ${f({ x: gx + 30, y: low + 10 })} ${f({ x: gx + 4, y: low - 10 })}`,
+      `S ${f({ x: gx, y: rise.y + 24 })} ${f(rise)}`,
+      `C ${f({ x: gx, y: band + 20 })} ${f({ x: gx - 8, y: band })} ${f(turn)}`,
+      `C ${f({ x: turn.x - run * 0.35, y: band + 12 })} ${f(c2)} ${f(end)}`,
+    ].join(' ')
+    // the arrowhead lies along the line's last direction
+    const ux = end.x - c2.x
+    const uy = end.y - c2.y
+    const n = Math.hypot(ux, uy) || 1
+    const [dx, dy] = [ux / n, uy / n]
+    const arm = (s: number) => {
+      const c = Math.cos(s)
+      const si = Math.sin(s)
+      return { x: end.x - 10 * (dx * c - dy * si), y: end.y - 10 * (dx * si + dy * c) }
+    }
+    setLine({ d, head: `M ${f(arm(0.5))} L ${f(end)} L ${f(arm(-0.5))}` })
   }, [from, to])
   return (
     <svg ref={ref} className="cc-line" aria-hidden="true">
@@ -459,7 +470,7 @@ function PointLine({ from, to }: { from: CouponKind; to: CouponKind }) {
             <path className="cc-draw" d={line.d} pathLength={1} />
           </mask>
           <path className="cc-dots" d={line.d} mask={`url(#${id}m)`} />
-          <circle className="cc-end" r={3.5} cx={line.x} cy={line.y} />
+          <path className="cc-head" d={line.head} />
         </>
       )}
     </svg>
