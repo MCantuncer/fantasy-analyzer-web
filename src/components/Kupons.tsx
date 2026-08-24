@@ -1,15 +1,16 @@
 import { Check, Clock, Lightning, LinkSimple, ShieldCheck, Ticket, User, X } from '@phosphor-icons/react'
-import { useMemo } from 'react'
-import type { CSSProperties, ReactNode } from 'react'
+import { useMemo, useState } from 'react'
+import type { CSSProperties, FocusEvent, PointerEvent, ReactNode } from 'react'
 import { WHY_NOT, couponsOf, fmtOdds, legWhy, whyNot } from '../lib/coupons'
 import type { Coupon, CouponKind, CouponSlot, CouponSpec, Leg } from '../lib/coupons'
 import { STAT_NAME, STAT_UNIT, betFace, clock, nightLabel } from '../lib/iddaaCompare'
 import type { BookCompare, Line } from '../lib/iddaaCompare'
+import { bringKupon } from '../lib/kuponFront'
 import { teamLight } from '../lib/nbaTeams'
 import { usePlayerCard } from '../lib/playerCard'
 import { useMediaQuery } from '../lib/useMediaQuery'
 import { Chance } from './EstimateBits'
-import { KuponStack } from './KuponStack'
+import { KuponStack, SameMark } from './KuponStack'
 import { PlayerInline, PlayerList } from './PlayerInline'
 import { PlayerHead, TeamLogo } from './PlayerHead'
 import './Kupons.css'
@@ -26,6 +27,7 @@ const STACK = '(max-width: 899px)'
 
 export function Kupons({ data, lines, onMatch }: { data: BookCompare; lines: Line[]; onMatch?: OpenMatch }) {
   const phone = useMediaQuery(STACK)
+  const [lit, setLit] = useState<{ group: CouponKind; leg: string | null } | null>(null)
   const slots = useMemo(() => couponsOf(lines), [lines])
   const shots = useMemo(() => whyNot(lines), [lines])
   // While Matches Only has the same picks as Highest Confidence, one slip holds both (Can 2026-11-22),
@@ -38,21 +40,49 @@ export function Kupons({ data, lines, onMatch }: { data: BookCompare; lines: Lin
   const final = data.games.length > 0 && data.games.every((g) => g.status === 'final')
   const waiting = slots.some((s) => s.why === 'waiting')
   const left = data.games.filter((g) => g.status !== 'final').length
-  const slip = (s: CouponSlot, hidden: boolean): ReactNode =>
-    s.coupon ? (
+  // A Kupon with an earlier one's picks is its carbon copy (Can 2026-11-28): the copy and its original
+  // are one group, and pointing at or focusing either lights the group (and the pick under the pointer).
+  const groupOf = (s: CouponSlot): CouponKind | null => {
+    const root = s.same ?? s.spec.kind
+    return shown.filter((o) => o.coupon && (o.same ?? o.spec.kind) === root).length > 1 ? root : null
+  }
+  const link = (group: CouponKind | null, leg: string | null) =>
+    setLit((was) => (group == null ? null : was?.group === group && was.leg === leg ? was : { group, leg }))
+  const unlink = (group: CouponKind) => setLit((was) => (was?.group === group ? null : was))
+  const goTo = (kind: CouponKind) => {
+    if (phone) bringKupon(kind)
+    const to = document.getElementById(`ic-ku-${kind}`)
+    if (!to) return
+    to.scrollIntoView?.({ behavior: 'smooth', block: 'nearest', inline: 'nearest' })
+    const h = to.querySelector<HTMLElement>('h3')
+    if (!h) return
+    h.tabIndex = -1
+    h.focus({ preventScroll: true })
+  }
+  const slip = (s: CouponSlot, hidden: boolean): ReactNode => {
+    if (!s.coupon) return <QuietSlip key={s.spec.kind} slot={s} left={latest && !final ? left : null} hidden={hidden} />
+    const group = groupOf(s)
+    const at = shown.indexOf(s)
+    const orig = s.same ? slots.find((o) => o.spec.kind === s.same)!.spec : null
+    return (
       <KuponSlip
         key={s.spec.kind}
         slot={s}
         coupon={s.coupon}
         waiting={waiting}
         also={s.spec.kind === 'safe' && twin ? twin.spec : null}
-        sameAs={s.same ? slots.find((o) => o.spec.kind === s.same)!.spec.title : null}
+        sameAs={orig}
+        pinned={!phone && orig != null && shown[at - 1]?.spec.kind === orig.kind}
+        next={shown[at + 1]?.spec ?? null}
+        onGo={goTo}
+        lit={group != null && lit?.group === group}
+        litLeg={group != null && lit?.group === group ? lit.leg : null}
+        onLink={group ? (leg) => (leg === false ? unlink(group) : link(group, leg)) : undefined}
         onMatch={onMatch}
         hidden={hidden}
       />
-    ) : (
-      <QuietSlip key={s.spec.kind} slot={s} left={latest && !final ? left : null} hidden={hidden} />
     )
+  }
   return (
     <section className="ic-ku" aria-labelledby="ic-ku-h">
       <div className="ic-ku-head">
@@ -77,12 +107,12 @@ export function Kupons({ data, lines, onMatch }: { data: BookCompare; lines: Lin
 }
 
 /** The slip's mark: Phosphor regular at 20px; Matches Only keeps its two circles. */
-function Ico({ k }: { k: CouponKind }) {
-  if (k === 'safe') return <ShieldCheck className="ic-ku-ico" size={20} aria-hidden="true" />
-  if (k === 'players') return <User className="ic-ku-ico" size={20} aria-hidden="true" />
-  if (k === 'surprise') return <Lightning className="ic-ku-ico" size={20} aria-hidden="true" />
+function Ico({ k, size = 20 }: { k: CouponKind; size?: number }) {
+  if (k === 'safe') return <ShieldCheck className="ic-ku-ico" size={size} aria-hidden="true" />
+  if (k === 'players') return <User className="ic-ku-ico" size={size} aria-hidden="true" />
+  if (k === 'surprise') return <Lightning className="ic-ku-ico" size={size} aria-hidden="true" />
   return (
-    <svg className="ic-ku-ico ic-ku-two" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
+    <svg className="ic-ku-ico ic-ku-two" viewBox="0 0 20 20" width={size} height={size} aria-hidden="true">
       <circle cx="7.4" cy="10" r="4.6" />
       <circle cx="12.6" cy="10" r="4.6" />
     </svg>
@@ -126,6 +156,12 @@ function KuponSlip({
   waiting,
   also = null,
   sameAs,
+  pinned = false,
+  next = null,
+  onGo,
+  lit = false,
+  litLeg = null,
+  onLink,
   onMatch,
   hidden = false,
 }: {
@@ -134,7 +170,19 @@ function KuponSlip({
   waiting: boolean
   /** A second Kupon with exactly these picks, shown in the same slip (Matches Only while the same). */
   also?: CouponSpec | null
-  sameAs: string | null
+  /** The earlier Kupon with exactly these picks: this slip is printed as its carbon copy. */
+  sameAs: CouponSpec | null
+  /** The copy sits right after its original in the rail: a pin joins them across the gap. */
+  pinned?: boolean
+  /** The slip after this one, for the copy's skip link. */
+  next?: CouponSpec | null
+  onGo?: (kind: CouponKind) => void
+  /** This slip's group (an original and its copies) is pointed at or focused. */
+  lit?: boolean
+  litLeg?: string | null
+  /** Set while this slip has a twin: lights the group, with the pick under the pointer (or null);
+   *  false puts it out. */
+  onLink?: (leg: string | null | false) => void
   onMatch?: OpenMatch
   /** Tucked behind the front slip in the phone stack. */
   hidden?: boolean
@@ -143,14 +191,40 @@ function KuponSlip({
   const n = c.legs.length
   const done = c.result != null
   const won = c.result === 'won'
-  const gameOnly = waiting && !also && c.legs.every((l) => l.kind === 'game') && spec.only !== 'game'
+  const gameOnly = waiting && !also && !sameAs && c.legs.every((l) => l.kind === 'game') && spec.only !== 'game'
   // "Until player bets come in" only while they are still to come; once they are in, it's tonight.
   const same = waiting ? 'Same picks until player bets come in' : 'Same picks tonight'
+  const legAt = (t: EventTarget | null) =>
+    t instanceof Element ? (t.closest<HTMLElement>('[data-ku]')?.dataset.ku ?? null) : null
+  const hover = onLink
+    ? {
+        onPointerOver: (e: PointerEvent) => e.pointerType !== 'touch' && onLink(legAt(e.target)),
+        onPointerLeave: (e: PointerEvent) => e.pointerType !== 'touch' && onLink(false),
+        onFocus: (e: FocusEvent) => onLink(legAt(e.target)),
+        onBlur: (e: FocusEvent) => !e.currentTarget.contains(e.relatedTarget as Node | null) && onLink(false),
+      }
+    : {}
+  const legs = (label: string) => (
+    <ol className="ic-ku-legs" aria-label={label}>
+      {c.legs.map((l, i) => (
+        <li
+          key={l.id}
+          className={litLeg === l.id ? 'lit' : undefined}
+          style={{ '--i': i } as CSSProperties}
+          data-leg={l.line.id}
+          data-ku={l.id}
+        >
+          <KuponLeg leg={l} onMatch={onMatch} />
+        </li>
+      ))}
+    </ol>
+  )
   return (
     <li
-      className={`ic-ku-slip${won ? ' won' : ''}${c.result === 'lost' ? ' lost' : ''}`}
+      className={`ic-ku-slip${won ? ' won' : ''}${c.result === 'lost' ? ' lost' : ''}${lit ? ' lit' : ''}`}
       id={`ic-ku-${spec.kind}`}
       hidden={hidden}
+      {...hover}
     >
       <div className="ic-ku-sh">
         {also ? (
@@ -242,27 +316,68 @@ function KuponSlip({
         )}
       </div>
       {sameAs ? (
-        <p className="ic-ku-note">
-          {waiting ? `Same ${n} picks as ${sameAs} until player bets come in.` : `Same ${n} picks as ${sameAs} tonight.`}
-        </p>
+        // The carbon copy: the same rows a step lighter, with the original stamped across the seam.
+        <div className="ic-ku-picks copy">
+          <div className="cc-seam">
+            {pinned && <span className="cc-pin" aria-hidden="true" />}
+            <SameStamp kind={sameAs.kind} title={sameAs.title} waiting={waiting && !done} onGo={onGo} />
+          </div>
+          {next && (
+            <a className="cc-skip" href={`#ic-ku-${next.kind}`}>
+              Skip to {next.title}
+            </a>
+          )}
+          {legs(`${spec.title}, same picks as ${sameAs.title}${waiting && !done ? ' until player bets come in' : ''}`)}
+        </div>
       ) : (
         <div className="ic-ku-picks">
           <div className="ic-ku-seam" aria-hidden="true" />
           <div className="ic-ku-cols" aria-hidden="true">
             <span>Bet</span>
             <span>Odds</span>
-            <span>Our chance</span>
+            <span>
+              <span className="cn-l">Our chance</span>
+              <span className="cn-s">Chance</span>
+            </span>
           </div>
-          <ol className="ic-ku-legs" aria-label={`${spec.title} picks`}>
-            {c.legs.map((l, i) => (
-              <li key={l.id} style={{ '--i': i } as CSSProperties} data-leg={l.line.id}>
-                <KuponLeg leg={l} onMatch={onMatch} />
-              </li>
-            ))}
-          </ol>
+          {legs(`${spec.title} picks`)}
         </div>
       )}
     </li>
+  )
+}
+
+/** The seal on a copy's seam (Can 2026-11-28: the mark alone, bigger, pointing out): the original's mark
+ *  in a worn-ink seal whose tip points out through the die-cut notch toward the original. A button that
+ *  brings it into view. While player bets are still to come, 19:00 sits beside it. */
+function SameStamp({
+  kind,
+  title,
+  waiting,
+  onGo,
+}: {
+  kind: CouponKind
+  title: string
+  waiting: boolean
+  onGo?: (kind: CouponKind) => void
+}) {
+  return (
+    <>
+      <button type="button" className="cc-stamp" aria-label={`Show ${title}`} title={title} onClick={() => onGo?.(kind)}>
+        <span className="cc-seal">
+          <Ico k={kind} size={26} />
+        </span>
+        <span className="cc-eq">
+          <SameMark size={9} />
+        </span>
+      </button>
+      {waiting && (
+        <span className="cc-till">
+          <Clock size={13} aria-hidden="true" />
+          <span className="num">19:00</span>
+        </span>
+      )}
+    </>
   )
 }
 
@@ -360,7 +475,9 @@ function KuponLeg({ leg: l, onMatch }: { leg: Leg; onMatch?: OpenMatch }) {
       ? () => onMatch(g.game_id, sideOf)
       : null
   const when = res === 'void' ? 'Sat out' : res ? got : clock(g.tip)
-  const sub = player ? [STAT_NAME[l.stat], `${g.away} @ ${g.home}`, when] : [MARKET[l.stat], when]
+  // the stat word leaves the sub-line in a narrow slip (Kupons.css): the bet already says "points" or "to win"
+  const what = player ? STAT_NAME[l.stat] : MARKET[l.stat]
+  const rest = (player ? [`${g.away} @ ${g.home}`, when] : [when]).filter(Boolean).join(' · ')
   const words = [
     player ? `${l.line.name}, ${l.bet} ${STAT_UNIT[l.stat]}` : `${g.away} @ ${g.home}, ${MARKET[l.stat]} ${l.bet}`,
     res ? null : clock(g.tip),
@@ -382,7 +499,10 @@ function KuponLeg({ leg: l, onMatch }: { leg: Leg; onMatch?: OpenMatch }) {
           {res === 'lost' && <X className="rs" size={12} weight="bold" aria-hidden="true" />}
           {player ? l.line.name : `${g.away} @ ${g.home}`}
         </b>
-        <span>{sub.filter(Boolean).join(' · ')}</span>
+        <span>
+          {what && <span className="st">{rest ? `${what} · ` : what}</span>}
+          {rest}
+        </span>
       </span>
       <b className="bet num">
         {l.bet}
