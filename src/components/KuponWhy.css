@@ -1,0 +1,292 @@
+/* A Kupon bet's Why tab (Back of the Slip). Gold is only the rung: your bet's line. */
+.ic-kw-ans {
+  --kw-paper: color-mix(in srgb, var(--text) 3%, var(--surface));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 232px;
+  gap: 24px;
+  padding: 14px 18px 12px;
+  border-radius: var(--radius-md, 12px);
+  background-color: var(--kw-paper);
+  background-image: repeating-linear-gradient(
+    0deg,
+    color-mix(in srgb, var(--text) 4%, transparent) 0 1px,
+    transparent 1px 22px
+  );
+}
+
+.ic-kw-ruler {
+  margin: 0;
+  min-width: 0;
+}
+
+.ic-kw-ruler svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  font-family: var(--font-num);
+  font-stretch: var(--num-stretch);
+}
+
+.ic-kw-ruler .lo {
+  fill: color-mix(in srgb, var(--text) 5%, transparent);
+}
+
+.ic-kw-ruler .crv {
+  fill: none;
+  stroke: var(--text);
+  stroke-opacity: 0.7;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.ic-kw-ruler .crv.past {
+  stroke-opacity: 1;
+  stroke-width: 2.4;
+}
+
+.ic-kw-ruler .axis {
+  stroke: var(--muted);
+  stroke-width: 1;
+}
+
+.ic-kw-ruler .book line {
+  stroke: var(--muted);
+  opacity: 0.7;
+}
+
+.ic-kw-ruler .book path {
+  fill: var(--muted);
+}
+
+.ic-kw-ruler .book text {
+  font: 500 12px var(--font-ui);
+  fill: var(--text-2);
+}
+
+.ic-kw-ruler .book .n {
+  font-family: var(--font-num);
+  font-weight: 650;
+}
+
+.ic-kw-ruler .pct {
+  font-size: 34px;
+  font-weight: 700;
+  fill: var(--text);
+}
+
+.ic-kw-ruler .pct tspan {
+  font-size: 16px;
+  font-weight: 500;
+  fill: var(--text-2);
+}
+
+.ic-kw-ruler .cush path {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.4;
+}
+
+.ic-kw-ruler .cush text {
+  font-size: 13px;
+  font-weight: 700;
+  fill: var(--text);
+}
+
+.ic-kw-ruler .rung {
+  stroke: var(--gold);
+  stroke-width: 2;
+}
+
+.ic-kw-ruler .flag {
+  fill: var(--gold);
+}
+
+.ic-kw-ruler .flag-t {
+  font-size: 13.5px;
+  font-weight: 750;
+  fill: var(--on-gold);
+}
+
+.ic-kw-ruler .ours {
+  fill: var(--text);
+  stroke: var(--surface);
+  stroke-width: 3;
+}
+
+.ic-kw-ruler .ours-t {
+  font-size: 13px;
+  font-weight: 700;
+  fill: var(--text);
+}
+
+.ic-kw-ruler figcaption {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.ic-kw-l10 {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ic-kw-l10 .hd {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.ic-kw-l10 .hd b {
+  font-family: var(--font-num);
+  font-stretch: var(--num-stretch);
+  font-size: 26px;
+  line-height: 30px;
+  font-weight: 680;
+  color: var(--text);
+}
+
+.ic-kw-l10 .hd small {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+.ic-kw-l10 svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: auto;
+  font-family: var(--font-num);
+}
+
+.ic-kw-l10 .bar {
+  fill: var(--text-2);
+}
+
+.ic-kw-l10 .bar.miss {
+  fill: none;
+  stroke: var(--text-2);
+  stroke-width: 1.3;
+}
+
+.ic-kw-l10 .stub {
+  fill: var(--track);
+}
+
+.ic-kw-l10 text {
+  font-size: 11px;
+  fill: var(--muted);
+}
+
+.ic-kw-l10 .rung {
+  stroke: var(--gold);
+  stroke-width: 2;
+}
+
+/* The bet in the card's header, the leg itself: "8+ assists 1.50 70%". */
+.ic-kw-stub {
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+  white-space: nowrap;
+}
+
+.ic-kw-stub b {
+  font-family: var(--font-num);
+  font-stretch: var(--num-stretch);
+  font-size: 22px;
+  font-weight: 650;
+}
+
+.ic-kw-stub small {
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+.ic-kw-stub .ic-ch {
+  align-self: center;
+  /* the card sits outside the page, where the bar's track token isn't set */
+  --ic-track: var(--track);
+}
+
+/* The Kupon that carries it, under the name. */
+.ic-kw-ku {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+.ic-kw-ku svg {
+  flex: none;
+  color: var(--muted);
+}
+
+.ic-kw-ku .num {
+  color: var(--text);
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ic-kw-ruler .crv:not(.past) {
+    stroke-dasharray: 1;
+    animation: ic-kw-draw 0.6s ease-out both;
+  }
+
+  .ic-kw-ruler .hi,
+  .ic-kw-ruler .crv.past {
+    animation: ic-kw-fade 0.5s 0.3s ease-out both;
+  }
+
+  .ic-kw-l10 g {
+    animation: ic-kw-fade 0.3s calc(0.2s + var(--i, 0) * 40ms) ease-out both;
+  }
+}
+
+@keyframes ic-kw-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes ic-kw-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 640px) {
+  .ic-kw-ans {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    padding: 12px 14px;
+  }
+
+  .ic-kw-l10 {
+    padding-top: 10px;
+    border-top: 1px solid var(--divider);
+  }
+
+  .ic-kw-l10 .hd b {
+    font-size: 22px;
+  }
+
+  .ic-kw-stub b {
+    font-size: 19px;
+  }
+}
