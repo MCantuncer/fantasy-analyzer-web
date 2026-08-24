@@ -534,16 +534,17 @@ button.ic-ku-leg:focus-visible {
     radial-gradient(circle at 100% 50%, var(--bg) 7px, transparent 7.5px);
 }
 
-/* the seal: the original's mark at 26px in a worn double rule, shaped as a drop whose tip points at
-   the original; pressed a little off square. A real button. */
+/* the seal (Can 2026-11-28: icon only, bigger, pointing; no lines around it): one solid drop of the
+   copy's ink, the original's mark cut out of it, its tip pointing out through the die-cut notch at
+   the original. A real button. */
 .cc-stamp {
-  --cc-turn: -47.4deg; /* tip to the left (45deg), pressed 2.4deg off */
+  --cc-turn: -45deg; /* the drop's tip to the left */
   position: absolute;
   left: 22px;
-  top: -13px;
+  top: -12px;
   z-index: 1;
-  width: 46px;
-  height: 46px;
+  width: 40px;
+  height: 40px;
   display: grid;
   place-items: center;
   padding: 0;
@@ -554,50 +555,28 @@ button.ic-ku-leg:focus-visible {
   cursor: pointer;
   transition: color 160ms ease;
 }
-.cc-stamp::before,
-.cc-stamp::after {
+.cc-stamp::before {
   content: '';
   position: absolute;
-  border: 1px solid currentColor;
+  inset: 0;
   border-radius: 0 50% 50% 50%;
+  background: currentColor;
+  box-shadow: 0 3px 8px -3px rgb(0 0 0 / 0.55);
   transform: rotate(var(--cc-turn));
   transition: transform 180ms cubic-bezier(0.2, 0, 0, 1);
-  /* worn ink: the press is never perfectly even */
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -0.9 1.45'/%3E%3C/filter%3E%3Crect width='60' height='60' filter='url(%23n)'/%3E%3C/svg%3E");
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -0.9 1.45'/%3E%3C/filter%3E%3Crect width='60' height='60' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-.cc-stamp::before {
-  inset: 0;
-  background: var(--ic-slip);
-}
-.cc-stamp::after {
-  inset: 3px;
 }
 .cc-seal {
   position: relative;
   z-index: 1;
   display: grid;
   place-items: center;
+  color: var(--ic-slip);
 }
 .cc-seal .ic-ku-ico {
   color: inherit;
 }
-/* the "=" it shares with the original's edge in the phone stack */
-.cc-eq {
-  position: absolute;
-  z-index: 1;
-  right: -4px;
-  bottom: -4px;
-  width: 15px;
-  height: 15px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: currentColor;
-  box-shadow: 0 0 0 2px var(--ic-slip);
-}
-.cc-eq svg {
-  color: var(--ic-slip);
+.cc-seal .ic-ku-two {
+  stroke-width: 2.2;
 }
 .cc-stamp:focus-visible {
   outline: 2px solid var(--focus);
@@ -639,7 +618,7 @@ button.ic-ku-leg:focus-visible {
 }
 
 /* linked: pointing at or focusing a copy or its original rings both slips; the copy's ink comes up
-   to full, the seal straightens, the original's mark takes the seal's ring, and the pick under the
+   to full, the seal and the original's mark come up to full ink, and the pick under the
    pointer lights its twin */
 .ic-ku-slip {
   transition: box-shadow 160ms ease;
@@ -659,14 +638,9 @@ button.ic-ku-leg:focus-visible {
   opacity: 1;
 }
 .ic-ku-slip.lit .cc-stamp {
-  --cc-turn: -45deg;
   color: var(--text);
 }
 .ic-ku-slip.lit:not(:has(.copy)) .ic-ku-sh h3 .ic-ku-ico {
-  border-radius: 50%;
-  box-shadow:
-    0 0 0 3px var(--ic-slip),
-    0 0 0 4px var(--cc-ring);
   color: var(--text);
 }
 .ic-ku-legs > li.lit > .ic-ku-leg {
@@ -858,8 +832,7 @@ button.ic-ku-leg:focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cc-stamp::before,
-  .cc-stamp::after {
+  .cc-stamp::before {
     transition: none;
   }
 }
