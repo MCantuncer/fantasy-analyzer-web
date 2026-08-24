@@ -1,5 +1,5 @@
 import { CaretRight, Check, Clock, Lightning, LinkSimple, ShieldCheck, Ticket, User, X } from '@phosphor-icons/react'
-import { useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties, FocusEvent, PointerEvent, ReactNode } from 'react'
 import { WHY_NOT, couponsOf, fmtOdds, legWhy, whyNot } from '../lib/coupons'
 import type { Coupon, CouponKind, CouponSlot, CouponSpec, Leg } from '../lib/coupons'
@@ -81,6 +81,7 @@ export function Kupons({ data, lines, onMatch }: { data: BookCompare; lines: Lin
         next={shown[at + 1]?.spec ?? null}
         onGo={goTo}
         lit={group != null && lit?.group === group}
+        aimed={point?.to === s.spec.kind}
         litLeg={group != null && lit?.group === group ? lit.leg : null}
         onLink={group ? (leg) => (leg === false ? unlink(group) : link(group, leg)) : undefined}
         onPoint={
@@ -177,6 +178,7 @@ function KuponSlip({
   next = null,
   onGo,
   lit = false,
+  aimed = false,
   litLeg = null,
   onLink,
   onPoint,
@@ -197,6 +199,8 @@ function KuponSlip({
   onGo?: (kind: CouponKind) => void
   /** This slip's group (an original and its copies) is pointed at or focused. */
   lit?: boolean
+  /** A copy's seal is pointing at this slip: its mark answers the line. */
+  aimed?: boolean
   litLeg?: string | null
   /** Set while this slip has a twin: lights the group, with the pick under the pointer (or null);
    *  false puts it out. */
@@ -241,7 +245,7 @@ function KuponSlip({
   )
   return (
     <li
-      className={`ic-ku-slip${won ? ' won' : ''}${c.result === 'lost' ? ' lost' : ''}${lit ? ' lit' : ''}`}
+      className={`ic-ku-slip${won ? ' won' : ''}${c.result === 'lost' ? ' lost' : ''}${lit ? ' lit' : ''}${aimed ? ' aimed' : ''}`}
       id={`ic-ku-${spec.kind}`}
       hidden={hidden}
       {...hover}
@@ -410,71 +414,74 @@ function SameStamp({
   )
 }
 
-/** The dotted line from a copy's seal to its original's mark (Can 2026-11-28: dotted, not direct, a few
- *  turns, bent a little). It doesn't cut through the slips' numbers: it swoops down off the seal into
- *  the copy's empty seam row, rises up the gap beside the copy, then sweeps along the calm band under
- *  the slips' names, sagging a little, and lifts into the mark with an arrowhead. It draws in, then its
- *  dots keep drifting toward the original. */
+/** The dotted line from a copy's seal to its original's mark (Can 2026-11-28: dotted, not direct, bent).
+ *  Two long arcs, no corners: it dips off the seal's side, rises up the gap beside the copy, and
+ *  sweeps along the calm band under the slips' names into the mark from below. No arrowhead: the mark
+ *  itself answers (it comes up to full ink and gives a small pop as the line lands). The dots keep
+ *  drifting toward the original. */
 function PointLine({ from, to }: { from: CouponKind; to: CouponKind }) {
   const ref = useRef<SVGSVGElement>(null)
-  const [line, setLine] = useState<{ d: string; head: string } | null>(null)
-  const id = useId()
+  const [line, setLine] = useState<{ d: string; dots: { x: number; y: number; r: number; t: number }[] } | null>(null)
   useLayoutEffect(() => {
-    const box = ref.current?.parentElement
+    const svg = ref.current
+    const box = svg?.parentElement
     const seal = document.querySelector(`#ic-ku-${from} .cc-stamp`)
     const copy = document.getElementById(`ic-ku-${from}`)
     const mark = document.querySelector(`#ic-ku-${to} .ic-ku-sh h3 .ic-ku-ico`)
     const name = document.querySelector(`#ic-ku-${to} .ic-ku-sh h3`)
     const prev = copy?.previousElementSibling
-    if (!box || !seal || !copy || !mark || !name || !prev) return setLine(null)
+    if (!svg || !box || !seal || !copy || !mark || !name || !prev) return setLine(null)
     const o = box.getBoundingClientRect()
     const at = (r: DOMRect) => ({ l: r.left - o.left, r: r.right - o.left, t: r.top - o.top, b: r.bottom - o.top })
     const sl = at(seal.getBoundingClientRect())
     const mk = at(mark.getBoundingClientRect())
     const nm = at(name.getBoundingClientRect())
     const gx = (at(prev.getBoundingClientRect()).r + at(copy.getBoundingClientRect()).l) / 2
-    const sx = (sl.l + sl.r) / 2
     const sy = (sl.t + sl.b) / 2
-    const rad = (sl.r - sl.l) / 2 + 6
-    const p0 = { x: sx - rad * 0.8, y: sy + rad * 0.6 } // off the seal's lower left
-    const low = sl.b - 6 // the copy's empty seam row, under the tear line
+    const start = { x: sl.l - 7, y: sy + 3 } // just off the seal's side
     const band = nm.b + 9 // between the slips' names and their totals
-    const rise = { x: gx, y: (low + band) / 2 + 24 } // up the gap beside the copy
-    const turn = { x: gx - 44, y: band } // round onto the band
-    const end = { x: mk.r + 5, y: mk.b + 5 } // just off the mark's lower right
-    const run = turn.x - end.x
-    const c2 = { x: end.x + 22, y: end.y + 12 }
-    const f = (p: { x: number; y: number }) => `${Math.round(p.x * 10) / 10} ${Math.round(p.y * 10) / 10}`
+    const mid = { x: gx, y: (sy + band) / 2 } // halfway up the gap
+    const end = { x: (mk.l + mk.r) / 2 + 2, y: mk.b + 8 } // just under the mark
+    const f = (x: number, y: number) => `${Math.round(x * 10) / 10} ${Math.round(y * 10) / 10}`
     const d = [
-      `M ${f(p0)}`,
-      `C ${f({ x: p0.x - 26, y: low + 10 })} ${f({ x: gx + 30, y: low + 10 })} ${f({ x: gx + 4, y: low - 10 })}`,
-      `S ${f({ x: gx, y: rise.y + 24 })} ${f(rise)}`,
-      `C ${f({ x: gx, y: band + 20 })} ${f({ x: gx - 8, y: band })} ${f(turn)}`,
-      `C ${f({ x: turn.x - run * 0.35, y: band + 12 })} ${f(c2)} ${f(end)}`,
+      `M ${f(start.x, start.y)}`,
+      // dip a little under the tear line, then rise into the gap
+      `C ${f(start.x - (start.x - gx) * 0.55, sy + 30)} ${f(gx, mid.y + (sy - mid.y) * 0.9)} ${f(mid.x, mid.y)}`,
+      // keep rising, lean over onto the band and run into the mark from its lower right
+      `C ${f(gx, band + 9)} ${f(gx - 7, band)} ${f(gx - 16, band)}`,
+      // and run along the band, bowing a touch, into the mark
+      `C ${f(gx - 16 - (gx - end.x) * 0.4, band + 1)} ${f(end.x + 34, end.y + 2)} ${f(end.x, end.y)}`,
     ].join(' ')
-    // the arrowhead lies along the line's last direction
-    const ux = end.x - c2.x
-    const uy = end.y - c2.y
-    const n = Math.hypot(ux, uy) || 1
-    const [dx, dy] = [ux / n, uy / n]
-    const arm = (s: number) => {
-      const c = Math.cos(s)
-      const si = Math.sin(s)
-      return { x: end.x - 10 * (dx * c - dy * si), y: end.y - 10 * (dx * si + dy * c) }
+    // The pointer is the line itself: its dots swell as they near the mark and land on one solid dot.
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path')
+    path.setAttribute('d', d)
+    svg.appendChild(path)
+    const len = typeof path.getTotalLength === 'function' ? path.getTotalLength() : 0
+    const dots: { x: number; y: number; r: number; t: number }[] = []
+    const step = 9
+    const n = Math.floor((len - 10) / step)
+    for (let i = 0; i <= n; i++) {
+      const t = n ? i / n : 1
+      const p = path.getPointAtLength(i * step)
+      dots.push({ x: p.x, y: p.y, r: 1.1 + 1.5 * t ** 1.6, t })
     }
-    setLine({ d, head: `M ${f(arm(0.5))} L ${f(end)} L ${f(arm(-0.5))}` })
+    if (len) dots.push({ x: end.x, y: end.y, r: 4, t: 1 })
+    path.remove()
+    setLine({ d, dots })
   }, [from, to])
   return (
     <svg ref={ref} className="cc-line" aria-hidden="true">
-      {line && (
-        <>
-          <mask id={`${id}m`} maskUnits="userSpaceOnUse">
-            <path className="cc-draw" d={line.d} pathLength={1} />
-          </mask>
-          <path className="cc-dots" d={line.d} mask={`url(#${id}m)`} />
-          <path className="cc-head" d={line.head} />
-        </>
-      )}
+      {line?.dots.map((p, i) => (
+        <circle
+          key={i}
+          className={i === line.dots.length - 1 ? 'cc-dot land' : 'cc-dot'}
+          cx={p.x}
+          cy={p.y}
+          r={p.r}
+          style={{ '--t': p.t, '--o': 0.45 + 0.5 * p.t } as CSSProperties}
+        />
+      ))}
+      {line && <path className="cc-route" d={line.d} />}
     </svg>
   )
 }

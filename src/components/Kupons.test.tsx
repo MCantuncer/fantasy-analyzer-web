@@ -282,7 +282,7 @@ describe('a Kupon with the same picks as an earlier one', () => {
     fireEvent.pointerEnter(seal, { pointerType: 'mouse' })
     const line = container.querySelector('.ic-ku-railbox > svg.cc-line')!
     expect(line.getAttribute('aria-hidden')).toBe('true')
-    expect(line.querySelector('.cc-dots')?.getAttribute('d')).toMatch(/^M /)
+    expect(line.querySelector('.cc-route')?.getAttribute('d')).toMatch(/^M /)
     fireEvent.pointerLeave(seal, { pointerType: 'mouse' })
     expect(container.querySelector('.cc-line')).toBeNull()
   })
