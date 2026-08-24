@@ -191,9 +191,6 @@
   font-size: 13px;
   line-height: 18px;
   color: var(--muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 .ic-ku-tot .out {
   display: inline-flex;
@@ -479,6 +476,312 @@ button.ic-ku-leg:focus-visible {
   color: var(--muted);
 }
 
+/* ---------- the carbon copy (Can 2026-11-28) ----------
+   A Kupon with an earlier Kupon's picks is printed as its carbon copy: the same rows at the same
+   heights, one ink step down on a fading grain. The original's mark is sealed on the seam, its tip
+   pointing out through the die-cut notch toward the original. Ink only: gold stays on focus,
+   green and red stay on outcomes, and a copied result is the same result. */
+.ic-ku-picks.copy {
+  position: relative;
+}
+.ic-ku-picks.copy::before {
+  content: '';
+  position: absolute;
+  inset: 8px -20px -12px;
+  pointer-events: none;
+  border-radius: 0 0 var(--radius) var(--radius);
+  background: repeating-linear-gradient(135deg, var(--cc-grain) 0 1px, transparent 1px 5px);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 78%);
+  mask-image: linear-gradient(180deg, #000 0%, transparent 78%);
+}
+.copy .ic-ku-in > .who > b,
+.copy .ic-ku-in > .bet,
+.copy .ic-ku-in > .odd,
+.copy .ic-ch > b {
+  color: var(--cc-ink);
+  transition: color 160ms ease;
+}
+.copy .ic-ku-mk {
+  opacity: var(--cc-face);
+  transition: opacity 160ms ease;
+}
+/* the seam row: tear line and notches where the original's seam is, 36px tall where its seam and
+   column heads are, so the copy's picks start level with the original's */
+.cc-seam {
+  position: relative;
+  height: 36px;
+  margin: 12px -20px 0;
+}
+.cc-seam::before {
+  content: '';
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  top: 8px;
+  height: 1px;
+  background: var(--border);
+}
+.cc-seam::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 16px;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 0 50%, var(--bg) 7px, transparent 7.5px),
+    radial-gradient(circle at 100% 50%, var(--bg) 7px, transparent 7.5px);
+}
+
+/* the seal (Can 2026-11-28): a clean ink circle centred on the tear line, the original's mark cut out
+   of it. A real button; pointing at it draws the dotted line to the original (.cc-line). */
+.cc-stamp {
+  position: absolute;
+  left: 50%;
+  top: -12px;
+  z-index: 1;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow:
+    0 0 0 4px var(--ic-slip),
+    0 3px 10px -2px rgb(0 0 0 / 0.5);
+  color: var(--cc-ink);
+  cursor: pointer;
+  transform: translateX(-50%);
+  transition:
+    color 160ms ease,
+    transform 180ms cubic-bezier(0.2, 0, 0, 1);
+}
+.cc-stamp:hover {
+  transform: translateX(-50%) scale(1.06);
+}
+.cc-seal {
+  display: grid;
+  place-items: center;
+  color: var(--ic-slip);
+}
+.cc-seal .ic-ku-ico {
+  color: inherit;
+}
+.cc-seal .ic-ku-two {
+  stroke-width: 2.2;
+}
+.cc-stamp:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 6px;
+}
+.cc-till {
+  position: absolute;
+  left: calc(50% + 32px);
+  top: -1px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px;
+  background: var(--ic-slip);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--cc-ink);
+}
+
+/* the pin: only when the copy sits right after its original. It lies through both die-cut notches
+   across the gap, and the seal's tip points along it. */
+.cc-pin {
+  position: absolute;
+  left: -28px;
+  top: 2px;
+  z-index: 2;
+  width: 40px;
+  height: 12px;
+  border-radius: 6px;
+  background:
+    radial-gradient(circle at 8px 6px, var(--cc-pin-lo) 2px, transparent 2.5px),
+    radial-gradient(circle at 32px 6px, var(--cc-pin-lo) 2px, transparent 2.5px),
+    linear-gradient(180deg, var(--cc-pin-hi), var(--cc-pin-lo));
+  box-shadow:
+    0 2px 4px -1px rgb(0 0 0 / 0.55),
+    inset 0 1px 0 rgb(255 255 255 / 0.25);
+  pointer-events: none;
+}
+
+/* the line from a pointed seal to its original's mark: round ink dots, drawn in along the path,
+   a dot at the end on the mark */
+.ic-ku-railbox {
+  position: relative;
+}
+.cc-line {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+/* one nib-pen line (filled shape, hairline to full and back) revealed by a wide stroke in its mask that draws
+   itself in (~0.5s); then the open head lands on the mark */
+.cc-ink {
+  fill: var(--text);
+}
+.cc-draw {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 10;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: cc-draw 520ms cubic-bezier(0.35, 0, 0.2, 1) backwards;
+}
+.cc-head {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  animation: cc-head-in 160ms ease-out 480ms backwards;
+}
+@keyframes cc-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes cc-head-in {
+  from {
+    opacity: 0;
+  }
+}
+.ic-ku-slip.aimed .ic-ku-sh h3 .ic-ku-ico {
+  color: var(--text);
+  animation: cc-land 360ms cubic-bezier(0.3, 1.6, 0.5, 1) 420ms backwards;
+}
+@keyframes cc-land {
+  40% {
+    transform: scale(1.22);
+  }
+}
+
+/* linked: pointing at or focusing a copy or its original rings both slips; the copy's ink comes up
+   to full, the seal and the original's mark come up to full ink, and the pick under the
+   pointer lights its twin */
+.ic-ku-slip {
+  transition: box-shadow 160ms ease;
+}
+.ic-ku-slip.lit {
+  box-shadow:
+    var(--lift),
+    0 0 0 1px var(--cc-ring);
+}
+.ic-ku-slip.lit .copy .ic-ku-in > .who > b,
+.ic-ku-slip.lit .copy .ic-ku-in > .bet,
+.ic-ku-slip.lit .copy .ic-ku-in > .odd,
+.ic-ku-slip.lit .copy .ic-ch > b {
+  color: var(--text);
+}
+.ic-ku-slip.lit .copy .ic-ku-mk {
+  opacity: 1;
+}
+.ic-ku-slip.lit .cc-stamp {
+  color: var(--text);
+}
+.ic-ku-slip.lit:not(:has(.copy)) .ic-ku-sh h3 .ic-ku-ico {
+  color: var(--text);
+}
+.ic-ku-legs > li.lit > .ic-ku-leg {
+  background-color: var(--ic-hover);
+  outline: 1px solid var(--cc-ring);
+  outline-offset: -1px;
+}
+/* screen readers and keyboards: skip the repeated list */
+.cc-skip:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.cc-skip:focus {
+  position: absolute;
+  z-index: 3;
+  right: 0;
+  top: 40px;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--raised);
+  color: var(--text);
+  font-size: 13px;
+}
+
+/* ---------- narrow slips, every Kupon (Can 2026-11-28: "spacing so bad") ----------
+   1. Four across, the pick count goes: the rows under it already say how many.
+   2. Settled four across, the result always takes its own row under the total.
+   3. Under 230px of slip the chance keeps its number and drops its bar, the stat word leaves the
+      sub-line (the bet already says "points" or "to win"), "Our chance" becomes "Chance", and the
+      probability or result takes its own row, so Total odds and Probability stay one size. */
+.ic-ku-mid {
+  container: ic-ku / inline-size;
+}
+.cn-s {
+  display: none;
+}
+@media (min-width: 900px) {
+  .ic-ku-rail:not(.three) > .ic-ku-slip:not(.quiet) .ic-ku-n {
+    display: none;
+  }
+  .ic-ku-rail:not(.three) > .ic-ku-slip:not(.quiet) .ic-ku-sh {
+    padding-right: 0;
+  }
+  .ic-ku-rail:not(.three) .ic-ku-tot .r:has(.out) {
+    flex-basis: 100%;
+  }
+}
+@container ic-ku (max-width: 229px) {
+  .ic-ku-in {
+    grid-template-columns: 36px minmax(0, 1fr) 38px 40px;
+    column-gap: 6px;
+  }
+  .ic-ku-cols {
+    grid-template-columns: minmax(0, 1fr) 38px 40px;
+    column-gap: 6px;
+  }
+  .ic-ku-in > .ch .ic-ch-bar {
+    display: none;
+  }
+  .ic-ku-in > .bet small {
+    font-size: 12px;
+  }
+  .ic-ku-in .st {
+    display: none;
+  }
+  .cn-l {
+    display: none;
+  }
+  .cn-s {
+    display: inline;
+  }
+  .ic-ku-tot .big {
+    font-size: 38px;
+    line-height: 44px;
+  }
+  .ic-ku-tot .r {
+    flex-basis: 100%;
+  }
+  .ic-ku-tot .out {
+    font-size: 19px;
+    line-height: 26px;
+    margin-top: 2px;
+  }
+}
+
 /* ---------- the quiet slip: a Kupon the night can't fill ---------- */
 .ic-ku-slip.quiet {
   background-color: var(--ic-hover);
@@ -541,6 +844,16 @@ button.ic-ku-leg:focus-visible {
     left: 16px;
     right: 16px;
   }
+  .cc-seam {
+    margin: 12px -16px 0;
+  }
+  .cc-seam::before {
+    left: 16px;
+    right: 16px;
+  }
+  .ic-ku-picks.copy::before {
+    inset: 8px -16px -8px;
+  }
   .ic-ku-tot .big {
     font-size: 40px;
     line-height: 44px;
@@ -567,6 +880,17 @@ button.ic-ku-leg:focus-visible {
   from {
     opacity: 0;
     transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cc-stamp {
+    transition: none;
+  }
+  .cc-draw,
+  .cc-head,
+  .ic-ku-slip.aimed .ic-ku-sh h3 .ic-ku-ico {
+    animation: none !important;
   }
 }
 
