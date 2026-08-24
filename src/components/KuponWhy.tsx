@@ -107,7 +107,6 @@ function Ruler({ a, unit }: { a: BetAnswer; unit: string }) {
           Ours {f1(a.ours)}
         </text>
       </svg>
-      <figcaption>Lines near {f1(a.ours)} in 5 replayed seasons</figcaption>
     </figure>
   )
 }
@@ -118,13 +117,17 @@ function LastGames({ a, unit }: { a: BetAnswer; unit: string }) {
   const phone = useMediaQuery('(max-width: 640px)')
   const n = a.recent.length
   const BW = phone ? 340 : 232
-  const H = phone ? 88 : 96
-  const bh = H - 16
+  // Under each bar, a capsule filled by his minutes out of 48: a low night on few minutes reads as
+  // a role, not form, without a word.
+  const withMins = a.minutes.some((m) => m != null)
+  const H = (phone ? 88 : 96) + (withMins ? 12 : 0)
+  const bh = H - 16 - (withMins ? 12 : 0)
   const top = Math.max(...a.recent, a.rung) * 1.12 || 1
   const y = (v: number) => bh - (v / top) * bh
   const slot = BW / 10
   const off = 10 - n // fewer than 10: the empty slots are the oldest, on the left
-  const label = `Reached ${a.rung} or more in ${a.hits} of his last ${n} games: ${[...a.recent].reverse().join(', ')} ${unit}, newest first.`
+  const games = a.recent.map((v, i) => (a.minutes[i] != null ? `${v} in ${Math.round(a.minutes[i]!)} min` : `${v}`))
+  const label = `Reached ${a.rung} or more in ${a.hits} of his last ${n} games: ${games.reverse().join(', ')} ${unit}, newest first.`
   return (
     <div className="ic-kw-l10">
       <div className="hd">
@@ -159,6 +162,20 @@ function LastGames({ a, unit }: { a: BetAnswer; unit: string }) {
                 height={Math.max(1, bh - y(v))}
                 rx="2"
               />
+              {a.minutes[j] != null && (
+                <g className="mins">
+                  <title>{`${Math.round(a.minutes[j]!)} min`}</title>
+                  <rect className="cap" x={i * slot + slot * 0.2} y={bh + 4} width={slot * 0.6} height="6" rx="3" />
+                  <rect
+                    className="fill"
+                    x={i * slot + slot * 0.2}
+                    y={bh + 4}
+                    width={slot * 0.6 * Math.min(1, Math.max(0, a.minutes[j]! / 48))}
+                    height="6"
+                    rx="3"
+                  />
+                </g>
+              )}
               <text x={i * slot + slot / 2} y={H - 2} textAnchor="middle">
                 {Math.round(v)}
               </text>

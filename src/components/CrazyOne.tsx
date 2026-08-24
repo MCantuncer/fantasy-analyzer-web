@@ -175,6 +175,8 @@ function World({ data, onDay }: { data: CrazyData; onDay: (d: number) => void })
   const breaks = surprises(data.games)
   // tonight before his first call (or a night without games): he says nothing, and shows it
   const silent = !booms.length && (data.calls_from != null || (data.slate != null && !data.slate.length))
+  // the two silences look different: NOT YET is a moonrise over tonight's tips, NOT TODAY a dark moon
+  const notToday = silent && data.calls_from == null
 
   const hoverBelief = (key: string | null) => setLight((l) => (l.pinned ? l : { ...l, belief: key }))
   const pinBelief = (key: string) =>
@@ -205,7 +207,7 @@ function World({ data, onDay }: { data: CrazyData; onDay: (d: number) => void })
     <>
       <section className="cz-hero" aria-labelledby="cz-name">
         <div className="cz-who cz-rise">
-          <Face asleep={silent} />
+          <Face asleep={silent} dark={notToday} />
           <div className="cz-who-t">
             <p className="cz-role">Heat Check</p>
             <h1 className="cz-name" id="cz-name">
@@ -216,34 +218,42 @@ function World({ data, onDay }: { data: CrazyData; onDay: (d: number) => void })
         </div>
         <div className="cz-hero-row">
           {data.days.length > 1 ? <Nights data={data} onDay={onDay} /> : <span />}
-          <dl className="cz-counts">
-            <div>
-              <dt>games</dt>
-              <dd className="num">{Math.max(data.games.length, data.slate?.length ?? 0)}</dd>
-            </div>
-            <div className="is-cz">
-              <dt>boom calls</dt>
-              <dd className="num">{booms.length}</dd>
-            </div>
-            <div>
-              <dt>games that could break</dt>
-              <dd className="num">{breaks.length}</dd>
-            </div>
-          </dl>
+          {!silent && (
+            <dl className="cz-counts">
+              <div>
+                <dt>games</dt>
+                <dd className="num">{Math.max(data.games.length, data.slate?.length ?? 0)}</dd>
+              </div>
+              <div className="is-cz">
+                <dt>boom calls</dt>
+                <dd className="num">{booms.length}</dd>
+              </div>
+              <div>
+                <dt>games that could break</dt>
+                <dd className="num">{breaks.length}</dd>
+              </div>
+            </dl>
+          )}
         </div>
       </section>
 
-      {booms.length > 0 && (
-        <div className="cz-stage">
-          <Sky data={data} booms={booms} filter={filter} onFilter={setFilter} ctx={ctx} />
-          {current ? (
-            <BoomCard call={current} booms={booms} onPick={(id) => pick(id)} />
-          ) : (
-            <aside className="cz-card cz-boom-card cz-empty" id="cz-card">
-              <p>No boom calls this night. Pick another night, or read what I believe below.</p>
-            </aside>
-          )}
+      {silent ? (
+        <div className="cz-stage is-silent">
+          {notToday ? <NewMoon data={data} onDay={onDay} /> : <Hush data={data} />}
         </div>
+      ) : (
+        booms.length > 0 && (
+          <div className="cz-stage">
+            <Sky data={data} booms={booms} filter={filter} onFilter={setFilter} ctx={ctx} />
+            {current ? (
+              <BoomCard call={current} booms={booms} onPick={(id) => pick(id)} />
+            ) : (
+              <aside className="cz-card cz-boom-card cz-empty" id="cz-card">
+                <p>No boom calls this night. Pick another night, or read what I believe below.</p>
+              </aside>
+            )}
+          </div>
+        )
       )}
 
       {calls.length > 0 && (
@@ -325,23 +335,35 @@ function nameOf(key: string): string {
 }
 
 /** Its portrait: a disc with an off-centre moon and a slow dotted orbit. */
-function Face({ asleep = false }: { asleep?: boolean }) {
-  // the same moon as the door, bigger: it orbits inside the disc and turns to look at a hovering pointer
+function Face({ asleep = false, dark = false }: { asleep?: boolean; dark?: boolean }) {
+  // the same moon as the door, bigger: it orbits inside the disc and turns to look at a hovering pointer.
+  // No games: the moon has set to the bottom of the disc, dark side out, and nothing stirs it.
   const { moon, onPointerEnter, start } = useMoonLook(66)
   return (
     <svg
-      className={`cz-face${asleep ? ' is-asleep' : ''}`}
+      className={`cz-face${asleep ? ' is-asleep' : ''}${dark ? ' is-new' : ''}`}
       viewBox="0 0 132 132"
       aria-hidden="true"
-      onPointerEnter={onPointerEnter}
+      onPointerEnter={dark ? undefined : onPointerEnter}
     >
       <circle className="o1" cx="66" cy="66" r="62" />
       <circle className="o2" cx="66" cy="66" r="54" />
       <circle className="disc" cx="66" cy="66" r="42" />
-      <g ref={moon} transform={start}>
-        <circle className="moon" cx="87" cy="66" r="16" />
-        {asleep ? <path className="lid" d="M90.5 65.5q4.5 4 9 0" /> : <circle className="eye" cx="95" cy="66" r="4" />}
-      </g>
+      {dark ? (
+        <g transform="rotate(90 66 66)">
+          <circle className="moon" cx="87" cy="66" r="16" />
+          <circle className="shade" cx="83" cy="66" r="15.5" />
+        </g>
+      ) : (
+        <g ref={moon} transform={start}>
+          <circle className="moon" cx="87" cy="66" r="16" />
+          {asleep ? (
+            <path className="lid" d="M90.5 65.5q4.5 4 9 0" />
+          ) : (
+            <circle className="eye" cx="95" cy="66" r="4" />
+          )}
+        </g>
+      )}
     </svg>
   )
 }
@@ -516,6 +538,89 @@ function Loading() {
         <div className="cz-game cz-sk" key={i} />
       ))}
     </div>
+  )
+}
+
+/** No calls on the sky, so no sky. Not yet: his moon rising toward the minute the first call lands, with
+ *  tonight's games waiting under the horizon, one unlit star each. Not today: a new moon set under a
+ *  night he has ruled off twice in ink, the way a ledger is closed. */
+/** NOT TODAY: no games, so no sky to wait for. One moon turned to its dark side, and the way back to the
+    last night he called. */
+function NewMoon({ data, onDay }: { data: CrazyData; onDay: (d: number) => void }) {
+  const i = data.day == null ? -1 : data.days.indexOf(data.day)
+  const prev = i > 0 ? data.days[i - 1] : null
+  return (
+    <section className="cz-new-stage" aria-label="No games tonight">
+      <svg className="cz-new-moon" viewBox="0 0 200 200" aria-hidden="true">
+        <circle className="rim" cx="100" cy="100" r="78" />
+        <circle className="shade" cx="88" cy="100" r="77" />
+      </svg>
+      {prev != null && (
+        <button type="button" className="cz-new-back" onClick={() => onDay(prev)}>
+          <ArrowLeft size={18} aria-hidden="true" />
+          My last night
+        </button>
+      )}
+    </section>
+  )
+}
+
+/** NOT YET: no empty sky. His moon rises on a dotted path toward the minute his first call lands, and tonight's
+    games wait under the horizon by tip. */
+function Hush({ data }: { data: CrazyData }) {
+  const slate = [...(data.slate ?? [])].sort((a, b) => a.tip.localeCompare(b.tip))
+  const from = data.calls_from
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    if (!from) return
+    const t = window.setInterval(() => setNow(Date.now()), 60_000)
+    return () => window.clearInterval(t)
+  }, [from])
+  if (!from) return null
+  // the moon climbs over the six hours before his first call; at the minute it lands he is up
+  const left = new Date(from).getTime() - now
+  const rise = Math.min(1, Math.max(0.08, 1 - left / (6 * 3600e3)))
+  const groups: { tip: string; games: typeof slate }[] = []
+  for (const g of slate) {
+    const t = clock(g.tip)
+    const last = groups[groups.length - 1]
+    if (last && last.tip === t) last.games.push(g)
+    else groups.push({ tip: t, games: [g] })
+  }
+  return (
+    <section
+      className="cz-hush is-soon"
+      aria-label={`My calls land at ${clock(from)}`}
+      style={{ ['--rise' as string]: rise }}
+    >
+      <div className="cz-hush-sky">
+        <svg className="cz-hush-path" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M20 100C26 58 52 30 80 26" />
+        </svg>
+        <span className="cz-hush-at">
+          <i aria-hidden="true" />
+          <span className="num">{clock(from)}</span>
+        </span>
+        <svg className="cz-hush-moon" viewBox="0 0 120 120" aria-hidden="true">
+          <circle className="full" cx="60" cy="60" r="52" />
+          <path className="lid" d="M73 58q8 7 16 0" />
+        </svg>
+      </div>
+      <ol className="cz-hush-slate" aria-label="Tonight’s games by tip">
+        {groups.map((gr) => (
+          <li key={gr.tip} aria-label={`${gr.tip}: ${gr.games.map((g) => `${g.away} at ${g.home}`).join(', ')}`}>
+            <span className="gs" aria-hidden="true">
+              {gr.games.map((g) => (
+                <i key={g.game_id} title={`${g.away} @ ${g.home}`} />
+              ))}
+            </span>
+            <span className="t num" aria-hidden="true">
+              {gr.tip}
+            </span>
+          </li>
+        ))}
+      </ol>
+    </section>
   )
 }
 

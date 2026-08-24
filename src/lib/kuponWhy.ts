@@ -1,6 +1,7 @@
 // A Kupon bet's why (Can 2026-11-28, "Back of the Slip"): the numbers the Why tab draws. Pure, so the
 // drawing stays a picture of these and the tests can check them.
 import type { Leg } from './coupons'
+import type { BetBuild } from './iddaaCompare'
 
 /** The answer to "why is this bet our chance?", for a player's rung. */
 export interface BetAnswer {
@@ -12,6 +13,7 @@ export interface BetAnswer {
   sd: number // the spread the curve is drawn with: its share past the rung is our chance
   recent: number[] // his last games of the stat, oldest first (as drawn, left to right)
   hits: number // of those, the games he reached the rung
+  minutes: (number | null)[] // his minutes in each, oldest first (null when not saved)
 }
 
 /** Inverse of the standard normal's distribution (Acklam), close enough to draw with. */
@@ -71,6 +73,8 @@ export function answerOf(leg: Leg): BetAnswer | null {
   if (leg.kind !== 'player' || l.ours == null) return null
   const rung = leg.at
   const recent = (l.build?.recent ?? []).slice(0, 10).reverse()
+  const mins = l.build?.recent_minutes ?? []
+  const minutes = recent.map((_, i) => mins[recent.length - 1 - i] ?? null)
   return {
     rung,
     ours: l.ours,
@@ -80,6 +84,7 @@ export function answerOf(leg: Leg): BetAnswer | null {
     sd: spreadOf(l.stat, l.ours, rung, leg.chance),
     recent,
     hits: recent.filter((v) => v >= rung).length,
+    minutes,
   }
 }
 
@@ -96,4 +101,88 @@ export function curve(a: BetAnswer, W: number, top: number, base: number, steps 
     pts.push([x(v), y(v)])
   }
   return { lo, hi, x, y, pts }
+}
+
+/** One block of the build: a reason (or the trees, or the team fit) that moves our number from his
+ *  usual night, standing where the last one ended. */
+export interface BuildStep {
+  key: string
+  kind: string // a reason's kind, or 'more', 'fit', 'trees'
+  text: string // the API's own words, for screen readers
+  minutes: number
+  v: number // how far it moves our number
+  from: number
+  to: number
+}
+
+/** The build as the waterfall draws it: his usual night, each block, and ours. */
+export interface BuildChart {
+  start: number
+  end: number
+  startMinutes: number | null
+  endMinutes: number | null
+  steps: BuildStep[]
+}
+
+/** The reasons drawn one by one; the rest share one "more" block, so a phone keeps its columns. */
+export const MAX_REASONS = 4
+/** Smaller than this, a block is left out (it can't be seen at this scale). */
+const TINY = 0.05
+
+/** The waterfall of a bet's build: usual + each reason + the team fit + the trees = ours. Null without
+ *  his usual night (a line saved without its game context). */
+export function buildChartOf(build: BetBuild | null | undefined): BuildChart | null {
+  if (!build || build.usual == null) return null
+  const shown = build.reasons.slice(0, MAX_REASONS)
+  const left = build.reasons.slice(MAX_REASONS)
+  const pieces: Omit<BuildStep, 'from' | 'to'>[] = shown.map((r, i) => ({
+    key: `${r.kind}-${i}`,
+    kind: r.kind,
+    text: r.text,
+    minutes: r.minutes,
+    v: r.change,
+  }))
+  if (left.length) {
+    const v = left.reduce((s, r) => s + r.change, 0)
+    if (Math.abs(v) >= TINY)
+      pieces.push({
+        key: 'more',
+        kind: 'more',
+        text: left.map((r) => r.text).join(', '),
+        minutes: left.reduce((s, r) => s + r.minutes, 0),
+        v,
+      })
+  }
+  // What's left once the reasons and the trees are counted: his team's lines fitted to its score.
+  if (Math.abs(build.rest) >= TINY)
+    pieces.push({ key: 'fit', kind: 'fit', text: 'Team fit', minutes: 0, v: build.rest })
+  if (Math.abs(build.trees) >= TINY)
+    pieces.push({ key: 'trees', kind: 'trees', text: 'Our past misses', minutes: 0, v: build.trees })
+  let at = build.usual
+  const steps = pieces.map((p) => {
+    const from = at
+    at += p.v
+    return { ...p, from, to: at }
+  })
+  return {
+    start: build.usual,
+    end: build.line,
+    startMinutes: build.usual_minutes,
+    endMinutes: build.minutes,
+    steps,
+  }
+}
+
+/** His stat a minute over his last games (oldest first), and his usual rate: the form block's picture.
+ *  Games without minutes are left out. */
+export function rateOf(build: BetBuild | null | undefined): { rates: number[]; usual: number | null } {
+  if (!build) return { rates: [], usual: null }
+  const rates: number[] = []
+  const n = Math.min(build.recent.length, build.recent_minutes.length, 10)
+  for (let i = n - 1; i >= 0; i--) {
+    const m = build.recent_minutes[i]
+    if (m > 0) rates.push(build.recent[i] / m)
+  }
+  const usual = build.usual != null && build.usual_minutes ? build.usual / build.usual_minutes : null
+  return { rates, usual }
 }

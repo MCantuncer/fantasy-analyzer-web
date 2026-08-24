@@ -120,12 +120,6 @@
   fill: var(--text);
 }
 
-.ic-kw-ruler figcaption {
-  margin-top: 2px;
-  font-size: 12px;
-  color: var(--muted);
-}
-
 .ic-kw-l10 {
   display: flex;
   flex-direction: column;
@@ -182,6 +176,14 @@
   fill: var(--muted);
 }
 
+.ic-kw-l10 .mins .cap {
+  fill: var(--track);
+}
+
+.ic-kw-l10 .mins .fill {
+  fill: var(--text-2);
+}
+
 .ic-kw-l10 .rung {
   stroke: var(--gold);
   stroke-width: 2;
@@ -236,6 +238,360 @@
   font-weight: 600;
 }
 
+/* The build, a waterfall: his usual night, each block from where the last ended, ours. */
+.ic-kw-wf {
+  margin: 0;
+}
+
+.ic-kw-wf svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  font-family: var(--font-num);
+  font-stretch: var(--num-stretch);
+}
+
+.ic-kw-wf .link {
+  stroke: var(--muted);
+  stroke-width: 1;
+  opacity: 0.55;
+}
+
+.ic-kw-wf .cap {
+  fill: var(--text-2);
+}
+
+.ic-kw-wf .up {
+  fill: var(--text-2);
+}
+
+.ic-kw-wf .down {
+  stroke: var(--text-2);
+  stroke-width: 1.2;
+}
+
+.ic-kw-wf .v {
+  font-size: 14px;
+  font-weight: 650;
+  fill: var(--text);
+}
+
+.ic-kw-wf .v.sm {
+  font-size: 13px;
+}
+
+.ic-kw-wf .v.big {
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.ic-kw-wf .dot {
+  fill: var(--text);
+  stroke: var(--surface);
+  stroke-width: 3;
+}
+
+.ic-kw-wf .rung {
+  stroke: var(--gold);
+  stroke-width: 2;
+}
+
+.ic-kw-wf .flag {
+  fill: var(--gold);
+}
+
+.ic-kw-wf .flag-t {
+  font-size: 12.5px;
+  font-weight: 750;
+  fill: var(--on-gold);
+}
+
+/* Under each block, a picture of what it is and a few words. */
+.ic-kw-keys {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  margin: 6px 0 0;
+  padding: 8px 0 0;
+  list-style: none;
+  border-top: 1px solid var(--divider);
+}
+
+.ic-kw-keys li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  text-align: center;
+}
+
+.ic-kw-keys .pic {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 30px;
+  color: var(--text-2);
+}
+
+.ic-kw-keys .kt {
+  max-width: 100%;
+  font-size: 12px;
+  line-height: 15px;
+  color: var(--text-2);
+}
+
+.ic-kw-keys .ours {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--text);
+  box-shadow:
+    0 0 0 3px var(--surface),
+    0 0 0 4px var(--divider);
+}
+
+.ic-kw-keys .flow {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  font-family: var(--font-num);
+  font-size: 12px;
+}
+
+.ic-kw-keys .flow svg {
+  align-self: center;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ic-kw-keys .flow b {
+  font-weight: 650;
+  color: var(--text);
+}
+
+.ic-kw-keys .flow small {
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.ic-kw-keys .venue {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.ic-kw-keys .venue svg {
+  fill: none;
+  stroke: var(--text-2);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+}
+
+.ic-kw-keys .venue .crest {
+  position: absolute;
+  bottom: 3px;
+  left: 50%;
+  display: flex;
+  margin-left: -8px;
+}
+
+.ic-kw-keys .b2b rect {
+  fill: none;
+  stroke: var(--text-2);
+  stroke-width: 1.2;
+}
+
+.ic-kw-keys .form .us {
+  stroke: var(--muted);
+  stroke-width: 1;
+  opacity: 0.6;
+}
+
+.ic-kw-keys .form path {
+  fill: none;
+  stroke: var(--text-2);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.ic-kw-keys .form circle {
+  fill: var(--text);
+}
+
+/* Three tiles: minutes, the book, the swing. */
+.ic-kw-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-md, 12px);
+  background: var(--divider);
+}
+
+.ic-kw-tile {
+  min-width: 0;
+  padding: 12px 16px 14px;
+  background: var(--surface);
+}
+
+.ic-kw-tile .hd {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.ic-kw-tile .hd > b {
+  font-family: var(--font-num);
+  font-stretch: var(--num-stretch);
+  font-size: 24px;
+  line-height: 28px;
+  font-weight: 680;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.ic-kw-tile .hd > b small {
+  margin-left: 4px;
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--text-2);
+}
+
+.ic-kw-tile .hd .sm {
+  font-size: 14px;
+  color: var(--text);
+}
+
+.ic-kw-tile .mins {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 3px;
+  height: 12px;
+  margin-top: 22px;
+}
+
+.ic-kw-tile .mins i {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--track);
+}
+
+.ic-kw-tile .mins i::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: var(--f);
+  background: var(--text-2);
+}
+
+.ic-kw-tile .mins .us {
+  position: absolute;
+  top: -7px;
+  bottom: -4px;
+  width: 0;
+  border-left: 2px solid var(--text);
+}
+
+.ic-kw-tile .mins .us span {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  transform: translateX(-50%);
+  font-family: var(--font-num);
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.ic-kw-tile .ax {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 5px;
+  font-family: var(--font-num);
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.ic-kw-tile .vs {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.ic-kw-tile .vs i {
+  position: relative;
+  display: block;
+  height: 10px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--track);
+}
+
+.ic-kw-tile .vs i::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: var(--w);
+  background: var(--text-2);
+}
+
+.ic-kw-tile .vs i.o::after {
+  background: var(--text);
+}
+
+.ic-kw-tile .vs b {
+  font-family: var(--font-num);
+  font-weight: 600;
+  color: var(--text);
+  text-align: right;
+}
+
+.ic-kw-tile .risks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.ic-kw-tile .rk {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 30px;
+  padding: 4px 10px 4px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 6%, var(--surface));
+  font-size: 13px;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+.ic-kw-tile .rk svg {
+  flex: none;
+  color: var(--text);
+}
+
+.ic-kw-tile .rk b {
+  font-weight: 600;
+  color: var(--text);
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .ic-kw-ruler .crv:not(.past) {
     stroke-dasharray: 1;
@@ -250,6 +606,12 @@
   .ic-kw-l10 g {
     animation: ic-kw-fade 0.3s calc(0.2s + var(--i, 0) * 40ms) ease-out both;
   }
+
+  .ic-kw-wf .blk {
+    transform-box: fill-box;
+    transform-origin: bottom;
+    animation: ic-kw-stack 0.42s calc(0.2s + var(--i, 0) * 90ms) cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  }
 }
 
 @keyframes ic-kw-draw {
@@ -258,6 +620,17 @@
   }
   to {
     stroke-dashoffset: 0;
+  }
+}
+
+@keyframes ic-kw-stack {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 
@@ -288,5 +661,22 @@
 
   .ic-kw-stub b {
     font-size: 19px;
+  }
+
+  .ic-kw-keys .kt {
+    font-size: 11px;
+    line-height: 14px;
+  }
+
+  .ic-kw-tiles {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .ic-kw-tile {
+    padding: 12px 12px 14px;
+  }
+
+  .ic-kw-tile:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
 }
