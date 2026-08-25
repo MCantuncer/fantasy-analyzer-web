@@ -89,7 +89,7 @@ describe('Our Estimates head', () => {
     expect(onHealth).toHaveBeenCalled()
     expect(screen.getByRole('heading', { level: 1, name: 'Our Estimates' })).toBeTruthy()
     expect(screen.queryByText(/never feeds our model/)).toBeNull()
-    // One How to read per layout (wide in row 1, phone in row 2); CSS shows one of them.
+    // One How to read per layout (wide in row 1, the phone's book in row 2); CSS shows one of them.
     const how = screen.getAllByRole('button', { name: 'How to read' })
     expect(how).toHaveLength(2)
     await screen.findByRole('tablist', { name: 'Night' })
@@ -117,7 +117,7 @@ describe('Our Estimates head', () => {
     const meta = head.querySelector('.ic-meta') as HTMLElement
     expect(meta.textContent).toMatch(/^2 of 3 games to come/)
     expect(meta.textContent).toContain('First tip')
-    expect(meta.textContent).toContain('Last look')
+    expect(meta.textContent).not.toContain('Last look')
     expect(screen.getByText(/Last look at iddaa/).textContent).toMatch(/worked · 4 of 4 games matched$/)
     expect(document.querySelector('.ic-bands')).toBeNull()
   })

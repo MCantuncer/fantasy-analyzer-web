@@ -229,3 +229,67 @@ describe("Tonight's Kupons", () => {
     expect(container.querySelector('.ic-ku-tot button, .ic-ku-note button')).toBeNull()
   })
 })
+
+/** Players Only lands on Highest Confidence's picks: three sure scorers beat every game line. */
+function twinNight(): BookCompare {
+  const sure = (name: string, id: number, team: string): ComparePlayer => ({
+    ...scorer(name, id, team),
+    rungs: [{ n: 20, odd: 1.65, book: 0.55, ours: 0.76, value: 0.25, hit: null }],
+  })
+  const data = night()
+  data.games = [
+    game(1, 'MIA', 'PHI', win('PHI', 0.6, 1.66), [sure('Ann Shooter', 77, 'PHI')]),
+    game(2, 'IND', 'NY', win('NY', 0.6, 1.66), [sure('Bo Scorer', 78, 'NY')]),
+    game(3, 'BOS', 'ORL', win('BOS', 0.6, 1.66), [sure('Cy Bucket', 79, 'BOS')]),
+    game(4, 'SAC', 'HOU', win('HOU', 0.6, 1.66)),
+  ]
+  return data
+}
+
+describe('a Kupon with the same picks as an earlier one', () => {
+  it('is printed as its carbon copy: the same rows, the original sealed on the seam, no sentence', () => {
+    const { container } = show(twinNight())
+    const copy = container.querySelector('#ic-ku-players') as HTMLElement
+    expect(copy.querySelector('.ic-ku-picks.copy')).toBeTruthy()
+    expect(copy.textContent).not.toMatch(/Same \d picks/)
+    const list = within(copy).getByRole('list', { name: 'Players Only, same picks as Highest Confidence' })
+    expect(within(list).getAllByRole('listitem')).toHaveLength(3)
+    expect(within(copy).getByRole('button', { name: 'Show Highest Confidence' })).toBeTruthy()
+    // right after its original in the rail, so a pin joins them
+    expect(copy.querySelector('.cc-pin')).toBeTruthy()
+    expect(container.querySelector('#ic-ku-safe .cc-stamp')).toBeNull()
+  })
+
+  it('pointing at a pick lights both slips and the same pick in the original', () => {
+    const { container } = show(twinNight())
+    const copy = container.querySelector('#ic-ku-players') as HTMLElement
+    const orig = container.querySelector('#ic-ku-safe') as HTMLElement
+    const leg = copy.querySelectorAll('.ic-ku-legs > li')[1] as HTMLElement
+    fireEvent.pointerOver(leg.querySelector('.ic-ku-leg')!, { pointerType: 'mouse' })
+    expect(copy.classList.contains('lit')).toBe(true)
+    expect(orig.classList.contains('lit')).toBe(true)
+    const twinLeg = orig.querySelector(`[data-ku="${leg.dataset.ku}"]`)!
+    expect(twinLeg.classList.contains('lit')).toBe(true)
+    expect((container.querySelector('#ic-ku-surprise') as HTMLElement | null)?.classList.contains('lit') ?? false).toBe(false)
+    fireEvent.pointerLeave(copy, { pointerType: 'mouse' })
+    expect(orig.classList.contains('lit')).toBe(false)
+  })
+
+  it('pointing at the seal draws a dotted line to the original, leaving takes it away', () => {
+    const { container } = show(twinNight())
+    const seal = screen.getByRole('button', { name: 'Show Highest Confidence' })
+    expect(container.querySelector('.cc-line')).toBeNull()
+    fireEvent.pointerEnter(seal, { pointerType: 'mouse' })
+    const line = container.querySelector('.ic-ku-railbox > svg.cc-line')!
+    expect(line.getAttribute('aria-hidden')).toBe('true')
+    expect(line.querySelector('.cc-ink')?.getAttribute('d')).toMatch(/^M /)
+    fireEvent.pointerLeave(seal, { pointerType: 'mouse' })
+    expect(container.querySelector('.cc-line')).toBeNull()
+  })
+
+  it('the seal brings the original into view and focus', () => {
+    const { container } = show(twinNight())
+    fireEvent.click(screen.getByRole('button', { name: 'Show Highest Confidence' }))
+    expect(document.activeElement).toBe(container.querySelector('#ic-ku-safe h3'))
+  })
+})
