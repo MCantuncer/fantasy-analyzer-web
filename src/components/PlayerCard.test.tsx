@@ -23,7 +23,9 @@ import {
   moveText,
   opponent,
   ownerText,
+  usePlayerCard,
 } from '../lib/playerCard'
+import type { CardBet } from '../lib/playerCard'
 import { DealChips, PlayerCardHost, PlayerChips, PlayerLink } from './PlayerCard'
 
 const teams = new Map([
@@ -392,6 +394,50 @@ describe('PlayerCard', () => {
     fireEvent.keyDown(news, { key: 'ArrowLeft' })
     expect(log).toHaveAttribute('aria-selected', 'true')
     expect(document.activeElement).toBe(log)
+  })
+
+  it('opens a Kupon bet on its Why, with the leg in the header and his name leading to the game log', async () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (url) =>
+      String(url).endsWith('/extras')
+        ? new Response(JSON.stringify({ news: card.news, names: {} }), { status: 200 })
+        : new Response(JSON.stringify(card), { status: 200 }),
+    )
+    const bet: CardBet = {
+      meta: 'Assists · MIL @ DET · 23:27',
+      kupon: <p>Highest Confidence · 4.20</p>,
+      stub: <span>8+ assists</span>,
+      tabs: [{ id: 'why', label: 'Why', panel: <p>The answer chart</p> }],
+    }
+    function Leg() {
+      const host = usePlayerCard()
+      return (
+        <button type="button" onClick={() => host?.open({ id: 7, name: 'Jaden McDaniels' }, { bet })}>
+          Leg
+        </button>
+      )
+    }
+    renderHost(<Leg />)
+    fireEvent.click(screen.getByRole('button', { name: 'Leg' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Jaden McDaniels' })
+    expect(within(dialog).getByText('Assists · MIL @ DET · 23:27')).toBeInTheDocument()
+    expect(within(dialog).getByText('8+ assists')).toBeInTheDocument()
+
+    const tabs = within(dialog).getAllByRole('tab')
+    expect(tabs.map((t) => t.textContent)).toEqual(['Why', 'Game Log', expect.stringMatching(/^News/)])
+    expect(tabs[0]).toHaveAttribute('aria-selected', 'true')
+    expect(within(dialog).getByRole('tabpanel', { name: 'Why' })).toHaveTextContent('The answer chart')
+
+    // Three tabs: the arrows wrap around them.
+    fireEvent.keyDown(tabs[0], { key: 'ArrowLeft' })
+    expect(within(dialog).getAllByRole('tab')[2]).toHaveAttribute('aria-selected', 'true')
+    fireEvent.keyDown(within(dialog).getAllByRole('tab')[2], { key: 'Home' })
+    expect(within(dialog).getAllByRole('tab')[0]).toHaveAttribute('aria-selected', 'true')
+
+    // His name opens his game log.
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Jaden McDaniels' }))
+    expect(within(dialog).getByRole('tab', { name: 'Game Log' })).toHaveAttribute('aria-selected', 'true')
+    expect(await within(dialog).findByRole('tabpanel', { name: 'Game Log' })).toBeVisible()
+    expect(within(dialog).queryByRole('tabpanel', { name: 'Why' })).toBeNull()
   })
 
   it('starts loading a card when a name is pressed, before the tap opens it', async () => {

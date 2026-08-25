@@ -207,6 +207,25 @@ describe('CrazyOne', () => {
     expect(screen.getByRole('complementary').textContent).toContain('Boom 40+')
   })
 
+  it('settles a call in his own face: told you when it went way over, he behaved when it didn’t', async () => {
+    fetchMock.mockResolvedValue(
+      data({
+        booms: [
+          { ...ant, boom: true, got: 44 },
+          { ...rudy, boom: false, got: 9 },
+        ],
+      }),
+    )
+    show()
+    const card = await screen.findByRole('complementary', { name: 'Boom call: Anthony Edwards' })
+    expect(card.textContent).toContain('Told you · 44 PTS')
+    expect(card.querySelector('.cz-vd.is-told')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: /^Rudy Gobert, REB 18\+.*he behaved$/ }))
+    const miss = screen.getByRole('complementary', { name: 'Boom call: Rudy Gobert' })
+    expect(miss.textContent).toContain('He behaved · 9 REB')
+    expect(miss.querySelector('.cz-vd.is-angel')).toBeTruthy()
+  })
+
   it('draws a belief through the calls it touches and dims the rest', async () => {
     fetchMock.mockResolvedValue(data())
     show()
@@ -294,12 +313,12 @@ describe('CrazyOne', () => {
   it('counts booms caught, filters the marks and reads one, and says it is too early', async () => {
     fetchMock.mockResolvedValue(data())
     show()
-    const marks = await screen.findAllByRole('button', { name: /: (boomed|no boom)$/ })
+    const marks = await screen.findAllByRole('button', { name: /: (told you|he behaved)$/ })
     expect(marks).toHaveLength(3)
     fireEvent.click(screen.getByRole('button', { name: 'Misses' }))
-    expect(screen.getAllByRole('button', { name: /: (boomed|no boom)$/ })).toHaveLength(2)
+    expect(screen.getAllByRole('button', { name: /: (told you|he behaved)$/ })).toHaveLength(2)
     fireEvent.click(screen.getByRole('button', { name: 'All', pressed: false }))
-    fireEvent.click(screen.getByRole('button', { name: 'Coby White PTS: boomed' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Coby White PTS: told you' }))
     expect(screen.getByText(/went way over/).textContent).toContain('Our chance said 12%')
     expect(screen.getByText(/Too early: the range still crosses zero, so what I caught/)).toBeTruthy()
   })
@@ -337,19 +356,33 @@ describe('CrazyOne', () => {
       minute: '2-digit',
       hour12: false,
     })
-    expect(await screen.findByText(`Silent till ${tenThirty}. I call mine 90 minutes before each tip.`)).toBeTruthy()
+    expect(await screen.findByText(`Not yet. My eye opens at ${tenThirty}.`)).toBeTruthy()
     expect(document.querySelector('.cz-face.is-asleep .lid')).toBeTruthy()
     expect(screen.getByText('Sat 28 Nov')).toBeTruthy()
     expect(screen.queryByRole('region', { name: 'Tonight’s sky of boom calls' })).toBeNull() // never an empty chart
-    expect(screen.getByText('games').nextElementSibling?.textContent).toBe('2')
+    // no empty sky: his moon rises toward the minute his calls land, the games wait under it by tip
+    expect(screen.getByRole('region', { name: `My calls land at ${tenThirty}` })).toBeTruthy()
+    const slateList = screen.getByRole('list', { name: 'Tonight’s games by tip' })
+    expect(
+      within(slateList)
+        .getAllByRole('listitem')
+        .map((li) => li.getAttribute('aria-label')),
+    ).toEqual([expect.stringContaining(' at '), expect.stringContaining(' at ')])
+    expect(screen.queryByText('boom calls')).toBeNull() // no row of zeros
     expect(document.getElementById('cz-card')).toBeNull()
   })
 
   it('says so on a night without games', async () => {
     fetchMock.mockResolvedValue(data({ day: 38, days: [37, 38], date: '2026-11-26', games: [], booms: [], slate: [] }))
     show()
-    expect(await screen.findByText('No games tonight, so I’m silent.')).toBeTruthy()
+    expect(await screen.findByText('Not today. No games, so I’m dark.')).toBeTruthy()
     expect(screen.getByText('Thu 26 Nov')).toBeTruthy()
+    expect(document.getElementById('cz-sky')).toBeNull()
+    // his moon turns its dark side, and the way back to the last night he called
+    expect(screen.getByRole('region', { name: 'No games tonight' })).toBeTruthy()
+    expect(document.querySelector('.cz-face.is-new .shade')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'My last night' }))
+    await waitFor(() => expect(fetchMock).toHaveBeenLastCalledWith(37))
   })
 
   it('moves between nights', async () => {

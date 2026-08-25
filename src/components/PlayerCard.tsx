@@ -19,7 +19,7 @@ import {
 import type { Icon } from '@phosphor-icons/react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Fragment, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
-import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react'
+import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, ReactNode, RefObject } from 'react'
 import { createPortal, flushSync } from 'react-dom'
 import { fetchPlayerCard, fetchPlayerCardExtras } from '../api/client'
 import type { GameStats, LeagueRef, PlayerCard as Card, PlayerCardExtras, PlayerGame, PlayerNews } from '../api/client'
@@ -56,7 +56,7 @@ import {
 } from '../lib/playerCard'
 import type { FormTile, GarbageNight, GarbageTally } from '../lib/playerCard'
 import { teamColour, teamName } from '../lib/nbaTeams'
-import type { CardPlayer, Deal, PlayerCardApi } from '../lib/playerCard'
+import type { CardBet, CardPlayer, Deal, PlayerCardApi } from '../lib/playerCard'
 import { teamLogoUrl } from '../lib/league'
 import { teamQuery, useTeamCardOpen } from '../lib/teamCard'
 import { teamByAbbrev } from '../lib/teamSearch'
@@ -104,6 +104,7 @@ function extrasQuery(ref: LeagueRef, playerId: number, creds: Credentials | null
 
 export function PlayerCardHost({ leagueRef, creds, teams, myTeamId }: HostProps) {
   const [player, setPlayer] = useState<CardPlayer | null>(null)
+  const [bet, setBet] = useState<CardBet | null>(null)
   const client = useQueryClient()
   // The latest league and cookies for prefetches, without re-registering the host on each change.
   const ctx = useRef({ leagueRef, creds })
@@ -117,9 +118,10 @@ export function PlayerCardHost({ leagueRef, creds, teams, myTeamId }: HostProps)
     setPlayer(null) // a card from the last league never stays open
     if (leagueKey === null) return
     setPlayerCardHost({
-      open: (p: CardPlayer) => {
+      open: (p: CardPlayer, opts?: { bet?: CardBet }) => {
         opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
         setPlayer({ id: p.id, name: p.name })
+        setBet(opts?.bet ?? null)
       },
       prefetch: (p: CardPlayer) => {
         const { leagueRef: ref, creds: c } = ctx.current
@@ -136,6 +138,7 @@ export function PlayerCardHost({ leagueRef, creds, teams, myTeamId }: HostProps)
     // can land back on its roster row.
     flushSync(() => {
       setPlayer(null)
+      setBet(null)
       setPlayerCardShown(false)
     })
     opener.current?.focus()
@@ -152,9 +155,10 @@ export function PlayerCardHost({ leagueRef, creds, teams, myTeamId }: HostProps)
   if (!player || !leagueRef) return null
   return (
     <PlayerSheet
-      key={`${leagueKey}:${player.id}`}
+      key={`${leagueKey}:${player.id}:${bet ? 'bet' : ''}`}
       onTeam={onTeam}
       player={player}
+      bet={bet}
       leagueRef={leagueRef}
       creds={creds}
       teams={names}
@@ -298,9 +302,11 @@ interface SheetProps {
   teams: Map<number, string>
   myTeamId: number | null
   onClose: () => void
+  /** A Kupon bet the card opens on, with its own header and tabs. */
+  bet?: CardBet | null
 }
 
-function PlayerSheet({ onTeam, player, leagueRef, creds, teams, myTeamId, onClose }: SheetProps) {
+function PlayerSheet({ onTeam, player, leagueRef, creds, teams, myTeamId, onClose, bet = null }: SheetProps) {
   const titleId = useId()
   const dialog = useRef<HTMLDivElement>(null)
   const closeBtn = useRef<HTMLButtonElement>(null)
@@ -338,7 +344,8 @@ function PlayerSheet({ onTeam, player, leagueRef, creds, teams, myTeamId, onClos
   }
 
   const card = useMemo(() => (q.data ? withExtras(q.data, extras.data) : undefined), [q.data, extras.data])
-  const [tab, setTab] = useState<CardTab>('log')
+  const [tab, setTab] = useState<CardTab>(bet?.tabs[0]?.id ?? 'log')
+  const tabIds = useId()
   const status = card ? healthStatus(card.injury_status) : null
   const abbrev = card?.pro_team ?? ''
   const colour = teamColour(abbrev)
@@ -347,73 +354,182 @@ function PlayerSheet({ onTeam, player, leagueRef, creds, teams, myTeamId, onClos
     <div className={onTeam ? 'pc-layer pc-stacked' : 'pc-layer'}>
       <div ref={backdrop} className="pc-backdrop" onClick={onClose} aria-hidden="true" />
       <div ref={dialog} className="pc-sheet" role="dialog" aria-modal="true" aria-labelledby={titleId} onKeyDown={trap}>
-        <header className={colour ? 'pc-hero pc-hero-team' : 'pc-hero'} style={heroStyle}>
-          <div className="pc-grab" aria-hidden="true" />
-          <TeamWatermark abbrev={abbrev} />
-          <span className="pc-face">
-            <PlayerHead player={player} size={88} team={abbrev} />
-            {card?.position && <span className="pc-face-pos">{card.position}</span>}
-          </span>
-          <div className="pc-who">
-            {card && (
-              <span className="pc-eyebrow">
-                {card.pro_team && (
-                  <span className="pc-eyebrow-logo">
-                    <TeamLogo abbrev={card.pro_team} size={18} />
-                  </span>
-                )}
-                {[teamName(card.pro_team || null), card.position].filter(Boolean).join(' · ')}
-              </span>
-            )}
-            <h2 id={titleId} className="pc-name">
-              {card?.name || player.name}
-            </h2>
-            {card && status && (
-              <div className="pc-pills">
-                <span className={`pc-pill pc-health pc-${status.tone}`}>
-                  <i aria-hidden="true" />
-                  {status.label}
+        {bet ? (
+          <BetHero
+            bet={bet}
+            player={player}
+            team={abbrev}
+            name={card?.name || player.name}
+            titleId={titleId}
+            style={heroStyle}
+            closeRef={closeBtn}
+            onClose={onClose}
+            onName={() => setTab('log')}
+          />
+        ) : (
+          <header className={colour ? 'pc-hero pc-hero-team' : 'pc-hero'} style={heroStyle}>
+            <div className="pc-grab" aria-hidden="true" />
+            <TeamWatermark abbrev={abbrev} />
+            <span className="pc-face">
+              <PlayerHead player={player} size={88} team={abbrev} />
+              {card?.position && <span className="pc-face-pos">{card.position}</span>}
+            </span>
+            <div className="pc-who">
+              {card && (
+                <span className="pc-eyebrow">
+                  {card.pro_team && (
+                    <span className="pc-eyebrow-logo">
+                      <TeamLogo abbrev={card.pro_team} size={18} />
+                    </span>
+                  )}
+                  {[teamName(card.pro_team || null), card.position].filter(Boolean).join(' · ')}
                 </span>
-                <span className="pc-pill">{ownerText(card, teams, myTeamId)}</span>
-                <span className="pc-pill tnum">{card.percent_owned}% owned</span>
-              </div>
-            )}
-          </div>
-          <button ref={closeBtn} type="button" className="pc-close" aria-label="Close player card" onClick={onClose}>
-            <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
-              <path d="M4.5 4.5l9 9M13.5 4.5l-9 9" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-            </svg>
-          </button>
-        </header>
+              )}
+              <h2 id={titleId} className="pc-name">
+                {card?.name || player.name}
+              </h2>
+              {card && status && (
+                <div className="pc-pills">
+                  <span className={`pc-pill pc-health pc-${status.tone}`}>
+                    <i aria-hidden="true" />
+                    {status.label}
+                  </span>
+                  <span className="pc-pill">{ownerText(card, teams, myTeamId)}</span>
+                  <span className="pc-pill tnum">{card.percent_owned}% owned</span>
+                </div>
+              )}
+            </div>
+            <button ref={closeBtn} type="button" className="pc-close" aria-label="Close player card" onClick={onClose}>
+              <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+                <path d="M4.5 4.5l9 9M13.5 4.5l-9 9" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+              </svg>
+            </button>
+          </header>
+        )}
 
         <div className="pc-body">
-          {q.isPending && <Loading />}
-          {q.error && (
-            <div className="pc-error">
-              <p>{q.error.message}</p>
-              <button type="button" className="secondary" onClick={() => void q.refetch()}>
-                Try again
-              </button>
-            </div>
-          )}
-          {card && (
-            <CardBody
-              card={card}
-              season={leagueRef.season}
-              teams={teams}
-              myTeamId={myTeamId}
-              news={extras.isFetching && !extras.data ? 'loading' : extras.isError ? 'failed' : 'ready'}
-              onRetryNews={() => void extras.refetch()}
-              nextGame={extras.data?.next_game ?? null}
+          {bet && (
+            <BetTabs
+              bet={bet}
               tab={tab}
               onTab={setTab}
+              ids={tabIds}
+              newsCount={card && extras.data ? card.news.length : null}
             />
+          )}
+          {bet?.tabs.some((t) => t.id === tab) ? null : (
+            <>
+              {q.isPending && <Loading />}
+              {q.error && (
+                <div className="pc-error">
+                  <p>{q.error.message}</p>
+                  <button type="button" className="secondary" onClick={() => void q.refetch()}>
+                    Try again
+                  </button>
+                </div>
+              )}
+              {card && (
+                <CardBody
+                  card={card}
+                  season={leagueRef.season}
+                  teams={teams}
+                  myTeamId={myTeamId}
+                  news={extras.isFetching && !extras.data ? 'loading' : extras.isError ? 'failed' : 'ready'}
+                  onRetryNews={() => void extras.refetch()}
+                  nextGame={extras.data?.next_game ?? null}
+                  tab={tab}
+                  onTab={setTab}
+                  tabsIds={bet ? tabIds : undefined}
+                />
+              )}
+            </>
           )}
         </div>
         {onTeam && <BackToTeam abbrev={onTeam} leagueRef={leagueRef} creds={creds} onBack={onClose} />}
       </div>
     </div>,
     document.body,
+  )
+}
+
+/** A Kupon bet's header (Back of the Slip): the leg itself, calm, the club's light only in the corner.
+ *  The name takes you to his game log. */
+function BetHero({
+  bet,
+  player,
+  team,
+  name,
+  titleId,
+  style,
+  closeRef,
+  onClose,
+  onName,
+}: {
+  bet: CardBet
+  player: CardPlayer
+  team: string
+  name: string
+  titleId: string
+  style: CSSProperties | undefined
+  closeRef: RefObject<HTMLButtonElement | null>
+  onClose: () => void
+  onName: () => void
+}) {
+  return (
+    <header className="pc-hero pc-hero-bet" style={style}>
+      <div className="pc-grab" aria-hidden="true" />
+      <span className="pc-face">
+        <PlayerHead player={player} size={56} team={team || undefined} />
+      </span>
+      <div className="pc-who">
+        <span className="pc-bet-meta">{bet.meta}</span>
+        <h2 id={titleId} className="pc-name">
+          <button type="button" className="pc-bet-name" onClick={onName}>
+            {name}
+          </button>
+        </h2>
+        {bet.kupon}
+      </div>
+      <div className="pc-bet-stub">{bet.stub}</div>
+      <button ref={closeRef} type="button" className="pc-close" aria-label="Close player card" onClick={onClose}>
+        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+          <path d="M4.5 4.5l9 9M13.5 4.5l-9 9" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+        </svg>
+      </button>
+    </header>
+  )
+}
+
+/** A bet card's tab list (its own tabs, then Game Log and News) and its own tabs' panels. */
+function BetTabs({
+  bet,
+  tab,
+  onTab,
+  ids,
+  newsCount,
+}: {
+  bet: CardBet
+  tab: CardTab
+  onTab: (tab: CardTab) => void
+  ids: string
+  newsCount: number | null
+}) {
+  return (
+    <>
+      <CardTabs tabs={[...bet.tabs, ...CARD_TABS]} tab={tab} onTab={onTab} ids={ids} newsCount={newsCount} label="Bet card" />
+      {bet.tabs.map((t) => (
+        <div
+          key={t.id}
+          id={`${ids}-${t.id}`}
+          role="tabpanel"
+          aria-labelledby={`${ids}-${t.id}-tab`}
+          className="pc-panel"
+          hidden={tab !== t.id}
+        >
+          {t.panel}
+        </div>
+      ))}
+    </>
   )
 }
 
@@ -474,10 +590,16 @@ interface BodyProps {
   nextGame: PlayerCardExtras['next_game']
   tab: CardTab
   onTab: (tab: CardTab) => void
+  /** A bet card draws the tab list itself (its own tabs first): the panels take its ids. */
+  tabsIds?: string
 }
 
-/** The card's two tabs: his games (form, minutes, game log, moves) and his news. */
-type CardTab = 'log' | 'news'
+/** The card's two tabs, his games (form, minutes, game log, moves) and his news, plus a bet's own. */
+type CardTab = string
+const CARD_TABS: { id: CardTab; label: string }[] = [
+  { id: 'log', label: 'Game Log' },
+  { id: 'news', label: 'News' },
+]
 
 function Section({
   id,
@@ -503,7 +625,7 @@ function Section({
   )
 }
 
-function CardBody({ card, season, teams, myTeamId, news, onRetryNews, nextGame, tab, onTab }: BodyProps) {
+function CardBody({ card, season, teams, myTeamId, news, onRetryNews, nextGame, tab, onTab, tabsIds }: BodyProps) {
   const now = new Date()
   const showNext = useFeature('next_game')
   const injury = card.news.find((n) => n.kind === 'injury' || n.kind === 'return')
@@ -515,7 +637,8 @@ function CardBody({ card, season, teams, myTeamId, news, onRetryNews, nextGame, 
   const recent = played.slice(0, run ? Math.min(Math.max(run.games, 3), 10) : 5)
   const last5 = recent.length >= 3 ? average(recent) : null
   const line = card.season_line
-  const ids = useId()
+  const ownIds = useId()
+  const ids = tabsIds ?? ownIds
   const top = useRef<HTMLDivElement>(null)
 
   // A tab switch from far down the game log starts the other tab at its top, under the tabs.
@@ -533,7 +656,9 @@ function CardBody({ card, season, teams, myTeamId, news, onRetryNews, nextGame, 
   return (
     <>
       <div ref={top} className="pc-tabs-mark" aria-hidden="true" />
-      <CardTabs tab={tab} onTab={show} ids={ids} newsCount={news === 'ready' ? card.news.length : null} />
+      {!tabsIds && (
+        <CardTabs tabs={CARD_TABS} tab={tab} onTab={show} ids={ids} newsCount={news === 'ready' ? card.news.length : null} />
+      )}
 
       <div
         id={`${ids}-log`}
@@ -676,31 +801,34 @@ function CardBody({ card, season, teams, myTeamId, news, onRetryNews, nextGame, 
 }
 
 function CardTabs({
+  tabs,
   tab,
   onTab,
   ids,
   newsCount,
+  label = 'Player card',
 }: {
+  tabs: { id: CardTab; label: string }[]
   tab: CardTab
   onTab: (tab: CardTab) => void
   ids: string
   newsCount: number | null
+  label?: string
 }) {
-  const tabs: { id: CardTab; label: string }[] = [
-    { id: 'log', label: 'Game Log' },
-    { id: 'news', label: 'News' },
-  ]
   // Arrow keys move between the tabs, as in any tab list.
   const onKey = (e: ReactKeyboardEvent<HTMLDivElement>) => {
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight' && e.key !== 'Home' && e.key !== 'End') return
     e.preventDefault()
-    const next = tab === 'log' ? 'news' : 'log'
-    const to = e.key === 'Home' ? 'log' : e.key === 'End' ? 'news' : next
+    const at = Math.max(0, tabs.findIndex((t) => t.id === tab))
+    const step = e.key === 'ArrowRight' ? 1 : tabs.length - 1
+    const i = e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : (at + step) % tabs.length
+    const to = tabs[i].id
     onTab(to)
     document.getElementById(`${ids}-${to}-tab`)?.focus()
   }
+  const style = tabs.length !== 2 ? ({ '--pc-tabs': tabs.length } as CSSProperties) : undefined
   return (
-    <div className="pc-tabs" role="tablist" aria-label="Player card" onKeyDown={onKey}>
+    <div className="pc-tabs" role="tablist" aria-label={label} onKeyDown={onKey} style={style}>
       {tabs.map((t) => (
         <button
           key={t.id}

@@ -119,8 +119,8 @@ export function boomVoice(
   night?: { slate?: { tip: string }[]; calls_from?: string | null },
 ): string {
   if (!booms.length) {
-    if (night?.calls_from) return `Silent till ${clock(night.calls_from)}. I call mine 90 minutes before each tip.`
-    if (night?.slate && !night.slate.length) return 'No games tonight, so I’m silent.'
+    if (night?.calls_from) return `Not yet. My eye opens at ${clock(night.calls_from)}.`
+    if (night?.slate && !night.slate.length) return 'Not today. No games, so I’m dark.'
     return 'No boom calls for this night.'
   }
   const settled = booms.filter((b) => b.boom != null)
