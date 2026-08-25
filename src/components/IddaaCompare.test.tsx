@@ -403,6 +403,59 @@ describe('Where we and the book disagree', () => {
     expect(within(sec).queryByRole('button', { name: /more$/ })).toBeNull()
   })
 
+  it('sorts by any column head: Our chance highest first, again for lowest, ranks and the no-bet group stay put', async () => {
+    const a = game(1, 'scheduled', '2099-11-22T22:00:00Z')
+    const b = { ...game(2, 'scheduled', '2099-11-22T23:00:00Z'), away: 'BOS', home: 'GS' }
+    // one rung each, at a chance and odds of its own
+    const one = (name: string, ours: number, book: number, n: number, odd: number, sure: number, stat: ComparePlayer['stat'] = 'reb') =>
+      pl(name, ours, book, { stat, rungs: [{ n, odd, book: 0.5, ours: sure, value: null, hit: null }] })
+    a.players = [one('Aa', 8.3, 7.4, 8, 1.4, 0.55), one('Bb', 6.8, 6.0, 6, 2.1, 0.72), one('Zz', 3.9, 3.5, 5, 1.6, 0.3)]
+    b.players = [one('Cc', 5.6, 5.0, 5, 1.9, 0.64, 'ast'), one('Dd', 4.2, 4.0, 4, 1.5, 0.61)]
+    mount(night([a, b]))
+    const sec = await section()
+    const names = () => [...sec.querySelectorAll('.ic-gl-rows > .ic-gl-row .ic-gl-who b')].map((x) => x.textContent)
+    const ranks = () => [...sec.querySelectorAll('.ic-gl-rows > .ic-gl-row .ic-gl-rk')].map((x) => x.textContent)
+    const heads = within(within(sec).getByRole('group', { name: 'Sort by' }))
+    // the list's own order is the gap, and its head says so
+    const gap = heads.getByRole('button', { name: /^Gap · Book · Ours/ })
+    expect(gap.getAttribute('aria-pressed')).toBe('true')
+    expect(gap.textContent).toContain('highest first')
+    expect(names()).toEqual(['Aa', 'Bb', 'Cc', 'Dd', 'Zz'])
+    expect(sec.querySelector('.ic-gl-grp + .ic-gl-row .ic-gl-who b')!.textContent).toBe('Zz')
+    const chance = heads.getByRole('button', { name: /^Our chance/ })
+    fireEvent.click(chance)
+    expect(chance.getAttribute('aria-pressed')).toBe('true')
+    expect(gap.getAttribute('aria-pressed')).toBe('false')
+    expect(chance.textContent).toContain('highest first')
+    // Zz has no bet (lowest rung above ours): it stays under its own line at the end
+    expect(names()).toEqual(['Bb', 'Cc', 'Dd', 'Aa', 'Zz'])
+    expect(ranks()).toEqual(['2', '3', '4', '1', '5'])
+    expect(sec.querySelectorAll('.ic-gl-row.top')).toHaveLength(0)
+    fireEvent.click(chance)
+    expect(chance.textContent).toContain('lowest first')
+    expect(names()).toEqual(['Aa', 'Dd', 'Cc', 'Bb', 'Zz'])
+    // the other heads
+    fireEvent.click(heads.getByRole('button', { name: /^Odds/ }))
+    expect(names()).toEqual(['Bb', 'Cc', 'Dd', 'Aa', 'Zz'])
+    fireEvent.click(heads.getByRole('button', { name: /^Bet/ }))
+    expect(names()).toEqual(['Aa', 'Bb', 'Cc', 'Dd', 'Zz'])
+    fireEvent.click(heads.getByRole('button', { name: /^Player/ }))
+    expect(heads.getByRole('button', { name: /^Player/ }).textContent).toContain('A to Z')
+    expect(names()).toEqual(['Aa', 'Bb', 'Cc', 'Dd', 'Zz'])
+    fireEvent.click(heads.getByRole('button', { name: /^Player/ }))
+    expect(names()).toEqual(['Dd', 'Cc', 'Bb', 'Aa', 'Zz'])
+    // the order holds through a stat tab and a game
+    fireEvent.click(heads.getByRole('button', { name: /^Our chance/ }))
+    fireEvent.click(within(sec).getByRole('tab', { name: 'Rebounds 4' }))
+    expect(names()).toEqual(['Bb', 'Dd', 'Aa', 'Zz'])
+    pickGame(sec, /^IND @ NY/)
+    expect(names()).toEqual(['Bb', 'Aa', 'Zz'])
+    // and Gap brings the list's own order back, the top three larger again
+    fireEvent.click(within(within(sec).getByRole('group', { name: 'Sort by' })).getByRole('button', { name: /^Gap/ }))
+    expect(names()).toEqual(['Aa', 'Bb', 'Zz'])
+    expect(sec.querySelectorAll('.ic-gl-row.top')).toHaveLength(3)
+  })
+
   it('shows what he got once final, with a green edge light when ours was closer', async () => {
     const g = { ...game(1, 'final', '2026-11-22T00:00:00Z'), away_score: 101, home_score: 99 }
     g.players = [
