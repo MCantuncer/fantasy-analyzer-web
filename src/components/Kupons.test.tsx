@@ -176,9 +176,9 @@ describe("Tonight's Kupons", () => {
       { id: 77, name: 'Ann Shooter' },
       { bet: expect.objectContaining({ meta: expect.stringMatching(/^Points · /) }) },
     )
-    // The card opens on the bet's Why, ahead of his game log and news.
+    // The card opens on the bet's Why, then its Rivals, ahead of his game log and news.
     const { bet } = open.mock.calls[0][1]
-    expect(bet.tabs.map((t: { id: string }) => t.id)).toEqual(['why'])
+    expect(bet.tabs.map((t: { id: string }) => t.id)).toEqual(['why', 'rivals'])
   })
 
   it('keeps a player leg as plain text with no card to open', () => {

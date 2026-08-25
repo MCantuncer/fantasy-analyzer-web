@@ -1321,6 +1321,15 @@ table.pc-table {
   cursor: pointer;
 }
 
+/* Four tabs (a Kupon bet: Why, Rivals, Game Log, News) keep each name on one line on a phone. */
+@media (max-width: 640px) {
+  .pc-tabs.many .pc-tab {
+    padding: 0 6px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+}
+
 .pc-tab:hover {
   color: var(--text);
   background: var(--accent-soft);
