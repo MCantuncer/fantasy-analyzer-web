@@ -121,6 +121,7 @@
 }
 .qt-dot {
   position: absolute;
+  z-index: 1;
   width: 7px;
   height: 7px;
   margin: -3.5px 0 0 -3.5px;
@@ -374,23 +375,23 @@
   font-weight: 600;
 }
 
+/* the record draws in left to right by uncovering the chart, so the line always ends on its dot
+   (a dash-offset draw cut the stroke short under non-scaling-stroke) */
 @media (prefers-reduced-motion: no-preference) {
-  .qt-run {
-    stroke-dasharray: 1;
-    stroke-dashoffset: 1;
-    animation: qt-draw 0.9s ease-out 0.1s forwards;
+  .qt-plot svg {
+    clip-path: inset(-4px 100% -4px -4px);
+    animation: qt-reveal 0.9s ease-out 0.1s forwards;
   }
-  .qt-area,
   .qt-dot,
   .qt-plumb,
   .qt-now {
     opacity: 0;
-    animation: qt-in 0.4s ease-out 0.8s forwards;
+    animation: qt-in 0.35s ease-out 0.85s forwards;
   }
 }
-@keyframes qt-draw {
+@keyframes qt-reveal {
   to {
-    stroke-dashoffset: 0;
+    clip-path: inset(-4px -4px -4px -4px);
   }
 }
 @keyframes qt-in {
