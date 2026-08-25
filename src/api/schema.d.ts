@@ -3164,6 +3164,49 @@ export interface components {
             /** Post Id */
             post_id: number;
         };
+        /** EarlyLines */
+        EarlyLines: {
+            /**
+             * Days
+             * @description Settled days with an evening look (23:00 in Istanbul, or the first tip-off)
+             */
+            days: number;
+            /**
+             * Games
+             * @description Player games with both lines and a result
+             */
+            games: number;
+            /**
+             * Moved
+             * @description Of those, how many had a different minutes line by tip-off
+             */
+            moved: number;
+            /**
+             * Scratched
+             * @description Players with an evening line of 10+ minutes and none left at tip-off
+             */
+            scratched: number;
+            /**
+             * Stats
+             * @description minutes, pts, reb, ast, stl, blk, three_pm, to
+             */
+            stats: {
+                [key: string]: components["schemas"]["EarlyMiss"];
+            };
+        };
+        /** EarlyMiss */
+        EarlyMiss: {
+            /**
+             * Early
+             * @description Typical miss of the evening line (average distance from what he did)
+             */
+            early: number;
+            /**
+             * Tip
+             * @description The same for the line at tip-off, on the same player games
+             */
+            tip: number;
+        };
         /** ErrorBody */
         ErrorBody: {
             /** Code */
@@ -5183,7 +5226,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "opponent" | "form" | "teammates_out" | "teammates_back" | "back_from_absence" | "heavy_minutes" | "recent_minutes" | "starter_switch" | "starting_five" | "coach_decision" | "home" | "away" | "favored" | "underdog" | "back_to_back" | "new_team" | "season_end" | "lopsided_games" | "blowout" | "overtime" | "rotation";
+            kind: "opponent" | "form" | "teammates_out" | "teammates_back" | "teammate_doubt" | "back_from_absence" | "heavy_minutes" | "recent_minutes" | "starter_switch" | "starting_five" | "coach_decision" | "home" | "away" | "favored" | "underdog" | "back_to_back" | "new_team" | "season_end" | "lopsided_games" | "blowout" | "overtime" | "rotation";
             /**
              * Text
              * @description What it is, in a few words: 'Against PHX', 'James out'
@@ -5902,6 +5945,8 @@ export interface components {
             days: number;
             /** Players */
             players: components["schemas"]["PlayerLineSummary"][];
+            /** @description The evening line against the tip-off line (app/linelog.py); None before one settles */
+            early?: components["schemas"]["EarlyLines"] | null;
         };
         /** PlayerLinesRequest */
         PlayerLinesRequest: {
