@@ -5226,7 +5226,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "opponent" | "form" | "teammates_out" | "teammates_back" | "back_from_absence" | "heavy_minutes" | "recent_minutes" | "starter_switch" | "starting_five" | "coach_decision" | "home" | "away" | "favored" | "underdog" | "back_to_back" | "new_team" | "season_end" | "lopsided_games" | "blowout" | "overtime" | "rotation";
+            kind: "opponent" | "form" | "teammates_out" | "teammates_back" | "teammate_doubt" | "back_from_absence" | "heavy_minutes" | "recent_minutes" | "starter_switch" | "starting_five" | "coach_decision" | "home" | "away" | "favored" | "underdog" | "back_to_back" | "new_team" | "season_end" | "lopsided_games" | "blowout" | "overtime" | "rotation";
             /**
              * Text
              * @description What it is, in a few words: 'Against PHX', 'James out'
