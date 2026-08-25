@@ -823,3 +823,301 @@
     grid-column: 1 / -1;
   }
 }
+
+/* PROTOTYPE: two worlds. Three tiles over the answer: he plays, ours, he sits. */
+.ic-kw-worlds {
+  display: grid;
+  grid-template-columns: minmax(40%, var(--a, 1fr)) minmax(40%, var(--b, 1fr));
+  margin-bottom: 12px;
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-md, 12px);
+  overflow: hidden;
+}
+
+.ic-kw-world {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: 'who who' 'n ch';
+  align-items: end;
+  gap: 10px 16px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 12px 14px 12px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-2);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 0.18s ease,
+    opacity 0.18s ease;
+}
+
+.ic-kw-world + .ic-kw-world {
+  border-left: 1px solid var(--divider);
+}
+
+.ic-kw-world:hover {
+  background: color-mix(in srgb, var(--text) 3%, transparent);
+}
+
+.ic-kw-world.is-on {
+  background: color-mix(in srgb, var(--text) 8%, var(--surface));
+  color: var(--text);
+}
+
+.ic-kw-world:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.ic-kw-world .who {
+  position: relative;
+  grid-area: who;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 40px;
+  font-size: 13px;
+}
+
+.ic-kw-world .lbl {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ic-kw-world .pc {
+  margin-left: -6px;
+  font-weight: 650;
+  color: var(--text);
+}
+
+.ic-kw-world .n {
+  grid-area: n;
+  white-space: nowrap;
+  font-family: var(--font-num);
+  font-stretch: var(--num-stretch);
+  font-size: 24px;
+  line-height: 26px;
+  font-weight: 680;
+  color: var(--text);
+}
+
+.ic-kw-world .ch {
+  grid-area: ch;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 4px;
+  font-size: 14px;
+}
+
+.ic-kw-world .ch b {
+  font-weight: 650;
+  color: var(--text);
+}
+
+.ic-kw-world .ch > i {
+  display: block;
+  width: 34px;
+  height: 4px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--text) 14%, transparent);
+  overflow: hidden;
+}
+
+.ic-kw-world .ch > i > i {
+  display: block;
+  width: var(--w);
+  height: 100%;
+  border-radius: 2px;
+  background: var(--text-2);
+}
+
+/* His face with his chance as an arc around it. */
+.ic-kw-cf {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: calc(var(--s) + 10px);
+  height: calc(var(--s) + 10px);
+}
+
+.ic-kw-cf > * {
+  grid-area: 1 / 1;
+}
+
+.ic-kw-cf .arc {
+  overflow: visible;
+}
+
+.ic-kw-cf .arc circle {
+  fill: none;
+  stroke-width: 2;
+}
+
+.ic-kw-cf .arc .t {
+  stroke: color-mix(in srgb, var(--text) 14%, transparent);
+}
+
+.ic-kw-cf .arc .f {
+  stroke: var(--text);
+  stroke-linecap: round;
+}
+
+.ic-kw-pen {
+  pointer-events: none;
+  overflow: visible;
+}
+
+.ic-kw-pen path {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ic-kw-pen.strike {
+  position: relative;
+  z-index: 1;
+  filter: drop-shadow(0 0 1.5px var(--surface));
+}
+
+.ic-kw-pen.strike path {
+  stroke-width: 2.6;
+}
+
+.ic-kw-pen.ring {
+  position: relative;
+  z-index: 1;
+  place-self: center;
+  margin: -10px;
+}
+
+.ic-kw-pen.ring path {
+  stroke: var(--text);
+  stroke-width: 1.15;
+}
+
+.ic-kw-cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  vertical-align: top;
+  color: var(--text-2);
+}
+
+.ic-kw-cue .ic-kw-cf {
+  width: 16px;
+  height: 16px;
+}
+
+.ic-kw-cue .ic-kw-pen.strike path {
+  stroke-width: 3;
+}
+
+/* Settled: the world that didn't happen steps back. */
+.ic-kw-world.is-dead {
+  opacity: 0.45;
+}
+
+.ic-kw-world.is-dead .n {
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+}
+
+.ic-kw-ruler .beam {
+  stroke: var(--text-2);
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: 0.55;
+}
+
+.ic-kw-ruler .ghost {
+  fill: var(--kw-paper, var(--surface));
+  stroke: var(--text-2);
+  stroke-width: 1.6;
+}
+
+.ic-kw-ruler .got.miss {
+  --got: var(--bad);
+}
+
+.ic-kw-ruler .got.hit {
+  --got: var(--good);
+}
+
+.ic-kw-ruler .got line {
+  stroke: var(--got);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+
+.ic-kw-ruler .got line.u {
+  stroke: var(--kw-paper, var(--surface));
+  stroke-width: 7.5;
+}
+
+.ic-kw-ruler .got text {
+  font-size: 13px;
+  font-weight: 700;
+  fill: var(--got);
+}
+
+.ic-kw-wf .maybe {
+  fill: none;
+  stroke: var(--text-2);
+  stroke-width: 1.2;
+  stroke-dasharray: 3 3;
+  opacity: 0.8;
+}
+
+.ic-kw-keys .kt b {
+  font-weight: 650;
+  color: var(--text);
+}
+
+@media (max-width: 640px) {
+  .ic-kw-worlds {
+    grid-template-rows: auto auto auto;
+  }
+
+  .ic-kw-world {
+    grid-row: span 3;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: subgrid;
+    grid-template-areas: 'who' 'n' 'ch';
+    row-gap: 6px;
+    padding: 10px;
+  }
+
+  /* his face and his chance side by side, his name under them (it may wrap) */
+  .ic-kw-world .who {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 6px 8px;
+    font-size: 12px;
+  }
+
+  .ic-kw-world .lbl {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    align-self: start;
+  }
+
+  .ic-kw-world .pc {
+    margin-left: 0;
+    font-size: 14px;
+  }
+}

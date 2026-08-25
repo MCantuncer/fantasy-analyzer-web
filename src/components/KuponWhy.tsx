@@ -10,13 +10,25 @@ import './KuponWhy.css'
 /** A Kupon bet's Why tab (Back of the Slip, Can 2026-11-28): the answer first. On the left, the ruler:
  *  our number, the rung's gold line, the book's line, the cushion between rung and ours, and the share
  *  of nights like this past the rung (our chance). On the right, his last 10 games against the rung. */
-export function WhyAnswer({ leg }: { leg: Leg }) {
+export function WhyAnswer({
+  leg,
+  ghosts = [],
+  beam = null,
+  got = null,
+  tag = 'Ours',
+}: {
+  leg: Leg
+  ghosts?: number[]
+  beam?: [number, number] | null
+  got?: number | null
+  tag?: string
+}) {
   const a = answerOf(leg)
   if (!a) return null
   const unit = STAT_UNIT[leg.stat]
   return (
     <div className="ic-kw-ans">
-      <Ruler a={a} unit={unit} />
+      <Ruler a={a} unit={unit} ghosts={ghosts} beam={beam} got={got} tag={tag} />
       {a.recent.length > 0 && <LastGames a={a} unit={unit} />}
     </div>
   )
@@ -28,7 +40,21 @@ const W = 440
 const TOP = 30
 const BASE = 104
 
-function Ruler({ a, unit }: { a: BetAnswer; unit: string }) {
+function Ruler({
+  a,
+  unit,
+  ghosts = [],
+  beam = null,
+  got = null,
+  tag = 'Ours',
+}: {
+  a: BetAnswer
+  unit: string
+  ghosts?: number[]
+  beam?: [number, number] | null
+  got?: number | null
+  tag?: string
+}) {
   const grad = useId()
   const { x, y, pts, lo, hi } = curve(a, W, TOP + 4, BASE)
   const xr = x(a.rung)
@@ -102,10 +128,48 @@ function Ruler({ a, unit }: { a: BetAnswer; unit: string }) {
         <text className="flag-t" x={fx + fw / 2} y="15.5" textAnchor="middle">
           {a.rung}+
         </text>
+        {beam && <line className="beam" x1={x(beam[0])} x2={x(beam[1])} y1={BASE} y2={BASE} />}
+        {ghosts.map((v) => (
+          <circle key={v} className="ghost" cx={x(v)} cy={BASE} r="4.5" />
+        ))}
         <circle className="ours" cx={xo} cy={BASE} r="6.5" />
-        <text className="ours-t" x={xo} y={BASE + 24} textAnchor="middle">
-          Ours {f1(a.ours)}
-        </text>
+        {got == null ? (
+          <text className="ours-t" x={xo} y={BASE + 24} textAnchor="middle">
+            {tag} {f1(a.ours)}
+          </text>
+        ) : (
+          (() => {
+            // The result: a coloured tick through the axis. When it lands by our dot, the two labels
+            // step apart around the point between them.
+            const xg = Math.min(W - 4, Math.max(4, x(got)))
+            const near = Math.abs(xg - xo) < 78
+            const mid = (xg + xo) / 2
+            const right = xg >= xo
+            return (
+              <>
+                <text
+                  className="ours-t"
+                  x={near ? mid + (right ? -6 : 6) : xo}
+                  y={BASE + 24}
+                  textAnchor={near ? (right ? 'end' : 'start') : 'middle'}
+                >
+                  {tag} {f1(a.ours)}
+                </text>
+                <g className={`got ${got >= a.rung ? 'hit' : 'miss'}`}>
+                  <line className="u" x1={xg} x2={xg} y1={BASE - 12} y2={BASE + 12} />
+                  <line x1={xg} x2={xg} y1={BASE - 12} y2={BASE + 12} />
+                  <text
+                    x={near ? mid + (right ? 6 : -6) : xg}
+                    y={BASE + 24}
+                    textAnchor={near ? (right ? 'start' : 'end') : 'middle'}
+                  >
+                    Got {Math.round(got)}
+                  </text>
+                </g>
+              </>
+            )
+          })()
+        )}
       </svg>
     </figure>
   )

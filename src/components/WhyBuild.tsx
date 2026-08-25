@@ -16,10 +16,12 @@ import { useId, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import type { Leg } from '../lib/coupons'
 import { STAT_UNIT } from '../lib/iddaaCompare'
+import type { BetWorld } from '../lib/iddaaCompare'
 import { answerOf, buildChartOf, rateOf } from '../lib/kuponWhy'
 import type { BuildChart, BuildStep } from '../lib/kuponWhy'
 import { useMediaQuery } from '../lib/useMediaQuery'
 import { PlayerHead, TeamLogo } from './PlayerHead'
+import { ChanceFace } from './WorldFace'
 import './KuponWhy.css'
 
 const f1 = (v: number) => (Math.round(v * 10) / 10).toFixed(1)
@@ -32,17 +34,17 @@ const sgn = (v: number) => {
  *  usual night, then each thing about tonight as a block standing where the last one ended (plus is
  *  solid, minus is hatched), to our number. The gold rung crosses all of it. Each block stands on a
  *  picture of what it is. Then three tiles: minutes, the book, the risks. */
-export function WhyBuild({ leg }: { leg: Leg }) {
+export function WhyBuild({ leg, doubt = null }: { leg: Leg; doubt?: BetWorld | null }) {
   const chart = buildChartOf(leg.line.build)
   return (
     <>
-      {chart && <Waterfall leg={leg} chart={chart} />}
+      {chart && <Waterfall leg={leg} chart={chart} doubt={doubt} />}
       <Tiles leg={leg} />
     </>
   )
 }
 
-function Waterfall({ leg, chart }: { leg: Leg; chart: BuildChart }) {
+function Waterfall({ leg, chart, doubt }: { leg: Leg; chart: BuildChart; doubt: BetWorld | null }) {
   const ids = useId()
   const phone = useMediaQuery('(max-width: 640px)')
   const [active, setActive] = useState<number | null>(null)
@@ -55,6 +57,9 @@ function Waterfall({ leg, chart }: { leg: Leg; chart: BuildChart }) {
   const cw = W / N
   const bw = Math.min(40, cw * 0.56)
   const vals = [start, end, rung, ...steps.map((s) => s.to)]
+  // The block of a teammate who may sit holds his chance to sit; all of it is drawn dashed above.
+  const maybe = doubt ? (1 - doubt.sits) * (doubt.if_sits - doubt.if_plays) : 0
+  for (const s of steps) if (s.kind === 'teammate_doubt' && doubt) vals.push(s.to + maybe)
   const lo = Math.min(...vals) - 0.6
   const hi = Math.max(...vals) + 0.15
   const top = 24
@@ -94,10 +99,10 @@ function Waterfall({ leg, chart }: { leg: Leg; chart: BuildChart }) {
     },
     ...steps.map((s) => ({
       key: s.key,
-      ...keyOf(s, leg, wide),
+      ...keyOf(s, leg, wide, doubt),
       push: sgn(s.v),
       dir: (s.v > 0.04 ? 1 : s.v < -0.04 ? -1 : 0) as 1 | -1 | 0,
-      tip: tipOf(s, leg),
+      tip: tipOf(s, leg, doubt),
     })),
     {
       key: 'ours',
@@ -154,6 +159,16 @@ function Waterfall({ leg, chart }: { leg: Leg; chart: BuildChart }) {
           const x = cx(i + 1) - bw / 2
           return (
             <g key={s.key} className={active === i + 1 ? 'blk on' : 'blk'} style={{ '--i': i + 1 } as CSSProperties}>
+              {s.kind === 'teammate_doubt' && doubt && (
+                <rect
+                  className="maybe"
+                  x={x + 0.6}
+                  y={y(s.to + maybe)}
+                  width={bw - 1.2}
+                  height={y(s.from) - y(s.to + maybe)}
+                  rx="3"
+                />
+              )}
               {s.v > 0 ? (
                 <rect className="up" x={x} y={y1} width={bw} height={h} rx="3" />
               ) : (
@@ -300,11 +315,25 @@ const SHORT: Record<string, string> = {
   trees: 'Our misses',
 }
 
-/** A block's picture and short words. */
-function keyOf(s: BuildStep, leg: Leg, wide: boolean): { pic: ReactNode; label: ReactNode } {
+/** A block's picture and short words. A teammate who may sit shows his face with his chance to. */
+function keyOf(s: BuildStep, leg: Leg, wide: boolean, doubt: BetWorld | null): { pic: ReactNode; label: ReactNode } {
   const g = leg.line.game
   const team = leg.line.team
   const opp = team === g.home ? g.away : g.home
+  if (s.kind === 'teammate_doubt' && doubt)
+    return {
+      pic: (
+        <>
+          <ChanceFace w={doubt} share={doubt.sits} size={22} half />
+          {wide && <Flow minutes={s.minutes} />}
+        </>
+      ),
+      label: (
+        <>
+          {doubt.name.split(' ').slice(-1)[0]} <b className="num">{Math.round(doubt.sits * 100)}%</b> out
+        </>
+      ),
+    }
   switch (s.kind) {
     case 'opponent': {
       const pct = allowPct(s, leg)
@@ -380,7 +409,7 @@ const allowPct = (s: BuildStep, leg: Leg) => {
 }
 
 /** What a block means, in a sentence that ends on how it moves our number. */
-function tipOf(s: BuildStep, leg: Leg): string {
+function tipOf(s: BuildStep, leg: Leg, doubt: BetWorld | null = null): string {
   const unit = STAT_UNIT[leg.stat]
   const g = leg.line.game
   const team = leg.line.team
@@ -388,6 +417,12 @@ function tipOf(s: BuildStep, leg: Leg): string {
   const moves = `${s.v >= 0 ? 'Raises' : 'Lowers'} our number by ${f1(Math.abs(s.v))} ${unit}.`
   const mins =
     Math.abs(s.minutes) >= 0.5 ? ` About ${f1(Math.abs(s.minutes))} ${s.minutes > 0 ? 'more' : 'fewer'} minutes.` : ''
+  if (s.kind === 'teammate_doubt' && doubt)
+    return (
+      `${doubt.name} sits ${Math.round(doubt.sits * 100)}% of the time on a night like this. ` +
+      `If he sits our number is ${f1(doubt.if_sits)}, if he plays ${f1(doubt.if_plays)}: ` +
+      `the solid block is his chance counted in, the dashed part is the rest if he does sit. ${moves}`
+    )
   switch (s.kind) {
     case 'opponent': {
       const pct = allowPct(s, leg)
