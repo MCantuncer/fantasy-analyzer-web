@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import type { Leg } from '../lib/coupons'
 import { WhyBuild } from './WhyBuild'
@@ -55,6 +55,31 @@ describe('WhyBuild', () => {
     expect(screen.getByText('Back-to-back')).toBeInTheDocument()
   })
 
+  it('gives each key its push, and says what it means on hover, focus or tap', () => {
+    const { container } = render(<WhyBuild leg={leg(build)} />)
+    const ivey = screen.getByRole('button', { name: /Ivey out/ })
+    expect(ivey).toHaveTextContent('+0.5')
+    expect(ivey).toHaveAccessibleDescription(
+      'Ivey out: their minutes and shots are shared out, and some go to him. About 1.4 more minutes. ' +
+        'Raises our number by 0.5 assists.',
+    )
+    expect(screen.getByRole('button', { name: /Back-to-back/ })).toHaveTextContent('−0.2')
+    expect(screen.getByRole('button', { name: /^Usual/ })).toHaveAccessibleDescription(
+      'His usual night: 8.7 assists in 34.0 minutes, before anything about tonight. ' +
+        'Each block after it moves our number up or down from here.',
+    )
+    expect(container.querySelector('.ic-kw-wf.lit')).toBeNull()
+    fireEvent.mouseEnter(ivey)
+    expect(container.querySelector('.ic-kw-wf.lit')).not.toBeNull()
+    expect(container.querySelectorAll('.blk.on')).toHaveLength(1)
+    fireEvent.mouseLeave(ivey)
+    expect(container.querySelector('.ic-kw-wf.lit')).toBeNull()
+    fireEvent.click(ivey) // a tap on a phone
+    expect(ivey).toHaveAttribute('aria-expanded', 'true')
+    fireEvent.click(ivey)
+    expect(ivey).toHaveAttribute('aria-expanded', 'false')
+  })
+
   it('draws a teammate who may sit as a block with a dashed rest: what his sitting would add in full', () => {
     const stewart = {
       player_id: 7,
@@ -77,6 +102,11 @@ describe('WhyBuild', () => {
     expect(container.querySelectorAll('.ic-kw-wf .maybe')).toHaveLength(1)
     expect(screen.getByText('44%')).toBeInTheDocument() // the key: Stewart 44% out
     expect(container.querySelector('.ic-kw-keys')).toHaveTextContent('Stewart 44% out')
+    expect(screen.getByRole('button', { name: /Stewart 44% out/ })).toHaveAccessibleDescription(
+      'Isaiah Stewart sits 44% of the time on a night like this. If he sits our number is 10.1, if he plays 9.2: ' +
+        'the solid block is his chance counted in, the dashed part is the rest if he does sit. ' +
+        'Raises our number by 0.4 assists.',
+    )
     // In one of his worlds (no doubt passed) the same reason is a plain block.
     rerender(<WhyBuild leg={leg(doubtful)} />)
     expect(container.querySelector('.ic-kw-wf .maybe')).toBeNull()

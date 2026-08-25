@@ -136,10 +136,11 @@ export function IddaaCompare({ onBack, onHealth, onCrazy, searchLeague = null }:
       className={`ic-how-btn ic-how-${where}`}
       aria-haspopup="dialog"
       aria-expanded={how}
+      aria-label={where === 'phone' ? 'How to read' : undefined}
       onClick={() => setHow(true)}
     >
-      <BookOpenText size={18} aria-hidden="true" />
-      How to read
+      <BookOpenText size={where === 'phone' ? 20 : 18} aria-hidden="true" />
+      {where === 'wide' && 'How to read'}
     </button>
   )
   return (
@@ -405,7 +406,7 @@ function NightTabs({ data, onDay }: { data: BookCompare; onDay: (d: number) => v
   )
 }
 
-/** One meta line beside the night tabs: "2 of 7 games to come · First tip 01:00 · Last look 00:33". */
+/** One meta line beside the night tabs: "2 of 7 games to come · First tip 01:00". The last look at iddaa is the foot's. */
 function NightMeta({ data }: { data: BookCompare }) {
   const n = data.games.length
   if (n === 0) return null
@@ -426,13 +427,8 @@ function NightMeta({ data }: { data: BookCompare }) {
         </span>
       )}
       {next && clock(next) && (
-        <span className="ic-meta-tip">
-          First tip <b className="num">{clock(next)}</b>
-        </span>
-      )}
-      {data.look.checked && clock(data.look.checked) && (
         <span>
-          Last look <b className="num">{clock(data.look.checked)}</b>
+          First tip <b className="num">{clock(next)}</b>
         </span>
       )}
     </p>

@@ -1,5 +1,7 @@
 import {
   ArrowsLeftRight,
+  CaretDown,
+  CaretUp,
   Clock,
   Crosshair,
   DotsThree,
@@ -10,7 +12,7 @@ import {
   UserPlus,
   Pulse,
 } from '@phosphor-icons/react'
-import { useId } from 'react'
+import { useId, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import type { Leg } from '../lib/coupons'
 import { STAT_UNIT } from '../lib/iddaaCompare'
@@ -45,6 +47,7 @@ export function WhyBuild({ leg, doubt = null }: { leg: Leg; doubt?: BetWorld | n
 function Waterfall({ leg, chart, doubt }: { leg: Leg; chart: BuildChart; doubt: BetWorld | null }) {
   const ids = useId()
   const phone = useMediaQuery('(max-width: 640px)')
+  const [active, setActive] = useState<number | null>(null)
   const unit = STAT_UNIT[leg.stat]
   const rung = leg.at
   const { start, end, steps } = chart
@@ -74,11 +77,50 @@ function Waterfall({ leg, chart, doubt }: { leg: Leg; chart: BuildChart; doubt: 
       flagAt = i + 1
     }
   })
+  const wide = !phone && cw >= 78
+  const keys: {
+    key: string
+    pic: ReactNode
+    label: ReactNode
+    push: string
+    dir: 1 | -1 | 0
+    tip: string
+  }[] = [
+    {
+      key: 'usual',
+      pic: <PlayerHead player={{ id: leg.line.playerId ?? 0, name: leg.line.name }} size={26} />,
+      label: phone || chart.startMinutes == null ? 'Usual' : `Usual · ${f1(chart.startMinutes)} min`,
+      push: '',
+      dir: 0,
+      tip:
+        `His usual night: ${f1(start)} ${unit}` +
+        (chart.startMinutes != null ? ` in ${f1(chart.startMinutes)} minutes` : '') +
+        ', before anything about tonight. Each block after it moves our number up or down from here.',
+    },
+    ...steps.map((s) => ({
+      key: s.key,
+      ...keyOf(s, leg, wide, doubt),
+      push: sgn(s.v),
+      dir: (s.v > 0.04 ? 1 : s.v < -0.04 ? -1 : 0) as 1 | -1 | 0,
+      tip: tipOf(s, leg, doubt),
+    })),
+    {
+      key: 'ours',
+      pic: <span className="ours" />,
+      label: chart.endMinutes != null ? `${f1(chart.endMinutes)} min` : 'Ours',
+      push: '',
+      dir: 0,
+      tip:
+        `Our number for tonight: ${f1(end)} ${unit}` +
+        (chart.endMinutes != null ? ` in ${f1(chart.endMinutes)} minutes` : '') +
+        `. The gold line is your bet, ${rung}+: ${end >= rung ? `${f1(end - rung)} over it` : `${f1(rung - end)} short of it`}.`,
+    },
+  ]
   const label = `Our number, piece by piece: his usual night ${f1(start)} ${unit}, ${steps
     .map((s) => `${s.text} ${sgn(s.v)}`)
     .join(', ')}, ours ${f1(end)}; the rung ${rung}+`
   return (
-    <figure className="ic-kw-wf" style={{ '--n': N } as CSSProperties}>
+    <figure className={active != null ? 'ic-kw-wf lit' : 'ic-kw-wf'} style={{ '--n': N } as CSSProperties}>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label}>
         <defs>
           <linearGradient id={`${ids}-p`} x1="0" x2="0" y1="0" y2="1">
@@ -104,7 +146,7 @@ function Waterfall({ leg, chart, doubt }: { leg: Leg; chart: BuildChart; doubt: 
           />
         ))}
         <line className="link" x1={cx(N - 2) + bw / 2} x2={cx(N - 1) - bw / 2} y1={y(end)} y2={y(end)} />
-        <g className="blk" style={{ '--i': 0 } as CSSProperties}>
+        <g className={active === 0 ? 'blk on' : 'blk'} style={{ '--i': 0 } as CSSProperties}>
           <rect x={cx(0) - bw / 2} y={y(start)} width={bw} height={floor - y(start)} rx="3" fill={`url(#${ids}-p)`} />
           <rect className="cap" x={cx(0) - bw / 2} y={y(start) - 1} width={bw} height="2.5" rx="1" />
           <text className="v" x={cx(0)} y={y(start) - 8} textAnchor="middle">
@@ -116,7 +158,7 @@ function Waterfall({ leg, chart, doubt }: { leg: Leg; chart: BuildChart; doubt: 
           const h = Math.max(y(Math.min(s.from, s.to)) - y1, 1.5)
           const x = cx(i + 1) - bw / 2
           return (
-            <g key={s.key} className="blk" style={{ '--i': i + 1 } as CSSProperties}>
+            <g key={s.key} className={active === i + 1 ? 'blk on' : 'blk'} style={{ '--i': i + 1 } as CSSProperties}>
               {s.kind === 'teammate_doubt' && doubt && (
                 <rect
                   className="maybe"
@@ -140,13 +182,10 @@ function Waterfall({ leg, chart, doubt }: { leg: Leg; chart: BuildChart; doubt: 
                   fill={`url(#${ids}-h)`}
                 />
               )}
-              <text className="v sm" x={cx(i + 1)} y={y1 - 7} textAnchor="middle">
-                {sgn(s.v)}
-              </text>
             </g>
           )
         })}
-        <g className="blk" style={{ '--i': N - 1 } as CSSProperties}>
+        <g className={active === N - 1 ? 'blk on' : 'blk'} style={{ '--i': N - 1 } as CSSProperties}>
           <rect x={cx(N - 1) - bw / 2} y={y(end)} width={bw} height={floor - y(end)} rx="3" fill={`url(#${ids}-o)`} />
           <circle className="dot" cx={cx(N - 1)} cy={y(end)} r="6.5" />
           <text className="v big" x={cx(N - 1)} y={y(end) - 13} textAnchor="middle">
@@ -159,24 +198,78 @@ function Waterfall({ leg, chart, doubt }: { leg: Leg; chart: BuildChart; doubt: 
           {rung}+
         </text>
       </svg>
-      <ol className="ic-kw-keys" aria-hidden="true">
-        <Key pic={<PlayerHead player={{ id: leg.line.playerId ?? 0, name: leg.line.name }} size={26} />}>
-          {phone || chart.startMinutes == null ? 'Usual' : `Usual · ${f1(chart.startMinutes)} min`}
-        </Key>
-        {steps.map((s) => (
-          <StepKey key={s.key} step={s} leg={leg} wide={!phone && cw >= 78} doubt={doubt} />
+      <ol className="ic-kw-keys" aria-label="What each piece is">
+        {keys.map(({ key, ...k }, i) => (
+          <Key
+            key={key}
+            i={i}
+            {...k}
+            edge={edgeOf(i, keys.length)}
+            active={active === i}
+            onActive={setActive}
+            tipId={`${ids}-k${i}`}
+          />
         ))}
-        <Key pic={<span className="ours" />}>{chart.endMinutes != null ? `${f1(chart.endMinutes)} min` : 'Ours'}</Key>
       </ol>
     </figure>
   )
 }
 
-function Key({ pic, children }: { pic: ReactNode; children: ReactNode }) {
+/** Where a key's tip hangs from: the outer thirds open inward, so a tip never runs off a phone's edge. */
+const edgeOf = (i: number, n: number): 'start' | 'mid' | 'end' =>
+  i < (n - 1) / 3 ? 'start' : i > ((n - 1) * 2) / 3 ? 'end' : 'mid'
+
+/** One key under the waterfall: the picture, a few words, and how it moves our number (▲ up, ▼ down).
+ *  Hover, focus or tap lights its block and says what it means. */
+function Key({
+  i,
+  pic,
+  label,
+  push,
+  dir,
+  tip,
+  edge,
+  active,
+  onActive,
+  tipId,
+}: {
+  i: number
+  pic: ReactNode
+  label: ReactNode
+  push: string
+  dir: 1 | -1 | 0
+  tip: string
+  edge: 'start' | 'mid' | 'end'
+  active: boolean
+  onActive: (i: number | null) => void
+  tipId: string
+}) {
+  const Arrow = dir > 0 ? CaretUp : dir < 0 ? CaretDown : null
   return (
-    <li>
-      <span className="pic">{pic}</span>
-      <span className="kt">{children}</span>
+    <li className={active ? 'on' : undefined}>
+      <button
+        type="button"
+        className="kb"
+        aria-describedby={tipId}
+        aria-expanded={active}
+        onMouseEnter={() => onActive(i)}
+        onMouseLeave={() => onActive(null)}
+        onFocus={() => onActive(i)}
+        onBlur={() => onActive(null)}
+        onClick={() => onActive(active ? null : i)}
+      >
+        <span className="pic">{pic}</span>
+        <span className="kt">{label}</span>
+        {push && (
+          <span className={dir > 0 ? 'push up' : dir < 0 ? 'push down' : 'push'}>
+            {Arrow && <Arrow size={12} weight="fill" aria-hidden="true" />}
+            {push}
+          </span>
+        )}
+      </button>
+      <span id={tipId} role="tooltip" className={`tip ${edge}`}>
+        {tip}
+      </span>
     </li>
   )
 }
@@ -222,113 +315,139 @@ const SHORT: Record<string, string> = {
   trees: 'Our misses',
 }
 
-function StepKey({
-  step: s,
-  leg,
-  wide,
-  doubt = null,
-}: {
-  step: BuildStep
-  leg: Leg
-  wide: boolean
-  doubt?: BetWorld | null
-}) {
+/** A block's picture and short words. A teammate who may sit shows his face with his chance to. */
+function keyOf(s: BuildStep, leg: Leg, wide: boolean, doubt: BetWorld | null): { pic: ReactNode; label: ReactNode } {
   const g = leg.line.game
   const team = leg.line.team
   const opp = team === g.home ? g.away : g.home
-  const usual = leg.line.build?.usual ?? 0
   if (s.kind === 'teammate_doubt' && doubt)
-    return (
-      <Key
-        pic={
-          <>
-            <ChanceFace w={doubt} share={doubt.sits} size={22} half />
-            {wide && <Flow minutes={s.minutes} />}
-          </>
-        }
-      >
-        {doubt.name.split(' ').slice(-1)[0]} <b className="num">{Math.round(doubt.sits * 100)}%</b> out
-      </Key>
-    )
+    return {
+      pic: (
+        <>
+          <ChanceFace w={doubt} share={doubt.sits} size={22} half />
+          {wide && <Flow minutes={s.minutes} />}
+        </>
+      ),
+      label: (
+        <>
+          {doubt.name.split(' ').slice(-1)[0]} <b className="num">{Math.round(doubt.sits * 100)}%</b> out
+        </>
+      ),
+    }
   switch (s.kind) {
     case 'opponent': {
-      // What he gets against them, as a share of his usual night.
-      const pct = usual > 0 ? Math.round((s.v / usual) * 100) : 0
-      return (
-        <Key
-          pic={<TeamLogo abbrev={opp} size={24} fallback />}
-        >{`Allows ${pct > 0 ? '+' : pct < 0 ? '−' : ''}${Math.abs(pct)}%`}</Key>
-      )
+      const pct = allowPct(s, leg)
+      return {
+        pic: <TeamLogo abbrev={opp} size={24} fallback />,
+        label: `Allows ${pct > 0 ? '+' : pct < 0 ? '−' : ''}${Math.abs(pct)}%`,
+      }
     }
     case 'teammates_out':
     case 'teammates_back': {
       // "Ivey out" when the API names one or two; else the short words.
       const named = /^[^:]{1,16} (out|back)$/.test(s.text) ? s.text : SHORT[s.kind]
       const Icon = s.kind === 'teammates_out' ? UserMinus : UserPlus
-      return (
-        <Key
-          pic={
-            <>
-              <Icon size={20} />
-              {wide && <Flow minutes={s.minutes} />}
-            </>
-          }
-        >
-          {named}
-        </Key>
-      )
+      return {
+        pic: (
+          <>
+            <Icon size={20} />
+            {wide && <Flow minutes={s.minutes} />}
+          </>
+        ),
+        label: named,
+      }
     }
     case 'home':
-      return (
-        <Key
-          pic={
-            <span className="venue">
-              <svg width="34" height="28" viewBox="0 0 34 28" aria-hidden="true">
-                <path d="M3 13L17 2.5L31 13V26.5H3Z" />
-              </svg>
-              <span className="crest">
-                <TeamLogo abbrev={team} size={16} />
-              </span>
-            </span>
-          }
-        >
-          Home
-        </Key>
-      )
-    case 'away':
-      return <Key pic={<TeamLogo abbrev={g.home} size={22} fallback />}>Road</Key>
-    case 'form':
-      return <Key pic={<FormLine leg={leg} />}>{`${STAT_SHORT[leg.stat] ?? 'Stat'} / min`}</Key>
-    case 'back_to_back':
-      return (
-        <Key
-          pic={
-            <svg className="b2b" width="30" height="20" viewBox="0 0 30 20" aria-hidden="true">
-              <rect x="3" y="4" width="10" height="12" rx="2" />
-              <rect x="17" y="4" width="10" height="12" rx="2" />
+      return {
+        pic: (
+          <span className="venue">
+            <svg width="34" height="28" viewBox="0 0 34 28" aria-hidden="true">
+              <path d="M3 13L17 2.5L31 13V26.5H3Z" />
             </svg>
-          }
-        >
-          Back-to-back
-        </Key>
-      )
+            <span className="kw-crest">
+              <TeamLogo abbrev={team} size={14} />
+            </span>
+          </span>
+        ),
+        label: 'Home',
+      }
+    case 'away':
+      return { pic: <TeamLogo abbrev={g.home} size={22} fallback />, label: 'Road' }
+    case 'form':
+      return { pic: <FormLine leg={leg} />, label: `${STAT_SHORT[leg.stat] ?? 'Stat'} / min` }
+    case 'back_to_back':
+      return {
+        pic: (
+          <svg className="b2b" width="30" height="20" viewBox="0 0 30 20" aria-hidden="true">
+            <rect x="3" y="4" width="10" height="12" rx="2" />
+            <rect x="17" y="4" width="10" height="12" rx="2" />
+          </svg>
+        ),
+        label: 'Back-to-back',
+      }
     case 'fit':
-      return <Key pic={<TeamLogo abbrev={team} size={22} fallback />}>Team fit</Key>
+      return { pic: <TeamLogo abbrev={team} size={22} fallback />, label: 'Team fit' }
     default: {
       const Icon = ICON[s.kind] ?? Clock
-      return (
-        <Key
-          pic={
-            <>
-              <Icon size={20} />
-              {wide && <Flow minutes={s.minutes} />}
-            </>
-          }
-        >
-          {SHORT[s.kind] ?? s.text}
-        </Key>
-      )
+      return {
+        pic: (
+          <>
+            <Icon size={20} />
+            {wide && <Flow minutes={s.minutes} />}
+          </>
+        ),
+        label: SHORT[s.kind] ?? s.text,
+      }
     }
+  }
+}
+
+/** The opponent's block as a share of his usual night: what they allow him, against an average team. */
+const allowPct = (s: BuildStep, leg: Leg) => {
+  const usual = leg.line.build?.usual ?? 0
+  return usual > 0 ? Math.round((s.v / usual) * 100) : 0
+}
+
+/** What a block means, in a sentence that ends on how it moves our number. */
+function tipOf(s: BuildStep, leg: Leg, doubt: BetWorld | null = null): string {
+  const unit = STAT_UNIT[leg.stat]
+  const g = leg.line.game
+  const team = leg.line.team
+  const opp = team === g.home ? g.away : g.home
+  const moves = `${s.v >= 0 ? 'Raises' : 'Lowers'} our number by ${f1(Math.abs(s.v))} ${unit}.`
+  const mins =
+    Math.abs(s.minutes) >= 0.5 ? ` About ${f1(Math.abs(s.minutes))} ${s.minutes > 0 ? 'more' : 'fewer'} minutes.` : ''
+  if (s.kind === 'teammate_doubt' && doubt)
+    return (
+      `${doubt.name} sits ${Math.round(doubt.sits * 100)}% of the time on a night like this. ` +
+      `If he sits our number is ${f1(doubt.if_sits)}, if he plays ${f1(doubt.if_plays)}: ` +
+      `the solid block is his chance counted in, the dashed part is the rest if he does sit. ${moves}`
+    )
+  switch (s.kind) {
+    case 'opponent': {
+      const pct = allowPct(s, leg)
+      return `${opp} give up ${Math.abs(pct)}% ${pct >= 0 ? 'more' : 'fewer'} ${unit} to players like him than an average team. ${moves}`
+    }
+    case 'teammates_out':
+      return `${s.text}: their minutes and shots are shared out, and some go to him.${mins} ${moves}`
+    case 'teammates_back':
+      return `${s.text}: they take back minutes and shots.${mins} ${moves}`
+    case 'form':
+      return `His ${unit} a minute over his last games (the line) against his usual rate (the flat line). ${moves}`
+    case 'home':
+      return `Players get a little more at home. ${moves}`
+    case 'away':
+      return `Players get a little less on the road. ${moves}`
+    case 'back_to_back':
+      return `The second night of a back-to-back: tired legs, often fewer minutes.${mins} ${moves}`
+    case 'fit':
+      return `Every ${team} line we make has to add up to the score we expect for ${team}; this is his share of that fit. ${moves}`
+    case 'trees':
+      return `Where we have missed on lines like this before, too high or too low, the model corrects. ${moves}`
+    case 'more':
+      return `Smaller things together: ${s.text}. ${moves}`
+    default:
+      return `${s.text}.${mins} ${moves}`
   }
 }
 
