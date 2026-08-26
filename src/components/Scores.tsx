@@ -990,7 +990,7 @@ function GameCard({
  * are in the title and in screen-reader text; the card's one face is its top performer's.
  */
 /**
- * Your players in a game with no box score yet, by name only. Names that don't fit drop off whole,
+ * Your players in a game with no box score yet, face and name. Names that don't fit drop off whole,
  * last first, and a "+N" stands in for them; the owner mark's label reads them all.
  */
 function FootNames({ players, links }: { players: { player_id: number; name: string }[]; links: boolean }) {
@@ -1004,13 +1004,15 @@ function FootNames({ players, links }: { players: { player_id: number; name: str
           {/* A real space for copy and screen readers; the flex gap does the spacing on screen. */}
           {i > 0 && ' '}
           <span className="sc-name" data-fit="" hidden={i >= fit}>
-            {links ? (
-              <PlayerLink player={{ id: p.player_id, name: p.name }}>{shortName(p.name)}</PlayerLink>
-            ) : (
-              shortName(p.name)
-            )}
-            {/* The comma stays with its name, and steps out when the "+N" follows it. */}
-            {i < players.length - 1 && <span className={i === fit - 1 ? 'sc-comma is-quiet' : 'sc-comma'}>,</span>}
+            {/* Every player row has a face (Can, 2026-11-29: "Player photo is also needed, not just name"). */}
+            <PlayerHead player={{ id: p.player_id, name: p.name }} size={20} />
+            <span className="sc-name-text">
+              {links ? (
+                <PlayerLink player={{ id: p.player_id, name: p.name }}>{shortName(p.name)}</PlayerLink>
+              ) : (
+                shortName(p.name)
+              )}
+            </span>
           </span>
         </Fragment>
       ))}

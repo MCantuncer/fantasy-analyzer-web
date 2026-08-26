@@ -22,8 +22,12 @@ export function useFitCount(ref: RefObject<HTMLElement | null>, count: number): 
       for (const [n] of was) n.hidden = false
       const quiet = [...el.querySelectorAll<HTMLElement>('.is-quiet')]
       for (const n of quiet) n.classList.remove('is-quiet')
-      // scrollWidth: an item shrinking behind an ellipsis still reports its full width.
+      // Unshrunk for the moment too, so an item that shrinks behind an ellipsis (on itself or on a part
+      // of it) reports its full width; scrollWidth covers anything that still overflows.
+      const flex = items.map((n) => n.style.flex)
+      for (const n of items) n.style.flex = 'none'
       const widths = items.map((n) => Math.max(n.offsetWidth, n.scrollWidth))
+      items.forEach((n, i) => (n.style.flex = flex[i]))
       const moreWidth = more?.offsetWidth ?? 0
       for (const n of quiet) n.classList.add('is-quiet')
       for (const [n, hidden] of was) n.hidden = hidden
