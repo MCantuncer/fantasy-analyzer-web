@@ -190,6 +190,15 @@ export function BoxGhost({ height, onDone }: { height: number; onDone: () => voi
 }
 
 /**
+ * How far the join's lines run up the card's sides (px). They fade in up there, fully drawn by
+ * JOIN_FADE_END, and the card's ring fades out below that (ScoresFrontRow.css). The scaled card's ring and
+ * these crisp lines never land on exactly the same pixels, so they hand over gradually instead of meeting
+ * at a point, which showed as a step in the edge (Can 2026-11-29).
+ */
+const JOIN_RISE = 18
+const JOIN_FADE_END = -10
+
+/**
  * The join between the tab (the open card) and the box: the card's two-club edge runs down a short
  * bridge and curls into the box's top edge, where it fades into the box's own border. A small SVG,
  * drawn when the layout changes (never per frame). On phones it lets go while the strip moves and
@@ -265,20 +274,26 @@ function TabJoin({
     const yb = gap + 0.5
     // The card's ring is 1.5px on its own edge, scaled with the card: the lines below carry on from it.
     const sw = 1.5 * end
-    const xl = x0 + sw / 2
-    const xr = x1 - sw / 2
     const fl = x0 < 2
     const fr = x1 > W - 2
+    // A side flush with the box runs on down the box's own 1px border (the box's title covers the rest),
+    // so it is drawn 1px wide from the start; the ring's fade above narrows into it.
+    const swl = fl ? 1 : sw
+    const swr = fr ? 1 : sw
+    const xl = x0 + swl / 2
+    const xr = x1 - swr / 2
     let d = `M${x0} -1`
     d += fl ? `V${gap + 2.2}` : `V${yb - f}A${f} ${f} 0 0 1 ${x0 - f} ${yb}V${gap + 2.2}`
     d += fr ? `H${x1}V-1Z` : `H${x1 + f}V${yb}A${f} ${f} 0 0 1 ${x1} ${yb - f}V-1Z`
-    const dl = fl ? `M${xl} -1V${gap + 34}` : `M${xl} -1V${yb - f}A${f} ${f} 0 0 1 ${xl - f} ${yb}H${xl - f - ext}`
-    const dr = fr ? `M${xr} -1V${gap + 34}` : `M${xr} -1V${yb - f}A${f} ${f} 0 0 0 ${xr + f} ${yb}H${xr + f + ext}`
+    // The lines start up the card's sides, under the ring's fade-out, and fade in over the same stretch.
+    const y0 = -JOIN_RISE
+    const dl = fl ? `M${xl} ${y0}V${gap + 34}` : `M${xl} ${y0}V${yb - f}A${f} ${f} 0 0 1 ${xl - f} ${yb}H${xl - f - ext}`
+    const dr = fr ? `M${xr} ${y0}V${gap + 34}` : `M${xr} ${y0}V${yb - f}A${f} ${f} 0 0 0 ${xr + f} ${yb}H${xr + f + ext}`
     fill.current!.setAttribute('d', d)
     left.current!.setAttribute('d', dl)
     right.current!.setAttribute('d', dr)
-    left.current!.style.strokeWidth = `${sw}px`
-    right.current!.style.strokeWidth = `${sw}px`
+    left.current!.style.strokeWidth = `${swl}px`
+    right.current!.style.strokeWidth = `${swr}px`
     const grad = (g: SVGLinearGradientElement, xa: number, xb: number, yB: number) => {
       g.setAttribute('x1', String(xa))
       g.setAttribute('y1', '0')
@@ -345,6 +360,13 @@ function TabJoin({
   return (
     <svg ref={svg} className={`sc-join${hidden ? ' let-go' : ''}`} aria-hidden="true">
       <defs>
+        <linearGradient id={`${id}f`} gradientUnits="userSpaceOnUse" x1="0" y1={-JOIN_RISE} x2="0" y2={JOIN_FADE_END}>
+          <stop offset="0" stopColor="#fff" stopOpacity="0" />
+          <stop offset="1" stopColor="#fff" stopOpacity="1" />
+        </linearGradient>
+        <mask id={`${id}m`} maskUnits="userSpaceOnUse" x="-100" y={-JOIN_RISE - 4} width="10000" height="400">
+          <rect x="-100" y={-JOIN_RISE - 4} width="10000" height="400" fill={`url(#${id}f)`} />
+        </mask>
         <linearGradient id={`${id}l`} ref={gl} gradientUnits="userSpaceOnUse">
           <stop offset="0" style={{ stopColor: colours[0] }} />
           <stop offset="0.45" style={{ stopColor: colours[0] }} />
@@ -357,9 +379,13 @@ function TabJoin({
         </linearGradient>
       </defs>
       <g ref={move}>
-        <path ref={fill} className="sc-join-fill" />
-        <path ref={left} className="sc-join-edge" stroke={`url(#${id}l)`} />
-        <path ref={right} className="sc-join-edge" stroke={`url(#${id}r)`} />
+        <g transform={`translate(0 ${JOIN_RISE})`}>
+          <path ref={fill} className="sc-join-fill" />
+          <g mask={`url(#${id}m)`}>
+            <path ref={left} className="sc-join-edge" stroke={`url(#${id}l)`} />
+            <path ref={right} className="sc-join-edge" stroke={`url(#${id}r)`} />
+          </g>
+        </g>
       </g>
     </svg>
   )
