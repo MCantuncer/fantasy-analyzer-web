@@ -76,13 +76,24 @@ html.sc-tweening {
   transform: scale(var(--sc-tab-scale));
 }
 .scores .game-grid > .game-card.is-tab::after {
-  /* The ring is open at the bottom and runs a hair past the card, over the start of the join's lines
-     (ScoresFrontRow.tsx: same x, same width), so the edge never breaks. The clip trims the faint line a
-     scaled mask leaves along its bottom edge. */
+  /* The ring is open at the bottom. The join's lines (ScoresFrontRow.tsx, JOIN_RISE) run 18px up the card's
+     sides and fade in there; then the ring fades out over its last few pixels on top of them, so the two
+     never meet at a point (the scaled ring and the crisp lines sit a pixel apart, which read as a step).
+     The clip trims the faint line a scaled mask leaves along its bottom edge. */
   bottom: -3px;
   opacity: 1;
   padding-bottom: 0;
   clip-path: inset(0 0 1px 0);
+  -webkit-mask:
+    linear-gradient(#000 calc(100% - 13px), transparent calc(100% - 5px)),
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: source-in, xor;
+  mask:
+    linear-gradient(#000 calc(100% - 13px), transparent calc(100% - 5px)),
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: intersect, exclude;
 }
 /* Focus on the tab: the ring is open at the bottom too, so it never draws a line across the join. */
 .scores .game-grid > .game-card.is-tab:focus-visible {
@@ -160,7 +171,8 @@ html.sc-tweening {
 .sc-slot {
   grid-column: 1 / -1;
   position: relative;
-  z-index: 1;
+  /* Above the open card (z-index 3), so the join's lines can run up its sides. */
+  z-index: 4;
   min-width: 0;
   margin-bottom: var(--sc-gap);
 }
@@ -183,9 +195,10 @@ html.sc-tweening {
 .sc-join {
   position: absolute;
   left: 0;
-  top: calc(-1 * var(--sc-gap));
+  /* Starts 18px up the card's sides (JOIN_RISE in ScoresFrontRow.tsx). */
+  top: calc(-1 * var(--sc-gap) - 18px);
   width: 100%;
-  height: calc(var(--sc-gap) + 40px);
+  height: calc(var(--sc-gap) + 58px);
   overflow: hidden;
   pointer-events: none;
   z-index: 4;
