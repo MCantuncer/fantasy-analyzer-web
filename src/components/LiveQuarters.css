@@ -21,14 +21,14 @@
   font-size: 12px;
   font-weight: 600;
   color: var(--text-2);
-  border-bottom: 2px solid transparent;
+  border-bottom: 0;
 }
 .lqt-table thead th:first-child {
   width: 84px;
 }
+/* The quarter in progress: its head in gold, and one closed gold frame round both its cells (no bar above). */
 .lqt-table thead th.lqt-on {
   color: var(--gold-text);
-  border-bottom-color: var(--gold);
 }
 .lqt-table tbody th {
   text-align: left;
@@ -94,6 +94,9 @@
 .lqt-table td.lqt-now {
   background: var(--gold-soft);
   box-shadow: inset 2px 0 0 var(--gold), inset -2px 0 0 var(--gold);
+}
+.lqt-table tbody tr:first-child td.lqt-now {
+  box-shadow: inset 2px 0 0 var(--gold), inset -2px 0 0 var(--gold), inset 0 2px 0 var(--gold);
 }
 .lqt-table tbody tr:last-child td.lqt-now {
   box-shadow: inset 2px 0 0 var(--gold), inset -2px 0 0 var(--gold), inset 0 -2px 0 var(--gold);
