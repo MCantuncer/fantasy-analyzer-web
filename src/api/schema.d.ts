@@ -2279,6 +2279,11 @@ export interface components {
              * @description Minutes in those games
              */
             recent_minutes?: number[];
+            /**
+             * Worlds
+             * @description Teammates who may sit and move this stat, most minutes first
+             */
+            worlds?: components["schemas"]["CompareWorld"][];
         };
         /**
          * CompareBuildReason
@@ -2584,6 +2589,14 @@ export interface components {
              * @description He got there; None until the result, or when he didn't play
              */
             hit: boolean | null;
+            /**
+             * Worlds
+             * @description For each teammate who may sit (build.worlds, same order): our chance if he plays and if he sits
+             */
+            worlds?: [
+                number,
+                number
+            ][];
         };
         /** CompareTally */
         CompareTally: {
@@ -2677,6 +2690,42 @@ export interface components {
              * @default 0
              */
             value_return: number;
+        };
+        /**
+         * CompareWorld
+         * @description A teammate who may sit (NextGameDoubt), for one stat: our number in his two worlds, everything
+         *     else as it is in our number. line = (1 - sits) x if_plays + sits x if_sits.
+         */
+        CompareWorld: {
+            /** Player Id */
+            player_id: number;
+            /** Name */
+            name: string;
+            /**
+             * Sits
+             * @description His chance to sit as seen before tip, 0 to 1
+             */
+            sits: number;
+            /**
+             * If Plays
+             * @description Our number for the stat if he plays
+             */
+            if_plays: number;
+            /**
+             * If Sits
+             * @description Our number for the stat if he sits
+             */
+            if_sits: number;
+            /**
+             * Minutes
+             * @description Minutes more for this player if he sits
+             */
+            minutes: number;
+            /**
+             * Played
+             * @description Once final: did the teammate play; None before the result
+             */
+            played: boolean | null;
         };
         /** CrazyBelief */
         CrazyBelief: {
@@ -5150,6 +5199,53 @@ export interface components {
             home: boolean;
         };
         /**
+         * NextGameDoubt
+         * @description A teammate who may sit his next game (analysis/tonight.py may_sit), and what this player's line
+         *     gains in the world where he does, over the world where he plays. The line itself holds each gain
+         *     times ``sits`` (the reason of kind teammate_doubt). Only the stats the weighing moves.
+         */
+        NextGameDoubt: {
+            /** Player Id */
+            player_id: number;
+            /** Name */
+            name: string;
+            /**
+             * Sits
+             * @description His chance to sit, 0 to 1
+             */
+            sits: number;
+            /**
+             * Minutes
+             * @description Minutes more if he sits
+             */
+            minutes: number;
+            /**
+             * Pts
+             * @default 0
+             */
+            pts: number;
+            /**
+             * Reb
+             * @default 0
+             */
+            reb: number;
+            /**
+             * Stl
+             * @default 0
+             */
+            stl: number;
+            /**
+             * Three Pm
+             * @default 0
+             */
+            three_pm: number;
+            /**
+             * To
+             * @default 0
+             */
+            to: number;
+        };
+        /**
          * NextGameLine
          * @description His line for his next game: the per-game line this week's odds count (projection, his last 7
          *     and 15 days of minutes, minutes a teammate's absence gives him), with points, rebounds, blocks and
@@ -5216,6 +5312,11 @@ export interface components {
              * @description Biggest first, by value
              */
             reasons?: components["schemas"]["NextGameReason"][];
+            /**
+             * May Sit
+             * @description Teammates who may sit, most minutes first: the line in each one's two worlds
+             */
+            may_sit?: components["schemas"]["NextGameDoubt"][];
         };
         /**
          * NextGameReason
