@@ -439,22 +439,31 @@
   /* It takes the room the foot leaves, so what fits depends on the card, not on the names shown. */
   flex: 1 1 0;
   display: flex;
-  align-items: baseline;
-  column-gap: 0.3em;
+  align-items: center;
+  column-gap: 10px;
 }
 .sc-names > .sc-name {
   flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   white-space: nowrap;
+}
+.sc-names > .sc-name[hidden] {
+  display: none;
+}
+.sc-names .sc-name > .head {
+  flex: none;
 }
 /* One name too long for the card on its own: it shortens with an ellipsis rather than spill. */
 .sc-names > .sc-name:first-child {
   flex: 0 1 auto;
   min-width: 0;
+}
+.sc-names > .sc-name:first-child > .sc-name-text {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-.sc-names .sc-comma.is-quiet {
-  display: none;
 }
 .sc-names > .sc-more {
   flex: none;
