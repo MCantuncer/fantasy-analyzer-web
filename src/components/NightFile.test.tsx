@@ -3,10 +3,12 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { linesOf } from '../lib/iddaaCompare'
 import type { BookCompare, CompareGame, CompareMarket, ComparePlayer } from '../lib/iddaaCompare'
+import { setPlayerCardHost } from '../lib/playerCard'
 import { NightSearch } from './NightFile'
 
 afterEach(() => {
   cleanup()
+  setPlayerCardHost(null)
   window.history.replaceState(null, '', '/')
 })
 
@@ -152,6 +154,22 @@ describe('Night File search', () => {
     expect(dialog.getAttribute('aria-modal')).toBe('true')
     expect(within(dialog).getByText('Rebounds')).toBeTruthy()
     expect(within(dialog).getByText('Assists')).toBeTruthy()
+  })
+
+  it('opens his card from his name, with no separate Player card button', () => {
+    const open = vi.fn()
+    act(() => setPlayerCardHost({ open, prefetch: () => {} }))
+    mount()
+    const box = screen.getByRole('combobox')
+    fireEvent.focus(box)
+    fireEvent.change(box, { target: { value: 'jok' } })
+    fireEvent.keyDown(box, { key: 'Enter' })
+    const dialog = screen.getByRole('dialog', { name: 'Nikola Jokić, tonight' })
+    expect(within(dialog).queryByRole('button', { name: 'Player card' })).toBeNull()
+    const name = within(dialog).getByRole('button', { name: 'Nikola Jokić' })
+    expect(name.closest('h2')).not.toBeNull()
+    fireEvent.click(name)
+    expect(open).toHaveBeenCalledWith({ id: 13, name: 'Nikola Jokić' })
   })
 
   it('jumps to his line in Where we disagree and closes the file', () => {
