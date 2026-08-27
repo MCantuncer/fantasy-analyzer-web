@@ -65,11 +65,14 @@ export function splitStarters(
 
 
 /**
- * Whether the live on-court flags can be shown: the game is on and exactly five of the team are on the
- * floor. Anything else (no flags yet, a stale or partial feed) shows nothing rather than a wrong five.
+ * Whether the live on-court flags can be shown: the game is on and at least one of the team's lines is
+ * on the floor. The server marks a game only when ESPN names exactly five per team, so the flags are
+ * already checked; but a fantasy box score lists only players in ESPN's fantasy pool, so a two-way or
+ * deep-bench player on the floor has no line and the team can show fewer than five (Can, 2026-11-29:
+ * Orlando's late-game five showed nothing while Washington's showed its rings).
  */
 export function floorKnown(lines: GameLine[], live: boolean): boolean {
-  return live && lines.filter((l) => l.on_court === true).length === 5
+  return live && lines.some((l) => l.on_court === true)
 }
 
 const POSITION_ORDER: Record<string, number> = { PG: 0, SG: 1, SF: 2, PF: 3, C: 4 }

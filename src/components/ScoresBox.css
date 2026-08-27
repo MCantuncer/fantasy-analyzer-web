@@ -378,7 +378,7 @@ table.box .sc-owner-dot.rival {
 }
 
 /* ---------- Ringed Five (Can, 2026-11-29) ----------
-   While the game is on and ESPN names exactly five on the floor (table[data-oncourt]), each of the five gets a
+   While the game is on and ESPN names the five on the floor (table[data-oncourt]), each of the five gets a
    pen ring round his face in the name's ink (OnCourtRing.tsx) and a small position tag on its corner; everyone
    else's face steps back a little. Names, numbers and the owner column stay full ink. The "On court" key in
    the PLAYER header lists the five first (on by default; table[data-floor]). */
