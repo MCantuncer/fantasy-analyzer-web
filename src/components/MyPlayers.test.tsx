@@ -359,9 +359,15 @@ describe('MyPlayers', () => {
       expect(why).not.toHaveAttribute('hidden')
       // The basis ("Ruled out for this game.") only repeats the tag: it goes.
       expect(why).not.toHaveTextContent('Ruled out for this game.')
-      expect(why.querySelector('blockquote')).toHaveTextContent(NEWS, { normalizeWhitespace: false })
+      // ESPN's words, the reporter's credit on its own line (the comma that led into it left out).
+      expect(why.querySelector('blockquote')).toHaveTextContent(
+        "Mara (leg) is out for Saturday's game versus the Bucksper Clemente Almanza of USA Today.",
+      )
       expect(why.querySelector('blockquote b')).toHaveTextContent(/^leg$/)
-      expect(why.querySelector('figcaption')).toHaveTextContent('ESPN · 5h ago')
+      expect(why.querySelector('.mp-quote-per b')).toHaveTextContent(/^Clemente Almanza$/)
+      // The source by its mark, then the news's age.
+      expect(within(why.querySelector('figcaption') as HTMLElement).getByRole('img', { name: 'ESPN' })).toBeInTheDocument()
+      expect(why.querySelector('figcaption')).toHaveTextContent('5h ago')
     })
 
     it('bolds a bracket only when it follows his name', async () => {
