@@ -590,6 +590,49 @@ describe('Scores', () => {
     expect(hasBox()).toBe(false)
   })
 
+  it('groups the night as Live, Up next and Final, and walks the box across the groups', async () => {
+    const liveGame = game({
+      id: 11,
+      status: 'live',
+      clock: 'Q2 3:41',
+      away: { pro_team_id: 5, abbrev: 'CLE', name: 'Cleveland Cavaliers', score: 50 },
+      home: { pro_team_id: 18, abbrev: 'NY', name: 'New York Knicks', score: 47 },
+      lines: [line({ player_id: 21, name: 'Donovan Mitchell', pro_team_id: 5, pts: 14 })],
+    })
+    // The server's order (tip time): the final first, then the one to come, then the live game.
+    mockApi({ '/api/scores': () => ({ ...DAY, live: true, games: [...DAY.games, liveGame] }) })
+    renderScores()
+    await screen.findByText(/Amen Thompson led with 20 pts, 10 reb/)
+    const heads = screen.getAllByRole('heading', { level: 3 }).filter((h) => h.classList.contains('sc-group-head'))
+    expect(heads.map((h) => h.textContent)).toEqual(['Live1, 1 game', 'Up next1, 1 game', 'Final1, 1 game'])
+    const groups = screen.getAllByRole('group').filter((g) => g.classList.contains('game-grid'))
+    expect(groups.map((g) => g.getAttribute('data-group'))).toEqual(['live', 'next', 'final'])
+    expect(within(groups[0]).getByRole('button', { name: /CLE/ })).toBeInTheDocument()
+    expect(within(groups[2]).getByRole('button', { name: /HOU/ })).toBeInTheDocument()
+
+    // Open the live game: its box comes right after it; the next arrow skips the game still to tip
+    // (nothing to open yet) and moves the box to the final, in the next group.
+    fireEvent.click(within(groups[0]).getByRole('button', { name: /CLE/ }))
+    const cle = within(groups[0]).getByRole('button', { name: /CLE/ })
+    expect(cle).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.queryByRole('button', { name: /^Previous game:/ })).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /^Next game: HOU/ }))
+    const hou = within(groups[2]).getByRole('button', { name: /HOU/ })
+    expect(hou).toHaveAttribute('aria-expanded', 'true')
+    expect(hou.compareDocumentPosition(document.getElementById('box')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    // Every group steps back while a box is open, heads included.
+    expect(groups.every((g) => g.classList.contains('has-open'))).toBe(true)
+    expect(heads.every((h) => h.classList.contains('is-away'))).toBe(true)
+  })
+
+  it('shows no group heads on a night with one state', async () => {
+    mockApi({ '/api/scores': () => ({ ...DAY, games: [DAY.games[0], { ...DAY.games[0], id: 12 }] }) })
+    renderScores()
+    await screen.findAllByText(/Amen Thompson led with 20 pts, 10 reb/)
+    expect(document.querySelector('.sc-group-head')).toBeNull()
+    expect(screen.getByRole('group', { name: 'Final games' })).toHaveAttribute('data-group', 'final')
+  })
+
   it('hides the games summary line while a box score is open', async () => {
     mockApi()
     renderScores()
