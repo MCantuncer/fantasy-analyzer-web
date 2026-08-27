@@ -3664,6 +3664,12 @@ export interface components {
              * @description On the floor right now; set only while the game is live and ESPN says
              */
             on_court?: boolean | null;
+            /**
+             * Position
+             * @description His main position (PG, SG, SF, PF or C); empty when unknown
+             * @default
+             */
+            position: string;
         };
         /**
          * GameNote
