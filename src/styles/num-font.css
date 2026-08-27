@@ -3,6 +3,9 @@
    Latin only: digits, %, signs and arrows; anything else falls back to the UI face.
    The file is our build of Mona Sans with a plain tabular zero in place of the slashed one
    (scripts/plain-tabular-zero.py; re-run it when @fontsource-variable/mona-sans is upgraded).
+   The same build remaps the weight axis (avar) so a figure at any CSS weight draws Host Grotesk's
+   stroke at that weight: 10% smaller digits at the plain weight came out a fifth thinner than the
+   words and broke into half-lit pixels on 1x screens.
    OFL 1.1 reserves the name "Mona" for the original, so the modified font is 'Court Numbers'. */
 @font-face {
   font-family: 'Court Numbers';
