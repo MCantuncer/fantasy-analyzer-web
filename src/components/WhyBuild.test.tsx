@@ -64,6 +64,10 @@ describe('WhyBuild', () => {
         'Raises our number by 0.5 assists.',
     )
     expect(screen.getByRole('button', { name: /Back-to-back/ })).toHaveTextContent('−0.2')
+    // minutes sit on their own line under the words, never beside the picture
+    expect(ivey.querySelector('.mins')).toHaveTextContent('+1.4 min')
+    expect(ivey.querySelector('.pic')).not.toHaveTextContent('min')
+    expect(screen.getByRole('button', { name: /^Usual/ }).querySelector('.mins')).toHaveTextContent('34.0 min')
     expect(screen.getByRole('button', { name: /^Usual/ })).toHaveAccessibleDescription(
       'His usual night: 8.7 assists in 34.0 minutes, before anything about tonight. ' +
         'Each block after it moves our number up or down from here.',
