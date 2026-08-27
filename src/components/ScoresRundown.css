@@ -1,0 +1,286 @@
+/* ---------- Rundown (Can, 2026-11-29): Live, Up next, Final ----------
+   The night in three groups, each its own grid (Scores.tsx GameBoard), each state its own material:
+   live is the lit scoreboard card, up next an unlit line led by its tip time, a final a matte card.
+   A head names a group with its count, only on nights with more than one state. */
+
+.scores {
+  --rd-time-col: 84px;
+  --rd-next-line: color-mix(in srgb, var(--border), var(--text) 14%);
+  /* The board's one pen touch, a quick stroke under "Live" (gold = live). */
+  --rd-stroke: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 7' preserveAspectRatio='none'%3E%3Cpath d='M1.5 4.6C10 3.4 21 2.6 33 2.5S52 2.9 62.5 2.1' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+:root[data-theme='light'] .scores {
+  --rd-next-line: color-mix(in srgb, var(--border), var(--text) 22%);
+}
+
+/* ---------- Group heads: the state and its count, nothing else ---------- */
+.scores > .sc-group-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  /* The last row's cards carry a 12px margin, the page stack 16px: 28px above a head, 12px below. */
+  /* The open card grows up by 8% of its height: 16px under a head keeps it clear of the word. */
+  margin: 0;
+  padding: 0 2px;
+  line-height: 1.1;
+  transition: opacity 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.sc-group-word {
+  position: relative;
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+.sc-group-n {
+  font-family: var(--font-num);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.sc-group-head[data-group='live'] .sc-group-word::after {
+  content: '';
+  position: absolute;
+  left: -2px;
+  right: -4px;
+  bottom: -6px;
+  height: 5px;
+  background: var(--gold);
+  -webkit-mask: var(--rd-stroke) center / 100% 100% no-repeat;
+  mask: var(--rd-stroke) center / 100% 100% no-repeat;
+}
+@media (forced-colors: active) {
+  .sc-group-head[data-group='live'] .sc-group-word::after {
+    background: CanvasText;
+  }
+}
+/* A box is open: the heads step back with the other cards. */
+.scores > .sc-group-head.is-away {
+  opacity: 0.35;
+}
+
+/* ---------- Up next: an unlit line. The tip time owns a column; our estimates keep theirs ---------- */
+.scores .game-grid[data-group='next'] > .game-card:not(.is-tab) {
+  background: transparent;
+  border-color: var(--rd-next-line);
+  box-shadow: none;
+}
+.scores .game-grid[data-group='next'] > button.game-card:not(.is-tab):hover {
+  background: var(--surface);
+}
+.scores .game-grid[data-group='next'] > .game-card {
+  --call-w: 52px;
+  height: auto;
+  min-height: 0;
+  grid-template-columns: var(--rd-time-col) minmax(0, 1fr);
+  grid-template-rows: 32px 32px auto;
+  column-gap: 18px;
+  row-gap: 4px;
+  align-content: start;
+  padding: 16px 18px 14px;
+}
+.scores .game-grid[data-group='next'] > .game-card.has-call {
+  height: auto;
+  grid-template-rows: 32px 32px 20px auto;
+}
+/* The tip column: the time and the owner crest centred on one axis, a rule on its right. */
+.scores .game-grid[data-group='next'] > .game-card > .game-status {
+  grid-column: 1;
+  grid-row: 1 / 3;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 10px;
+  align-self: stretch;
+  padding-right: 18px;
+  box-shadow: inset -1px 0 0 var(--divider);
+}
+.scores .game-grid[data-group='next'] > .game-card.has-call > .game-status {
+  grid-row: 1 / 4;
+}
+.scores .game-grid[data-group='next'] > .game-card > .game-status :is(.sc-own, .sc-own-side) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+.scores .game-grid[data-group='next'] .gt-tip {
+  font-size: 20px;
+  font-weight: 650;
+  color: var(--text);
+}
+.scores .game-grid[data-group='next'] > .game-card > :is(.team-row, .call-total-row) {
+  grid-column: 2;
+  column-gap: 12px;
+}
+/* No score yet: the empty score column goes and the names get its room. */
+.scores .game-grid[data-group='next'] > .game-card > .team-row {
+  grid-template-columns: 28px minmax(0, 1fr);
+}
+.scores .game-grid[data-group='next'] > .game-card.has-call > :is(.team-row, .call-total-row) {
+  grid-template-columns: 28px minmax(0, 1fr) var(--call-w);
+}
+.scores .game-grid[data-group='next'] > .game-card > .team-row > .score,
+.scores .game-grid[data-group='next'] > .game-card > .call-total-row > .ct-real {
+  display: none;
+}
+.scores .game-grid[data-group='next'] > .game-card .call {
+  padding-left: 10px;
+  padding-right: 8px;
+}
+.scores .game-grid[data-group='next'] > .game-card > .call-total-row > :last-child {
+  padding-right: 8px;
+}
+/* The plate under our figures, sized to the two team rows (16px padding, 32 + 4 + 32 + room). */
+.scores .game-grid[data-group='next'] > .game-card.has-call > .call-plate {
+  top: 14px;
+  bottom: auto;
+  right: 14px;
+  height: 72px;
+  width: calc(var(--call-w) + 6px);
+}
+.scores .game-grid[data-group='next'] > .game-card > .game-foot {
+  grid-column: 1 / -1;
+  margin-top: 10px;
+  padding-top: 12px;
+}
+/* "None of your players": the missing crest already says it. Our call keeps its spot on the right. */
+.scores .game-grid[data-group='next'] .sc-foot-a > .muted:first-child {
+  display: none;
+}
+.scores .game-grid[data-group='next'] > .game-card:not(.has-call) > .game-foot:has(.sc-foot-a > .muted:only-child) {
+  display: none;
+}
+/* Wide screens: an Up next line is two cards wide, so the tip column, the names and our figures all
+   get their room. */
+@media (min-width: 900px) {
+  .scores .game-grid[data-group='next'] {
+    /* A line twice a card's width grows half as much when it opens, so it comes forward by the same few px. */
+    --sc-tab-scale: 1.04;
+    grid-template-columns: repeat(auto-fill, minmax(492px, 1fr));
+  }
+  .scores .game-grid[data-group='next'] > .game-card {
+    --rd-time-col: 96px;
+    column-gap: 24px;
+    padding: 16px 20px 14px;
+  }
+  .scores .game-grid[data-group='next'] > .game-card > .game-status {
+    padding-right: 24px;
+  }
+  .scores .game-grid[data-group='next'] > .game-card.has-call > .call-plate {
+    right: 16px;
+  }
+}
+
+/* ---------- Final: matte, a step back ---------- */
+.scores .game-grid[data-group='final'] > .game-card:not(.is-tab) {
+  background: var(--surface-2);
+  border-color: transparent;
+  box-shadow: var(--recess);
+}
+.scores .game-grid[data-group='final'] > button.game-card:not(.is-tab):hover {
+  background: var(--surface);
+}
+.scores .game-grid[data-group='final'] > .game-card:not(.is-tab) > .sc-burn {
+  display: none;
+}
+/* Under a "Final" head the word on each card repeats it: screen readers keep it. */
+.scores > .sc-group-head[data-group='final'] + .game-grid .gt-final .gt-word {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* Without a call: no status row. The score on the left, the owner crest in a slim column on the right. */
+.scores .game-grid[data-group='final'] > .game-card:not(.has-call) {
+  height: auto;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: 32px 32px auto;
+  column-gap: 14px;
+  row-gap: 4px;
+  align-content: start;
+  padding: 12px 14px 10px;
+}
+.scores .game-grid[data-group='final'] > .game-card:not(.has-call) > .team-row {
+  grid-column: 1;
+}
+.scores .game-grid[data-group='final'] > .game-card:not(.has-call) > .game-status {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-end;
+  align-self: stretch;
+  gap: 8px;
+}
+.scores .game-grid[data-group='final'] > .game-card:not(.has-call) > .game-status:has(.sc-own) {
+  padding-left: 14px;
+  box-shadow: inset 1px 0 0 var(--divider);
+}
+.scores .game-grid[data-group='final'] > .game-card:not(.has-call) .sc-own-marks {
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+.scores .game-grid[data-group='final'] > .game-card:not(.has-call) > .game-foot {
+  grid-column: 1 / -1;
+  margin-top: 4px;
+}
+.scores .game-grid[data-group='final'] .game-cold {
+  display: none;
+}
+/* The losing score at 4.5:1 on the matte card. */
+.scores .game-grid[data-group='final'] .team-row.trail .score {
+  color: var(--text-2);
+}
+
+/* ---------- Phones: only Live swipes; Up next and Final are lists ---------- */
+@media (max-width: 640px) {
+  .scores > .sc-group-head {
+    margin: 8px 0 -4px;
+  }
+  .scores > .sc-group-head:first-of-type {
+    margin-top: 0;
+  }
+  .scores .game-grid[data-group='next'] > .game-card {
+    --rd-time-col: 76px;
+    --call-w: 48px;
+    column-gap: 14px;
+    padding: 16px 16px 14px;
+  }
+  .scores .game-grid[data-group='next'] > .game-card > .game-status {
+    padding-right: 14px;
+  }
+  .scores .game-grid[data-group='next'] > .game-card.has-call > .call-plate {
+    right: 12px;
+  }
+  /* One live game: a full-width card, no strip. */
+  .scores .game-grid[data-one] > .game-card {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+  /* A line is as wide as its box: the open one stays its size and the join runs straight down both sides. */
+  .scores .game-grid.game-list {
+    --sc-gap: 8px;
+    --sc-tab-scale: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    overflow: visible;
+    margin: 0;
+    padding: 0;
+    scroll-snap-type: none;
+  }
+  .scores .game-grid.game-list > * {
+    flex: none;
+    max-width: none;
+    margin: 0;
+  }
+  .scores .game-grid.game-list > .game-card {
+    min-height: 92px;
+  }
+}
