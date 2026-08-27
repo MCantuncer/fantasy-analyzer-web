@@ -497,31 +497,18 @@
     0 0 0 4px var(--divider);
 }
 
-.ic-kw-keys .flow {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 2px;
+/* Minutes the block gives him (or his minutes, first and last): a quiet line under the words, so it
+   never has to share a narrow column's width with the picture. */
+.ic-kw-keys .mins {
   font-family: var(--font-num);
-  font-size: 12px;
-}
-
-.ic-kw-keys .flow svg {
-  align-self: center;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.ic-kw-keys .flow b {
-  font-weight: 650;
-  color: var(--text);
-}
-
-.ic-kw-keys .flow small {
-  font-size: 10.5px;
+  font-stretch: var(--num-stretch);
+  font-size: clamp(10px, 13cqi, 11.5px);
+  line-height: 1.2;
   color: var(--muted);
+}
+
+.ic-kw-keys .mins .nw {
+  white-space: nowrap;
 }
 
 .ic-kw-keys .venue {

@@ -77,11 +77,11 @@ function Waterfall({ leg, chart, doubt }: { leg: Leg; chart: BuildChart; doubt: 
       flagAt = i + 1
     }
   })
-  const wide = !phone && cw >= 78
   const keys: {
     key: string
     pic: ReactNode
     label: ReactNode
+    mins?: string
     push: string
     dir: 1 | -1 | 0
     tip: string
@@ -89,7 +89,8 @@ function Waterfall({ leg, chart, doubt }: { leg: Leg; chart: BuildChart; doubt: 
     {
       key: 'usual',
       pic: <PlayerHead player={{ id: leg.line.playerId ?? 0, name: leg.line.name }} size={26} />,
-      label: phone || chart.startMinutes == null ? 'Usual' : `Usual · ${f1(chart.startMinutes)} min`,
+      label: 'Usual',
+      mins: chart.startMinutes != null ? `${f1(chart.startMinutes)} min` : undefined,
       push: '',
       dir: 0,
       tip:
@@ -99,7 +100,8 @@ function Waterfall({ leg, chart, doubt }: { leg: Leg; chart: BuildChart; doubt: 
     },
     ...steps.map((s) => ({
       key: s.key,
-      ...keyOf(s, leg, wide, doubt),
+      ...keyOf(s, leg, doubt),
+      mins: Math.abs(s.minutes) >= 0.5 ? `${sgn(s.minutes)} min` : undefined,
       push: sgn(s.v),
       dir: (s.v > 0.04 ? 1 : s.v < -0.04 ? -1 : 0) as 1 | -1 | 0,
       tip: tipOf(s, leg, doubt),
@@ -107,7 +109,8 @@ function Waterfall({ leg, chart, doubt }: { leg: Leg; chart: BuildChart; doubt: 
     {
       key: 'ours',
       pic: <span className="ours" />,
-      label: chart.endMinutes != null ? `${f1(chart.endMinutes)} min` : 'Ours',
+      label: 'Ours',
+      mins: chart.endMinutes != null ? `${f1(chart.endMinutes)} min` : undefined,
       push: '',
       dir: 0,
       tip:
@@ -225,6 +228,7 @@ function Key({
   i,
   pic,
   label,
+  mins,
   push,
   dir,
   tip,
@@ -236,6 +240,8 @@ function Key({
   i: number
   pic: ReactNode
   label: ReactNode
+  /** Minutes the block gives him or takes ("+1.5 min"), or his minutes on the first and last key. */
+  mins?: string
   push: string
   dir: 1 | -1 | 0
   tip: string
@@ -260,6 +266,11 @@ function Key({
       >
         <span className="pic">{pic}</span>
         <span className="kt">{label}</span>
+        {mins && (
+          <span className="mins num">
+            <span className="nw">{mins.replace(/ min$/, '')}</span> min
+          </span>
+        )}
         {push && (
           <span className={dir > 0 ? 'push up' : dir < 0 ? 'push down' : 'push'}>
             {Arrow && <Arrow size={12} weight="fill" aria-hidden="true" />}
@@ -271,20 +282,6 @@ function Key({
         {tip}
       </span>
     </li>
-  )
-}
-
-/** Minutes a block gives him (or takes), flowing to him: "→ +1.4 min". */
-function Flow({ minutes }: { minutes: number }) {
-  if (Math.abs(minutes) < 0.5) return null
-  return (
-    <span className="flow">
-      <svg width="14" height="10" viewBox="0 0 14 10" aria-hidden="true">
-        <path d="M1 5h11M8.5 1.5L12 5l-3.5 3.5" />
-      </svg>
-      <b>{sgn(minutes)}</b>
-      <small>min</small>
-    </span>
   )
 }
 
@@ -316,18 +313,13 @@ const SHORT: Record<string, string> = {
 }
 
 /** A block's picture and short words. A teammate who may sit shows his face with his chance to. */
-function keyOf(s: BuildStep, leg: Leg, wide: boolean, doubt: BetWorld | null): { pic: ReactNode; label: ReactNode } {
+function keyOf(s: BuildStep, leg: Leg, doubt: BetWorld | null): { pic: ReactNode; label: ReactNode } {
   const g = leg.line.game
   const team = leg.line.team
   const opp = team === g.home ? g.away : g.home
   if (s.kind === 'teammate_doubt' && doubt)
     return {
-      pic: (
-        <>
-          <ChanceFace w={doubt} share={doubt.sits} size={22} half />
-          {wide && <Flow minutes={s.minutes} />}
-        </>
-      ),
+      pic: <ChanceFace w={doubt} share={doubt.sits} size={22} half />,
       label: (
         <>
           {doubt.name.split(' ').slice(-1)[0]} <b className="num">{Math.round(doubt.sits * 100)}%</b> out
@@ -348,12 +340,7 @@ function keyOf(s: BuildStep, leg: Leg, wide: boolean, doubt: BetWorld | null): {
       const named = /^[^:]{1,16} (out|back)$/.test(s.text) ? s.text : SHORT[s.kind]
       const Icon = s.kind === 'teammates_out' ? UserMinus : UserPlus
       return {
-        pic: (
-          <>
-            <Icon size={20} />
-            {wide && <Flow minutes={s.minutes} />}
-          </>
-        ),
+        pic: <Icon size={20} />,
         label: named,
       }
     }
@@ -390,12 +377,7 @@ function keyOf(s: BuildStep, leg: Leg, wide: boolean, doubt: BetWorld | null): {
     default: {
       const Icon = ICON[s.kind] ?? Clock
       return {
-        pic: (
-          <>
-            <Icon size={20} />
-            {wide && <Flow minutes={s.minutes} />}
-          </>
-        ),
+        pic: <Icon size={20} />,
         label: SHORT[s.kind] ?? s.text,
       }
     }
