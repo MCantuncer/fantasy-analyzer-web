@@ -10,12 +10,14 @@ import {
   type CSSProperties,
   type MouseEvent,
   type ReactNode,
+  type RefObject,
 } from 'react'
 import { ArrowDown, ArrowUp, CaretLeft, CaretRight, Television, X } from '@phosphor-icons/react'
 import { fetchScoreGames, fetchScores, fetchScoreSits } from '../api/client'
 import type { FixtureDay, Game, GameLine, ScoreDay } from '../api/client'
 import type { Credentials } from '../lib/credentials'
-import { best, dayLabel, leader, longDayLabel, myLines, nickname, nightTotals, statLine, usToday } from '../lib/scores'
+import type { GameGroup } from '../lib/scores'
+import { GROUP_WORD, best, dayLabel, groupGames, leader, longDayLabel, myLines, nickname, nightTotals, statLine, usToday } from '../lib/scores'
 import { PlayerHead, TeamLogo } from './PlayerHead'
 import { TeamCrest } from './TeamCrest'
 import { CatStripPair } from './CatStrip'
@@ -28,6 +30,7 @@ import { useFitsWidth } from '../lib/useFitsWidth'
 import { useFitCount } from '../lib/useFitCount'
 import './Scores.css'
 import './ScoresBox.css'
+import './ScoresRundown.css'
 import { BOX_CATS, nextSort, sortLines, splitStarters } from '../lib/boxSort'
 import { BenchBreak, StarterNote } from './StartersSplit'
 import type { BoxSort } from '../lib/boxSort'
@@ -405,16 +408,42 @@ function GameBoard({
   /** True while a box is open; false as soon as it starts to close, so the summary fades back in step. */
   onOpenChange?: (open: boolean) => void
 }) {
-  const grid = useRef<HTMLDivElement>(null)
-  const cols = useGridColumns(grid)
-  const strip = cols === 0
+  // Rundown (Can, 2026-11-29): Live, Up next and Final each get their own grid, so a box opens after
+  // the clicked card's row within its group. Only the Live grid is a swipe strip on phones.
+  const liveGrid = useRef<HTMLDivElement>(null)
+  const nextGrid = useRef<HTMLDivElement>(null)
+  const finalGrid = useRef<HTMLDivElement>(null)
+  const grids: Record<GameGroup, RefObject<HTMLDivElement | null>> = { live: liveGrid, next: nextGrid, final: finalGrid }
+  const colsOf: Record<GameGroup, number> = {
+    live: useGridColumns(liveGrid),
+    next: useGridColumns(nextGrid),
+    final: useGridColumns(finalGrid),
+  }
+  const groups = groupGames(games)
+  const groupOf = new Map(groups.flatMap((x) => x.games.map((g) => [g.id, x.group] as const)))
+  const idsOf = Object.fromEntries(groups.map((x) => [x.group, x.games.map((g) => g.id)])) as Partial<
+    Record<GameGroup, number[]>
+  >
+  /** Where a game's box goes: after the last card of its row in its group, or under the strip. */
+  const rowKey = (id: number): string | null => {
+    const k = groupOf.get(id)
+    if (!k) return null
+    if (colsOf[k] === 0) return `${k}:strip`
+    const end = rowEndOf(idsOf[k] ?? [], id, colsOf[k])
+    return end == null ? null : `${k}:${end}`
+  }
+  const inStrip = (id: number) => {
+    const k = groupOf.get(id)
+    return k != null && colsOf[k] === 0
+  }
   const [picked, setPicked] = useState<number | null>(null)
   const [closing, setClosing] = useState(false)
-  const [ghost, setGhost] = useState<{ after: number; height: number; n: number } | null>(null)
+  const [ghost, setGhost] = useState<{ after: string; height: number; n: number } | null>(null)
   const intent = useRef<FrontRowIntent | null>(null)
   const clearGhost = useCallback(() => setGhost(null), [])
 
-  const ids = games.map((g) => g.id)
+  // In display order (Live, Up next, Final), so the box's arrows walk the board as you read it.
+  const shown = groups.flatMap((x) => x.games)
   // The Mine lens can hide the open game: then it is simply closed.
   const open = picked != null ? games.find((g) => g.id === picked && canOpen(g)) : undefined
   useEffect(() => {
@@ -428,8 +457,9 @@ function GameBoard({
   // A new day (or an empty Mine list) drops the board: nothing is open any more.
   useEffect(() => () => onOpenChange?.(false), [onOpenChange])
 
-  const rowEnd = open && !strip ? rowEndOf(ids, open.id, cols) : null
-  const openable = games.filter(canOpen).map((g) => g.id)
+  const openKey = open ? rowKey(open.id) : null
+  const strip = open != null && inStrip(open.id)
+  const openable = shown.filter(canOpen).map((g) => g.id)
   const at = open ? openable.indexOf(open.id) : -1
   const prev = at > 0 ? games.find((g) => g.id === openable[at - 1]) : undefined
   const next = at >= 0 && at < openable.length - 1 ? games.find((g) => g.id === openable[at + 1]) : undefined
@@ -475,9 +505,10 @@ function GameBoard({
     const anchor = arrow ? () => document.getElementById('box') : () => cardOf(id)
     const y0 = (arrow ?? card).getBoundingClientRect().top
     const focus = opts.arrow ?? (opts.keyboard ? 'title' : null)
-    if (strip && opts.arrow) {
-      const pad = parseFloat(getComputedStyle(grid.current!).paddingLeft) || 0
-      grid.current?.scrollTo({ left: card.offsetLeft - pad, behavior: reducedMotion() ? 'auto' : 'smooth' })
+    const lane = liveGrid.current
+    if (groupOf.get(id) === 'live' && inStrip(id) && opts.arrow && lane) {
+      const pad = parseFloat(getComputedStyle(lane).paddingLeft) || 0
+      lane.scrollTo?.({ left: card.offsetLeft - pad, behavior: reducedMotion() ? 'auto' : 'smooth' })
     }
     if (picked == null || !open) {
       intent.current = { kind: 'open', anchor, y0, focus }
@@ -485,11 +516,12 @@ function GameBoard({
       return
     }
     const h0 = slot?.querySelector<HTMLElement>('.sc-panel')?.offsetHeight ?? 0
-    if (strip || rowEndOf(ids, id, cols) === rowEndOf(ids, open.id, cols)) {
+    // Same row (or both in the live strip): the box stays and swaps. Another row or group: it folds there and opens here.
+    const after = rowKey(open.id)
+    if (after != null && rowKey(id) === after) {
       intent.current = { kind: 'hop', anchor, y0, h0, focus }
     } else {
       intent.current = { kind: 'open', anchor, y0, focus }
-      const after = rowEndOf(ids, open.id, cols)
       if (!reducedMotion() && after != null) setGhost({ after, height: h0, n: Date.now() })
     }
     setPicked(id)
@@ -571,7 +603,7 @@ function GameBoard({
           teamLight(open.away.abbrev) ?? 'var(--accent)',
           teamLight(open.home.abbrev) ?? 'var(--accent)',
         ]}
-        strip={strip ? grid : null}
+        strip={strip ? liveGrid : null}
         closing={closing}
         onClosed={onClosed}
         intent={intent}
@@ -580,32 +612,71 @@ function GameBoard({
       </BoxSlot>
     )
 
+  const ghostAt = (key: string | null) =>
+    ghost && key === ghost.after && <BoxGhost key={`ghost-${ghost.n}`} height={ghost.height} onDone={clearGhost} />
+  // A head names each group, only when the night has more than one state (a lone "Final 9" repeats every card).
+  const heads = groups.length > 1
+  const style = rivalColour ? ({ '--rival': rivalColour } as CSSProperties) : undefined
+
   return (
     <>
-      <div
-        ref={grid}
-        className={`game-grid${open && !closing ? ' has-open' : ''}`}
-        style={rivalColour ? ({ '--rival': rivalColour } as CSSProperties) : undefined}
-      >
-        {games.map((g) => [
-          <GameCard
-            key={g.id}
-            game={g}
-            teamId={teamId}
-            rivalId={rivalId}
-            sides={sides}
-            upcoming={upcoming.get(g.id) ?? []}
-            open={g.id === open?.id && !closing}
-            origin={tabOrigin(ids, g.id, strip ? 0 : cols)}
-            date={date}
-            pending={pending}
-            onPick={(e) => go(g.id, { keyboard: e.detail === 0 })}
-          />,
-          g.id === rowEnd && slot(`slot-${g.id}`),
-          g.id === ghost?.after && <BoxGhost key={`ghost-${ghost.n}`} height={ghost.height} onDone={clearGhost} />,
-        ])}
-      </div>
-      {strip && slot('slot-strip')}
+      {groups.map(({ group, games: list }) => {
+        const ids = list.map((g) => g.id)
+        const cols = colsOf[group]
+        const lane = group === 'live'
+        return (
+          <Fragment key={group}>
+            {heads && (
+              <h3
+                id={`sc-g-${group}`}
+                className={`sc-group-head${showing ? ' is-away' : ''}`}
+                data-group={group}
+              >
+                <span className="sc-group-word">{GROUP_WORD[group]}</span>
+                <span className="sc-group-n num" aria-hidden="true">
+                  {list.length}
+                </span>
+                <span className="sr-only">
+                  , {list.length} {list.length === 1 ? 'game' : 'games'}
+                </span>
+              </h3>
+            )}
+            <div
+              ref={grids[group]}
+              role="group"
+              aria-labelledby={heads ? `sc-g-${group}` : undefined}
+              aria-label={heads ? undefined : `${GROUP_WORD[group]} games`}
+              className={`game-grid${lane ? '' : ' game-list'}${showing ? ' has-open' : ''}`}
+              data-group={group}
+              data-one={lane && list.length === 1 ? '' : undefined}
+              style={style}
+            >
+              {list.map((g) => {
+                const key = cols === 0 ? null : `${group}:${g.id}`
+                return [
+                  <GameCard
+                    key={g.id}
+                    game={g}
+                    teamId={teamId}
+                    rivalId={rivalId}
+                    sides={sides}
+                    upcoming={upcoming.get(g.id) ?? []}
+                    open={g.id === open?.id && !closing}
+                    origin={tabOrigin(ids, g.id, cols)}
+                    date={date}
+                    pending={pending}
+                    onPick={(e) => go(g.id, { keyboard: e.detail === 0 })}
+                  />,
+                  key != null && key === openKey && slot(`slot-${g.id}`),
+                  ghostAt(key),
+                ]
+              })}
+            </div>
+            {cols === 0 && openKey === `${group}:strip` && slot('slot-strip')}
+            {cols === 0 && ghostAt(`${group}:strip`)}
+          </Fragment>
+        )
+      })}
     </>
   )
 }
