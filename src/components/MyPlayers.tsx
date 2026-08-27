@@ -13,7 +13,7 @@ import {
   UsersThree,
 } from '@phosphor-icons/react'
 import { fetchLineup, fetchScores } from '../api/client'
-import type { LineupDay, LineupSpot, PlayChance, SeasonAverage } from '../api/client'
+import type { Game, LineupDay, LineupSpot, PlayChance, SeasonAverage } from '../api/client'
 import type { Credentials } from '../lib/credentials'
 import { nbaAbbrev } from '../lib/filmRoom'
 import { injuryShort } from '../lib/injury'
@@ -150,7 +150,7 @@ export function MyPlayers({ leagueId, season, teamId, creds }: Props) {
   const next = data.days[i + 1]
   const espn = espnTeamUrl(leagueId, teamId, season)
   const call = past || switching ? null : gameTimeCall(rows)
-  const ctx: RowCtx = { past, now, day: lineup.data.day, week: lineup.data.week ?? [], call, marks: callMarks(call) }
+  const ctx: RowCtx = { past, now, day: lineup.data.day, week: lineup.data.week ?? [], call, marks: callMarks(call), espn }
   const trayOpen = call ? (callOpen ?? (call.verdict === 'now' || inWordWindow(call, now))) : false
   const tray: Tray = { id: 'mp-call', open: trayOpen, toggle: () => setCallOpen(!trayOpen) }
   // Phones: last names, told apart only within your own roster ("George", not "K. George").
@@ -375,6 +375,8 @@ interface RowCtx {
   call: GameCall | null
   /** The bench player the call claims: his row says whom he covers. */
   marks: Map<number, RowMark>
+  /** Your team on ESPN, where a swap is made. */
+  espn: string
 }
 
 type RowMark = { kind: 'covers'; who: Pick<LineupSpot, 'player_id' | 'name'> }
@@ -435,8 +437,11 @@ function extrasFor(
   if (rated && !played && ctx.call?.doubt !== row) {
     ex.why = {
       id: `mp-why-${spot.player_id}`,
-      label: `What ${pct(play.chance)} means for ${lastName(spot.name)}`,
-      body: <WhyBox play={play} now={ctx.now} />,
+      label:
+        play.chance === 0
+          ? `Why ${lastName(spot.name)} is out`
+          : `What ${pct(play.chance)} means for ${lastName(spot.name)}`,
+      body: <WhyBox play={play} now={ctx.now} name={spot.name} />,
       ...why,
     }
   }
@@ -484,6 +489,7 @@ function extrasFor(
   }
   // Ruled out tonight in a slot that counts: the one state that dims his face.
   ex.dim = rated && play.chance === 0 && spot.starting && state === 'later'
+  if (ex.dim && game) return ruledOut(spot, game, ex, rc?.verb ?? null, ctx.espn)
   if (words)
     ex.note = (
       <>
@@ -493,6 +499,93 @@ function extrasFor(
     )
   if (bench) ex.usual = false
   return ex
+}
+
+/**
+ * A starter ruled out tonight while his team plays. "Out" is said once, by the tag; the row says what
+ * to do and what the slot loses. Phones, two lines: the name, the tag and his struck usual line, then
+ * the decision and his team's tip. From 640 the name keeps his game under it, as every row does, and
+ * the decision sits over his struck usual line in the neighbours' "usually" column.
+ */
+function ruledOut(spot: LineupSpot, game: Game, ex: RowExtras, swap: string | null, espn: string): RowExtras {
+  const avg = spot.season_avg
+  const home = game.home.pro_team_id === spot.pro_team_id
+  const tip = `${nbaAbbrev(spot.pro_team_id)} ${tipOff(game.start)}`
+  const decision = swap ? (
+    <a className="mp-out-go" href={espn} target="_blank" rel="noopener noreferrer">
+      {swap}
+      <ArrowSquareOut size={13} weight="bold" aria-hidden="true" />{' '}
+      <span className="sr-only">on ESPN (opens in a new tab)</span>
+    </a>
+  ) : (
+    <b>No sub plays</b>
+  )
+  return {
+    ...ex,
+    tag: (
+      <>
+        {ex.tag}
+        {avg && <Lost avg={avg} seed={spot.player_id} className="tm-nmid" />}
+      </>
+    ),
+    status: (
+      <>
+        {tip} {home ? 'vs' : '@'} {(home ? game.away : game.home).abbrev}
+      </>
+    ),
+    note: (
+      <span className="mp-out">
+        <span className="mp-out-act">
+          {decision}
+          <span className="tm-nmid">
+            <em>·</em>
+            {tip}
+          </span>
+        </span>
+        {avg && <Lost avg={avg} seed={spot.player_id} usually className="tm-wmid" />}
+      </span>
+    ),
+  }
+}
+
+/* Three hands of one pen stroke (a little uphill, a little downhill, a little bowed), picked by player. */
+const STROKES = [
+  'M1.2 7 C 20 6.1, 44 6.8, 66 5.9 S 92 5.3, 98.8 4.2',
+  'M1 5.4 C 24 6.4, 46 6.0, 70 6.5 S 93 7.2, 99 7.9',
+  'M2 6.8 C 18 5.2, 40 5.5, 62 6.0 S 90 6.7, 98 5.2',
+]
+
+/** His usual line struck by hand: what the slot loses tonight. */
+function Lost({
+  avg,
+  seed,
+  usually = false,
+  className,
+}: {
+  avg: SeasonAverage
+  seed: number
+  usually?: boolean
+  /** Which width shows this copy: tm-nmid (line 1 on phones) or tm-wmid (the usual column from 640). */
+  className: string
+}) {
+  return (
+    <span className={`mp-lost ${className}`}>
+      {usually && (
+        <span className="mp-lost-w" aria-hidden="true">
+          usually{' '}
+        </span>
+      )}
+      <span className="tnum mp-lost-n">
+        <span className="sr-only">lost tonight: </span>
+        {Math.round(avg.pts)} PTS<em> · </em>
+        {Math.round(avg.reb)} REB<em> · </em>
+        {Math.round(avg.ast)} AST
+        <svg className="mp-strike" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true">
+          <path d={STROKES[seed % STROKES.length]} pathLength={1} />
+        </svg>
+      </span>
+    </span>
+  )
 }
 
 /** "usually 8 PTS · 3 REB · 2 AST": his season average, rounded. */
@@ -634,22 +727,51 @@ function playWords(
   )
 }
 
-/** Behind the row's tap: the whole basis, then ESPN's word on him (or that there's none yet). */
-function WhyBox({ play, now }: { play: PlayChance; now: number }) {
+/**
+ * Behind the row's tap: the basis, then ESPN's word on him as a quote (or that there's none yet).
+ * Ruled out, the basis ("Ruled out for this game.") only repeats the tag, so ESPN's word stands alone.
+ */
+function WhyBox({ play, now, name }: { play: PlayChance; now: number; name: string }) {
   return (
     <>
-      <p>
-        {play.basis}
-      </p>
-      <p>
-        {play.news ? (
-          <>
-            “{play.news}” ESPN · {newsAge(play, now).replace('news ', '')}
-          </>
-        ) : (
-          'No word from the team yet.'
-        )}
-      </p>
+      {play.chance > 0 && <p>{play.basis}</p>}
+      {play.news ? (
+        <figure className="mp-quote">
+          <blockquote>
+            <span className="mp-quote-mark" aria-hidden="true">
+              “
+            </span>
+            <Injury text={play.news} name={name} />
+          </blockquote>
+          <figcaption>
+            <b>ESPN</b>
+            <em> · </em>
+            {newsAge(play, now).replace('news ', '')}
+          </figcaption>
+        </figure>
+      ) : (
+        <p>No word from the team yet.</p>
+      )}
+    </>
+  )
+}
+
+const escapeRe = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+/**
+ * ESPN's words verbatim, with the injury in ink when it follows his name: "Mara (**leg**) is out…".
+ * Any other bracket is left alone.
+ */
+function Injury({ text, name }: { text: string; name: string }) {
+  const who = [name, lastName(name)].map(escapeRe).join('|')
+  const m = new RegExp(`^(?:${who})\\s*\\(([^)]{2,30})\\)`).exec(text)
+  if (!m) return <>{text}</>
+  const open = m[0].indexOf('(') + 1
+  return (
+    <>
+      {text.slice(0, open)}
+      <b>{m[1]}</b>
+      {text.slice(open + m[1].length)}
     </>
   )
 }
