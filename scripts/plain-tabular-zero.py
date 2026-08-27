@@ -1,10 +1,19 @@
-"""Build src/styles/fonts/mona-sans-numbers.woff2: Mona Sans (latin, wdth axis) with a plain tabular zero.
+"""Build src/styles/fonts/mona-sans-numbers.woff2: Mona Sans (latin, wdth axis) with a plain tabular zero
+and a weight axis matched to Host Grotesk.
 
 Mona Sans's tabular zero (zero.tf, reached through the `tnum` feature every number on the site
 uses) is the slashed design: 3 contours, which reads as "00:18" in a code font. This copies the
 plain zero's outline into zero.tf, centred in its 600-unit tabular cell, on every wdth/wght
 master. Tabular figures stay on: zero.tf keeps its own advance and phantom points, so its cell
 grows exactly like one.tf ... nine.tf on every axis.
+
+Weight: numbers are drawn 10% smaller than the words around them (size-adjust: 90% in
+num-font.css), so at the same CSS weight Mona Sans's strokes came out about a fifth thinner than
+Host Grotesk's: a regular-weight stat at 14px got a stem of ~1 device pixel, which breaks into
+half-lit columns and rows and reads as pixelated. An avar table remaps the weight axis so each
+CSS weight from 300 to 650 draws the stem Host Grotesk draws at that weight (measured on the
+tabular one against Host Grotesk's one, size-adjust included). 650 and up already matched and
+stay as they were; tabular figures keep their fixed cell at every weight.
 
 Licence: Mona Sans is under the SIL Open Font License 1.1 with Reserved Font Name "Mona"
 (see src/styles/fonts/OFL.txt). A Modified Version may not use the Reserved Font Name, so the
@@ -22,7 +31,7 @@ The output is deterministic (the source's timestamps are kept), so re-running it
 source gives the same bytes.
 """
 import sys
-from fontTools.ttLib import TTFont
+from fontTools.ttLib import TTFont, newTable
 from fontTools.ttLib.tables.TupleVariation import TupleVariation
 
 src, out = sys.argv[1], sys.argv[2]
@@ -55,7 +64,7 @@ tf_by_axes = {tuple(sorted(tv.axes.items())): tv for tv in tf_vars}
 new_vars = []
 for tv in zero_vars:
     tv = TupleVariation(tv.axes, list(tv.coordinates))
-    tv.calcInferredDeltas(orig, list(end_pts) + [n, n + 1, n + 2, n + 3])
+    tv.calcInferredDeltas(orig, list(end_pts))
     tf = tf_by_axes[tuple(sorted(tv.axes.items()))]
     tf_adv = tf.coordinates[-3] or (0, 0)   # phantom point 2 = advance width
     z_adv = tv.coordinates[n + 1]
@@ -64,6 +73,16 @@ for tv in zero_vars:
     phantoms = [(0, 0), (tf_adv[0], 0), (0, 0), (0, 0)]
     new_vars.append(TupleVariation(tv.axes, pts + phantoms))
 gvar['zero.tf'] = new_vars
+
+# Weight matched to Host Grotesk: CSS weight -> the Mona Sans wght that draws the same stem once
+# size-adjust: 90% is applied (see the docstring). fvar keeps its 200..900 range and default.
+WGHT_MAP = {200: 200, 300: 400, 400: 475, 500: 575, 600: 640, 650: 650, 900: 900}
+wght = next(a for a in f['fvar'].axes if a.axisTag == 'wght')
+norm = lambda v: (v - wght.defaultValue) / (wght.maxValue - wght.defaultValue)   # default is the minimum
+avar = newTable('avar')
+avar.segments = {a.axisTag: {-1.0: -1.0, 0.0: 0.0, 1.0: 1.0} for a in f['fvar'].axes}
+avar.segments['wght'] = {-1.0: -1.0, **{norm(k): norm(v) for k, v in WGHT_MAP.items()}}
+f['avar'] = avar
 
 # OFL: a Modified Version must not carry the Reserved Font Name "Mona". Rename the family,
 # full, PostScript and unique names; keep the copyright (0) and licence (13, 14) records.
