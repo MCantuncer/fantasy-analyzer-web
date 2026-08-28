@@ -2227,16 +2227,244 @@ body.cz-sheet-open {
 .cz-mark[aria-pressed='true'] {
   box-shadow: 0 0 0 2px var(--cz-ink);
 }
-.cz-mark-read {
-  padding: 10px 12px;
+/* The picked mark, opened: a panel whose notch points up at its mark and slides with the pick. */
+.cz-md {
+  position: relative;
+  container-type: inline-size;
+  display: grid;
+  gap: 22px;
+  margin-top: 14px;
+  padding: 16px 18px 20px;
   border-radius: var(--radius-tile);
   background: var(--cz-wall-2);
-  font-size: 13.5px;
-  line-height: 20px;
-  color: var(--text-2);
 }
-.cz-mark-read b {
+/* A boom glows from the notch down into the panel, his ink on the night he was right. */
+.cz-md.is-boom {
+  background:
+    radial-gradient(380px 220px at var(--tail, 28px) 0, var(--cz-ink-glow), transparent 72%), var(--cz-wall-2);
+}
+.cz-md::before {
+  content: '';
+  position: absolute;
+  top: -6px;
+  left: calc(var(--tail, 28px) - 7px);
+  width: 14px;
+  height: 14px;
+  border-radius: 3px 0 0 0;
+  background: var(--cz-wall-2);
+  transform: rotate(45deg);
+}
+.cz-md-who {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+.cz-md-id {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.cz-md-name {
+  justify-self: start;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
   color: var(--text);
+}
+.cz-md-id small {
+  font-size: 13px;
+  color: var(--muted);
+}
+.cz-md-say {
+  align-self: start;
+  padding-top: 4px;
+  font-size: 15px;
+  font-weight: 550;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.cz-md.is-boom .cz-md-say {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--cz-ink);
+  transform: rotate(-5deg);
+  transform-origin: right bottom;
+}
+
+/* One ruler from zero: what he got rides it as a number, his boom territory opens at the bar. */
+.cz-md-ruler {
+  position: relative;
+  height: 156px;
+}
+.cz-md-land {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  border-left: 2px solid var(--cz-ink);
+  border-radius: 0 12px 12px 0;
+  background: var(--cz-ink-soft);
+}
+.cz-md-land b {
+  position: absolute;
+  top: 6px;
+  left: 8px;
+  font-size: 15px;
+  font-weight: 750;
+  color: var(--cz-ink-strong);
+}
+.cz-md-stat {
+  position: absolute;
+  top: 8px;
+  left: 0;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.cz-md-got {
+  position: absolute;
+  top: 34px;
+  display: grid;
+  place-items: center;
+  min-width: 56px;
+  height: 42px;
+  transform: translateX(-50%);
+}
+.cz-md-got > b {
+  font-size: 40px;
+  line-height: 42px;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+}
+.cz-md.is-boom .cz-md-got > b {
+  color: var(--good);
+}
+.cz-md.is-miss .cz-md-got > b {
+  color: var(--bad);
+}
+.cz-md-track {
+  position: absolute;
+  top: 100px;
+  left: 0;
+  right: 0;
+  height: 8px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--text-2) 14%, transparent);
+}
+.cz-md-track i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+}
+.cz-md-track .past {
+  border-radius: 4px 0 0 4px;
+  background: color-mix(in srgb, var(--text-2) 42%, transparent);
+}
+.cz-md-track .run {
+  border-radius: 0 4px 4px 0;
+  background: var(--text);
+}
+/* The point he reached wears his verdict, the same mark as the strip above, drawn large: the ringed ball, or the
+   halo over the x (lifted so the x, not the halo, sits on the line). A disc of the panel cuts it out of the track. */
+.cz-md-track .dot {
+  top: 50%;
+  width: 20px;
+  height: 20px;
+  margin: -10px 0 0 -10px;
+  border-radius: 50%;
+  background: var(--cz-wall-2);
+}
+.cz-md-track .dot .cz-vd {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  overflow: visible;
+  transform: translate(-50%, calc(-50% - 0.9px));
+}
+.cz-md.is-miss .cz-md-track .dot .cz-vd {
+  transform: translate(-50%, calc(-50% - 7.9px));
+}
+.cz-md-notch {
+  position: absolute;
+  top: 94px;
+  display: grid;
+  justify-items: center;
+  padding-top: 26px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.cz-md-notch::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 3px;
+  height: 20px;
+  margin-left: -1.5px;
+  border-radius: 2px;
+  background: var(--text);
+  box-shadow: 0 0 0 2px var(--cz-wall-2);
+}
+.cz-md-notch b {
+  font-size: 16px;
+  line-height: 18px;
+  font-weight: 700;
+  color: var(--text);
+}
+.cz-md-notch small {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* Switching marks: the number travels along the ruler to its new night, the territory and notch slide,
+   the chances re-fill, and his pen draws again. */
+@media (prefers-reduced-motion: no-preference) {
+  .cz-md::before,
+  .cz-md-got,
+  .cz-md-land,
+  .cz-md-notch,
+  .cz-md-track .dot {
+    transition: left 520ms cubic-bezier(0.3, 0.7, 0.2, 1);
+  }
+  .cz-md-track .past,
+  .cz-md-track .run {
+    transition:
+      left 520ms cubic-bezier(0.3, 0.7, 0.2, 1),
+      width 520ms cubic-bezier(0.3, 0.7, 0.2, 1);
+  }
+  .cz-md-track .dot .cz-vd .r,
+  .cz-md-track .dot .cz-vd .h {
+    stroke-dasharray: 1;
+    animation: cz-strike 420ms 480ms cubic-bezier(0.6, 0, 0.3, 1) both;
+  }
+  .cz-md.is-boom .cz-md-say {
+    animation: cz-ins 360ms 620ms cubic-bezier(0.2, 0.8, 0.2, 1.3) both;
+  }
+}
+@container (max-width: 420px) {
+  .cz-md-who {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .cz-md-say {
+    grid-column: 2;
+    justify-self: start;
+    padding-top: 0;
+  }
+  .cz-md.is-boom .cz-md-say {
+    transform-origin: left bottom;
+  }
+}
+@media (max-width: 480px) {
+  .cz-md {
+    padding: 14px 14px 18px;
+  }
+  .cz-md-got > b {
+    font-size: 36px;
+  }
 }
 .cz-vs {
   position: relative;
@@ -2551,4 +2779,7 @@ body.cz-sheet-open {
   .cz-game.is-quiet .cz-rank {
     display: none;
   }
+}
+.cz-md.is-boom::before {
+  background: color-mix(in srgb, var(--cz-ink) 18%, var(--cz-wall-2));
 }
