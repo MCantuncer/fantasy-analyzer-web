@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { InjuryImpact, NewsPage, NewsStory } from '../api/client'
 import { News } from './News'
 
@@ -8,7 +8,10 @@ const TEAMS = [
   { id: 3, abbrev: 'KEA' },
   { id: 8, abbrev: 'KVK' },
 ]
+// Mid-afternoon today: stories an hour or two old stay under "Today" even when the suite runs just
+// after midnight (it failed between 00:00 and 02:00 on CI, where they fell under "Yesterday").
 const NOW = new Date()
+NOW.setHours(15, 0, 0, 0)
 const hoursAgo = (h: number) => new Date(NOW.getTime() - h * 3_600_000).toISOString()
 
 function story(over: Partial<NewsStory>): NewsStory {
@@ -186,9 +189,16 @@ function renderNews(myTeamId: number | null = 3) {
 }
 
 describe('News', () => {
+  beforeEach(() => {
+    // only the clock is pinned; timers stay real so findBy* and the queries still wait as usual
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(NOW)
+  })
+
   afterEach(() => {
     cleanup()
     vi.restoreAllMocks()
+    vi.useRealTimers()
   })
 
   it('shows checked stories with their sources, owners and the injury conflict', async () => {
