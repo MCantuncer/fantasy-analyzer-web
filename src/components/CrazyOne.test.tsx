@@ -93,15 +93,59 @@ const booked: CrazyBoomRecord = {
       caught: 1,
       expected: 0.2,
       picks: [
-        { player: 1, name: 'Coby White', team: 'CHI', stat: 'pts', ours: 0.12, boom: true },
-        { player: 2, name: 'Jalen Duren', team: 'DET', stat: 'reb', ours: 0.08, boom: false },
+        {
+          player: 1,
+          name: 'Coby White',
+          team: 'CHI',
+          game_id: 7,
+          opponent: 'CHA',
+          home: true,
+          stat: 'pts',
+          line: 19.4,
+          bar: 30,
+          ours: 0.12,
+          crazy: 0.15,
+          got: 33,
+          boom: true,
+        },
+        {
+          player: 2,
+          name: 'Jalen Duren',
+          team: 'DET',
+          game_id: 8,
+          opponent: 'IND',
+          home: false,
+          stat: 'reb',
+          line: 11.2,
+          bar: 18,
+          ours: 0.08,
+          crazy: 0.09,
+          got: 12,
+          boom: false,
+        },
       ],
     },
     {
       day: 35,
       caught: 0,
       expected: 0.1,
-      picks: [{ player: 3, name: 'Naz Reid', team: 'MIN', stat: 'pts', ours: 0.1, boom: false }],
+      picks: [
+        {
+          player: 3,
+          name: 'Naz Reid',
+          team: 'MIN',
+          game_id: 9,
+          opponent: 'UTAH',
+          home: true,
+          stat: 'pts',
+          line: 14,
+          bar: 22,
+          ours: 0.1,
+          crazy: 0.12,
+          got: 9,
+          boom: false,
+        },
+      ],
     },
   ],
 }
@@ -358,8 +402,18 @@ describe('CrazyOne', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Misses' }))
     expect(screen.getAllByRole('button', { name: /: (told you|he behaved)$/ })).toHaveLength(2)
     fireEvent.click(screen.getByRole('button', { name: 'All', pressed: false }))
-    fireEvent.click(screen.getByRole('button', { name: 'Coby White PTS: told you' }))
-    expect(screen.getByText(/went way over/).textContent).toContain('Our chance said 12%')
+    // the newest call is open from the start; a tap opens another, drawn on one scale with both chances
+    expect(screen.getByRole('button', { name: 'Coby White PTS: told you' }).getAttribute('aria-pressed')).toBe('true')
+    const first = screen.getByRole('region', { name: 'Coby White, PTS' })
+    expect(within(first).getByRole('img', { name: 'PTS: Our line 19.4, boom 30+, he got 33' })).toBeTruthy()
+    expect(within(first).getByText('Told you')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Jalen Duren REB: he behaved' }))
+    const read = screen.getByRole('region', { name: 'Jalen Duren, REB' })
+    expect(within(read).getByRole('img', { name: 'REB: Our line 11.2, boom 18+, he got 12' })).toBeTruthy()
+    expect(within(read).getByText('He behaved')).toBeTruthy()
+    expect(within(read).getByText('DET @ IND · Night')).toBeTruthy()
+    expect(within(read).getByText('8%')).toBeTruthy()
+    expect(within(read).getByText('9%')).toBeTruthy()
     expect(screen.getByText(/Too early: the range still crosses zero, so what I caught/)).toBeTruthy()
   })
 
