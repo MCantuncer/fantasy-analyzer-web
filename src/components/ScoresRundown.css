@@ -153,21 +153,22 @@
 .scores .game-grid[data-group='next'] > .game-card:not(.has-call) > .game-foot:has(.sc-foot-a > .muted:only-child) {
   display: none;
 }
-/* Wide screens: an Up next line is two cards wide, so the tip column, the names and our figures all
-   get their room. */
+/* Wide screens: an Up next line is a little wider than a live card, three a row on a laptop, so the tip
+   column, the names and our figures keep their room. */
 @media (min-width: 900px) {
   .scores .game-grid[data-group='next'] {
-    /* A line twice a card's width grows half as much when it opens, so it comes forward by the same few px. */
-    --sc-tab-scale: 1.04;
-    grid-template-columns: repeat(auto-fill, minmax(492px, 1fr));
+    /* Three lines a row on a laptop (Can, 2026-11-29: "for only this much information"), two on a narrow
+       window. A line wider than a card grows less when it opens, so it comes forward by the same few px. */
+    --sc-tab-scale: 1.05;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
   }
   .scores .game-grid[data-group='next'] > .game-card {
-    --rd-time-col: 96px;
-    column-gap: 24px;
-    padding: 16px 20px 14px;
+    --rd-time-col: 84px;
+    column-gap: 20px;
+    padding: 16px 18px 14px;
   }
   .scores .game-grid[data-group='next'] > .game-card > .game-status {
-    padding-right: 24px;
+    padding-right: 20px;
   }
   .scores .game-grid[data-group='next'] > .game-card.has-call > .call-plate {
     right: 16px;
