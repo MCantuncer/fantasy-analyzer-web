@@ -12,6 +12,8 @@
   --gs-hover: rgb(255 240 220 / 0.035);
   --gs-track: var(--ic-track, #4a4138);
   --gs-tick: var(--text-2);
+  /* the Scores Rundown pen stroke under "Live" (ScoresRundown.css --rd-stroke) */
+  --gs-stroke: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 7' preserveAspectRatio='none'%3E%3Cpath d='M1.5 4.6C10 3.4 21 2.6 33 2.5S52 2.9 62.5 2.1' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round'/%3E%3C/svg%3E");
 }
 :root[data-theme='light'] .ic-gs,
 :root[data-theme='light'] .ic-gs-sheet {
@@ -51,20 +53,66 @@
   flex-direction: column;
   gap: 2px;
 }
+/* Group heads, "Ink, pen, pencil" (Can 2026-11-29): the Scores Rundown head sized for the slate (the
+   state word with its count beside it), then a rule that says the state. Final is inked solid, Live
+   solid with the Scores gold pen stroke under the word, Up next pencilled dots: not written yet. */
 .ic-gs-gh {
   display: flex;
-  justify-content: space-between;
-  padding: 10px 10px 4px;
-  font-size: 12px;
-  line-height: 16px;
-  font-weight: 500;
-  color: var(--muted);
+  align-items: baseline;
+  gap: 7px;
+  padding: 14px 10px 8px;
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 650;
+  letter-spacing: -0.005em;
+  color: var(--text);
 }
 .ic-gs-grp:first-child .ic-gs-gh {
-  padding-top: 4px;
+  padding-top: 6px;
+}
+.ic-gs-gw {
+  position: relative;
+  white-space: nowrap;
+}
+.ic-gs-grp[data-phase='final'] .ic-gs-gw {
+  color: var(--text-2);
 }
 .ic-gs-gh .num {
-  color: var(--faint);
+  font-family: var(--font-num);
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.ic-gs-gh::after {
+  content: '';
+  flex: 1;
+  align-self: center;
+  height: 1px;
+  margin-left: 5px;
+  background: color-mix(in srgb, var(--muted) 42%, transparent);
+}
+.ic-gs-grp[data-phase='next'] .ic-gs-gh::after {
+  height: 2px;
+  background: radial-gradient(circle, color-mix(in srgb, var(--muted) 72%, transparent) 0.7px, transparent 1.1px) 0
+    50% / 6px 2px repeat-x;
+}
+.ic-gs-grp[data-phase='live'] .ic-gs-gw::after {
+  content: '';
+  position: absolute;
+  left: -2px;
+  right: -4px;
+  bottom: -5px;
+  height: 4px;
+  background: var(--gold);
+  -webkit-mask: var(--gs-stroke) center / 100% 100% no-repeat;
+  mask: var(--gs-stroke) center / 100% 100% no-repeat;
+}
+@media (forced-colors: active) {
+  .ic-gs-gh::after,
+  .ic-gs-grp[data-phase='live'] .ic-gs-gw::after {
+    background: CanvasText;
+  }
 }
 .ic-gs-row {
   position: relative;

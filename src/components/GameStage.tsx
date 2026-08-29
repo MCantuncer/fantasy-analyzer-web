@@ -32,7 +32,7 @@ import { QuarterBets } from './QuarterBets'
 import './GameStage.css'
 
 // Game picks one match at a time (Can 2026-11-24, concept B "Slate and Stage"): a slate of the
-// night's matches (Final / Live / To come) and the chosen match on a stage. On phones the slate folds
+// night's matches (Final / Live / Up next) and the chosen match on a stage. On phones the slate folds
 // into a switcher that opens a bottom sheet. The card is drawn, not written: the score call is a duel
 // bar, each bet a number line, our chance a ring.
 
@@ -197,7 +197,8 @@ function SlateRow({
   )
 }
 
-/** The slate's rows grouped Final / Live / To come. ↑ ↓ move through it. */
+/** The slate's rows grouped Final / Live / Up next, each under a head: the state word, its count, and a
+ *  rule inked by state (Can 2026-11-29). ↑ ↓ move through it. */
 function SlateList({
   groups,
   lines,
@@ -227,9 +228,16 @@ function SlateList({
   return (
     <div className="ic-gs-list" onKeyDown={onKey}>
       {groups.map((s) => (
-        <div key={s.phase} className="ic-gs-grp" role="group" aria-label={PHASE_NAME[s.phase]}>
+        <div
+          key={s.phase}
+          className="ic-gs-grp"
+          data-phase={s.phase}
+          role="group"
+          aria-label={`${PHASE_NAME[s.phase]}, ${s.games.length}`}
+        >
           <span className="ic-gs-gh" aria-hidden="true">
-            {PHASE_NAME[s.phase]} <span className="num">{s.games.length}</span>
+            <span className="ic-gs-gw">{PHASE_NAME[s.phase]}</span>
+            <span className="num">{s.games.length}</span>
           </span>
           {s.games.map((g) => (
             <SlateRow
@@ -657,7 +665,7 @@ export function GameSlate({
   kupons: Map<string, string[]>
   onCard: (game: number) => void
 }) {
-  // the phases are read once a minute, so a match moves from To come to Live without a reload
+  // the phases are read once a minute, so a match moves from Up next to Live without a reload
   const [now, setNow] = useState(() => new Date())
   useEffect(() => {
     const t = window.setInterval(() => setNow(new Date()), 60_000)
