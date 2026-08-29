@@ -31,14 +31,14 @@ export const BOOM_BELIEFS: BoomBelief[] = [
     key: 'hot',
     name: 'Hot hand',
     creed: 'Three games well over his line, and the next one keeps more of the heat than his line says.',
-    held: 'More points booms than expected in 5 of 5 seasons',
+    held: 'More points go-off nights than expected in 5 of 5 seasons',
     seasons: { pts: [1.1, 1.08, 1.05, 1.1, 1.04, 0.95] },
   },
   {
     key: 'swings',
     name: 'Wild swings',
     creed: 'A scorer whose nights jump around has a higher ceiling than his average shows.',
-    held: 'More booms than expected in 5 of 5 seasons, points and rebounds',
+    held: 'More go-off nights than expected in 5 of 5 seasons, points and rebounds',
     seasons: {
       pts: [1.07, 1.07, 1.12, 1.09, 1.09, 1.21],
       reb: [1.21, 1.19, 1.25, 1.38, 1.36, 1.04],
@@ -58,7 +58,7 @@ export const BOOM_BELIEFS: BoomBelief[] = [
     key: 'done_it',
     name: 'Done it lately',
     creed: 'A big who pulled a huge rebound night in his last ten can do it again.',
-    held: 'More rebound booms than expected in 5 of 5 seasons',
+    held: 'More rebound go-off nights than expected in 5 of 5 seasons',
     seasons: { reb: [1.1, 1.12, 1.2, 1.25, 1.14, 0.99] },
   },
 ]
@@ -121,15 +121,15 @@ export function boomVoice(
   if (!booms.length) {
     if (night?.calls_from) return `Not yet. My eye opens at ${clock(night.calls_from)}.`
     if (night?.slate && !night.slate.length) return 'Not today. No games, so I’m dark.'
-    return 'No boom calls for this night.'
+    return 'No moonshots for this night.'
   }
   const settled = booms.filter((b) => b.boom != null)
   if (settled.length === booms.length) {
     const hit = settled.filter((b) => b.boom).length
-    return hit === 0 ? 'None of my calls went off this night.' : `${hit} of my ${booms.length} calls went way over.`
+    return hit === 0 ? 'None of my moonshots went off this night.' : `${hit} of my ${booms.length} moonshots went off.`
   }
   const players = new Set(booms.map((b) => b.player)).size
-  return `${players === 1 ? 'One player' : `${words(players)} players`} I think blow past their line tonight.`
+  return `${players === 1 ? 'One player' : `${words(players)} players`} I see going off tonight.`
 }
 
 function words(n: number): string {
@@ -231,7 +231,7 @@ export function boomState(r: CrazyBoomRecord | null | undefined): BoomState {
 
 export const BOOM_WORDS: Record<BoomState, string> = {
   empty: 'No settled calls yet. My first ones settle the morning after the night I call.',
-  early: 'Too early: the range still crosses zero, so what I caught could be luck.',
+  early: 'Too early: the range still crosses zero, so what went off could be luck.',
   leading: 'A lead: the whole range sits above what Our chance expected.',
   behind: 'Behind: the whole range sits below what Our chance expected.',
 }
