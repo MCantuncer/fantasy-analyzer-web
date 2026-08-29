@@ -2855,7 +2855,10 @@ export interface components {
             /** Picks */
             picks: components["schemas"]["CrazyBoomPick"][];
         };
-        /** CrazyBoomPick */
+        /**
+         * CrazyBoomPick
+         * @description One settled boom call, with what it needed and what he did, for the record's mark detail.
+         */
         CrazyBoomPick: {
             /** Player */
             player: number;
@@ -2863,13 +2866,42 @@ export interface components {
             name: string;
             /** Team */
             team: string;
+            /** Game Id */
+            game_id: number;
+            /** Opponent */
+            opponent: string;
+            /** Home */
+            home: boolean;
             /**
              * Stat
              * @enum {string}
              */
             stat: "pts" | "reb";
-            /** Ours */
+            /**
+             * Line
+             * @description Our line (Live's, as the line log saved it)
+             */
+            line: number;
+            /**
+             * Bar
+             * @description What counted as a boom
+             */
+            bar: number;
+            /**
+             * Ours
+             * @description Our chance he got to the bar
+             */
             ours: number;
+            /**
+             * Crazy
+             * @description Crazy One's chance
+             */
+            crazy: number;
+            /**
+             * Got
+             * @description What he got
+             */
+            got?: number | null;
             /** Boom */
             boom: boolean;
         };
@@ -3660,16 +3692,16 @@ export interface components {
              */
             starter: boolean;
             /**
-             * On Court
-             * @description On the floor right now; set only while the game is live and ESPN says
-             */
-            on_court?: boolean | null;
-            /**
              * Position
              * @description His main position (PG, SG, SF, PF or C); empty when unknown
              * @default
              */
             position: string;
+            /**
+             * On Court
+             * @description On the floor right now; set only while the game is live and ESPN says
+             */
+            on_court?: boolean | null;
         };
         /**
          * GameNote
