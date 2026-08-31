@@ -406,21 +406,32 @@ function NightTabs({ data, onDay }: { data: BookCompare; onDay: (d: number) => v
   )
 }
 
-/** One meta line beside the night tabs: "2 of 7 games to come · First tip 01:00". The last look at iddaa is the foot's. */
+/** One meta line beside the night tabs: "1 live · 3 up next · Next tip 01:00", in the slate's own words
+ *  (Live, Up next) so the two never disagree; "First tip" until any game has tipped. The last look at iddaa is the foot's. */
 function NightMeta({ data }: { data: BookCompare }) {
   const n = data.games.length
   if (n === 0) return null
-  const toCome = data.games.filter((g) => g.status !== 'final').length
+  const live = data.games.filter((g) => phaseOf(g) === 'live').length
+  const upNext = data.games.filter((g) => phaseOf(g) === 'next').length
   const next = data.games
     .filter((g) => g.status === 'scheduled')
     .map((g) => g.tip)
     .sort()[0]
   return (
     <p className="ic-meta">
-      {toCome > 0 ? (
-        <span>
-          <b className="num">{toCome}</b> of <b className="num">{n}</b> games to come
-        </span>
+      {live + upNext > 0 ? (
+        <>
+          {live > 0 && (
+            <span>
+              <b className="num">{live}</b> live
+            </span>
+          )}
+          {upNext > 0 && (
+            <span>
+              <b className="num">{upNext}</b> up next
+            </span>
+          )}
+        </>
       ) : (
         <span>
           <b className="num">{n}</b> {n === 1 ? 'game' : 'games'}, all final
@@ -428,7 +439,7 @@ function NightMeta({ data }: { data: BookCompare }) {
       )}
       {next && clock(next) && (
         <span>
-          First tip <b className="num">{clock(next)}</b>
+          {upNext < n ? 'Next' : 'First'} tip <b className="num">{clock(next)}</b>
         </span>
       )}
     </p>
@@ -1423,7 +1434,7 @@ function HowDivided({
           {has((l) => !fin(l) && !l.tipped) && (
             <span>
               <i className="lg ring" />
-              To come
+              Up next
             </span>
           )}
           <span>
