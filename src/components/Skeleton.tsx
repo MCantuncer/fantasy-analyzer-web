@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useServerState } from '../lib/serverState'
 import './Skeleton.css'
 
 /**
@@ -20,12 +21,13 @@ function useSlow(afterMs: number) {
   return seconds * 1000 >= afterMs ? seconds : null
 }
 
-/** Past this the server is not waking up, it is down: say so instead of counting on. */
+/** Past this the server is not coming back on its own: say so instead of counting on. */
 export const GIVE_UP_SECONDS = 90
 
-/** One quiet line once a load runs long: the server is probably waking up. */
+/** One quiet line once a load runs long: a restarting server, or one that is just slow to answer. */
 function SlowNote() {
   const seconds = useSlow(6_000)
+  const server = useServerState(seconds !== null && seconds < GIVE_UP_SECONDS)
   if (seconds === null) return null
   if (seconds >= GIVE_UP_SECONDS) {
     return (
@@ -42,7 +44,7 @@ function SlowNote() {
       <svg className="spinner" width="14" height="14" viewBox="0 0 20 20" aria-hidden="true">
         <circle cx="10" cy="10" r="8" stroke="currentColor" strokeWidth="2.5" fill="none" strokeDasharray="30 20" />
       </svg>
-      <span>Waking up the server · up to a minute</span>
+      <span>{server === 'down' ? 'The server is restarting · back in under a minute' : server === 'up' ? 'Still loading' : 'Reaching the server'}</span>
       <span className="tnum sk-slow-s">{seconds}s</span>
     </div>
   )

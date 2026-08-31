@@ -285,6 +285,21 @@ export function fetchSampleTeam(teamId: number, day: string) {
   return publicGet<AnalysisReport>(`/api/sample/teams/${teamId}?day=${encodeURIComponent(day)}`)
 }
 
+/** Whether the API answers right now: one quick look at /api/health, never retried. A load that runs
+ * long asks this to tell a slow answer (the server is up) from a restart (Render answers 502 meanwhile). */
+export async function serverAnswers(timeoutMs = 4000): Promise<boolean> {
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), timeoutMs)
+  try {
+    const res = await fetch(`${BASE}/api/health`, { signal: controller.signal, cache: 'no-store' })
+    return res.ok
+  } catch {
+    return false
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
 export function fetchAuthConfig() {
   return request<AuthConfig>('GET', '/api/auth/config', null, null)
 }
