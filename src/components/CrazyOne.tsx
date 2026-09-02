@@ -22,7 +22,7 @@ import {
 import type { Icon } from '@phosphor-icons/react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import type { Dispatch, ReactNode, SetStateAction } from 'react'
+import type { Dispatch, ReactNode, RefObject, SetStateAction } from 'react'
 import { fetchCrazyOne } from '../api/client'
 import { useMoonLook } from '../lib/useMoonLook'
 import type { CrazyBoom, CrazyBoomRecord, CrazyGame, CrazyOne as CrazyData, CrazyRecord } from '../api/client'
@@ -52,7 +52,7 @@ import {
   touches,
   whyWords,
 } from '../lib/crazyBooms'
-import type { BoomBelief, BoomStat, Filter } from '../lib/crazyBooms'
+import type { BoomBelief, BoomStat, Filter, Star } from '../lib/crazyBooms'
 import type { Myth, MythKind } from '../lib/crazyOne'
 import {
   BELIEFS,
@@ -648,6 +648,8 @@ function Sky({
   const ticks = Array.from({ length: Math.round((top - floor) * 20) + 1 }, (_, i) =>
     Math.round((floor + i * 0.05) * 100),
   )
+  const field = useRef<HTMLDivElement>(null)
+  const tall = useHeight(field)
   return (
     <section className="cz-sky-wrap" id="cz-sky" aria-label="Tonight’s sky of moonshots">
       <div className="cz-sky-head">
@@ -675,7 +677,7 @@ function Sky({
             </span>
           ))}
         </div>
-        <div className="cz-field">
+        <div className="cz-field" ref={field}>
           {lined.length > 1 && (
             <svg className="cz-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
               <polyline
@@ -690,23 +692,30 @@ function Sky({
             const look = callLook(s.id, b.game_id, ctx)
             const isPicked = ctx.current != null && callId(ctx.current) === s.id
             const size = 10 + Math.min(14, Math.max(0, gapOf(b)) * 3)
+            const tie = tether(s, tall, b.boom != null ? MARK_REACH : size / 2 + 4)
             return (
               <div key={s.id} className={`cz-star-col${look}`} style={{ left: `${s.x * 100}%` }}>
-                <span
-                  className="cz-stem"
-                  style={{
-                    bottom: `${s.ours * 100}%`,
-                    height: `${Math.max(0, s.y - s.ours) * 100}%`,
-                  }}
-                  aria-hidden="true"
-                />
-                <span className="cz-ours-dot" style={{ bottom: `${s.ours * 100}%` }} aria-hidden="true" />
+                {tie.stem && (
+                  <span
+                    className={`cz-stem${tie.up ? ' is-up' : ''}`}
+                    style={{ bottom: `calc(${s.y * 100}% + ${tie.stem.from}px)`, height: `${tie.stem.length}px` }}
+                    aria-hidden="true"
+                  />
+                )}
+                {tall > 0 && (
+                  <span
+                    className="cz-ours-dot"
+                    style={{ bottom: `${s.ours * 100}%`, left: `${-OURS_R - tie.side}px` }}
+                    aria-hidden="true"
+                  />
+                )}
                 <button
                   type="button"
                   className={`cz-star${s.first ? ' is-first' : ''}${isPicked ? ' is-picked' : ''}${b.boom === true ? ' is-boom' : ''}${b.boom === false ? ' is-dud' : ''}`}
                   style={{
                     bottom: `${s.y * 100}%`,
                     ['--r' as string]: `${size}px`,
+                    ['--lift' as string]: `${tie.lift}px`,
                   }}
                   aria-label={`${b.name}, ${STAT_WORD[b.stat]} ${b.bar}+: my chance ${pct(b.crazy)}, Our chance ${pct(b.ours)}${b.boom == null ? '' : b.boom ? ', told you' : ', he behaved'}`}
                   aria-pressed={isPicked}
@@ -827,10 +836,48 @@ function Fills({ ours, crazy, grow = false }: { ours: number; crazy: number; gro
   )
 }
 
+/** How far a settled mark's ink reaches from its centre in the sky (the 22px verdict: ring, halo top, x foot). */
+const MARK_REACH = 9
+/** Our chance's ring in the sky: its radius, and the clear space kept between the ring, its stem and the mark. */
+const OURS_R = 5
+const CLEAR = 3
+
+/** Where Our chance's ring sits by his mark, in px from the mark's centre. The ring always keeps its true height.
+    Far from the mark it hangs straight under (or over) it on a thin stem that stops short of the mark's ink. When
+    the two chances sit too close for that, the ring slides round the mark's side, never onto it, down to sitting
+    right beside it when the chances are the same. `lift` raises the name over a ring that sits above the mark. */
+function tether(s: Pick<Star, 'y' | 'ours'>, tall: number, reach: number) {
+  const apart = (s.ours - s.y) * tall
+  const up = apart > 0
+  const near = reach + CLEAR + OURS_R
+  const room = Math.abs(apart) - near - CLEAR
+  return {
+    up,
+    side: Math.sqrt(Math.max(0, near * near - apart * apart)),
+    stem: room >= CLEAR ? { from: up ? reach + CLEAR : -(reach + CLEAR + room), length: room } : null,
+    lift: up ? Math.max(0, apart + OURS_R + CLEAR - 16) : 0,
+  }
+}
+
+function useHeight(ref: RefObject<HTMLElement | null>): number {
+  const [h, setH] = useState(0)
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    setH(el.clientHeight)
+    if (typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(() => setH(el.clientHeight))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [ref])
+  return h
+}
+
 /** His verdict, drawn in one hand. Told you: he rings the ball, like a ticket that came in. He behaved: a soft red
     x with his halo floating over it, the player who did nothing crazy. One encloses, one hovers. The two are
     drawn to the same footprint and ink, so neither looks bigger: open strokes read lighter than a filled ball,
-    so the halo and x are larger and a touch heavier than the ring to match it. */
+    so the halo and x are larger and a touch heavier than the ring to match it. A clear gap keeps the halo off the
+    x at every size, so the two never read as one crossed shape. */
 /** His pen never draws the same ring twice: a few loop shapes, each turned its own way, picked from the call so a
     call keeps its ring. */
 const RINGS = [
@@ -864,8 +911,8 @@ function Verdict({ hit, size = 16, seed = '' }: { hit: boolean; size?: number; s
         </>
       ) : (
         <>
-          <ellipse className="h" cx="10" cy="5.9" rx="6.4" ry="2.2" transform="rotate(-7 10 5.9)" pathLength={1} />
-          <path className="x" d="M7.4 11 12.6 16.2M12.6 11 7.4 16.2" />
+          <ellipse className="h" cx="10" cy="5.1" rx="6.4" ry="2" transform="rotate(-7 10 5.1)" pathLength={1} />
+          <path className="x" d="M7.6 11.6 12.4 16.4M12.4 11.6 7.6 16.4" />
         </>
       )}
     </svg>
