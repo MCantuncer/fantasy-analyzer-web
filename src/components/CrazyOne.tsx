@@ -863,9 +863,10 @@ function Fills({ ours, crazy, grow = false }: { ours: number; crazy: number; gro
 
 /** How far a settled mark's ink reaches from its centre in the sky (the 22px verdict: ring, halo top, x foot). */
 const MARK_REACH = 9
-/** The clear space between his mark's ink and its tail, and the shortest tail worth drawing. */
+/** The clear space between his mark's ink and its tail, and the shortest tail drawn: longer than its foot, so a short
+    tail never reads as a letter (a "T") instead of a line; closer than that, the two chances count as the same. */
 const CLEAR = 3
-const TAIL_MIN = 4
+const TAIL_MIN = 12
 
 /** His mark's tail: the same pen drops (or rises) from the mark to Our chance's height and ends in a small foot, so
     one mark carries both chances. The tail starts CLEAR px off the mark's ink, so the two never touch. When the two
