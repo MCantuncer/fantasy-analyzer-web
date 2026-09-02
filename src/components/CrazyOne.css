@@ -1426,9 +1426,32 @@
   background: var(--cz-ink);
   box-shadow: 0 0 0 4px var(--cz-ink-soft);
 }
+/* Our chance in the key: the mark's tail with its foot */
 .cz-key .cz-mk-ours {
+  position: relative;
+  width: 10px;
   background: transparent;
-  box-shadow: inset 0 0 0 2px var(--text-2);
+}
+.cz-key .cz-mk-ours::before,
+.cz-key .cz-mk-ours::after {
+  content: '';
+  position: absolute;
+  background: var(--cz-ink);
+}
+.cz-key .cz-mk-ours::before {
+  left: 4.25px;
+  top: 0;
+  bottom: 1px;
+  width: 1.5px;
+  opacity: 0.8;
+}
+.cz-key .cz-mk-ours::after {
+  left: 0;
+  right: 0;
+  bottom: 0.25px;
+  height: 1.5px;
+  border-radius: 1px;
+  transform: rotate(-6deg);
 }
 .cz-sky {
   position: relative;
@@ -1482,22 +1505,29 @@
   bottom: 0;
   width: 0;
 }
-.cz-stem {
+/* his mark's tail: the mark's own pen runs to Our chance's height and ends in a small foot drawn at a slight slant;
+   it stops short of the mark's ink, so the two never touch */
+.cz-tail {
   position: absolute;
   left: -0.75px;
   width: 1.5px;
-  background: linear-gradient(to top, var(--text-2), var(--cz-ink));
-  opacity: 0.6;
+  background: var(--cz-ink);
+  opacity: 0.8;
 }
-.cz-ours-dot {
+.cz-tail::after {
+  content: '';
   position: absolute;
-  left: -5px;
-  width: 10px;
-  height: 10px;
-  margin-bottom: -5px;
-  border-radius: 50%;
-  background: var(--cz-wall);
-  box-shadow: inset 0 0 0 2px var(--text-2);
+  left: 50%;
+  bottom: -0.75px;
+  width: 8px;
+  height: 1.5px;
+  border-radius: 1px;
+  background: var(--cz-ink);
+  transform: translateX(-50%) rotate(-6deg);
+}
+.cz-tail.is-up::after {
+  bottom: auto;
+  top: -0.75px;
 }
 .cz-star {
   position: absolute;
@@ -1556,7 +1586,7 @@
 }
 .cz-star-lb {
   position: absolute;
-  bottom: calc(100% - 6px);
+  bottom: calc(100% - 6px + var(--lift, 0px));
   left: 50%;
   display: grid;
   justify-items: center;
@@ -2452,7 +2482,7 @@ body.cz-sheet-open {
   background: none;
 }
 .cz-md.is-miss .cz-md-track .dot .cz-vd {
-  transform: translate(-50%, calc(-50% - 7.9px));
+  transform: translate(-50%, calc(-50% - 8.8px));
 }
 .cz-md-notch {
   position: absolute;
