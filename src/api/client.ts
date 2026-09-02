@@ -18,6 +18,8 @@ export type CrazyGame = components['schemas']['CrazyGame']
 export type CrazyRecord = components['schemas']['CrazyRecord']
 export type CrazyBoom = components['schemas']['CrazyBoom']
 export type CrazyBoomRecord = components['schemas']['CrazyBoomRecord']
+export type CrazyMoonshots = components['schemas']['CrazyMoonshots']
+export type CrazyMoonshot = components['schemas']['CrazyMoonshot']
 export type ReportChange = components['schemas']['ReportChange']
 export type TradeIdea = components['schemas']['TradeIdea']
 export type PickupIdea = components['schemas']['PickupIdea']
@@ -359,6 +361,12 @@ export function fetchBookCompare(day: number | null) {
  *  beliefs that moved it and its record against Our call. A persona's numbers, never Our call. */
 export function fetchCrazyOne(day: number | null) {
   return post<CrazyOne>('/api/crazy-one', day == null ? {} : { day })
+}
+
+/** Crazy One's missed moonshots: every number Our chance gave 3% or less this season (PTS, REB, AST, STL, BLK,
+ *  3PM), newest night first, and whether he had called it. Settled nights only. */
+export function fetchCrazyMoonshots() {
+  return post<CrazyMoonshots>('/api/crazy-one/moonshots', {})
 }
 
 /** Both teams' games this season (newest first, no preseason) with each game's MVP and type, and their

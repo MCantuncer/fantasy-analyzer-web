@@ -226,6 +226,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/crazy-one/moonshots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Crazy Moonshots
+         * @description The season's moonshots (app/moonshots.py): numbers Our chance gave 3% or less, from the line
+         *     log, and whether Crazy One had called them. Settled nights older than MOON_FRESH_DAYS are read
+         *     once and kept (a night's few rows), so a visit reads only the latest nights again.
+         */
+        post: operations["crazy_moonshots_api_crazy_one_moonshots_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/book-compare": {
         parameters: {
             query?: never;
@@ -2996,6 +3018,86 @@ export interface components {
             crazy_hit?: boolean | null;
             /** Ours Hit */
             ours_hit?: boolean | null;
+        };
+        /**
+         * CrazyMoonshot
+         * @description A number Our chance gave 3% or less of reaching, as the line log saw his line at tip-off.
+         */
+        CrazyMoonshot: {
+            /** Day */
+            day: number;
+            /** Game Id */
+            game_id?: number | null;
+            /** Player */
+            player: number;
+            /** Name */
+            name: string;
+            /** Team */
+            team: string;
+            /** Opponent */
+            opponent: string;
+            /** Home */
+            home: boolean;
+            /**
+             * Stat
+             * @enum {string}
+             */
+            stat: "pts" | "reb" | "ast" | "stl" | "blk" | "three_pm";
+            /**
+             * Line
+             * @description Our line at tip-off
+             */
+            line: number;
+            /** Got */
+            got: number;
+            /**
+             * Chance
+             * @description Our chance of getting this many or more
+             */
+            chance: number;
+            /** Minutes Line */
+            minutes_line: number;
+            /** Minutes */
+            minutes: number;
+            /**
+             * Called
+             * @description Among Crazy One's boom calls that night for this stat
+             */
+            called: boolean;
+        };
+        /**
+         * CrazyMoonshots
+         * @description Every moonshot of the season the line log can see, biggest surprise first within a night,
+         *     newest night first. Crazy One calls points and rebounds only, from his first boom night.
+         */
+        CrazyMoonshots: {
+            /** Season */
+            season: number;
+            /**
+             * Days
+             * @description Settled nights the line log holds, oldest first
+             */
+            days: number[];
+            /**
+             * Dates
+             * @description Each day's New York date (ISO), as days
+             */
+            dates?: string[];
+            /**
+             * Boom From
+             * @description Crazy One's first night of boom calls
+             */
+            boom_from?: number | null;
+            /** Moonshots */
+            moonshots: components["schemas"]["CrazyMoonshot"][];
+        };
+        /** CrazyMoonshotsRequest */
+        CrazyMoonshotsRequest: {
+            /**
+             * Season
+             * @description ESPN season (the year it ends); the current one when unset
+             */
+            season?: number | null;
         };
         /**
          * CrazyOne
@@ -9759,6 +9861,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CrazyOne"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Payment Required */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    crazy_moonshots_api_crazy_one_moonshots_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CrazyMoonshotsRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CrazyMoonshots"];
                 };
             };
             /** @description Unauthorized */
