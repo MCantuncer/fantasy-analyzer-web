@@ -670,6 +670,83 @@
         }
       }
     },
+    "/api/crazy-one/moonshots": {
+      "post": {
+        "summary": "Crazy Moonshots",
+        "description": "The season's moonshots (app/moonshots.py): numbers Our chance gave 3% or less, from the line\nlog, and whether Crazy One had called them. Settled nights older than MOON_FRESH_DAYS are read\nonce and kept (a night's few rows), so a visit reads only the latest nights again.",
+        "operationId": "crazy_moonshots_api_crazy_one_moonshots_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CrazyMoonshotsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CrazyMoonshots"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Payment Required"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/admin/book-compare": {
       "post": {
         "summary": "Admin Book Compare",
@@ -9279,6 +9356,171 @@
           "beliefs"
         ],
         "title": "CrazyGame"
+      },
+      "CrazyMoonshot": {
+        "properties": {
+          "day": {
+            "type": "integer",
+            "title": "Day"
+          },
+          "game_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Game Id"
+          },
+          "player": {
+            "type": "integer",
+            "title": "Player"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "team": {
+            "type": "string",
+            "title": "Team"
+          },
+          "opponent": {
+            "type": "string",
+            "title": "Opponent"
+          },
+          "home": {
+            "type": "boolean",
+            "title": "Home"
+          },
+          "stat": {
+            "type": "string",
+            "enum": [
+              "pts",
+              "reb",
+              "ast",
+              "stl",
+              "blk",
+              "three_pm"
+            ],
+            "title": "Stat"
+          },
+          "line": {
+            "type": "number",
+            "title": "Line",
+            "description": "Our line at tip-off"
+          },
+          "got": {
+            "type": "number",
+            "title": "Got"
+          },
+          "chance": {
+            "type": "number",
+            "title": "Chance",
+            "description": "Our chance of getting this many or more"
+          },
+          "minutes_line": {
+            "type": "number",
+            "title": "Minutes Line"
+          },
+          "minutes": {
+            "type": "number",
+            "title": "Minutes"
+          },
+          "called": {
+            "type": "boolean",
+            "title": "Called",
+            "description": "Among Crazy One's boom calls that night for this stat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "day",
+          "player",
+          "name",
+          "team",
+          "opponent",
+          "home",
+          "stat",
+          "line",
+          "got",
+          "chance",
+          "minutes_line",
+          "minutes",
+          "called"
+        ],
+        "title": "CrazyMoonshot",
+        "description": "A number Our chance gave 3% or less of reaching, as the line log saw his line at tip-off."
+      },
+      "CrazyMoonshots": {
+        "properties": {
+          "season": {
+            "type": "integer",
+            "title": "Season"
+          },
+          "days": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Days",
+            "description": "Settled nights the line log holds, oldest first"
+          },
+          "dates": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Dates",
+            "description": "Each day's New York date (ISO), as days"
+          },
+          "boom_from": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Boom From",
+            "description": "Crazy One's first night of boom calls"
+          },
+          "moonshots": {
+            "items": {
+              "$ref": "#/components/schemas/CrazyMoonshot"
+            },
+            "type": "array",
+            "title": "Moonshots"
+          }
+        },
+        "type": "object",
+        "required": [
+          "season",
+          "days",
+          "moonshots"
+        ],
+        "title": "CrazyMoonshots",
+        "description": "Every moonshot of the season the line log can see, biggest surprise first within a night,\nnewest night first. Crazy One calls points and rebounds only, from his first boom night."
+      },
+      "CrazyMoonshotsRequest": {
+        "properties": {
+          "season": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Season",
+            "description": "ESPN season (the year it ends); the current one when unset"
+          }
+        },
+        "type": "object",
+        "title": "CrazyMoonshotsRequest"
       },
       "CrazyOne": {
         "properties": {
