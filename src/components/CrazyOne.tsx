@@ -1017,8 +1017,39 @@ function ArcMark({ w = 30 }: { w?: number }) {
 
 interface Flight {
   rects: Map<string, DOMRect>
-  ghosts: Map<string, { node: HTMLElement; op: number }>
+  ghosts: Map<string, { node: HTMLElement; op: number; font: number }>
+  ride: { rect: DOMRect; node: HTMLElement } | null
   h: number
+}
+
+/** A clone flies on document.body, outside the rules that size and colour it in place: carry its type along. */
+const TYPE = ['fontFamily', 'fontSize', 'fontWeight', 'fontVariationSettings', 'fontVariantNumeric', 'letterSpacing', 'lineHeight', 'color'] as const
+const withType = (node: HTMLElement, from: HTMLElement): HTMLElement => {
+  const cs = getComputedStyle(from)
+  TYPE.forEach((k) => {
+    node.style[k] = cs[k]
+  })
+  node.style.whiteSpace = 'nowrap'
+  return node
+}
+const fontOf = (n: HTMLElement): number => parseFloat(getComputedStyle(n).fontSize) || 0
+
+/** Pin a ghost where its box is, above the page, so it can fly with transforms alone. */
+const pin = (node: HTMLElement, r: DOMRect) => {
+  Object.assign(node.style, {
+    position: 'fixed',
+    left: `${r.left}px`,
+    top: `${r.top}px`,
+    width: `${r.width}px`,
+    height: `${r.height}px`,
+    margin: '0',
+    zIndex: '60',
+    pointerEvents: 'none',
+    transformOrigin: '0 0',
+    visibility: 'visible',
+  })
+  node.classList.add('cz-ghost')
+  document.body.appendChild(node)
 }
 
 const EASE = 'cubic-bezier(0.2, 0.8, 0.2, 1)'
@@ -1040,13 +1071,17 @@ function Moonshots({ calls, ctx }: { calls: CrazyBoom[]; ctx: Ctx }) {
     const el = sec.current
     if (next === open || !el) return
     const rects = new Map<string, DOMRect>()
-    const ghosts = new Map<string, { node: HTMLElement; op: number }>()
+    const ghosts = new Map<string, { node: HTMLElement; op: number; font: number }>()
     el.querySelectorAll<HTMLElement>('[data-fly]').forEach((n) => {
       const k = n.dataset.fly!
       rects.set(k, n.getBoundingClientRect())
-      ghosts.set(k, { node: n.cloneNode(true) as HTMLElement, op: +getComputedStyle(n).opacity })
+      const node = n.cloneNode(true) as HTMLElement
+      ghosts.set(k, { node: k === 'count' ? withType(node, n) : node, op: +getComputedStyle(n).opacity, font: fontOf(n) })
     })
-    flight.current = { rects, ghosts, h: el.getBoundingClientRect().height }
+    // the word under the count has no seat in the header pill: it rides on the count and fades into it
+    const w = el.querySelector<HTMLElement>('[data-ride]')
+    const ride = w ? { rect: w.getBoundingClientRect(), node: withType(w.cloneNode(true) as HTMLElement, w) } : null
+    flight.current = { rects, ghosts, ride, h: el.getBoundingClientRect().height }
     if (!next) setFolding(true)
     setOpen(next)
   }
@@ -1110,43 +1145,74 @@ function Moonshots({ calls, ctx }: { calls: CrazyBoom[]; ctx: Ctx }) {
       const end = t.getBoundingClientRect()
       const op = +getComputedStyle(t).opacity
       const node = g.node
-      Object.assign(node.style, {
-        position: 'fixed',
-        left: `${from.left}px`,
-        top: `${from.top}px`,
-        width: `${from.width}px`,
-        height: `${from.height}px`,
-        margin: '0',
-        zIndex: '60',
-        pointerEvents: 'none',
-        transformOrigin: '0 0',
-        visibility: 'visible',
-      })
-      node.classList.add('cz-ghost')
-      document.body.appendChild(node)
+      pin(node, from)
       t.style.visibility = 'hidden'
-      const s = end.height / from.height
+      // faces and the mark scale by their box; the count scales by its type, so 10 grows as one number and
+      // lands on the same middle line it leaves from
+      const text = k === 'count' && g.font > 0
+      const s = text ? fontOf(t) / g.font : end.height / from.height
       const dx = end.left - from.left
-      const dy = end.top - from.top
+      const dy = text ? end.top + end.height / 2 - (from.top + (from.height * s) / 2) : end.top - from.top
       // a small hop mid-flight: the faces jump to their rows, they don't slide
       const hop = Math.min(26, Math.abs(dy) * 0.1 + 6) * (open ? -1 : 1)
+      const path = [
+        { x: 0, y: 0, s: 1 },
+        { x: dx * 0.5, y: dy * 0.5 + hop, s: 1 + (s - 1) * 0.5 },
+        { x: dx, y: dy, s },
+      ]
+      const timing = {
+        duration: 540 + Math.min(240, Math.abs(dy) * 0.12),
+        delay: i * 26,
+        easing: EASE,
+        fill: 'both' as const,
+      }
       const a = node.animate(
         [
           { transform: 'translate(0, 0) scale(1)', opacity: g.op },
           {
-            transform: `translate(${dx * 0.5}px, ${dy * 0.5 + hop}px) scale(${1 + (s - 1) * 0.5})`,
+            transform: `translate(${path[1].x}px, ${path[1].y}px) scale(${path[1].s})`,
             opacity: Math.max(g.op, op),
             offset: 0.5,
           },
           { transform: `translate(${dx}px, ${dy}px) scale(${s})`, opacity: op },
         ],
-        { duration: 540 + Math.min(240, Math.abs(dy) * 0.12), delay: i * 26, easing: EASE, fill: 'both' },
+        timing,
       )
       a.onfinish = () => {
         t.style.visibility = ''
         node.remove()
       }
+      if (k === 'count') ride(from, path, timing)
     })
+
+    /** The word stays fixed to the count as it flies, scaled with it: shrinking into the pill it fades out,
+        coming back out of the pill it fades in, and it never sits still while the number moves. */
+    function ride(from: DOMRect, path: { x: number; y: number; s: number }[], timing: KeyframeAnimationOptions) {
+      const word = open ? null : el!.querySelector<HTMLElement>('.cz-strip [data-ride]')
+      const r = open ? f!.ride?.rect : word?.getBoundingClientRect()
+      const node = open ? f!.ride?.node : word && withType(word.cloneNode(true) as HTMLElement, word)
+      if (!r || !node || r.width === 0) return
+      // the frame the word's box belongs to: where it leaves from when opening, where it lands when folding
+      const ref = path[open ? 0 : path.length - 1]
+      const cx = from.left + ref.x
+      const cy = from.top + ref.y
+      pin(node, r)
+      if (word) word.style.visibility = 'hidden'
+      const at = (p: { x: number; y: number; s: number }) => {
+        const k = p.s / ref.s
+        const x = from.left + p.x + (r.left - cx) * k - r.left
+        const y = from.top + p.y + (r.top - cy) * k - r.top
+        return `translate(${x}px, ${y}px) scale(${k})`
+      }
+      const fade = open ? [1, 0.25, 0] : [0, 0.25, 1]
+      node.animate(
+        path.map((p, j) => ({ transform: at(p), opacity: fade[j], offset: j / (path.length - 1) })),
+        timing,
+      ).onfinish = () => {
+        if (word) word.style.visibility = ''
+        node.remove()
+      }
+    }
   }, [open])
 
   const face = (b: CrazyBoom) => (
@@ -1197,7 +1263,9 @@ function Moonshots({ calls, ctx }: { calls: CrazyBoom[]; ctx: Ctx }) {
               <b className="num" data-fly="count">
                 {calls.length}
               </b>
-              <span className="cz-strip-w">Moonshots</span>
+              <span className="cz-strip-w" data-ride="count">
+                Moonshots
+              </span>
             </span>
             <span className="cz-strip-faces" aria-hidden="true">
               {leans.length > 0 && <span className="cz-strip-lean">{leans.map(face)}</span>}
