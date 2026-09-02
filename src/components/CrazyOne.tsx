@@ -695,22 +695,13 @@ function Sky({
             const tie = tether(s, tall, b.boom != null ? MARK_REACH : size / 2 + 4)
             return (
               <div key={s.id} className={`cz-star-col${look}`} style={{ left: `${s.x * 100}%` }}>
-                {tall > 0 && (
+                {tie && (
                   <span
-                    className="cz-stem"
+                    className={`cz-tail${tie.up ? ' is-up' : ''}`}
                     style={{
-                      bottom: `${s.y * 100}%`,
+                      bottom: tie.up ? `calc(${s.y * 100}% + ${tie.start}px)` : `${s.ours * 100}%`,
                       height: `${tie.length}px`,
-                      transform: `rotate(${tie.turn}deg)`,
-                      ['--from' as string]: `${tie.start}px`,
                     }}
-                    aria-hidden="true"
-                  />
-                )}
-                {tall > 0 && (
-                  <span
-                    className="cz-ours-dot"
-                    style={{ bottom: `${s.ours * 100}%`, left: `${-OURS_R - tie.side}px` }}
                     aria-hidden="true"
                   />
                 )}
@@ -720,7 +711,7 @@ function Sky({
                   style={{
                     bottom: `${s.y * 100}%`,
                     ['--r' as string]: `${size}px`,
-                    ['--lift' as string]: `${tie.lift}px`,
+                    ['--lift' as string]: `${tie?.lift ?? 0}px`,
                   }}
                   aria-label={`${b.name}, ${STAT_WORD[b.stat]} ${b.bar}+: my chance ${pct(b.crazy)}, Our chance ${pct(b.ours)}${b.boom == null ? '' : b.boom ? ', told you' : ', he behaved'}`}
                   aria-pressed={isPicked}
@@ -843,29 +834,20 @@ function Fills({ ours, crazy, grow = false }: { ours: number; crazy: number; gro
 
 /** How far a settled mark's ink reaches from its centre in the sky (the 22px verdict: ring, halo top, x foot). */
 const MARK_REACH = 9
-/** Our chance's ring in the sky: its radius, and the clear space kept between the ring, its stem and the mark. */
-const OURS_R = 5
+/** The clear space between his mark's ink and its tail, and the shortest tail worth drawing. */
 const CLEAR = 3
-/** The shortest stem between his mark and Our chance's ring, so a ring right by the mark still hangs on one. */
-const STEM = 8
+const TAIL_MIN = 4
 
-/** Where Our chance's ring sits by his mark, in px from the mark's centre, and the stem that ties the two. The ring
-    always keeps its true height and always hangs on its stem, so it reads as this mark's. Far from the mark it hangs
-    straight under (or over) it. When the two chances sit too close for a stem, the ring swings round the mark's
-    side on a stem of at least STEM px, down to sitting level with the mark when the chances are the same. The stem
-    starts CLEAR px off the mark's ink and ends at the ring. `lift` raises the name over a ring above the mark. */
+/** His mark's tail: the same pen drops (or rises) from the mark to Our chance's height and ends in a small foot, so
+    one mark carries both chances. The tail starts CLEAR px off the mark's ink, so the two never touch. When the two
+    chances sit closer than a short tail (about a point), there is no tail: no tail means Our chance said the same.
+    `lift` raises the name over a tail that rises above the mark. */
 function tether(s: Pick<Star, 'y' | 'ours'>, tall: number, reach: number) {
   const apart = (s.ours - s.y) * tall
-  const start = reach + CLEAR
-  const near = start + STEM + OURS_R
-  const side = Math.sqrt(Math.max(0, near * near - apart * apart))
-  return {
-    side,
-    start,
-    length: Math.hypot(side, apart) - OURS_R,
-    turn: (Math.atan2(-side, apart) * 180) / Math.PI,
-    lift: apart > 0 ? Math.max(0, apart + OURS_R + CLEAR - 16) : 0,
-  }
+  const length = Math.abs(apart) - reach - CLEAR
+  if (!tall || length < TAIL_MIN) return null
+  const up = apart > 0
+  return { up, length, start: reach + CLEAR, lift: up ? Math.max(0, apart + CLEAR - 16) : 0 }
 }
 
 function useHeight(ref: RefObject<HTMLElement | null>): number {
