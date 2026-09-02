@@ -1482,16 +1482,20 @@
   bottom: 0;
   width: 0;
 }
-/* the stem runs from Our chance's ring to his mark and stops short of the mark's ink, so the two never touch */
+/* the stem ties his mark to Our chance's ring: it grows from the mark's centre toward the ring, turned to reach it,
+   and stays clear (transparent) over the mark's own ink so the two never touch */
 .cz-stem {
   position: absolute;
   left: -0.75px;
   width: 1.5px;
-  background: linear-gradient(to top, var(--text-2), var(--cz-ink));
-  opacity: 0.6;
-}
-.cz-stem.is-up {
-  background: linear-gradient(to bottom, var(--text-2), var(--cz-ink));
+  transform-origin: 50% 100%;
+  background: linear-gradient(
+    to top,
+    transparent var(--from, 0px),
+    var(--cz-ink) var(--from, 0px),
+    var(--text-2)
+  );
+  opacity: 0.75;
 }
 /* Our chance rides over his mark's soft glow, never under it, so the ring reads at every gap */
 .cz-ours-dot {

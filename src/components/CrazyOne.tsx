@@ -695,10 +695,15 @@ function Sky({
             const tie = tether(s, tall, b.boom != null ? MARK_REACH : size / 2 + 4)
             return (
               <div key={s.id} className={`cz-star-col${look}`} style={{ left: `${s.x * 100}%` }}>
-                {tie.stem && (
+                {tall > 0 && (
                   <span
-                    className={`cz-stem${tie.up ? ' is-up' : ''}`}
-                    style={{ bottom: `calc(${s.y * 100}% + ${tie.stem.from}px)`, height: `${tie.stem.length}px` }}
+                    className="cz-stem"
+                    style={{
+                      bottom: `${s.y * 100}%`,
+                      height: `${tie.length}px`,
+                      transform: `rotate(${tie.turn}deg)`,
+                      ['--from' as string]: `${tie.start}px`,
+                    }}
                     aria-hidden="true"
                   />
                 )}
@@ -841,21 +846,25 @@ const MARK_REACH = 9
 /** Our chance's ring in the sky: its radius, and the clear space kept between the ring, its stem and the mark. */
 const OURS_R = 5
 const CLEAR = 3
+/** The shortest stem between his mark and Our chance's ring, so a ring right by the mark still hangs on one. */
+const STEM = 8
 
-/** Where Our chance's ring sits by his mark, in px from the mark's centre. The ring always keeps its true height.
-    Far from the mark it hangs straight under (or over) it on a thin stem that stops short of the mark's ink. When
-    the two chances sit too close for that, the ring slides round the mark's side, never onto it, down to sitting
-    right beside it when the chances are the same. `lift` raises the name over a ring that sits above the mark. */
+/** Where Our chance's ring sits by his mark, in px from the mark's centre, and the stem that ties the two. The ring
+    always keeps its true height and always hangs on its stem, so it reads as this mark's. Far from the mark it hangs
+    straight under (or over) it. When the two chances sit too close for a stem, the ring swings round the mark's
+    side on a stem of at least STEM px, down to sitting level with the mark when the chances are the same. The stem
+    starts CLEAR px off the mark's ink and ends at the ring. `lift` raises the name over a ring above the mark. */
 function tether(s: Pick<Star, 'y' | 'ours'>, tall: number, reach: number) {
   const apart = (s.ours - s.y) * tall
-  const up = apart > 0
-  const near = reach + CLEAR + OURS_R
-  const room = Math.abs(apart) - near - CLEAR
+  const start = reach + CLEAR
+  const near = start + STEM + OURS_R
+  const side = Math.sqrt(Math.max(0, near * near - apart * apart))
   return {
-    up,
-    side: Math.sqrt(Math.max(0, near * near - apart * apart)),
-    stem: room >= CLEAR ? { from: up ? reach + CLEAR : -(reach + CLEAR + room), length: room } : null,
-    lift: up ? Math.max(0, apart + OURS_R + CLEAR - 16) : 0,
+    side,
+    start,
+    length: Math.hypot(side, apart) - OURS_R,
+    turn: (Math.atan2(-side, apart) * 180) / Math.PI,
+    lift: apart > 0 ? Math.max(0, apart + OURS_R + CLEAR - 16) : 0,
   }
 }
 
