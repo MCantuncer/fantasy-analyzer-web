@@ -1033,6 +1033,15 @@ const withType = (node: HTMLElement, from: HTMLElement): HTMLElement => {
   return node
 }
 const fontOf = (n: HTMLElement): number => parseFloat(getComputedStyle(n).fontSize) || 0
+/** The mark's pen is thinner on the big strip than in the pill: the clone keeps the line it was drawn with. */
+const penOf = (n: Element): string => {
+  const p = n.querySelector('path')
+  return p ? getComputedStyle(p).strokeWidth : ''
+}
+const inkOf = (node: HTMLElement, from: HTMLElement) => {
+  const p = node.querySelector<SVGPathElement>('path')
+  if (p) p.style.strokeWidth = penOf(from)
+}
 
 /** Pin a ghost where its box is, above the page, so it can fly with transforms alone. */
 const pin = (node: HTMLElement, r: DOMRect) => {
@@ -1076,6 +1085,7 @@ function Moonshots({ calls, ctx }: { calls: CrazyBoom[]; ctx: Ctx }) {
       const k = n.dataset.fly!
       rects.set(k, n.getBoundingClientRect())
       const node = n.cloneNode(true) as HTMLElement
+      if (k === 'mark') inkOf(node, n)
       ghosts.set(k, { node: k === 'count' ? withType(node, n) : node, op: +getComputedStyle(n).opacity, font: fontOf(n) })
     })
     // the word under the count has no seat in the header pill: it rides on the count and fades into it
@@ -1182,6 +1192,9 @@ function Moonshots({ calls, ctx }: { calls: CrazyBoom[]; ctx: Ctx }) {
         t.style.visibility = ''
         node.remove()
       }
+      // the pen line eases to the width it is drawn with where it lands, so nothing thickens after the landing
+      const pen = k === 'mark' ? node.querySelector<SVGPathElement>('path') : null
+      if (pen) pen.animate([{ strokeWidth: pen.style.strokeWidth }, { strokeWidth: penOf(t) }], timing)
       if (k === 'count') ride(from, path, timing)
     })
 
