@@ -284,18 +284,7 @@ function World({ data, onDay }: { data: CrazyData; onDay: (d: number) => void })
         )
       )}
 
-      {calls.length > 0 && (
-        <section className="cz-sec" aria-labelledby="cz-calls">
-          <div className="cz-sec-h">
-            <h2 id="cz-calls">Moonshots I’m taking</h2>
-          </div>
-          <ol className="cz-rows">
-            {calls.map((b) => (
-              <BoomRow key={callId(b)} b={b} ctx={ctx} />
-            ))}
-          </ol>
-        </section>
-      )}
+      {calls.length > 0 && <Moonshots calls={calls} ctx={ctx} />}
 
       <Breaks games={data.games} ctx={ctx} />
 
@@ -318,7 +307,7 @@ function World({ data, onDay }: { data: CrazyData; onDay: (d: number) => void })
         <GameRecord r={data.record} />
       </section>
 
-      <Moonshots />
+      <MissedMoonshots />
     </>
   )
 }
@@ -832,6 +821,22 @@ function touchCount(key: string, booms: CrazyBoom[], games: CrazyGame[]): number
   return t.calls.length + t.games.length
 }
 
+/** Where Crazy 1 only echoes Our call: one bar, one number, both names on it. */
+function Echo({ ours, crazy }: { ours: number; crazy: number }) {
+  const scale = Math.max(0.3, Math.ceil(Math.max(ours, crazy) * 10) / 10)
+  return (
+    <div className="cz-echo">
+      <span className="lab">
+        Our call <i aria-hidden="true">=</i> <span className="is-cz">Crazy 1</span>
+      </span>
+      <span className="bar" aria-hidden="true">
+        <span className="fill" style={{ width: `${(crazy / scale) * 100}%` }} />
+      </span>
+      <span className="v num">{pct(Math.max(ours, crazy))}</span>
+    </div>
+  )
+}
+
 /** Two fills on one bar: Our chance and Crazy 1's, out of the same ceiling. */
 function Fills({ ours, crazy, grow = false }: { ours: number; crazy: number; grow?: boolean }) {
   const scale = Math.max(0.3, Math.ceil(Math.max(ours, crazy) * 10) / 10)
@@ -1022,22 +1027,335 @@ function BoomCard({ call, booms, onPick }: { call: CrazyBoom; booms: CrazyBoom[]
   )
 }
 
+/** How far Crazy 1 leans past Our call, in the whole points the row shows (13% over 10% is +3). At 0 his number
+    reads the same as ours: the call stays, but it speaks quietly. */
+const pastOurs = (b: Pick<CrazyBoom, 'ours' | 'crazy'>): number => Math.round(b.crazy * 100) - Math.round(b.ours * 100)
+
+const stillMotion = (): boolean =>
+  typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+/** The Moonshot mark: his pen arc landing on a small moon. */
+function ArcMark({ w = 30 }: { w?: number }) {
+  return (
+    <svg className="cz-arc" width={w} height={(w * 16) / 30} viewBox="0 0 30 16" aria-hidden="true">
+      <path d="M2 14.5C7 3.5 17 0.5 24.5 6.2" pathLength={1} />
+      <circle cx="26" cy="7.6" r="3" />
+    </svg>
+  )
+}
+
+interface Flight {
+  rects: Map<string, DOMRect>
+  ghosts: Map<string, { node: HTMLElement; op: number; font: number }>
+  ride: { rect: DOMRect; node: HTMLElement } | null
+  h: number
+}
+
+/** A clone flies on document.body, outside the rules that size and colour it in place: carry its type along. */
+const TYPE = ['fontFamily', 'fontSize', 'fontWeight', 'fontVariationSettings', 'fontVariantNumeric', 'letterSpacing', 'lineHeight', 'color'] as const
+const withType = (node: HTMLElement, from: HTMLElement): HTMLElement => {
+  const cs = getComputedStyle(from)
+  TYPE.forEach((k) => {
+    node.style[k] = cs[k]
+  })
+  node.style.whiteSpace = 'nowrap'
+  return node
+}
+const fontOf = (n: HTMLElement): number => parseFloat(getComputedStyle(n).fontSize) || 0
+/** The mark's pen is thinner on the big strip than in the pill: the clone keeps the line it was drawn with. */
+const penOf = (n: Element): string => {
+  const p = n.querySelector('path')
+  return p ? getComputedStyle(p).strokeWidth : ''
+}
+const inkOf = (node: HTMLElement, from: HTMLElement) => {
+  const p = node.querySelector<SVGPathElement>('path')
+  if (p) p.style.strokeWidth = penOf(from)
+}
+
+/** Pin a ghost where its box is, above the page, so it can fly with transforms alone. */
+const pin = (node: HTMLElement, r: DOMRect) => {
+  Object.assign(node.style, {
+    position: 'fixed',
+    left: `${r.left}px`,
+    top: `${r.top}px`,
+    width: `${r.width}px`,
+    height: `${r.height}px`,
+    margin: '0',
+    zIndex: '60',
+    pointerEvents: 'none',
+    transformOrigin: '0 0',
+    visibility: 'visible',
+  })
+  node.classList.add('cz-ghost')
+  document.body.appendChild(node)
+}
+
+const EASE = 'cubic-bezier(0.2, 0.8, 0.2, 1)'
+const SHUT = 'inset(0 calc(100% - 72px) 0 0 round 18px)'
+const WHOLE = 'inset(0 0 0 0 round 18px)'
+
+/** Night strip: shut, the section is a tally (the mark, the count, and the faces: the ones he leans on hardest
+    first, the echoes of Our call faded). Opened, each face flies to its row; the header folds them back in. */
+function Moonshots({ calls, ctx }: { calls: CrazyBoom[]; ctx: Ctx }) {
+  const [open, setOpen] = useState(false)
+  const [folding, setFolding] = useState(false)
+  const sec = useRef<HTMLElement>(null)
+  const flight = useRef<Flight | null>(null)
+  const order = [...calls].sort((a, b) => gapOf(b) - gapOf(a) || b.crazy - a.crazy)
+  const leans = order.filter((b) => pastOurs(b) > 0)
+  const echoes = order.filter((b) => pastOurs(b) <= 0)
+
+  const toggle = (next: boolean) => {
+    const el = sec.current
+    if (next === open || !el) return
+    const rects = new Map<string, DOMRect>()
+    const ghosts = new Map<string, { node: HTMLElement; op: number; font: number }>()
+    el.querySelectorAll<HTMLElement>('[data-fly]').forEach((n) => {
+      const k = n.dataset.fly!
+      rects.set(k, n.getBoundingClientRect())
+      const node = n.cloneNode(true) as HTMLElement
+      if (k === 'mark') inkOf(node, n)
+      ghosts.set(k, { node: k === 'count' ? withType(node, n) : node, op: +getComputedStyle(n).opacity, font: fontOf(n) })
+    })
+    // the word under the count has no seat in the header pill: it rides on the count and fades into it
+    const w = el.querySelector<HTMLElement>('[data-ride]')
+    const ride = w ? { rect: w.getBoundingClientRect(), node: withType(w.cloneNode(true) as HTMLElement, w) } : null
+    flight.current = { rects, ghosts, ride, h: el.getBoundingClientRect().height }
+    if (!next) setFolding(true)
+    setOpen(next)
+  }
+
+  useLayoutEffect(() => {
+    const f = flight.current
+    const el = sec.current
+    flight.current = null
+    if (!f || !el) return
+    // the strip that was pressed is gone: keep focus on the header that folds it back
+    if (open) el.querySelector<HTMLElement>('.cz-ms-h')?.focus({ preventScroll: true })
+    const done = () => setFolding(false)
+    const to = el.querySelector<HTMLElement>(open ? '.cz-ms-open' : '.cz-strip')
+    if (stillMotion() || typeof el.animate !== 'function') {
+      to?.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 160 })
+      done()
+      return
+    }
+    const h = el.getBoundingClientRect().height
+    el.style.overflow = 'clip'
+    el.animate([{ height: `${f.h}px` }, { height: `${h}px` }], { duration: open ? 600 : 520, easing: EASE }).onfinish =
+      () => {
+        el.style.overflow = ''
+        done()
+      }
+    if (open) {
+      // each row unrolls out of its face, top first
+      const rows = [...el.querySelectorAll<HTMLElement>('.cz-ms-open .cz-row')]
+      rows.forEach((r, i) =>
+        r.animate([{ clipPath: SHUT, opacity: 0.3 }, { clipPath: WHOLE, opacity: 1 }], {
+          duration: 480,
+          delay: 160 + i * 34,
+          easing: EASE,
+          fill: 'backwards',
+        }),
+      )
+    } else {
+      // the old list rolls back into its faces while the strip unrolls under it
+      const rows = [...el.querySelectorAll<HTMLElement>('.cz-ms-old .cz-row')]
+      rows.forEach((r, i) =>
+        r.animate([{ clipPath: WHOLE, opacity: 1 }, { clipPath: SHUT, opacity: 0 }], {
+          duration: 300,
+          delay: (rows.length - i) * 12,
+          easing: EASE,
+          fill: 'forwards',
+        }),
+      )
+      to?.animate([{ clipPath: 'inset(0 100% 0 0 round 18px)' }, { clipPath: WHOLE }], {
+        duration: 480,
+        delay: 60,
+        easing: EASE,
+        fill: 'backwards',
+      })
+    }
+    const targets = [...(el.querySelectorAll<HTMLElement>(open ? '.cz-ms-h [data-fly], .cz-ms-open [data-fly]' : '.cz-strip [data-fly]'))]
+    targets.forEach((t, i) => {
+      const k = t.dataset.fly!
+      const from = f.rects.get(k)
+      const g = f.ghosts.get(k)
+      if (!from || !g || from.width === 0) return
+      const end = t.getBoundingClientRect()
+      const op = +getComputedStyle(t).opacity
+      const node = g.node
+      pin(node, from)
+      t.style.visibility = 'hidden'
+      // faces and the mark scale by their box; the count scales by its type, so 10 grows as one number and
+      // lands on the same middle line it leaves from
+      const text = k === 'count' && g.font > 0
+      const s = text ? fontOf(t) / g.font : end.height / from.height
+      const dx = end.left - from.left
+      const dy = text ? end.top + end.height / 2 - (from.top + (from.height * s) / 2) : end.top - from.top
+      // a small hop mid-flight: the faces jump to their rows, they don't slide
+      const hop = Math.min(26, Math.abs(dy) * 0.1 + 6) * (open ? -1 : 1)
+      const path = [
+        { x: 0, y: 0, s: 1 },
+        { x: dx * 0.5, y: dy * 0.5 + hop, s: 1 + (s - 1) * 0.5 },
+        { x: dx, y: dy, s },
+      ]
+      const timing = {
+        duration: 540 + Math.min(240, Math.abs(dy) * 0.12),
+        delay: i * 26,
+        easing: EASE,
+        fill: 'both' as const,
+      }
+      const a = node.animate(
+        [
+          { transform: 'translate(0, 0) scale(1)', opacity: g.op },
+          {
+            transform: `translate(${path[1].x}px, ${path[1].y}px) scale(${path[1].s})`,
+            opacity: Math.max(g.op, op),
+            offset: 0.5,
+          },
+          { transform: `translate(${dx}px, ${dy}px) scale(${s})`, opacity: op },
+        ],
+        timing,
+      )
+      a.onfinish = () => {
+        t.style.visibility = ''
+        node.remove()
+      }
+      // the pen line eases to the width it is drawn with where it lands, so nothing thickens after the landing
+      const pen = k === 'mark' ? node.querySelector<SVGPathElement>('path') : null
+      if (pen) pen.animate([{ strokeWidth: pen.style.strokeWidth }, { strokeWidth: penOf(t) }], timing)
+      if (k === 'count') ride(from, path, timing)
+    })
+
+    /** The word stays fixed to the count as it flies, scaled with it: shrinking into the pill it fades out,
+        coming back out of the pill it fades in, and it never sits still while the number moves. */
+    function ride(from: DOMRect, path: { x: number; y: number; s: number }[], timing: KeyframeAnimationOptions) {
+      const word = open ? null : el!.querySelector<HTMLElement>('.cz-strip [data-ride]')
+      const r = open ? f!.ride?.rect : word?.getBoundingClientRect()
+      const node = open ? f!.ride?.node : word && withType(word.cloneNode(true) as HTMLElement, word)
+      if (!r || !node || r.width === 0) return
+      // the frame the word's box belongs to: where it leaves from when opening, where it lands when folding
+      const ref = path[open ? 0 : path.length - 1]
+      const cx = from.left + ref.x
+      const cy = from.top + ref.y
+      pin(node, r)
+      if (word) word.style.visibility = 'hidden'
+      const at = (p: { x: number; y: number; s: number }) => {
+        const k = p.s / ref.s
+        const x = from.left + p.x + (r.left - cx) * k - r.left
+        const y = from.top + p.y + (r.top - cy) * k - r.top
+        return `translate(${x}px, ${y}px) scale(${k})`
+      }
+      const fade = open ? [1, 0.25, 0] : [0, 0.25, 1]
+      node.animate(
+        path.map((p, j) => ({ transform: at(p), opacity: fade[j], offset: j / (path.length - 1) })),
+        timing,
+      ).onfinish = () => {
+        if (word) word.style.visibility = ''
+        node.remove()
+      }
+    }
+  }, [open])
+
+  const face = (b: CrazyBoom) => (
+    <span key={callId(b)} className="cz-fly" data-fly={callId(b)}>
+      <PlayerHead player={{ id: b.player, name: b.name }} size={40} team={b.team} />
+    </span>
+  )
+
+  return (
+    <section ref={sec} className={`cz-sec cz-ms${open ? ' is-open' : ''}`} aria-labelledby="cz-calls">
+      <div className="cz-sec-h">
+        <h2 id="cz-calls">
+          <button
+            type="button"
+            className="cz-ms-h"
+            aria-expanded={open}
+            aria-controls="cz-ms-body"
+            onClick={() => toggle(!open)}
+          >
+            <span>Moonshots I’m taking</span>
+            {open && (
+              <span className="cz-ms-pill" aria-label={`${calls.length} moonshots`}>
+                <span data-fly="mark" className="cz-fly-mark">
+                  <ArcMark />
+                </span>
+                <b className="num" data-fly="count">
+                  {calls.length}
+                </b>
+              </span>
+            )}
+          </button>
+        </h2>
+      </div>
+      <div className="cz-ms-body" id="cz-ms-body">
+        {!open && (
+          <button
+            type="button"
+            className="cz-strip"
+            aria-expanded={false}
+            aria-controls="cz-ms-body"
+            aria-label={`${calls.length} moonshots; on ${leans.length} I lean past Our call`}
+            onClick={() => toggle(true)}
+          >
+            <span className="cz-strip-mark">
+              <span data-fly="mark" className="cz-fly-mark">
+                <ArcMark w={54} />
+              </span>
+              <b className="num" data-fly="count">
+                {calls.length}
+              </b>
+              <span className="cz-strip-w" data-ride="count">
+                Moonshots
+              </span>
+            </span>
+            <span className="cz-strip-faces" aria-hidden="true">
+              {leans.length > 0 && <span className="cz-strip-lean">{leans.map(face)}</span>}
+              {echoes.length > 0 && <span className="cz-strip-echo">{echoes.map(face)}</span>}
+            </span>
+          </button>
+        )}
+        {(open || folding) && (
+          <div className={open ? 'cz-ms-open' : 'cz-ms-old'} aria-hidden={!open || undefined}>
+            {leans.length > 0 && (
+              <ol className="cz-rows">
+                {leans.map((b) => (
+                  <BoomRow key={callId(b)} b={b} ctx={ctx} />
+                ))}
+              </ol>
+            )}
+            {echoes.length > 0 && (
+              <ol className="cz-rows is-echo">
+                {echoes.map((b) => (
+                  <BoomRow key={callId(b)} b={b} ctx={ctx} quiet />
+                ))}
+              </ol>
+            )}
+          </div>
+        )}
+      </div>
+    </section>
+  )
+}
+
 /** One call as a plain row that pulls open to its reasons; it lights its star while pointed at. */
-function BoomRow({ b, ctx }: { b: CrazyBoom; ctx: Ctx }) {
+function BoomRow({ b, ctx, quiet = false }: { b: CrazyBoom; ctx: Ctx; quiet?: boolean }) {
   const [open, setOpen] = useState(false)
   const id = callId(b)
   const look = callLook(id, b.game_id, ctx)
   const who = { id: b.player, name: b.name }
   return (
     <li
-      className={`cz-row${open ? ' is-open' : ''}${look}`}
+      className={`cz-row${open ? ' is-open' : ''}${quiet ? ' is-quiet' : ''}${look}`}
       onPointerEnter={() => ctx.setLight((l) => ({ ...l, call: id }))}
       onPointerLeave={() => ctx.setLight((l) => ({ ...l, call: null }))}
     >
       {/* The toggle's hit area stretches over the whole row; his face and name sit above it and open his card. */}
       <div className="cz-row-main">
         <PlayerLink player={who} decorative>
-          <PlayerHead player={who} size={40} team={b.team} />
+          <span className="cz-fly" data-fly={id}>
+            <PlayerHead player={who} size={quiet ? 32 : 40} team={b.team} />
+          </span>
         </PlayerLink>
         <span className="cz-row-who">
           <b>
@@ -1053,7 +1371,16 @@ function BoomRow({ b, ctx }: { b: CrazyBoom; ctx: Ctx }) {
           </small>
           <b className="num">Goes off {b.bar}+</b>
         </span>
-        <Fills ours={b.ours} crazy={b.crazy} />
+        {quiet ? <Echo crazy={b.crazy} ours={b.ours} /> : <Fills ours={b.ours} crazy={b.crazy} />}
+        <span className="cz-gap num">
+          {!quiet && (
+            <>
+              +{pastOurs(b)}
+              <ArcMark w={18} />
+              <span className="sr-only"> points over Our call</span>
+            </>
+          )}
+        </span>
         <span className="cz-row-chips">
           {b.beliefs.map((x) => (
             <span key={x.belief} className="cz-chip">
@@ -1670,7 +1997,7 @@ function NumberRing({ seed }: { seed: string }) {
 /** Moonshots I missed: every number Our chance gave 3% or less, by stat and night. His two stats sit lit in his
  *  ink, the four he never calls on one dark slab, and the few he called carry his pen's ring. Under it, the
  *  least likely of them, each split into the minutes he got and what he did with them. */
-function Moonshots() {
+function MissedMoonshots() {
   const q = useQuery({
     queryKey: ['crazy-one-moonshots'],
     queryFn: fetchCrazyMoonshots,
