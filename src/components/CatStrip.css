@@ -202,23 +202,32 @@
   white-space: nowrap;
 }
 
-/* Close this week, can flip: the label and a small ≈ ("nearly equal") in front of its top-left,
-   set in the label's own type and one gold, so they read as one mark. No word; the title and the
-   screen-reader text say it in words. --gold-text is the readable gold in both themes. */
+/* Close this week, can flip: a see-through gold ≈ ("nearly equal") laid over the middle of the label,
+   in front of it, so the stat still reads through. No word; the title and the screen-reader text
+   say it in words. */
 .cs-pl.cs-close {
   position: relative;
-  color: var(--gold-text);
+  color: var(--text);
 }
 
 .cs-pl.cs-close::before {
-  content: '≈';
+  content: '';
   position: absolute;
-  top: -0.28em;
-  right: calc(100% - 0.17em);
-  font-size: 0.95em;
-  font-weight: 800;
-  line-height: 1;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  width: 1.9em;
+  height: 0.95em;
+  translate: -50% -50%;
+  background: var(--gold);
+  opacity: 0.55;
   pointer-events: none;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2040%2020%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-linecap%3D%27round%27%20stroke-width%3D%272.6%27%3E%3Cpath%20d%3D%27M3%207.5C9%202.5%2014%202.5%2020%206.5S31%2010.5%2037%205.5%27/%3E%3Cpath%20d%3D%27M3%2015.5C9%2010.5%2014%2010.5%2020%2014.5S31%2018.5%2037%2013.5%27/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2040%2020%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-linecap%3D%27round%27%20stroke-width%3D%272.6%27%3E%3Cpath%20d%3D%27M3%207.5C9%202.5%2014%202.5%2020%206.5S31%2010.5%2037%205.5%27/%3E%3Cpath%20d%3D%27M3%2015.5C9%2010.5%2014%2010.5%2020%2014.5S31%2018.5%2037%2013.5%27/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+
+:root[data-theme='light'] .cs-pl.cs-close::before {
+  background: var(--gold-text);
 }
 
 .cs-pv,

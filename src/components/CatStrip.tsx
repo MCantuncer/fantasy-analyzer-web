@@ -80,7 +80,7 @@ export interface CatStripPairProps {
   keyed?: 'name' | 'crest' | false
   /** The list's accessible name, e.g. "Today's categories, with the week so far". */
   label: string
-  /** Flag categories that are close this week (gold label with a small ≈ at its top-left). Off for a strip without a week. */
+  /** Flag categories that are close this week (a see-through gold ≈ over the label). Off for a strip without a week. */
   close?: boolean
 }
 
@@ -113,7 +113,7 @@ function KeySide({ side, sub }: { side: StripSide; sub: boolean }) {
  * Two teams' categories as a line score: per category, the top team's figure, a bar from a short
  * zero tick toward whoever leads (its length is the margin, from leadReach), and the other team's
  * figure, each with an optional small week figure under it. Close categories (isClose on the
- * week) get a gold label with a small ≈ at its top-left. Screen readers hear one item per category with the
+ * week) get a see-through gold ≈ over the label. Screen readers hear one item per category with the
  * whole reading.
  */
 export function CatStripPair({ a, b, top, sub = null, mine, keyed = 'name', label, close = true }: CatStripPairProps) {
