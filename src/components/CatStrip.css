@@ -213,10 +213,10 @@
 .cs-pl.cs-close::before {
   content: '≈';
   position: absolute;
-  bottom: calc(100% - 0.3em);
+  bottom: calc(100% - 0.24em);
   left: 50%;
   translate: -50% 0;
-  font-size: 0.95em;
+  font-size: 0.82em;
   font-weight: 800;
   line-height: 1;
   pointer-events: none;
