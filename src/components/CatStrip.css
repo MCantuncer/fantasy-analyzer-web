@@ -207,8 +207,8 @@
    text say it in words. Light theme mixes gold into --gold-text for 3:1 on cream. */
 .cs-pair {
   --pen: var(--gold);
-  --approx-w: 9px;
-  --approx-h: 5.5px;
+  --approx-w: 7px;
+  --approx-h: 4.5px;
 }
 
 :root[data-theme='light'] .cs-pair {
@@ -223,21 +223,21 @@
 .cs-pl.cs-close::before {
   content: '';
   position: absolute;
-  top: -3px;
-  right: calc(100% - 3px);
+  top: -1px;
+  right: calc(100% - 0.5px);
   width: var(--approx-w);
   height: var(--approx-h);
   rotate: -8deg;
   background: var(--pen);
   pointer-events: none;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2014%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-linecap%3D%27round%27%20stroke-width%3D%272.4%27%3E%3Cpath%20d%3D%27M2%205C5%201.5%208%201.5%2012%204.5S19%207.5%2022%204%27/%3E%3Cpath%20d%3D%27M2%2011C5%207.5%208%207.5%2012%2010.5S19%2013.5%2022%2010%27/%3E%3C/svg%3E") center / 100% 100% no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2014%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-linecap%3D%27round%27%20stroke-width%3D%272.4%27%3E%3Cpath%20d%3D%27M2%205C5%201.5%208%201.5%2012%204.5S19%207.5%2022%204%27/%3E%3Cpath%20d%3D%27M2%2011C5%207.5%208%207.5%2012%2010.5S19%2013.5%2022%2010%27/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2014%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-linecap%3D%27round%27%20stroke-width%3D%272.8%27%3E%3Cpath%20d%3D%27M2%205C5%201.5%208%201.5%2012%204.5S19%207.5%2022%204%27/%3E%3Cpath%20d%3D%27M2%2011C5%207.5%208%207.5%2012%2010.5S19%2013.5%2022%2010%27/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2014%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-linecap%3D%27round%27%20stroke-width%3D%272.8%27%3E%3Cpath%20d%3D%27M2%205C5%201.5%208%201.5%2012%204.5S19%207.5%2022%204%27/%3E%3Cpath%20d%3D%27M2%2011C5%207.5%208%207.5%2012%2010.5S19%2013.5%2022%2010%27/%3E%3C/svg%3E") center / 100% 100% no-repeat;
 }
 
 @media (min-width: 760px) {
   .cs-pair {
-    --approx-w: 11px;
-    --approx-h: 6.5px;
+    --approx-w: 8.5px;
+    --approx-h: 5.5px;
   }
 }
 
