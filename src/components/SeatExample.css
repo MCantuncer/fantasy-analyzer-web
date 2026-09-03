@@ -174,17 +174,9 @@
   .lx-panel .cs-pair.cs-one {
     --bw: 10px;
     --reach: 22px;
-    --lab: 22px;
+    --lab: 24px;
     --rows: var(--lab) 24px auto 24px;
     column-gap: 2px;
-  }
-
-  .lx-panel .cs-pair.cs-hasclose {
-    --lab: 36px;
-  }
-
-  .lx-panel .cs-close-word {
-    font-size: 10px;
   }
 
   .lx-panel .cs-pl {
