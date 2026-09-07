@@ -15,6 +15,7 @@ import {
   signedInt,
   tallies,
   topMoons,
+  triedIn,
   withPicked,
 } from './crazyMoonshots'
 
@@ -262,5 +263,14 @@ describe('nearestDot', () => {
   it('picks nothing outside the rows or in an empty row', () => {
     expect(nearestDot(g, 30, g.height + 20, 44)).toBeNull()
     expect(nearestDot(g, 30, g.rowY(1) + 20, 44)).toBeNull()
+  })
+})
+
+describe('his calls on the grid', () => {
+  it('counts the calls he made on the shown nights and his first such night', () => {
+    const night = (day: number, n: number) => ({ day, caught: 0, expected: 0.1, picks: Array(n).fill({}) })
+    const record = { by_night: [night(26, 10), night(36, 10), night(37, 9)] }
+    expect(triedIn(record as never, [35, 36, 37])).toEqual({ count: 19, from: 36 })
+    expect(triedIn(null, [35])).toEqual({ count: 0, from: null })
   })
 })
