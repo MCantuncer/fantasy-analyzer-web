@@ -9432,6 +9432,12 @@
             "type": "boolean",
             "title": "Called",
             "description": "Among Crazy One's boom calls that night for this stat"
+          },
+          "watched": {
+            "type": "boolean",
+            "title": "Watched",
+            "description": "On the moonshot watch that night (this stat)",
+            "default": false
           }
         },
         "type": "object",
@@ -9493,6 +9499,46 @@
             },
             "type": "array",
             "title": "Moonshots"
+          },
+          "watch_day": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Watch Day",
+            "description": "The night the watch below is for (not yet settled)"
+          },
+          "watch_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Watch Date",
+            "description": "That night's New York date (ISO)"
+          },
+          "watch": {
+            "items": {
+              "$ref": "#/components/schemas/CrazyWatch"
+            },
+            "type": "array",
+            "title": "Watch",
+            "description": "That night's flags, the watch's chance first"
+          },
+          "watch_record": {
+            "items": {
+              "$ref": "#/components/schemas/CrazyWatchTally"
+            },
+            "type": "array",
+            "title": "Watch Record",
+            "description": "The watch's settled flags so far, points then rebounds"
           }
         },
         "type": "object",
@@ -9761,6 +9807,153 @@
           "tip"
         ],
         "title": "CrazySlateGame"
+      },
+      "CrazyWatch": {
+        "properties": {
+          "day": {
+            "type": "integer",
+            "title": "Day"
+          },
+          "game_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Game Id"
+          },
+          "player": {
+            "type": "integer",
+            "title": "Player"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "team": {
+            "type": "string",
+            "title": "Team"
+          },
+          "opponent": {
+            "type": "string",
+            "title": "Opponent"
+          },
+          "home": {
+            "type": "boolean",
+            "title": "Home"
+          },
+          "stat": {
+            "type": "string",
+            "enum": [
+              "pts",
+              "reb"
+            ],
+            "title": "Stat"
+          },
+          "bar": {
+            "type": "integer",
+            "title": "Bar",
+            "description": "The number: the smallest Our chance gave 3% or less on the line before the trees"
+          },
+          "chance": {
+            "type": "number",
+            "title": "Chance",
+            "description": "The watch's chance of getting the bar or more"
+          },
+          "ours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ours",
+            "description": "Our chance of the bar on his line at tip-off"
+          },
+          "line": {
+            "type": "number",
+            "title": "Line",
+            "description": "Our line at tip-off"
+          },
+          "got": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Got",
+            "description": "What he got; None until settled or if he didn't play"
+          }
+        },
+        "type": "object",
+        "required": [
+          "day",
+          "player",
+          "name",
+          "team",
+          "opponent",
+          "home",
+          "stat",
+          "bar",
+          "chance",
+          "ours",
+          "line"
+        ],
+        "title": "CrazyWatch",
+        "description": "A line the moonshot watch flagged at tip-off: more room for ``bar`` than Our chance gives it."
+      },
+      "CrazyWatchTally": {
+        "properties": {
+          "stat": {
+            "type": "string",
+            "enum": [
+              "pts",
+              "reb"
+            ],
+            "title": "Stat"
+          },
+          "nights": {
+            "type": "integer",
+            "title": "Nights"
+          },
+          "picks": {
+            "type": "integer",
+            "title": "Picks"
+          },
+          "hits": {
+            "type": "integer",
+            "title": "Hits"
+          },
+          "said": {
+            "type": "number",
+            "title": "Said",
+            "description": "The watch's average chance over these picks"
+          },
+          "ours": {
+            "type": "number",
+            "title": "Ours",
+            "description": "Our chance's average over the same picks"
+          }
+        },
+        "type": "object",
+        "required": [
+          "stat",
+          "nights",
+          "picks",
+          "hits",
+          "said",
+          "ours"
+        ],
+        "title": "CrazyWatchTally",
+        "description": "The watch's settled flags for one stat: said (its average chance) against happened."
       },
       "CrowdedDay": {
         "properties": {

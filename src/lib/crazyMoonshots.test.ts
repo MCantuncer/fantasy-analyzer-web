@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { CrazyMoonshot } from '../api/client'
+import type { CrazyMoonshot, CrazyWatch } from '../api/client'
 import {
   MAX_NIGHTS,
   alsoOf,
@@ -15,6 +15,10 @@ import {
   signedInt,
   tallies,
   topMoons,
+  topWatch,
+  watchRecord,
+  watchRings,
+  watchScale,
   withPicked,
 } from './crazyMoonshots'
 
@@ -34,6 +38,7 @@ function moon(over: Partial<CrazyMoonshot> = {}): CrazyMoonshot {
     minutes_line: 29.7,
     minutes: 41,
     called: false,
+    watched: false,
     ...over,
   }
 }
@@ -262,5 +267,83 @@ describe('nearestDot', () => {
   it('picks nothing outside the rows or in an empty row', () => {
     expect(nearestDot(g, 30, g.height + 20, 44)).toBeNull()
     expect(nearestDot(g, 30, g.rowY(1) + 20, 44)).toBeNull()
+  })
+})
+
+function flag(over: Partial<CrazyWatch> = {}): CrazyWatch {
+  return {
+    day: 40,
+    game_id: 501,
+    player: 1,
+    name: 'Tyler Herro',
+    team: 'MIA',
+    opponent: 'PHI',
+    home: true,
+    stat: 'pts',
+    bar: 34,
+    chance: 0.052,
+    ours: 0.027,
+    line: 19.5,
+    got: null,
+    ...over,
+  }
+}
+
+describe('the moonshot watch', () => {
+  const size = { width: 440, rowH: 48 }
+
+  it('makes room for a Tonight column past the last night and keeps dates clear of its label', () => {
+    const days = [30, 31, 32, 33]
+    const dates = ['2026-11-23', '2026-11-24', '2026-11-25', '2026-11-26']
+    const plain = gridLayout([], days, dates, size)
+    const withTonight = gridLayout([], days, dates, size, true)
+    expect(plain.tonightX).toBeNull()
+    expect(withTonight.cw).toBeLessThan(plain.cw)
+    expect(withTonight.tonightX!).toBeGreaterThan(days.length * withTonight.cw)
+    expect(withTonight.tonightX!).toBeLessThan(size.width)
+    expect(plain.ticks.map((t) => t.text)).toEqual(['Nov 23'])
+    const mondayLast = ['2026-11-20', '2026-11-21', '2026-11-22', '2026-11-23']
+    const phone = { width: 130, rowH: 48 }
+    expect(gridLayout([], days, mondayLast, phone).ticks).toHaveLength(1)
+    expect(gridLayout([], days, mondayLast, phone, true).ticks).toEqual([]) // "Tonight" is there
+  })
+
+  it("rings a stat's likeliest flags side by side in its own row of the Tonight column", () => {
+    const grid = gridLayout([], [30, 31], ['2026-11-23', '2026-11-24'], size, true)
+    const watch = [
+      ...Array.from({ length: 7 }, (_, i) => flag({ player: i + 1, chance: 0.04 + i / 1000 })),
+      flag({ player: 9, stat: 'reb', chance: 0.05 }),
+    ]
+    const rings = watchRings(watch, grid, size.rowH)
+    const pts = rings.filter((r) => r.w.stat === 'pts')
+    expect(pts).toHaveLength(5)
+    expect(pts[0].w.player).toBe(7) // likeliest first
+    expect(pts.every((r) => r.y === size.rowH / 2 && r.x > 2 * grid.cw && r.x < size.width)).toBe(true)
+    const [reb] = rings.filter((r) => r.w.stat === 'reb')
+    expect(reb.x).toBe(grid.tonightX)
+    expect(reb.y).toBe(grid.rowY(1) + size.rowH / 2)
+    const phone = gridLayout(
+      [],
+      Array.from({ length: 42 }, (_, i) => i),
+      [],
+      { width: 250, rowH: 44 },
+      true,
+    )
+    expect(watchRings(watch, phone, 44).filter((r) => r.w.stat === 'pts')).toHaveLength(1)
+    expect(watchRings(watch, gridLayout([], [30], ['2026-11-23'], size), size.rowH)).toEqual([])
+  })
+
+  it('lists the likeliest flags on a scale that keeps both chances apart', () => {
+    const rows = topWatch([flag({ player: 2, chance: 0.04 }), flag({ player: 3, chance: 0.071 }), flag()])
+    expect(rows.map((w) => w.player)).toEqual([3, 1, 2])
+    expect(watchScale(rows)).toBe(0.08)
+    expect(watchScale([flag({ chance: 0.031 })])).toBe(0.06)
+  })
+
+  it('says its record in plain numbers', () => {
+    const r = watchRecord({ stat: 'pts', nights: 3, picks: 40, hits: 2, said: 0.046, ours: 0.027 })
+    expect(r.happened).toBe(0.05)
+    expect(r.text).toBe('2 of 40')
+    expect(chanceText(r.said)).toBe('4.6%')
   })
 })
