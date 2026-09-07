@@ -2240,7 +2240,7 @@ function MoonLedger({ data, record }: { data: CrazyMoonshots; record?: CrazyBoom
           </div>
           <div className="is-all">
             <b className="num">{tally.all.count}</b>
-            <span>moonshots happened</span>
+            <span>went to the moon</span>
           </div>
         </div>
         <div className="cz-bs-key" aria-hidden="true">
