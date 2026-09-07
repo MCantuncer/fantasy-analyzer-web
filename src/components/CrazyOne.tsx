@@ -685,6 +685,9 @@ function Sky({
   )
   const field = useRef<HTMLDivElement>(null)
   const tall = useHeight(field)
+  useLayoutEffect(() => {
+    if (field.current) unclash(field.current)
+  })
   return (
     <section className="cz-sky-wrap" id="cz-sky" aria-label="Tonight’s sky of moonshots">
       <div className="cz-sky-head">
@@ -759,7 +762,7 @@ function Sky({
                   <span className="cz-star-dot">
                     {b.boom != null && <Verdict hit={b.boom} size={22} seed={callId(b)} />}
                   </span>
-                  <span className="cz-star-lb" aria-hidden="true">
+                  <span className="cz-star-lb" data-chance={b.crazy} aria-hidden="true">
                     {shortName(b.name)}
                     <span className="num">
                       {pct(b.crazy)} {STAT_WORD[b.stat]}
@@ -884,6 +887,51 @@ function tether(s: Pick<Star, 'y' | 'ours'>, tall: number, reach: number) {
   if (!tall || length < TAIL_MIN) return null
   const up = apart > 0
   return { up, length, start: reach + CLEAR, lift: up ? Math.max(0, apart + CLEAR - 16) : 0 }
+}
+
+/** Keeps the shown names in the sky from overlapping. Names go in order of weight (the picked call, then the one
+    pointed at, then the likelier chance) and each later name that hits an earlier one first slides sideways, but
+    only so far that it still sits over its own mark. If that isn't enough it steps up over the other name. */
+function unclash(field: HTMLElement) {
+  const PAD = 4
+  const names = [...field.querySelectorAll<HTMLElement>('.cz-star-lb')]
+  names.forEach((n) => {
+    n.style.removeProperty('--nx')
+    n.style.removeProperty('--stack')
+  })
+  const shown = names
+    .filter((n) => n.getClientRects().length > 0)
+    .map((n) => ({
+      n,
+      r: n.getBoundingClientRect(),
+      weight: n.closest('.cz-star.is-picked') ? 2 : n.closest('.cz-star-col.is-lit') ? 1 : 0,
+      chance: Number(n.dataset.chance ?? 0),
+    }))
+    .sort((a, b) => b.weight - a.weight || b.chance - a.chance)
+  const placed: DOMRect[] = []
+  for (const it of shown) {
+    const { r } = it
+    let dx = 0
+    let dy = 0
+    const reach = r.width / 2 - 8
+    for (let tries = 0; tries < 6; tries++) {
+      const hit = placed.find(
+        (p) =>
+          r.left + dx < p.right + PAD && r.right + dx > p.left - PAD && r.top + dy < p.bottom && r.bottom + dy > p.top,
+      )
+      if (!hit) break
+      const right = r.left + r.width / 2 >= hit.left + hit.width / 2
+      const slide = right ? hit.right + PAD - (r.left + dx) : -(r.right + dx - (hit.left - PAD))
+      if (Math.abs(dx + slide) <= reach) dx += slide
+      else {
+        dx = 0
+        dy = hit.top - 2 - r.bottom
+      }
+    }
+    if (dx) it.n.style.setProperty('--nx', `${dx}px`)
+    if (dy) it.n.style.setProperty('--stack', `${-dy}px`)
+    placed.push(new DOMRect(r.left + dx, r.top + dy, r.width, r.height))
+  }
 }
 
 function useHeight(ref: RefObject<HTMLElement | null>): number {
