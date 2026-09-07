@@ -15,6 +15,7 @@ import {
   signedInt,
   tallies,
   topMoons,
+  triedIn,
   topWatch,
   watchRecord,
   watchRings,
@@ -345,5 +346,14 @@ describe('the moonshot watch', () => {
     expect(r.happened).toBe(0.05)
     expect(r.text).toBe('2 of 40')
     expect(chanceText(r.said)).toBe('4.6%')
+  })
+})
+
+describe('his calls on the grid', () => {
+  it('counts the calls he made on the shown nights and his first such night', () => {
+    const night = (day: number, n: number) => ({ day, caught: 0, expected: 0.1, picks: Array(n).fill({}) })
+    const record = { by_night: [night(26, 10), night(36, 10), night(37, 9)] }
+    expect(triedIn(record as never, [35, 36, 37])).toEqual({ count: 19, from: 36 })
+    expect(triedIn(null, [35])).toEqual({ count: 0, from: null })
   })
 })
