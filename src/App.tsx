@@ -59,6 +59,7 @@ import { applyTheme, loadTheme } from './lib/theme'
 import type { Theme } from './lib/theme'
 import { RoundValuesContext } from './lib/tradeValue'
 import { teamColours, tonightMatchup } from './lib/league'
+import { useRoomLight } from './lib/useRoomLight'
 import { useTabInView } from './lib/useTabInView'
 import { pageName, usePageView } from './lib/pageView'
 import { CHECK_PARAM } from './lib/tradeCheck'
@@ -380,6 +381,7 @@ export default function App() {
   const showTabs =
     selection && !verifying && overview.data && !(waitingForReport && ANALYSIS_TABS.has(activeTab))
   const tabsRef = useTabInView(showTabs ? activeTab : null)
+  const roomRef = useRoomLight(showTabs ? activeTab : null)
   usePageView(
     admin
       ? null
@@ -709,7 +711,7 @@ export default function App() {
         )}
       </header>
 
-      <main className="main">
+      <main ref={roomRef} className={showTabs ? 'main room' : 'main'}>
         {scouting && scout && (
           <SamplePage index={scouting} scout={scout} onScout={setScoutId} onJoin={() => setJoining('signup')} />
         )}
