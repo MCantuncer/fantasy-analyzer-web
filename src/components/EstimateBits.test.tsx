@@ -150,6 +150,7 @@ describe('useKuponPicks', () => {
     const slot = (i: number): CouponSlot => ({
       spec: COUPONS[i],
       coupon: { legs: [leg, leg] } as CouponSlot['coupon'],
+      alts: [],
       why: null,
       same: null,
     })

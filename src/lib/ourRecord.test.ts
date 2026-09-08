@@ -92,10 +92,10 @@ function slots(lines: Line[]): CouponSlot[] {
   const players = [pool.find((c) => c.line.name === 'Joel Embiid' && c.at === 20)!, pool.find((c) => c.line.name === 'Nikola Jokic' && c.at === 22)!]
   const [safe, , players_, matches] = COUPONS
   return [
-    { spec: safe, coupon: couponOf(safe, games), why: null, same: null },
-    { spec: players_, coupon: couponOf(players_, players), why: null, same: null },
-    { spec: matches, coupon: couponOf(matches, games), why: null, same: 'safe' },
-    { spec: COUPONS.find((s) => s.kind === 'surprise')!, coupon: null, why: 'short', same: null },
+    { spec: safe, coupon: couponOf(safe, games), alts: [], why: null, same: null },
+    { spec: players_, coupon: couponOf(players_, players), alts: [], why: null, same: null },
+    { spec: matches, coupon: couponOf(matches, games), alts: [], why: null, same: 'safe' },
+    { spec: COUPONS.find((s) => s.kind === 'surprise')!, coupon: null, alts: [], why: 'short', same: null },
   ]
 }
 

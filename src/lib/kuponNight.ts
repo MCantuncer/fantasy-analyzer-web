@@ -154,12 +154,13 @@ export function legsOf(v: KuponVersion, lines: Line[], games: CompareGame[]): Le
  *  still to come (before the cut) or none was saved (after it). */
 export function slotOf(kind: NightKind, v: KuponVersion | null, lines: Line[], games: CompareGame[]): CouponSlot {
   const spec = COUPONS.find((c) => c.kind === kind)!
-  if (!v) return { spec, coupon: null, why: 'waiting', same: null }
-  if (!v.legs.length) return { spec, coupon: null, why: v.why ?? 'short', same: null }
+  if (!v) return { spec, coupon: null, alts: [], why: 'waiting', same: null }
+  if (!v.legs.length) return { spec, coupon: null, alts: [], why: v.why ?? 'short', same: null }
   const coupon = couponOf(spec, legsOf(v, lines, games))
   // the chance as the server built it (its legs are rounded to 0.1%)
   if (v.chance != null) coupon.chance = v.chance
-  return { spec, coupon, why: null, same: (v.same as CouponKind | null) ?? null }
+  // more Kupons of the kind are the slip's tabs (its Lead), not alts
+  return { spec, coupon, alts: [], why: null, same: (v.same as CouponKind | null) ?? null }
 }
 
 // ---------- the night grid: rows by look time, a column per kind ----------
