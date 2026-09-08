@@ -311,6 +311,49 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/book-compare/kupons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Kupon Versions
+         * @description Anyone signed in (Our Estimates): every Kupon the engine built on a night, oldest first, each
+         *     with when it was built, what was on offer then and how it did; once the 23:30 Istanbul cut has
+         *     passed, the ones the last pass saved are marked (app/kupons.py sift). Comparison only.
+         */
+        post: operations["kupon_versions_api_book_compare_kupons_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/book-compare/kupons/record": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Kupon Record
+         * @description Anyone signed in (Our Estimates): every settled Kupon of the latest saved nights with when it
+         *     was built and what it had, for the record by time and by stock (app/kupons.py record_rows).
+         */
+        post: operations["kupon_record_api_book_compare_kupons_record_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/book-compare/lost": {
         parameters: {
             query?: never;
@@ -328,6 +371,28 @@ export interface paths {
          *     tags at tip-off), so a night reads the same whenever it is asked. Comparison only.
          */
         post: operations["lost_log_api_book_compare_lost_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/book-compare/ledger": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reason Ledger
+         * @description Anyone signed in (Our Estimates): each reason behind our lines scored on the bets where it put
+         *     us against iddaa, over the latest saved nights, and which reasons lost their trust (app/ledger.py:
+         *     Can 2026-11-29, "earn the disagreement"). The book only picks the bets; it never moves a number.
+         */
+        post: operations["reason_ledger_api_book_compare_ledger_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2598,9 +2663,14 @@ export interface components {
             book: number;
             /**
              * Ours
-             * @description Our chance from our line (five replayed seasons); None without a line
+             * @description Our chance from our line (five replayed seasons), less what reasons that lost their trust put there (app/ledger.py); None without a line
              */
             ours: number | null;
+            /**
+             * Alone
+             * @description Our chance from our line as it is, before any reason was muted
+             */
+            alone?: number | null;
             /**
              * Value
              * @description Average return of one unit at these odds if our chance is right: ours x odd - 1
@@ -4193,6 +4263,233 @@ export interface components {
              */
             player_ids: number[];
         };
+        /** KuponLeg */
+        KuponLeg: {
+            /** Game Id */
+            game_id: number;
+            /** Player Id */
+            player_id: number | null;
+            /** Name */
+            name: string;
+            /**
+             * Team
+             * @description NBA team abbreviation
+             */
+            team: string;
+            /**
+             * Stat
+             * @description pts, reb, ast, stl, blk or three_pm
+             */
+            stat: string;
+            /**
+             * N
+             * @description The rung: n or more
+             */
+            n: number;
+            /**
+             * Odd
+             * @description iddaa's odds when the Kupon was built
+             */
+            odd: number;
+            /**
+             * Ours
+             * @description Our chance when the Kupon was built
+             */
+            ours: number;
+            /** Tip */
+            tip: string;
+            /**
+             * Result
+             * @description void: he sat out (iddaa counts 1.00)
+             */
+            result: ("won" | "lost" | "void") | null;
+            /** Actual */
+            actual: number | null;
+        };
+        /** KuponNight */
+        KuponNight: {
+            /** Season */
+            season: number;
+            /** Day */
+            day: number | null;
+            /** Date */
+            date: string | null;
+            /**
+             * Days
+             * @description Nights with saved Kupons
+             */
+            days: number[];
+            /** First Tip */
+            first_tip: string | null;
+            /**
+             * Cut
+             * @description 23:30 Istanbul on the night, or the first tip when sooner
+             */
+            cut: string | null;
+            /**
+             * Versions
+             * @description Every version built, oldest first
+             */
+            versions: components["schemas"]["KuponVersion"][];
+        };
+        /** KuponRecord */
+        KuponRecord: {
+            /** Season */
+            season: number;
+            /**
+             * Nights
+             * @description Nights read
+             */
+            nights: number;
+            /**
+             * Rows
+             * @description Every settled Kupon with a slip of its own (twins left out)
+             */
+            rows: components["schemas"]["KuponRow"][];
+        };
+        /** KuponRow */
+        KuponRow: {
+            /** Day */
+            day: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "safe" | "players" | "surprise";
+            /** At */
+            at: string;
+            /**
+             * To First Tip
+             * @description Hours from when it was built to the night's first tip
+             */
+            to_first_tip: number;
+            /**
+             * To Cut
+             * @description Hours from when it was built to the cut (negative: after it)
+             */
+            to_cut: number;
+            stock: components["schemas"]["KuponStock"];
+            /** Legs */
+            legs: number;
+            /** Odds */
+            odds: number;
+            /**
+             * Chance
+             * @description What we said
+             */
+            chance: number;
+            /**
+             * Result
+             * @enum {string}
+             */
+            result: "won" | "lost";
+            /** Paid */
+            paid: number | null;
+            /** Saved */
+            saved: boolean;
+        };
+        /** KuponStock */
+        KuponStock: {
+            /**
+             * Games
+             * @description Games on the night
+             */
+            games: number;
+            /**
+             * Open
+             * @description Games not yet started when the Kupon was built
+             */
+            open: number;
+            /**
+             * Priced
+             * @description Open games with player bets posted
+             */
+            priced: number;
+            /**
+             * Players
+             * @description Players with a priced rung
+             */
+            players: number;
+            /**
+             * Rungs
+             * @description Priced rungs the engine could pick from
+             */
+            rungs: number;
+        };
+        /** KuponVersion */
+        KuponVersion: {
+            /**
+             * Id
+             * @description Order on the night, from 1
+             */
+            id: number;
+            /**
+             * At
+             * @description When the engine built it, ISO
+             */
+            at: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "safe" | "players" | "surprise";
+            /**
+             * Rank
+             * @description 0 = the kind's best Kupon at its look; 1, 2 = Highest Confidence's next likeliest ones
+             * @default 0
+             */
+            rank: number;
+            /**
+             * Why
+             * @description No slip: waiting = no player bets posted yet, short = the night can't fill it, untrusted = not from picks whose price is fair for our chance (Highest Confidence)
+             */
+            why: ("waiting" | "short" | "untrusted") | null;
+            /**
+             * Same
+             * @description An earlier kind with exactly the same picks at this look
+             */
+            same: string | null;
+            stock: components["schemas"]["KuponStock"];
+            /** Legs */
+            legs: components["schemas"]["KuponLeg"][];
+            /**
+             * Odds
+             * @description Total odds as built
+             */
+            odds: number | null;
+            /**
+             * Chance
+             * @description Our chance as built: every leg's multiplied
+             */
+            chance: number | null;
+            /**
+             * Locks
+             * @description Its first pick's tip-off: it can't be placed after this
+             */
+            locks: string | null;
+            /** Result */
+            result: ("won" | "lost") | null;
+            /**
+             * Paid
+             * @description What a won Kupon paid on (void legs at 1.00)
+             */
+            paid: number | null;
+            /**
+             * Saved
+             * @description Saved by the last pass at the cut: one of the night's Kupons that count
+             */
+            saved: boolean;
+            /**
+             * Left Out
+             * @description Why the last pass left it out: a pick off the board, its odds or chance fell, an injury tag, the book reads a player far lower, a Highest Confidence pick no longer worth its price, weaker than its kind's best, a near copy of a saved one, or enough saved
+             */
+            left_out: ("gone" | "odds" | "chance" | "doubt" | "far" | "untrusted" | "weaker" | "copy" | "full") | null;
+            /**
+             * Now
+             * @description [total odds, our chance] on the numbers of the last pass
+             */
+            now: number[] | null;
+        };
         /** LeagueOverview */
         LeagueOverview: {
             /** League Id */
@@ -4293,6 +4590,100 @@ export interface components {
              * @description Snake leagues: trade value of the last pick in each draft round, round 1 first. A trade value at or above entry k is worth a round k+1 pick. Null in auction leagues.
              */
             round_values?: number[] | null;
+        };
+        /** Ledger */
+        Ledger: {
+            /** Season */
+            season: number;
+            /**
+             * Nights
+             * @description Saved nights read
+             */
+            nights: number;
+            /**
+             * Muted
+             * @description Reasons that lost their trust: they no longer move a bet's chance
+             */
+            muted: string[];
+            /** Reasons */
+            reasons: components["schemas"]["LedgerReason"][];
+        };
+        /**
+         * LedgerReason
+         * @description One reason behind our lines, scored on the bets where it put us against iddaa (app/ledger.py).
+         */
+        LedgerReason: {
+            /**
+             * Kind
+             * @description The reason's kind (build reasons, e.g. teammates_out, starting_five), or trees
+             */
+            kind: string;
+            /**
+             * Bets
+             * @description Settled rungs where it pushed our chance away from iddaa's by 3+ points
+             */
+            bets: number;
+            /**
+             * Lines
+             * @description Player lines (player, stat, night) behind those rungs
+             */
+            lines: number;
+            /** Nights */
+            nights: number;
+            /**
+             * Above
+             * @description Of the bets, how many had our chance above iddaa's
+             */
+            above: number;
+            /**
+             * Said
+             * @description Our average chance on them, before any muting
+             */
+            said: number;
+            /**
+             * Book
+             * @description iddaa's average chance, margin out
+             */
+            book: number;
+            /**
+             * Without
+             * @description Our average chance had this reason not moved the line
+             */
+            without: number;
+            /**
+             * Landed
+             * @description How often they landed
+             */
+            landed: number;
+            /**
+             * Score With
+             * @description Brier score of our chance with it (lower is better)
+             */
+            score_with: number;
+            /**
+             * Score Without
+             * @description Brier score of our chance without it
+             */
+            score_without: number;
+            /**
+             * Verdict
+             * @description too_few, losing (without it scores better in both halves of its nights: muted), earning or mixed
+             */
+            verdict: string;
+        };
+        /** LedgerRequest */
+        LedgerRequest: {
+            /**
+             * Season
+             * @description ESPN season (the year it ends); the current one when unset
+             */
+            season?: number | null;
+            /**
+             * Nights
+             * @description How many of the latest saved nights
+             * @default 30
+             */
+            nights: number;
         };
         /** LineupDay */
         LineupDay: {
@@ -10198,6 +10589,112 @@ export interface operations {
             };
         };
     };
+    kupon_versions_api_book_compare_kupons_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BookLinesRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KuponNight"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Payment Required */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    kupon_record_api_book_compare_kupons_record_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BookRecordRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KuponRecord"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Payment Required */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     lost_log_api_book_compare_lost_post: {
         parameters: {
             query?: never;
@@ -10220,6 +10717,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LostLog"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Payment Required */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reason_ledger_api_book_compare_ledger_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LedgerRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ledger"];
                 };
             };
             /** @description Unauthorized */
