@@ -28,6 +28,9 @@ export const cutPassed = (night: KuponNight, now: number) => night.cut != null &
 
 /** The last pass has run: it saved some versions or left some out (between the cut and the first look after
  *  it, nothing is marked yet). */
+/** A Kupon of the night: every version but the empty one that ends a Highest Confidence rank (1-2) line. */
+export const isKupon = (v: Pick<KuponVersion, 'legs' | 'rank'>) => v.legs.length > 0 || !v.rank
+
 export const passRan = (night: KuponNight) => night.versions.some((v) => v.saved || v.left_out != null)
 
 /** What a slip leads with. Once the pass has run: the Kupons it saved for the kind, oldest first (1 to 3),
@@ -50,8 +53,15 @@ export function leadsOf(night: KuponNight, now: number): Lead[] {
     }
     // between the cut and the pass, the slip holds what it showed at the cut
     const shown = cutPassed(night, now) ? mine.filter((v) => ms(v.at) <= cut) : mine
-    const last = shown[shown.length - 1]
-    return { kind, versions: last ? [last] : [], fixed: false, pick: 0 }
+    // each rank's latest (Highest Confidence keeps up to 3 a look); the best one leads, more ones only with picks
+    const latest = new Map<number, KuponVersion>()
+    for (const v of shown) latest.set(v.rank ?? 0, v)
+    const best = latest.get(0)
+    const more = [...latest.entries()]
+      .filter(([rank, v]) => rank > 0 && v.legs.length)
+      .sort((a, b) => a[0] - b[0])
+      .map(([, v]) => v)
+    return { kind, versions: best ? (best.legs.length ? [best, ...more] : [best]) : [], fixed: false, pick: 0 }
   })
 }
 
@@ -195,11 +205,12 @@ const shared = (a: KuponVersion, b: KuponVersion) => {
 
 export function gridOf(night: KuponNight, now: number, live: boolean): { rows: Row[]; marks: Mark[] } {
   const cut = ms(night.cut)
-  const shown = night.versions.filter((v) => ms(v.at) <= now).sort((a, b) => ms(a.at) - ms(b.at) || a.id - b.id)
+  const shown = night.versions.filter((v) => isKupon(v) && ms(v.at) <= now).sort((a, b) => ms(a.at) - ms(b.at) || a.id - b.id)
   const rows: Row[] = []
-  // each version is read against the kind's last version of an earlier look (versions of one look are siblings)
-  const prev: Partial<Record<NightKind, KuponVersion>> = {}
-  const look: Partial<Record<NightKind, KuponVersion>> = {}
+  // each version is read against its kind and rank's last version of an earlier look (versions of one look are
+  // siblings: Highest Confidence's ranks)
+  const prev: Record<string, KuponVersion> = {}
+  const look: Record<string, KuponVersion> = {}
   let lookAt = NaN
   for (const v of shown) {
     const t = ms(v.at)
@@ -213,7 +224,8 @@ export function gridOf(night: KuponNight, now: number, live: boolean): { rows: R
       rows.push(row)
     }
     const kind = v.kind as NightKind
-    const was = prev[kind]
+    const line = `${kind}:${v.rank ?? 0}`
+    const was = prev[line]
     const before = new Set((was?.legs ?? []).map(pickKey))
     const now_ = new Set(v.legs.map(pickKey))
     const picks: CellPick[] = [
@@ -233,7 +245,7 @@ export function gridOf(night: KuponNight, now: number, live: boolean): { rows: R
         ? ([v.now[0], v.now[1]] as [number, number])
         : null
     ;(row.cells[kind] ??= []).push({ v, picks, late: Number.isFinite(cut) && t > cut, copyOf, drift })
-    if (v.legs.length && !look[kind]) look[kind] = v
+    if (v.legs.length) look[line] = v
   }
   const marks: Mark[] = []
   const place = (kind: MarkKind, at: number) => {
@@ -272,7 +284,7 @@ export interface Strip {
 
 /** The night from its first look to Now (or its last look), with room either side; the cut always inside. */
 export function stripOf(night: KuponNight, now: number, live: boolean): Strip {
-  const shown = night.versions.filter((v) => ms(v.at) <= now)
+  const shown = night.versions.filter((v) => isKupon(v) && ms(v.at) <= now)
   const cut = ms(night.cut)
   const times = shown.map((v) => ms(v.at))
   if (Number.isFinite(cut)) times.push(cut)

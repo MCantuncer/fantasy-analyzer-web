@@ -1199,6 +1199,83 @@
         }
       }
     },
+    "/api/book-compare/ledger": {
+      "post": {
+        "summary": "Reason Ledger",
+        "description": "Anyone signed in (Our Estimates): each reason behind our lines scored on the bets where it put\nus against iddaa, over the latest saved nights, and which reasons lost their trust (app/ledger.py:\nCan 2026-11-29, \"earn the disagreement\"). The book only picks the bets; it never moves a number.",
+        "operationId": "reason_ledger_api_book_compare_ledger_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LedgerRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ledger"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Payment Required"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/admin/errors/resolve": {
       "post": {
         "summary": "Resolve Error",
@@ -8695,7 +8772,19 @@
               }
             ],
             "title": "Ours",
-            "description": "Our chance from our line (five replayed seasons); None without a line"
+            "description": "Our chance from our line (five replayed seasons), less what reasons that lost their trust put there (app/ledger.py); None without a line"
+          },
+          "alone": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alone",
+            "description": "Our chance from our line as it is, before any reason was muted"
           },
           "value": {
             "anyOf": [
@@ -12383,6 +12472,12 @@
             ],
             "title": "Kind"
           },
+          "rank": {
+            "type": "integer",
+            "title": "Rank",
+            "description": "0 = the kind's best Kupon at its look; 1, 2 = Highest Confidence's next likeliest ones",
+            "default": 0
+          },
           "why": {
             "anyOf": [
               {
@@ -12398,7 +12493,7 @@
               }
             ],
             "title": "Why",
-            "description": "No slip: waiting = no player bets posted yet, short = the night can't fill it, untrusted = no Highest Confidence from picks priced fair for our chance"
+            "description": "No slip: waiting = no player bets posted yet, short = the night can't fill it, untrusted = not from picks whose price is fair for our chance (Highest Confidence)"
           },
           "same": {
             "anyOf": [
@@ -12500,10 +12595,10 @@
                   "chance",
                   "doubt",
                   "far",
+                  "untrusted",
                   "weaker",
                   "copy",
-                  "full",
-                  "untrusted"
+                  "full"
                 ]
               },
               {
@@ -12511,7 +12606,7 @@
               }
             ],
             "title": "Left Out",
-            "description": "Why the last pass left it out: a pick off the board, its odds or chance fell, an injury tag, the book reads a player far lower, weaker than its kind's best, a near copy of a saved one, or enough saved"
+            "description": "Why the last pass left it out: a pick off the board, its odds or chance fell, an injury tag, the book reads a player far lower, a Highest Confidence pick no longer worth its price, weaker than its kind's best, a near copy of a saved one, or enough saved"
           },
           "now": {
             "anyOf": [
@@ -12828,6 +12923,148 @@
           "supported"
         ],
         "title": "LeagueSummary"
+      },
+      "Ledger": {
+        "properties": {
+          "season": {
+            "type": "integer",
+            "title": "Season"
+          },
+          "nights": {
+            "type": "integer",
+            "title": "Nights",
+            "description": "Saved nights read"
+          },
+          "muted": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Muted",
+            "description": "Reasons that lost their trust: they no longer move a bet's chance"
+          },
+          "reasons": {
+            "items": {
+              "$ref": "#/components/schemas/LedgerReason"
+            },
+            "type": "array",
+            "title": "Reasons"
+          }
+        },
+        "type": "object",
+        "required": [
+          "season",
+          "nights",
+          "muted",
+          "reasons"
+        ],
+        "title": "Ledger"
+      },
+      "LedgerReason": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "title": "Kind",
+            "description": "The reason's kind (build reasons, e.g. teammates_out, starting_five), or trees"
+          },
+          "bets": {
+            "type": "integer",
+            "title": "Bets",
+            "description": "Settled rungs where it pushed our chance away from iddaa's by 3+ points"
+          },
+          "lines": {
+            "type": "integer",
+            "title": "Lines",
+            "description": "Player lines (player, stat, night) behind those rungs"
+          },
+          "nights": {
+            "type": "integer",
+            "title": "Nights"
+          },
+          "above": {
+            "type": "integer",
+            "title": "Above",
+            "description": "Of the bets, how many had our chance above iddaa's"
+          },
+          "said": {
+            "type": "number",
+            "title": "Said",
+            "description": "Our average chance on them, before any muting"
+          },
+          "book": {
+            "type": "number",
+            "title": "Book",
+            "description": "iddaa's average chance, margin out"
+          },
+          "without": {
+            "type": "number",
+            "title": "Without",
+            "description": "Our average chance had this reason not moved the line"
+          },
+          "landed": {
+            "type": "number",
+            "title": "Landed",
+            "description": "How often they landed"
+          },
+          "score_with": {
+            "type": "number",
+            "title": "Score With",
+            "description": "Brier score of our chance with it (lower is better)"
+          },
+          "score_without": {
+            "type": "number",
+            "title": "Score Without",
+            "description": "Brier score of our chance without it"
+          },
+          "verdict": {
+            "type": "string",
+            "title": "Verdict",
+            "description": "too_few, losing (without it scores better in both halves of its nights: muted), earning or mixed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "bets",
+          "lines",
+          "nights",
+          "above",
+          "said",
+          "book",
+          "without",
+          "landed",
+          "score_with",
+          "score_without",
+          "verdict"
+        ],
+        "title": "LedgerReason",
+        "description": "One reason behind our lines, scored on the bets where it put us against iddaa (app/ledger.py)."
+      },
+      "LedgerRequest": {
+        "properties": {
+          "season": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Season",
+            "description": "ESPN season (the year it ends); the current one when unset"
+          },
+          "nights": {
+            "type": "integer",
+            "maximum": 120.0,
+            "minimum": 1.0,
+            "title": "Nights",
+            "description": "How many of the latest saved nights",
+            "default": 30
+          }
+        },
+        "type": "object",
+        "title": "LedgerRequest"
       },
       "LineupDay": {
         "properties": {

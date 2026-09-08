@@ -10,6 +10,7 @@ const ver = (h: number, kind: KuponVersion['kind'], names: string[], over: Parti
   id: ++id,
   at: T(h),
   kind,
+  rank: 0,
   why: null,
   same: null,
   stock: STOCK,
