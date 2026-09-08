@@ -15,7 +15,7 @@ import {
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { CSSProperties } from 'react'
-import { fetchBookCompare, fetchBookRecord } from '../api/client'
+import { fetchBookCompare, fetchBookRecord, fetchKuponNight, fetchKuponRecord } from '../api/client'
 import {
   FULL_AT,
   GAME_STATS,
@@ -216,6 +216,23 @@ function Night({
   const setCard = (id: number | null) => setCardState(id == null ? null : { id, view: 'estimates', side: 'away' })
   const openForm = (id: number, side: 'away' | 'home') => setCardState({ id, view: 'form', side })
 
+  // Every Kupon the server built tonight (the slips lead with the saved ones once the cut has passed) and the
+  // Kupon record across nights. Neither is there on an older server: the slips are then built here.
+  const { data: kuponNight } = useQuery({
+    queryKey: ['kupon-night', data.day],
+    queryFn: () => fetchKuponNight(data.day as number),
+    enabled: data.day != null,
+    retry: false,
+    staleTime: 60_000,
+    refetchInterval: isTonight(data) ? 5 * 60_000 : false,
+  })
+  const { data: kuponRecord } = useQuery({
+    queryKey: ['kupon-record'],
+    queryFn: () => fetchKuponRecord(),
+    retry: false,
+    staleTime: 5 * 60_000,
+  })
+
   const lines = useMemo(() => linesOf(data, new Date()), [data])
   const settled = data.games.length > 0 && data.games.every((g) => g.status === 'final')
   const stage = useMemo(() => stageOf(lines, stat, game), [lines, stat, game])
@@ -293,7 +310,7 @@ function Night({
           setOpen(null)
         }}
       />
-      <Kupons data={data} lines={lines} onMatch={openForm} />
+      <Kupons data={data} lines={lines} onMatch={openForm} night={kuponNight ?? null} record={kuponRecord ?? null} />
       <GamePicks data={data} lines={lines} onCard={setCard} />
       {data.games.length === 0 ? (
         <div className="ic-sheet">

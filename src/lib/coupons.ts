@@ -267,8 +267,9 @@ export function couponOf(spec: CouponSpec, legs: Leg[]): Coupon {
 export interface CouponSlot {
   spec: CouponSpec
   coupon: Coupon | null
-  /** waiting: no player bets posted yet; short: the night can't fill it. */
-  why: 'waiting' | 'short' | null
+  /** waiting: no player bets posted yet; short: the night can't fill it; untrusted (server Kupons): no
+   *  Highest Confidence from picks priced fair for our chance. */
+  why: 'waiting' | 'short' | 'untrusted' | null
   /** The kind of an earlier coupon with exactly the same picks (Matches Only before player bets). */
   same: CouponKind | null
 }
