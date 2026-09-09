@@ -399,6 +399,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/book-compare/steady-gap": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Steady Gap
+         * @description Anyone signed in (Our Estimates): the saved nights read with each player's usual gap to iddaa
+         *     pulled back to the book (app/steadygap.py: Can 2026-11-29, "Record it forward"), beside what we
+         *     said and what landed. Comparison only: no line, chance or Kupon moves.
+         */
+        post: operations["steady_gap_api_book_compare_steady_gap_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/errors/resolve": {
         parameters: {
             query?: never;
@@ -2891,7 +2913,7 @@ export interface components {
             line: number;
             /**
              * Bar
-             * @description What counts as a boom: points 1.5x and 8 over, rebounds 1.6x and 5 over
+             * @description What counts: the moonshot bar (Our chance 3% or less) for a watch call, else a boom: points 1.5x and 8 over, rebounds 1.6x and 5 over
              */
             bar: number;
             /**
@@ -2918,13 +2940,13 @@ export interface components {
         CrazyBoomBelief: {
             /**
              * Belief
-             * @description hot hand, wild swings, minutes rollercoaster, done it lately (app/booms.py)
+             * @description hot hand, wild swings, minutes rollercoaster, done it lately, or the moonshot watch that picks his calls since 2026-11-29 (app/booms.py)
              * @enum {string}
              */
-            belief: "hot" | "swings" | "minutes" | "done_it";
+            belief: "hot" | "swings" | "minutes" | "done_it" | "watch";
             /**
              * Value
-             * @description What he did: hot, points a game over his last 3; swings, his points' spread over his last 10; minutes, his minutes' spread; done_it, his best rebound game of his last 10
+             * @description What he did: hot, points a game over his last 3; swings, his points' spread over his last 10; minutes, his minutes' spread; done_it, his best rebound game of his last 10; watch, the watch's chance of the bar
              */
             value: number;
             /**
@@ -8551,6 +8573,147 @@ export interface components {
              */
             swing: number;
         };
+        /**
+         * SteadyGap
+         * @description The steady gap recorded forward (app/steadygap.py): judged only on nights from first_blind_day.
+         */
+        SteadyGap: {
+            /** Season */
+            season: number;
+            /**
+             * Nights
+             * @description Saved nights read
+             */
+            nights: number;
+            /**
+             * First Blind Day
+             * @description The first night after the study; only these nights judge it
+             */
+            first_blind_day: number;
+            /** @description Nights the finding came from (Nov 22-28) */
+            study: components["schemas"]["SteadyGapSplit"];
+            /** @description Nights since the study */
+            since: components["schemas"]["SteadyGapSplit"];
+            /**
+             * Verdict
+             * @description too_few, pull_wins (the pulled chance scores better in both halves of the nights since), ours_wins or mixed
+             */
+            verdict: string;
+            /**
+             * Players
+             * @description Players the engine liked on the most nights since, at most 15
+             */
+            players: components["schemas"]["SteadyGapPlayer"][];
+        };
+        /** SteadyGapPlayer */
+        SteadyGapPlayer: {
+            /** Bets */
+            bets: number;
+            /** Nights */
+            nights: number;
+            /**
+             * Said
+             * @description Our average chance, as stated
+             */
+            said: number | null;
+            /**
+             * Pulled
+             * @description Our average chance with the player's usual gap to iddaa pulled back
+             */
+            pulled: number | null;
+            /**
+             * Book
+             * @description iddaa's average chance, margin out
+             */
+            book: number | null;
+            /**
+             * Landed
+             * @description How often they landed
+             */
+            landed: number | null;
+            /**
+             * Score Said
+             * @description Brier score of our chance (lower is better)
+             */
+            score_said: number | null;
+            /**
+             * Score Pulled
+             * @description Brier score of the pulled chance
+             */
+            score_pulled: number | null;
+            /** Player Id */
+            player_id: number;
+            /** Name */
+            name: string | null;
+            /**
+             * Usual
+             * @description His latest usual gap per stat: our line less iddaa's, from earlier nights
+             */
+            usual: {
+                [key: string]: number;
+            };
+        };
+        /** SteadyGapRequest */
+        SteadyGapRequest: {
+            /**
+             * Season
+             * @description ESPN season (the year it ends); the current one when unset
+             */
+            season?: number | null;
+            /**
+             * Nights
+             * @description How many of the latest saved nights
+             * @default 60
+             */
+            nights: number;
+        };
+        /** SteadyGapSplit */
+        SteadyGapSplit: {
+            /** @description Every settled rung of a player with an earlier saved night */
+            all: components["schemas"]["SteadyGapTally"];
+            /** @description Rungs at Kupon odds (1.34-2.10) with our chance 3+ points above iddaa's */
+            liked: components["schemas"]["SteadyGapTally"];
+        };
+        /**
+         * SteadyGapTally
+         * @description Settled rungs read two ways: our chance as said, and with the player's usual gap pulled back to the book.
+         */
+        SteadyGapTally: {
+            /** Bets */
+            bets: number;
+            /** Nights */
+            nights: number;
+            /**
+             * Said
+             * @description Our average chance, as stated
+             */
+            said: number | null;
+            /**
+             * Pulled
+             * @description Our average chance with the player's usual gap to iddaa pulled back
+             */
+            pulled: number | null;
+            /**
+             * Book
+             * @description iddaa's average chance, margin out
+             */
+            book: number | null;
+            /**
+             * Landed
+             * @description How often they landed
+             */
+            landed: number | null;
+            /**
+             * Score Said
+             * @description Brier score of our chance (lower is better)
+             */
+            score_said: number | null;
+            /**
+             * Score Pulled
+             * @description Brier score of the pulled chance
+             */
+            score_pulled: number | null;
+        };
         /** StyleCategory */
         StyleCategory: {
             /** Cat */
@@ -10770,6 +10933,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Ledger"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Payment Required */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    steady_gap_api_book_compare_steady_gap_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SteadyGapRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SteadyGap"];
                 };
             };
             /** @description Unauthorized */

@@ -2094,7 +2094,7 @@
   font-style: italic;
 }
 .cz-beliefs.is-players {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
 }
 .cz-bel-row {
   display: flex;
