@@ -418,12 +418,11 @@ details summary {
   color: var(--accent-text);
 }
 
+/* A status word after a name. No pill: the word in its own ink says it (Hard Light: no capsule tags). */
 .badge {
   display: inline-block;
   font-size: 12px;
-  font-weight: 600;
-  padding: 2px 8px;
-  border-radius: 999px;
+  font-weight: 650;
   white-space: nowrap;
 }
 
@@ -433,39 +432,33 @@ details summary {
 }
 
 .badge-bad {
-  background: var(--bad-soft);
   color: var(--bad);
 }
 
 /* Roster tiers. The label always says the tier; color only reinforces it. */
 .tier-core {
-  background: var(--raised);
   color: var(--accent-text);
-  border: 1px solid var(--border);
 }
 
 .tier-tradeable {
-  background: var(--track);
   color: var(--text);
 }
 
 .tier-droppable {
-  background: var(--warn-soft);
   color: var(--warn);
 }
 
 .tier-injured {
-  background: var(--bad-soft);
   color: var(--bad);
 }
 
 .badge + .badge,
 th .badge {
-  margin-left: 4px;
+  margin-left: 8px;
 }
 
 .badge-notes .badge {
-  margin-right: 4px;
+  margin-right: 8px;
 }
 
 /* Outcome colors. Text always carries the meaning too. */
@@ -1086,20 +1079,17 @@ th .badge {
   margin-bottom: -1px;
 }
 
+/* Your rating of a trade idea: the word in its ink, no pill. */
 .feedback-pill {
-  font-size: 11px;
-  font-weight: 600;
-  padding: 1px 8px;
-  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 650;
 }
 
 .feedback-pill.bad {
-  background: var(--bad-soft);
   color: var(--bad);
 }
 
 .feedback-pill.good {
-  background: var(--good-soft);
   color: var(--good);
 }
 
@@ -1649,7 +1639,6 @@ button.game-card:hover {
 
 .badge-you {
   margin-left: auto;
-  background: color-mix(in srgb, var(--gold) 18%, transparent);
   color: var(--gold-text);
 }
 
@@ -1805,7 +1794,7 @@ td.keep-cell {
   gap: 6px;
   min-height: 36px;
   padding: 0 14px;
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text-2);
@@ -1930,34 +1919,22 @@ button.block {
   min-height: 48px;
 }
 
+/* A short label: the word in its ink, no pill. */
 .tag {
   display: inline-flex;
   align-items: center;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 650;
   line-height: 1;
-  padding: 6px 10px;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--raised);
   color: var(--text-2);
   white-space: nowrap;
 }
 
-.tag.good,
-.tag.warn {
-  border: 0;
-  border-radius: 6px;
-  font-size: 12px;
-}
-
 .tag.good {
-  background: var(--good-soft);
   color: var(--good);
 }
 
 .tag.warn {
-  background: var(--warn-soft);
   color: var(--warn);
 }
 
@@ -2331,7 +2308,7 @@ button.menu-item.danger {
   gap: 6px;
   min-height: 36px;
   padding: 0 12px;
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: var(--accent-soft);
   color: var(--accent-text);
@@ -2395,12 +2372,9 @@ button.menu-item.danger {
   display: inline-flex;
   align-items: center;
   min-height: 28px;
-  padding: 4px 12px;
-  border-radius: 999px;
   font-size: 13px;
   font-weight: 600;
   color: var(--warn);
-  background: var(--warn-soft);
 }
 
 .icon-button {
