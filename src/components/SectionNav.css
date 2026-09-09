@@ -51,6 +51,24 @@
   box-shadow: none;
 }
 
+/* While its page waits for data the lamp is dim, and every shot that goes in lights it (--lk, lib/waitingScene). */
+:root[data-wait] .topbar .sn-tabs .tab[aria-selected='true']::after {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(var(--lamp) / calc(0.22 + 0.73 * var(--lk, 0))) 18%,
+    rgb(var(--lamp) / calc(0.22 + 0.73 * var(--lk, 0))) 82%,
+    transparent
+  );
+  box-shadow: 0 0 calc(14px * var(--lk, 0)) rgb(var(--lamp) / calc(0.55 * var(--lk, 0)));
+}
+
+:root[data-theme='light'][data-wait] .topbar .sn-tabs .tab[aria-selected='true']::after {
+  background: var(--text);
+  box-shadow: none;
+  opacity: calc(0.25 + 0.75 * var(--lk, 0));
+}
+
 .topbar .sn-tabs .tab:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: -4px;
