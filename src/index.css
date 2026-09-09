@@ -97,6 +97,19 @@
   --field: color-mix(in srgb, var(--text) 4%, var(--surface));
   --field-hover: color-mix(in srgb, var(--text) 4%, transparent);
   --field-r: 16px;
+  /* Hard Light: COURT is one dark room lit by its data. Light has a source, a falloff and a hard edge, and
+     the edge is a number (see styles/hard-light.css). */
+  --lamp: 255 214 170; /* the room's light as r g b, used as rgb(var(--lamp) / a): never an ink, never a flat fill */
+  --lamp-a: 1; /* how much stronger light has to be to read in this theme */
+  --floor: #0f0d0b; /* what light falls on: one step below the wall */
+  --wall-edge: #40382f; /* the cut edge of a wall or pane */
+  --ghost: #8a8073; /* said, or still to come: hollow marks and thin lines */
+  --pen: #ebe5db; /* the house's pen */
+  --now-ink: var(--gold); /* the line of Now: gold while live, --text-2 on a quiet page */
+  /* Three curves: a thing arriving, a thing landing (one small overshoot), the pen. */
+  --arrive: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --land: cubic-bezier(0.2, 1.35, 0.3, 1);
+  --stroke: cubic-bezier(0.6, 0, 0.3, 1);
   /* Front Office corners: a bit round, never pill-shaped. Cards 18, rows 16, tiles 14, buttons 12, tags 7. */
   --radius: 18px;
   --radius-row: 16px;
@@ -188,6 +201,12 @@
   --scrim: rgb(26 23 20 / 0.45);
   --field: color-mix(in srgb, #5a3c1e 5.5%, var(--surface));
   --field-hover: color-mix(in srgb, #5a3c1e 5%, transparent);
+  --lamp: 255 255 255;
+  --lamp-a: 2.6;
+  --floor: #e6dfd1;
+  --wall-edge: #b9af9e;
+  --ghost: #857a6c;
+  --pen: #1a1714;
 
   color-scheme: light;
   --heat: #b0177e;
@@ -198,9 +217,10 @@
   box-sizing: border-box;
 }
 
+/* No background on body: the page colour is on :root, which paints the canvas. A body background would
+   cover the room's light, which sits behind the page at z-index -1 (styles/hard-light.css). */
 body {
   margin: 0;
-  background: var(--bg);
   -webkit-font-smoothing: antialiased;
 }
 

@@ -1,0 +1,82 @@
+/* Hard Light shared pieces. COURT is one dark room lit by its data: light always has a source, a falloff
+   and a hard edge. Here: the room itself, lit from the open section's tab. Tokens are in index.css. */
+
+@property --room-open {
+  syntax: '<angle>';
+  inherits: true;
+  initial-value: 84deg;
+}
+
+/* The room: the page under the section tabs. Light falls in from the open tab (--tab-x is its centre,
+   set by useRoomLight) and leans toward the middle of the room. It sits behind everything on the page. */
+.room {
+  position: relative;
+}
+
+.room::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 640px;
+  max-height: 100%;
+  z-index: -1;
+  pointer-events: none;
+  background: conic-gradient(
+    from calc(180deg - var(--lean, 0deg) - var(--room-open) / 2) at var(--tab-x, 50%) -30px,
+    rgb(var(--lamp) / 0) 0deg,
+    rgb(var(--lamp) / calc(0.055 * var(--lamp-a))) calc(var(--room-open) * 0.14),
+    rgb(var(--lamp) / calc(0.03 * var(--lamp-a))) calc(var(--room-open) * 0.86),
+    rgb(var(--lamp) / 0) var(--room-open),
+    rgb(var(--lamp) / 0) 360deg
+  );
+  -webkit-mask-image:
+    linear-gradient(180deg, #000 0, rgb(0 0 0 / 0.6) 35%, transparent 100%),
+    linear-gradient(90deg, transparent, #000 72px, #000 calc(100% - 72px), transparent);
+  mask-image:
+    linear-gradient(180deg, #000 0, rgb(0 0 0 / 0.6) 35%, transparent 100%),
+    linear-gradient(90deg, transparent, #000 72px, #000 calc(100% - 72px), transparent);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+/* The light opens once when you enter a room. Two names so a change of room replays it. */
+@media (prefers-reduced-motion: no-preference) {
+  .room[data-beat='a']::before {
+    animation: room-open-a 620ms var(--arrive) both;
+  }
+
+  .room[data-beat='b']::before {
+    animation: room-open-b 620ms var(--arrive) both;
+  }
+}
+
+@keyframes room-open-a {
+  from {
+    --room-open: 0deg;
+    opacity: 0.2;
+  }
+  to {
+    --room-open: 84deg;
+    opacity: 1;
+  }
+}
+
+@keyframes room-open-b {
+  from {
+    --room-open: 0deg;
+    opacity: 0.2;
+  }
+  to {
+    --room-open: 84deg;
+    opacity: 1;
+  }
+}
+
+/* Phones have no tab above the page: the lamp is the line over your section in the bottom bar. */
+@media (max-width: 640px) {
+  .room::before {
+    display: none;
+  }
+}
