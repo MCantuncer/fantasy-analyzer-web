@@ -69,6 +69,20 @@
     box-shadow: none;
   }
 
+  /* While its page waits for data the lamp is dim, and every shot that drops in lights it (--lk, lib/waitingScene). */
+  :root[data-wait] .sn-item[aria-current='page']::before {
+    background: rgb(var(--lamp) / calc(0.3 + 0.65 * var(--lk, 0)));
+    box-shadow:
+      0 0 calc(14px * var(--lk, 0)) rgb(var(--lamp) / calc(0.6 * var(--lk, 0))),
+      0 calc(4px * var(--lk, 0)) calc(12px * var(--lk, 0)) rgb(var(--lamp) / calc(0.3 * var(--lk, 0)));
+  }
+
+  :root[data-theme='light'][data-wait] .sn-item[aria-current='page']::before {
+    background: var(--text);
+    box-shadow: none;
+    opacity: calc(0.3 + 0.7 * var(--lk, 0));
+  }
+
   .sn-more {
     position: absolute;
     right: 8px;

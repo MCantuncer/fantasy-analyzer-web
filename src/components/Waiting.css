@@ -1,0 +1,173 @@
+/* A page waiting for its data (wt-): the stage it stands on, the one fact a long wait says, and the scene
+   drawn over the page by lib/waitingScene. The lamp it shoots at is the open section's (SectionNav.css,
+   styles/phone/bottom-bar.css); the room's light is in styles/hard-light.css. */
+
+.wt {
+  position: relative;
+  min-height: clamp(280px, calc(100dvh - 250px), 520px);
+}
+
+/* A stage with no section open over it (My leagues while the account loads): the same centred column the
+   list will take, with its own lamp hung over it. */
+.wt.wt-solo {
+  width: 100%;
+  max-width: 640px;
+  min-height: 340px;
+  margin: 0 auto;
+}
+
+/* The one real fact of a long wait. It is laid over the stage, so nothing moves when it comes or goes. */
+.wt-fact {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: 100%;
+  margin: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.wt-s {
+  color: var(--text);
+}
+
+.wt-mk {
+  position: relative;
+  flex: none;
+  width: 11px;
+  height: 11px;
+  margin-top: 5px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.6px var(--ghost);
+}
+
+.wt-mk-miss {
+  box-shadow: none;
+}
+
+.wt-mk-miss::before,
+.wt-mk-miss::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 125%;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--bad);
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.wt-mk-miss::after {
+  transform: translate(-50%, -50%) rotate(-45deg);
+}
+
+/* Stands under the fact until the scene has placed it at the cross where the last flight stopped. */
+.wt-retry {
+  position: absolute;
+  left: 0;
+  top: 36px;
+  height: 44px;
+  padding: 0 18px;
+  background-color: var(--bg);
+}
+
+/* The scene: one layer over the page and its bars, in the screen's own coordinates. */
+.wt-sv {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 11;
+}
+
+.wt-floor {
+  stroke: color-mix(in srgb, var(--text) 24%, transparent);
+  stroke-width: 1;
+}
+
+.wt-tick {
+  stroke: var(--pen);
+  stroke-width: 1.5;
+  opacity: 0;
+}
+
+.wt-trail {
+  fill: none;
+  stroke: var(--pen);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+
+.wt-trail.wt-heat {
+  stroke-width: 1.9;
+}
+
+.wt-ring {
+  fill: none;
+  stroke: var(--pen);
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+
+.wt-ball {
+  fill: rgb(var(--lamp));
+  opacity: 0;
+}
+
+.wt-glow {
+  fill: rgb(var(--lamp));
+  opacity: 0;
+  filter: blur(5px);
+}
+
+.wt-miss {
+  fill: none;
+  stroke: var(--bad);
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: 0;
+}
+
+/* A stage with no section tab over it hangs a lamp of its own. */
+.wt-lamp {
+  stroke: rgb(var(--lamp) / calc(0.5 + 0.45 * var(--lk, 0)));
+  stroke-width: 2;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 calc(2px + 6px * var(--lk, 0)) rgb(var(--lamp) / calc(0.3 + 0.5 * var(--lk, 0))));
+}
+
+:root[data-theme='light'] .wt-ball,
+:root[data-theme='light'] .wt-glow {
+  fill: var(--text);
+}
+
+:root[data-theme='light'] .wt-lamp {
+  stroke: var(--text);
+  opacity: calc(0.3 + 0.7 * var(--lk, 0));
+  filter: none;
+}
+
+@media (max-width: 640px) {
+  /* over the bottom bar: the shots drop into your section's tab */
+  .wt-sv {
+    z-index: 41;
+  }
+
+  .wt:not(.wt-solo) {
+    min-height: clamp(260px, calc(100dvh - 232px), 640px);
+  }
+}
