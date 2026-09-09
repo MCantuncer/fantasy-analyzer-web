@@ -18,7 +18,7 @@ import type { AnalysisProgress, AnalysisReport, AuthResult, MyLeague, ReportChan
 import { CourtMark, type CourtMarkHandle } from './components/CourtMark'
 import { useCourtReveal } from './lib/useCourtReveal'
 import { AnalysisCard, AnalysisPill, ReadyToast } from './components/AnalysisProgress'
-import { LeaguesSkeleton } from './components/Skeleton'
+import { Waiting } from './components/Waiting'
 import { percent, useSmoothProgress } from './lib/progress'
 import { AccountMenu } from './components/AccountMenu'
 import { ProPreviewPill, ProProvider } from './components/Pro'
@@ -729,7 +729,7 @@ export default function App() {
             onClose={closeJoin}
           />
         )}
-        {!signedIn && !scouting && sample.isPending && joining === null && <LeaguesSkeleton />}
+        {!signedIn && !scouting && sample.isPending && joining === null && <Waiting label="Loading your account" className="wt-solo" />}
         {heroShown && (
           <div className="signin-page">
             <SignInHero />
@@ -737,7 +737,7 @@ export default function App() {
           </div>
         )}
 
-        {signedIn && me.isPending && !selection && <LeaguesSkeleton />}
+        {signedIn && me.isPending && !selection && <Waiting label="Loading your account" className="wt-solo" />}
 
         {signedIn && me.data && !selection && admin === 'health' && me.data.admin && <SiteHealth onBack={goHome} />}
 
