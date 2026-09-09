@@ -4,7 +4,8 @@
    A head names a group with its count, only on nights with more than one state. */
 
 .scores {
-  --rd-time-col: 84px;
+  /* The tip column hugs its time (a 46px "23:30") plus the gap to its rule (Can, 2026-11-29: too much space). */
+  --rd-time-col: 58px;
   --rd-next-line: color-mix(in srgb, var(--border), var(--text) 14%);
   /* The board's one pen touch, a quick stroke under "Live" (gold = live). */
   --rd-stroke: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 7' preserveAspectRatio='none'%3E%3Cpath d='M1.5 4.6C10 3.4 21 2.6 33 2.5S52 2.9 62.5 2.1' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round'/%3E%3C/svg%3E");
@@ -75,7 +76,7 @@
   min-height: 0;
   grid-template-columns: var(--rd-time-col) minmax(0, 1fr);
   grid-template-rows: 32px 32px auto;
-  column-gap: 18px;
+  column-gap: 14px;
   row-gap: 4px;
   align-content: start;
   padding: 16px 18px 14px;
@@ -94,8 +95,19 @@
   text-align: center;
   gap: 10px;
   align-self: stretch;
-  padding-right: 18px;
+  padding-right: 12px;
   box-shadow: inset -1px 0 0 var(--divider);
+}
+/* A 12-hour clock: PM sits under the time so "11:30 PM" keeps the narrow column. */
+.scores .game-grid[data-group='next'] > .game-card > .game-status .gt-pre {
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+/* Both crests (yours and your rival's) stack instead of sitting side by side. */
+.scores .game-grid[data-group='next'] > .game-card > .game-status .sc-own-marks {
+  flex-direction: column;
+  gap: 6px;
 }
 .scores .game-grid[data-group='next'] > .game-card.has-call > .game-status {
   grid-row: 1 / 4;
@@ -163,12 +175,7 @@
     grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
   }
   .scores .game-grid[data-group='next'] > .game-card {
-    --rd-time-col: 84px;
-    column-gap: 20px;
     padding: 16px 18px 14px;
-  }
-  .scores .game-grid[data-group='next'] > .game-card > .game-status {
-    padding-right: 20px;
   }
   .scores .game-grid[data-group='next'] > .game-card.has-call > .call-plate {
     right: 16px;
@@ -248,13 +255,8 @@
     margin-top: 0;
   }
   .scores .game-grid[data-group='next'] > .game-card {
-    --rd-time-col: 76px;
     --call-w: 48px;
-    column-gap: 14px;
     padding: 16px 16px 14px;
-  }
-  .scores .game-grid[data-group='next'] > .game-card > .game-status {
-    padding-right: 14px;
   }
   .scores .game-grid[data-group='next'] > .game-card.has-call > .call-plate {
     right: 12px;
