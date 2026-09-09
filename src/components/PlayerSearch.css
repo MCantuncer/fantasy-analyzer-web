@@ -551,9 +551,7 @@
   display: inline-flex;
   align-items: center;
   height: 20px;
-  padding: 0 7px;
-  border-radius: var(--radius-tag);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.01em;
   white-space: nowrap;
@@ -561,17 +559,14 @@
 }
 
 .ps-tag-out {
-  background: var(--bad-soft);
   color: var(--bad);
 }
 
 .ps-tag-dtd {
-  background: var(--warn-soft);
   color: var(--warn);
 }
 
 .ps-tag-susp {
-  background: var(--track);
   color: var(--text-2);
 }
 

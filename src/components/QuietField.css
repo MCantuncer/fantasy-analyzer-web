@@ -508,25 +508,19 @@ button.pc-link.tm-pick:focus-visible {
   display: inline-flex;
   align-items: center;
   height: 15px;
-  padding: 0 4px;
-  border-radius: 5px;
-  font-size: 9.5px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--text-2);
-  background: color-mix(in srgb, var(--text) 8%, transparent);
 }
 
 .tm-tag.tm-out {
   color: var(--bad);
-  background: var(--bad-soft);
 }
 
 .tm-tag.tm-bench-tag {
-  padding: 0;
   color: var(--warn);
-  background: none;
 }
 
 /* The play-chance tag after a name (My Players): amber for a real doubt, coral when he likely sits,
@@ -537,17 +531,14 @@ button.pc-link.tm-pick:focus-visible {
 
 .tm-tag.tm-toss {
   color: var(--warn);
-  background: var(--warn-soft);
 }
 
 .tm-tag.tm-low {
   color: var(--bad);
-  background: var(--bad-soft);
 }
 
 .tm-tag.tm-up {
   color: var(--good);
-  background: var(--good-soft);
 }
 
 /* Ruled out tonight: the one state that dims his face. */
