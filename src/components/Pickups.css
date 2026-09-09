@@ -211,14 +211,12 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* The categories he helps: plain weighted codes, no pill. */
 .fa-tag {
   display: inline-flex;
   align-items: center;
   height: 20px;
-  padding: 0 7px;
-  border-radius: 7px;
-  background: var(--raised);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 650;
   color: var(--text);
 }
