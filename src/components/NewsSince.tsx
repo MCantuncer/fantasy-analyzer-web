@@ -57,7 +57,7 @@ const ROW_ICONS: Record<NewsRowKind, Icon> = {
 }
 
 function Tag({ tag }: { tag: string }) {
-  return <span className={tag === 'Back' ? 'ns-tag ns-tag-back' : 'ns-tag'}>{tag}</span>
+  return <span className={tag === 'Back' || tag === 'Off IR' ? 'ns-tag ns-tag-back' : 'ns-tag'}>{tag}</span>
 }
 
 function Reason({ reason, colours }: { reason: NewsReason; colours: Map<number, string> }) {
