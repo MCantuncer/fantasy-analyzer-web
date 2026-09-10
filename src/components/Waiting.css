@@ -32,6 +32,17 @@
   filter: none;
 }
 
+/* A page that names its own lamp (data-wait-lamp, Our Estimates' title): the same, on its name. */
+:root[data-wait='name'] [data-wait-lamp] {
+  opacity: calc(0.5 + 0.5 * var(--lk, 0));
+  text-shadow: 0 0 calc(14px * var(--lk, 0)) rgb(var(--lamp) / calc(0.6 * var(--lk, 0)));
+}
+
+:root[data-theme='light'][data-wait='name'] [data-wait-lamp] {
+  opacity: calc(0.4 + 0.6 * var(--lk, 0));
+  text-shadow: none;
+}
+
 /* The one real fact of a long wait. It is laid over the stage, so nothing moves when it comes or goes. */
 .wt-fact {
   position: absolute;
