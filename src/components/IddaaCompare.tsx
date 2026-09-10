@@ -70,6 +70,7 @@ import { NightSearch, type SearchLeague } from './NightFile'
 import { SelectMenu } from './SelectMenu'
 import { bringKupon } from '../lib/kuponFront'
 import { CrazyDoor } from './CrazyDoor'
+import { Waiting } from './Waiting'
 import './IddaaCompare.css'
 
 // The way in from My leagues lives in its own file; MyLeagues still imports it from here.
@@ -150,7 +151,9 @@ export function IddaaCompare({ onBack, onHealth, onCrazy, searchLeague = null }:
           <button type="button" className="ic-ib ic-back" aria-label="Back" title="Back" onClick={onBack}>
             <ArrowLeft size={22} aria-hidden="true" />
           </button>
-          <h1 className="page-title">Our Estimates</h1>
+          <h1 className="page-title" data-wait-lamp="">
+            Our Estimates
+          </h1>
           <div className="ic-head-btns">
             {howButton('wide')}
             {onHealth && (
@@ -170,7 +173,7 @@ export function IddaaCompare({ onBack, onHealth, onCrazy, searchLeague = null }:
         </div>
       </div>
       {how && <HowToRead bands={data?.bands ?? null} onClose={() => setHow(false)} />}
-      {q.isPending && <Skeleton />}
+      {q.isPending && <Waiting label="Loading the night" className="wt-solo" />}
       {q.error && (
         <section className="card error stack" role="alert">
           <p>{q.error instanceof Error ? q.error.message : "Couldn't load the comparison."}</p>
@@ -2120,30 +2123,6 @@ function Empty({ data, onDay }: { data: BookCompare; onDay: (d: number) => void 
           </button>
         )}
       </div>
-    </div>
-  )
-}
-
-function Skeleton() {
-  return (
-    <div className="ic-sheet" aria-busy="true">
-      <span className="sr-only">Loading the night</span>
-      <section className="ic-sec">
-        {Array.from({ length: 6 }, (_, i) => (
-          <div className="ic-sk-row" key={i}>
-            <span className="ic-sk" style={{ width: 36, height: 36, borderRadius: '50%' }} />
-            <div>
-              <div className="ic-sk" style={{ width: '60%', height: 12 }} />
-              <div className="ic-sk" style={{ width: '36%', height: 10, marginTop: 8 }} />
-            </div>
-            <div className="ic-sk-lane">
-              <span className="ic-sk" style={{ width: 44, height: 22 }} />
-              <span className="ic-sk" style={{ width: 60, height: 28 }} />
-              <span className="ic-sk" style={{ width: 52, height: 22 }} />
-            </div>
-          </div>
-        ))}
-      </section>
     </div>
   )
 }
