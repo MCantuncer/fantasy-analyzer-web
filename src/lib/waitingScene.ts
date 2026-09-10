@@ -4,7 +4,8 @@
  *
  *  Wide screens: the lamp is the line under the open section tab, and shots rise into it.
  *  Phones: the lamp is the line over your section in the bottom bar, so shots rise and drop into it.
- *  No section open (My leagues): a lamp of its own hangs over the stage.
+ *  No section open (the account loading, My leagues): the lamp is the COURT mark in the header.
+ *  A flight always ends on something you can see; with nothing to aim at, nothing is drawn.
  *
  *  It is drawn by hand on a layer over the page, in the screen's own coordinates, so it can cross from the
  *  page into the bars and can finish after the part that asked for it has gone: data is never held back. */
@@ -44,7 +45,7 @@ interface Geo {
   ball: SVGElement
   miss: SVGElement
   stop: number
-  mode: 'tab' | 'bar' | 'hang'
+  mode: 'tab' | 'bar' | 'mark'
 }
 
 export interface WaitingScene {
@@ -187,9 +188,13 @@ export function startScene(stage: HTMLElement): WaitingScene {
     const bar = seen(document.querySelector('.sn-bar'))
     const barTab = bar ? seen(bar.querySelector('[aria-current="page"]')) : null
     const topTab = barTab ? null : seen(document.querySelector('.topbar .sn-tabs [aria-selected="true"]'))
-    const mode: Geo['mode'] = barTab ? 'bar' : topTab ? 'tab' : 'hang'
+    const brand = barTab || topTab ? null : seen(document.querySelector('.topbar .brand'))
+    const mark = brand ? seen(brand.querySelector('.court-mark .span-box')) : null
+    const mode: Geo['mode'] = barTab ? 'bar' : topTab ? 'tab' : 'mark'
     if (lit === me) root.setAttribute('data-wait', mode)
-    const emblem = barTab ?? topTab
+    // a shot to nowhere is worse than no shot
+    if (!barTab && !topTab && !mark) return
+    const emblem = barTab ?? topTab ?? brand
     const boxes = air(emblem)
     const inBox = (x: number, y: number, pad = 0) => boxes.some((b) => x > b[0] - pad && x < b[2] + pad && y > b[1] - pad && y < b[3] + pad)
     const hits = (p: Curve) => {
@@ -206,7 +211,8 @@ export function startScene(stage: HTMLElement): WaitingScene {
     const floorY = Math.min(S.bottom - 12, limit - 16)
     const fact = seen(stage.querySelector('.wt-fact'))
     let zoneTop = S.top + 8
-    if (fact) zoneTop = Math.max(zoneTop, fact.getBoundingClientRect().bottom + 12)
+    const fr = fact?.getBoundingClientRect()
+    if (fr && fr.top < floorY) zoneTop = Math.max(zoneTop, fr.bottom + 12)
     let tx: number
     let ty: number
     let ps: (Curve & { lx?: number })[]
@@ -247,11 +253,11 @@ export function startScene(stage: HTMLElement): WaitingScene {
       ringD = ringPath(tx, br.top + Math.min(br.height, 64) / 2 + 1, Math.min(30, tr.width / 2 - 2), 25, 3)
       stop = 0.42
     } else {
-      // a lamp overhead: the line under the open tab, or the stage's own. Shots start further and further out,
-      // on the side of the lamp that has the room
-      const tr = topTab?.getBoundingClientRect()
-      tx = tr ? tr.left + tr.width / 2 : S.left + S.width / 2
-      ty = tr ? tr.bottom - 1 : S.top + 1
+      // a lamp overhead: the line under the open tab, or the COURT mark when no section is open. Shots start
+      // further and further out, on the side of the lamp that has the room
+      const tr = (topTab ?? (mark as Element)).getBoundingClientRect()
+      tx = tr.left + tr.width / 2
+      ty = topTab ? tr.bottom - 1 : tr.bottom + 1
       const side = x1 - tx >= tx - x0 ? 1 : -1
       const far = side > 0 ? x1 - 10 : x0 + 10
       const span = Math.abs(far - tx)
@@ -283,8 +289,12 @@ export function startScene(stage: HTMLElement): WaitingScene {
         return { p: w as Curve, sc: ws }
       }
       const lob = (lx: number) => best(lx, [0.5, 0.3, 0.2], rng(0.25, 0.85, 7), rng(0, 0.8, 9), rng(0.08, 0.4, 6))
+      // the heat check goes up the highest. Under a tab it skims in along the lamp; into the mark it comes down
+      // out of the page, so it never runs along the header
       const heat = (lx: number) =>
-        best(lx, [0.92, 0.78, 0.035], rng(0.7, 1, 5), [...rng(0.3, 1, 8), 0.2, 0.1, 0, -0.1], [0.03, 0.05, 0.08, 0.12, 0.18, 0.26, 0.36])
+        topTab
+          ? best(lx, [0.92, 0.78, 0.035], rng(0.7, 1, 5), [...rng(0.3, 1, 8), 0.2, 0.1, 0, -0.1], [0.03, 0.05, 0.08, 0.12, 0.18, 0.26, 0.36])
+          : best(lx, [0.96, 0.66, 0.15], rng(0.7, 1, 5), [...rng(0.3, 1, 8), 0.2, 0.1], [0.11, 0.13, 0.15, 0.18, 0.22, 0.28, 0.36])
       // a launch mark whose flight would cross a word steps aside, a little at a time, until the way is clear
       ps = xs.map((lx0, i) => {
         const fn = i === 3 ? heat : lob
@@ -302,9 +312,10 @@ export function startScene(stage: HTMLElement): WaitingScene {
           }
         return Object.assign(w.p, { lx })
       })
-      ringD = tr ? ringPath(tr.left + tr.width / 2, tr.top + tr.height / 2 + 3, tr.width / 2 + 3, tr.height / 2 - 2, 3) : ringPath(tx, ty, 40, 11, 3)
-      stop = 0.86
-      if (!tr) el('line', 'wt-lamp', { x1: tx - 30, x2: tx + 30, y1: ty, y2: ty })
+      ringD = topTab
+        ? ringPath(tx, tr.top + tr.height / 2 + 3, tr.width / 2 + 3, tr.height / 2 - 2, 3)
+        : ringPath(tx, tr.top + tr.height / 2, tr.width / 2 + 8, tr.height / 2 + 6, 3)
+      stop = topTab ? 0.86 : 0.6
     }
 
     const floor = el('line', 'wt-floor', { x1: x0, x2: x1, y1: floorY, y2: floorY })
@@ -324,7 +335,9 @@ export function startScene(stage: HTMLElement): WaitingScene {
       // right at it, in clear air
       const s = shots[3]
       const pointAt = (k: number) => s.path.getPointAtLength(s.len * k)
-      const order = mode === 'bar' ? [0.42, 0.36, 0.48, 0.3, 0.54, 0.24, 0.6] : [0.86, 0.8, 0.74, 0.68, 0.62, 0.56, 0.5]
+      // the cross stands where the page has clear air: short of the header when the flight was bound for the mark
+      const order =
+        mode === 'bar' ? [0.42, 0.36, 0.48, 0.3, 0.54, 0.24, 0.6] : mode === 'mark' ? [0.6, 0.54, 0.66, 0.48, 0.42, 0.36] : [0.86, 0.8, 0.74, 0.68, 0.62, 0.56, 0.5]
       const bw = retry?.offsetWidth ?? 0
       const bh = retry?.offsetHeight ?? 44
       const smp = shots.map((x) => rng(0, 1, 81).map((u) => x.path.getPointAtLength(x.len * u)))
@@ -362,7 +375,7 @@ export function startScene(stage: HTMLElement): WaitingScene {
       if (retry) {
         if (!spot) {
           const q = pointAt(stop)
-          spot = [clamp(q.x - bw / 2, 12, W - bw - 12), q.y - bh - 15]
+          spot = [clamp(q.x - bw / 2, 12, W - bw - 12), clamp(q.y - bh - 15, zoneTop, Math.max(zoneTop, floorY - bh - 10))]
         }
         retry.style.left = `${Math.round(spot[0] - S.left)}px`
         retry.style.top = `${Math.round(spot[1] - S.top)}px`
@@ -442,9 +455,10 @@ export function startScene(stage: HTMLElement): WaitingScene {
       ringOn = Math.max(ringOn, clamp(landedFor / 420))
       ringOp = 1 - clamp((landedFor - 620) / 380)
     }
-    // in the bar the heat check leaves the lamp on while the pen goes round it, so the ring is round something lit
-    if (G.mode === 'bar' && lt >= made(3)) lk = Math.max(lk, fade)
-    if (G.mode === 'bar') wk = 0
+    // in the bar and on the mark the heat check leaves the lamp on while the pen goes round it, so the ring is
+    // round something lit; the room's wedge of light belongs to a section tab only
+    if (G.mode !== 'tab' && lt >= made(3)) lk = Math.max(lk, fade)
+    if (G.mode !== 'tab') wk = 0
     if (calm || failed) cur = -1
     G.ball.style.opacity = String(cur < 0 ? 0 : clamp(bs * 2))
     G.glow.style.opacity = String(cur < 0 ? 0 : 0.22 * bs)
