@@ -136,7 +136,7 @@ button.pl-way[aria-checked='true'] {
 
 .pl-found {
   display: flex;
-  gap: 8px;
+  gap: 18px;
 }
 
 .pl-found-item {
@@ -144,18 +144,14 @@ button.pl-way[aria-checked='true'] {
   align-items: center;
   gap: 6px;
   min-height: 28px;
-  padding: 0 10px;
-  border-radius: 999px;
-  border: 1px solid var(--border);
   color: var(--muted);
   font-size: 13px;
   font-weight: 500;
 }
 
 .pl-found-item.ok {
-  border-color: transparent;
-  background: var(--good-soft);
   color: var(--good);
+  font-weight: 650;
 }
 
 .pl-self-start {
