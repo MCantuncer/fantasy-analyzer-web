@@ -232,16 +232,13 @@
   gap: 5px;
 }
 
-/* "was George": the move the best move replaced, a small chip with his face, not a footnote. */
+/* "was George": the move the best move replaced, his face and the words, not a footnote. */
 .ns-side {
   display: inline-flex;
   max-width: 100%;
   align-items: center;
   gap: 6px;
   height: 24px;
-  padding: 0 8px;
-  border-radius: var(--radius-tag);
-  background: var(--raised);
   color: var(--text-2);
   font-size: 12.5px;
   font-weight: 600;
@@ -272,11 +269,6 @@
 .ns-side-text {
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-/* "was George": the replaced player's face leads the chip. */
-.ns-side.ns-side-was {
-  padding-left: 2px;
 }
 
 .ns-row-main {
@@ -347,17 +339,13 @@
   display: inline-flex;
   align-items: center;
   height: 18px;
-  padding: 0 6px;
-  border-radius: var(--radius-tag);
-  background: var(--bad-soft);
   color: var(--bad);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 650;
   white-space: nowrap;
 }
 
 .ns-tag.ns-tag-back {
-  background: var(--raised);
   color: var(--text-2);
 }
 
@@ -564,11 +552,15 @@
   display: grid;
 }
 
+/* On a face the word needs a ground to stay readable: a small square plate, not a capsule. */
 .ns-token-face .ns-tag {
   position: absolute;
   left: 50%;
   bottom: -7px;
   height: 16px;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: var(--raised);
   font-size: 10.5px;
   transform: translateX(-50%);
   box-shadow: 0 0 0 2px var(--surface-2);
