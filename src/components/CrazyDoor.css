@@ -64,7 +64,7 @@
   padding: 4px 10px;
   white-space: nowrap;
   border: 1px solid var(--cz-edge);
-  border-radius: 999px;
+  border-radius: var(--radius-tag);
   background: var(--cz-wall-2);
   color: var(--cz-ink-strong);
   box-shadow: var(--lift);
