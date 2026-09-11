@@ -139,6 +139,26 @@
   z-index: 1;
 }
 
+/* A scene that crosses from a light part into a dark head: drawn in white and inverted against what is under it. */
+.wt-sv.wt-sv-mixed {
+  mix-blend-mode: difference;
+}
+
+.wt-sv-mixed .wt-trail,
+.wt-sv-mixed .wt-tick,
+.wt-sv-mixed .wt-ring {
+  stroke: #fff;
+}
+
+.wt-sv-mixed .wt-floor {
+  stroke: rgb(255 255 255 / 0.24);
+}
+
+:root .wt-sv.wt-sv-mixed .wt-ball,
+:root .wt-sv.wt-sv-mixed .wt-glow {
+  fill: #fff;
+}
+
 .wt-floor {
   stroke: color-mix(in srgb, var(--text) 24%, transparent);
   stroke-width: 1;

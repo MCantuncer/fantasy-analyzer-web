@@ -1202,15 +1202,13 @@ table.pc-table {
   gap: 12px;
 }
 
-.pc-skeleton {
-  height: 36px;
-  border-radius: var(--radius-sm);
-  background: var(--track);
-  animation: pc-pulse 1.2s ease-in-out infinite alternate;
+/* His games' place while they load: the stage they will stand on, under his name. */
+.pc-wait {
+  --part-h: 230px;
 }
 
-.pc-skeleton:first-of-type {
-  height: 90px;
+.pc-news-wait {
+  --part-h: 240px;
 }
 
 .pc-news-loading {
@@ -1243,16 +1241,9 @@ table.pc-table {
   }
 }
 
-@keyframes pc-pulse {
-  to {
-    opacity: 0.5;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .pc-backdrop,
-  .pc-sheet,
-  .pc-skeleton {
+  .pc-sheet {
     animation: none;
   }
 }
@@ -1530,12 +1521,6 @@ a.pc-source:focus-visible {
 
 .pc-news-empty p {
   margin: 0;
-}
-
-.pc-news-loading .pc-skeleton-story {
-  display: block;
-  height: 132px;
-  border-radius: var(--radius-row);
 }
 
 /* The score is the result: a softly rounded plate tinted by the outcome, his score first.
