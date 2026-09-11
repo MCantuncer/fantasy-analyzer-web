@@ -1,5 +1,4 @@
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Bone } from './Skeleton'
 import { Waiting } from './Waiting'
 import {
   Fragment,
@@ -1166,7 +1165,7 @@ function TeamRow({
         {home && <span className="sr-only"> (home)</span>}
       </span>
       <span className="num score">
-        {filling ? <Bone w={26} h={16} className="sc-score-bone" /> : state === 'pre' ? '' : (side.score ?? '')}
+        {filling ? <span className="sc-score-wait">–</span> : state === 'pre' ? '' : (side.score ?? '')}
         {won && (
           <svg className="win-caret" viewBox="0 0 6 8" width="6" height="8" aria-label=", won">
             <path d="M6 0v8L0 4z" />
