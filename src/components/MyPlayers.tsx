@@ -47,7 +47,7 @@ import { longDayLabel, tipOff } from '../lib/scores'
 import { PlayerLink } from './PlayerCard'
 import { ColumnHead, EmptyRow, Field, Row, Slide, Totals, TotalsBeforeTip } from './QuietField'
 import type { RowExtras } from './QuietField'
-import { Bone } from './Skeleton'
+import { WaitingPart } from './Waiting'
 import './MyPlayers.css'
 
 interface Props {
@@ -611,17 +611,12 @@ function MyPlayersLoading() {
   return (
     <section className="mp" aria-busy="true" aria-label="My Players loading">
       <header className="mp-head">
-        <h2 className="mp-title">
+        <h2 className="mp-title" data-part-lamp="">
           <UsersThree size={22} aria-hidden="true" />
           My Players
         </h2>
-        <span className="small muted">Reading your lineup from ESPN…</span>
       </header>
-      <div className="stack" style={{ gap: 8 }}>
-        {Array.from({ length: 5 }, (_, k) => (
-          <Bone key={k} h={56} className="mp-bone" />
-        ))}
-      </div>
+      <WaitingPart className="mp-wait" />
     </section>
   )
 }

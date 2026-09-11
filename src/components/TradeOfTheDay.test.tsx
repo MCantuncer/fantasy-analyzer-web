@@ -67,7 +67,7 @@ async function show(p: Pick, myTeamId = 3) {
     </QueryClientProvider>,
   )
   const ready =
-    p.status === 'pending' ? '.totd-bones' : p.status === 'none' ? '.totd-none-line' : '.totd-board:not(.totd-bones)'
+    p.status === 'pending' ? '.totd-stage' : p.status === 'none' ? '.totd-none-line' : '.totd-board'
   await waitFor(() => expect(view.container.querySelector(ready)).not.toBeNull())
   return view
 }
@@ -131,7 +131,8 @@ describe('Trade of the day, Quiet Lead', () => {
   it('waits its turn at the final height while the scan runs', async () => {
     const { container } = await show(pick({ status: 'pending', sides: [], stage: null } as Partial<Pick>))
     expect(container.querySelector('.totd-status')?.textContent).toContain('Waiting its turn')
-    expect(container.querySelector('.totd-bones')).not.toBeNull()
+    expect(container.querySelector('.totd-stage')).not.toBeNull()
+    expect(container.querySelector('.sk-bone')).toBeNull()
     expect(container.textContent).not.toContain('Looking at every pair of teams')
   })
 })

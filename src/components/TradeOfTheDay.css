@@ -447,17 +447,9 @@ button.totd-quiet {
   gap: 8px;
 }
 
-/* Loading: bones at the final height, so nothing below jumps when the deal arrives. */
-.totd-bones .totd-half {
-  min-height: 300px;
-}
-
-.totd-bones .totd-gains {
-  margin-top: 4px;
-}
-
-.totd-bones .totd-foot {
-  min-height: 60px;
+/* Loading: the stage at the deal's final height, so nothing below jumps when it arrives. */
+.totd-stage {
+  --part-h: 400px;
 }
 
 /* ---------- Phones: one column, the seam runs across ---------- */
@@ -509,8 +501,8 @@ button.totd-quiet {
     flex: 1 1 100%;
   }
 
-  .totd-bones .totd-half {
-    min-height: 280px;
+  .totd-stage {
+    --part-h: 640px;
   }
 }
 

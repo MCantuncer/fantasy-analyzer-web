@@ -1,6 +1,6 @@
 import { act, cleanup, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { GIVE_UP_SECONDS, Waiting } from './Waiting'
+import { GIVE_UP_SECONDS, Waiting, WaitingPart } from './Waiting'
 
 const answers = vi.fn<() => Promise<boolean>>()
 vi.mock('../api/client', () => ({ serverAnswers: () => answers() }))
@@ -53,5 +53,28 @@ describe('a page waiting for its data', () => {
     await wait(7_000)
     expect(screen.getByText('Still loading')).toBeTruthy()
     expect(screen.queryByText(/restarting|Waking/)).toBeNull()
+  })
+})
+
+describe('a part of a standing page waiting for its data', () => {
+  afterEach(cleanup)
+
+  it('is a bare stage under the part\'s own name: no grey boxes, no words of its own', () => {
+    const { container } = render(
+      <section aria-busy="true" aria-label="My Players loading">
+        <h2 data-part-lamp="">My Players</h2>
+        <WaitingPart className="mp-wait" />
+      </section>,
+    )
+    const stage = container.querySelector('.wt.wt-part.mp-wait')!
+    expect(stage.textContent).toBe('')
+    expect(container.querySelector('.sk-bone')).toBeNull()
+    expect(screen.queryByRole('status')).toBeNull()
+  })
+
+  it('says its one status line for screen readers when the part has no other words for the wait', () => {
+    render(<WaitingPart label="Loading the best move" />)
+    expect(screen.getByRole('status').textContent).toBe('Loading the best move')
+    expect(screen.getByRole('status').className).toBe('sr-only')
   })
 })

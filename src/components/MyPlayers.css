@@ -121,8 +121,9 @@
   color: var(--text-2);
 }
 
-.mp-bone {
-  border-radius: var(--radius-row);
+/* The lineup's place while it loads: the stage its rows will stand on. */
+.mp-wait {
+  --part-h: 312px;
 }
 
 .mp-error {
