@@ -61,9 +61,10 @@
   transition: opacity 0.2s ease;
 }
 
-.game-card .team-row .score .sc-score-bone {
-  display: inline-block;
-  vertical-align: middle;
+/* A score still on its way: a hollow dash where the number will stand. */
+.game-card .team-row .score .sc-score-wait {
+  color: var(--ghost);
+  font-weight: 400;
 }
 
 .sc-filling {

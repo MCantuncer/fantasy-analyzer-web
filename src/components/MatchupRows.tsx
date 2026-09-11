@@ -130,7 +130,9 @@ export function MatchupRows({ matchups, sides, nameOf, colours, myTeamId, mine, 
               myId={myTeamId}
             />
           ) : (
-            <TodayLoading />
+            <TodayLoading
+              sides={[a, b].map((t) => ({ id: t.team_id, name: nameOf(t.team_id), colour: colours.get(t.team_id) }))}
+            />
           ))}
       </div>
     )
