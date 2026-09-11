@@ -203,6 +203,7 @@ export function startScene(stage: HTMLElement, own: Element | null = null): Wait
   let lampOn = false
   // a part's scene: where its stage stood when it was measured, and the name it was aimed at when its data came in
   let S0: Pt = [0, 0]
+  let N0: Pt = [0, 0]
   let named: string | null = null
 
   const el = <T extends SVGElement = SVGElement>(tag: string, cls: string, attrs: Record<string, string | number> = {}) => {
@@ -279,6 +280,10 @@ export function startScene(stage: HTMLElement, own: Element | null = null): Wait
     const limit = bar ? bar.getBoundingClientRect().top - 2 : VH - 6
     // a part's floor is its own, wherever the screen ends; the layer is in the part and moves with it
     const floorY = own ? S.bottom - 12 : Math.min(S.bottom - 12, limit - 16)
+    if (own) {
+      const r = own.getBoundingClientRect()
+      N0 = [r.left, r.top]
+    }
     if (inPart) {
       S0 = [S.left, S.top]
       svg.style.transform = `translate(${f1(-S.left)}px, ${f1(-S.top)}px)`
@@ -610,6 +615,12 @@ export function startScene(stage: HTMLElement, own: Element | null = null): Wait
       const mine = (h: Element) => (h === own ? litParts.get(h) === me || !litParts.has(h) : !h.hasAttribute('data-waiting'))
       const stands = (h: Element) => h.textContent?.trim() === was && !!seen(h) && mine(h)
       if (!own || !(stands(own) || [...document.querySelectorAll('h1,h2,h3,[data-part-lamp]')].some(stands))) return end()
+      // a card that changed shape as it filled took its name somewhere else: lines drawn over the screen would
+      // finish where the name no longer is
+      if (!inPart) {
+        const r = own.getBoundingClientRect()
+        if (Math.abs(r.left - N0[0]) > 3 || Math.abs(r.top - N0[1]) > 3) return end()
+      }
     }
     render(t)
     raf = requestAnimationFrame(frame)
