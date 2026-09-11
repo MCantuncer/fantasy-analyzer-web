@@ -64,6 +64,7 @@ import { NextGameLine, NextGameLocked } from './NextGameLine'
 import { useFeature } from '../lib/pro'
 import { PlayerHead, TeamLogo } from './PlayerHead'
 import { ShotSplit } from './ShotSplit'
+import { WaitingPart } from './Waiting'
 import { ratioPct } from '../lib/shooting'
 import { HotStory } from './HotRun'
 import './PlayerCard.css'
@@ -384,7 +385,7 @@ function PlayerSheet({ onTeam, player, leagueRef, creds, teams, myTeamId, onClos
                   {[teamName(card.pro_team || null), card.position].filter(Boolean).join(' · ')}
                 </span>
               )}
-              <h2 id={titleId} className="pc-name">
+              <h2 id={titleId} className="pc-name" data-part-lamp="">
                 {card?.name || player.name}
               </h2>
               {card && status && (
@@ -482,7 +483,7 @@ function BetHero({
       </span>
       <div className="pc-who">
         <span className="pc-bet-meta">{bet.meta}</span>
-        <h2 id={titleId} className="pc-name">
+        <h2 id={titleId} className="pc-name" data-part-lamp="">
           <button type="button" className="pc-bet-name" onClick={onName}>
             {name}
           </button>
@@ -570,9 +571,7 @@ function Loading() {
   return (
     <div className="pc-loading" role="status">
       <span className="sr-only">Loading his games and moves…</span>
-      {[0, 1, 2, 3].map((i) => (
-        <div key={i} className="pc-skeleton" aria-hidden="true" />
-      ))}
+      <WaitingPart className="pc-wait" />
     </div>
   )
 }
@@ -767,9 +766,7 @@ function CardBody({ card, season, teams, myTeamId, news, onRetryNews, nextGame, 
         {news === 'loading' ? (
           <div className="pc-news-loading" role="status">
             <span className="sr-only">Loading his news…</span>
-            {[0, 1, 2].map((i) => (
-              <span key={i} className="pc-skeleton pc-skeleton-story" aria-hidden="true" />
-            ))}
+            <WaitingPart className="pc-news-wait" />
           </div>
         ) : news === 'failed' ? (
           <div className="pc-news-empty">
@@ -844,6 +841,7 @@ function CardTabs({
           aria-controls={`${ids}-${t.id}`}
           tabIndex={tab === t.id ? 0 : -1}
           className="pc-tab"
+          data-part-lamp={t.id === 'news' ? '' : undefined}
           aria-label={
             t.id === 'news' && newsCount ? `News, ${newsCount} ${newsCount === 1 ? 'story' : 'stories'}` : undefined
           }

@@ -10,8 +10,8 @@ import { BestMove } from './BestMove'
 import { CategoryTiles } from './CategoryTiles'
 import { OpenCrest } from './OpenCrest'
 import { SeasonBand } from './Outlook'
-import { Bone } from './Skeleton'
 import { TeamCrest } from './TeamCrest'
+import { BestMovePending } from './TradesPending'
 import './Sample.css'
 
 /** "Get my best move": the card's door to your own league. */
@@ -225,14 +225,10 @@ export function SamplePage({
             <p className="muted">{scout.name}'s moves didn't load. Pick the team again in a moment.</p>
           </section>
         ) : (
-          <section className="card best" aria-busy="true" aria-label={`Loading ${scout.name}'s best move`}>
-            <div className="stack" style={{ gap: 10 }} aria-hidden="true">
-              <Bone w="40%" h={18} />
-              <Bone w="84%" h={10} />
-              <Bone w="70%" h={10} />
-              <Bone w="100%" h={120} />
-            </div>
-          </section>
+          <>
+            <p className="sr-only" role="status">{`Loading ${scout.name}'s best move`}</p>
+            <BestMovePending />
+          </>
         )}
       </div>
       {shown && <CategoryTiles categories={shown.categories} scout={scout.name} />}
