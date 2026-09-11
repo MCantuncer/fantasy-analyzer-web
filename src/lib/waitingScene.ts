@@ -134,6 +134,19 @@ const over = (e: Element) => {
 
 /** The scene the lamp is listening to: the newest one on screen. */
 let lit: object | null = null
+
+/**
+ * Arrival animations that have only just been born (styles/hard-light.css `.rise`, the pen's strokes): what a
+ * page brings in at the instant its data lands. Anything already on its way, or long in place, is left alone.
+ */
+export function newborn(): Animation[] {
+  if (typeof document.getAnimations !== 'function') return []
+  return document.getAnimations().filter((a) => {
+    const name = (a as CSSAnimation).animationName
+    return typeof name === 'string' && /^(arrive|pen)-/.test(name) && a.playState !== 'paused' && Number(a.currentTime ?? 0) < 34
+  })
+}
+
 /** The same for a part's own name: the newest scene aimed at it. */
 const litParts = new WeakMap<Element, object>()
 
@@ -171,6 +184,7 @@ export function startScene(stage: HTMLElement, own: Element | null = null): Wait
   // a part's scene: where its stage stood when it was measured, and the name it was aimed at when its data came in
   let S0: Pt = [0, 0]
   let named: string | null = null
+  let held: Animation[] = []
 
   const el = <T extends SVGElement = SVGElement>(tag: string, cls: string, attrs: Record<string, string | number> = {}) => {
     const e = document.createElementNS(NS, tag) as T
@@ -529,6 +543,9 @@ export function startScene(stage: HTMLElement, own: Element | null = null): Wait
   function switchOn() {
     if (lampOn) return
     lampOn = true
+    // the make is the first instant of the page's arrival: what waited for it starts now
+    for (const h of held) h.play()
+    held = []
     if (own && litParts.get(own) === me) {
       litParts.delete(own)
       own.removeAttribute('data-waiting')
@@ -609,6 +626,13 @@ export function startScene(stage: HTMLElement, own: Element | null = null): Wait
       }
       const l = landing(t % LOOP)
       land = { asked: t, th: t + (l.finish?.ms ?? 0), rest: l.rest, finish: l.finish }
+      // what the page brings in with this data (it is in the document once this commit is done) waits for the make
+      if (l.finish)
+        queueMicrotask(() => {
+          if (lampOn) return
+          held = newborn()
+          for (const h of held) h.pause()
+        })
     },
     relay,
     fail(btn) {

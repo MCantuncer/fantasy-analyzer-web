@@ -866,32 +866,34 @@ export default function App() {
           />
         )}
 
-        {overview.data && ref && !verifying && !seated && activeTab === 'overview' && (
-          <LeagueOverview
-            overview={overview.data}
-            onVerify={() => openVerify()}
-            leagueRef={ref}
-            creds={creds}
-            film={film}
-            onFilm={setFilm}
-          />
-        )}
-
-        {overview.data && ref && !verifying && !seated && activeTab === 'feed' && (
-          <LeagueChat
-            leagueId={ref.leagueId}
-            season={ref.season}
-            creds={creds}
-            onVerify={() => openVerify()}
-            onOpenFilm={(p) => {
-              setFilm(p)
-              setTab('overview')
-            }}
-          />
-        )}
-
-        {overview.data && ref && !verifying && !seated && activeTab === 'news' && (
-          <News leagueId={ref.leagueId} season={ref.season} myTeamId={null} teams={overview.data.teams} creds={creds} />
+        {overview.data && ref && !verifying && !seated && (
+          <div key={activeTab} className="rise" role="tabpanel" id={`panel-${activeTab}`} aria-labelledby={`tab-${activeTab}`}>
+            {activeTab === 'overview' && (
+              <LeagueOverview
+                overview={overview.data}
+                onVerify={() => openVerify()}
+                leagueRef={ref}
+                creds={creds}
+                film={film}
+                onFilm={setFilm}
+              />
+            )}
+            {activeTab === 'feed' && (
+              <LeagueChat
+                leagueId={ref.leagueId}
+                season={ref.season}
+                creds={creds}
+                onVerify={() => openVerify()}
+                onOpenFilm={(p) => {
+                  setFilm(p)
+                  setTab('overview')
+                }}
+              />
+            )}
+            {activeTab === 'news' && (
+              <News leagueId={ref.leagueId} season={ref.season} myTeamId={null} teams={overview.data.teams} creds={creds} />
+            )}
+          </div>
         )}
 
         {!verifying &&
@@ -907,7 +909,8 @@ export default function App() {
 
         {!verifying && seatOverview && ref && waitingForReport && !ANALYSIS_TABS.has(activeTab) && (
           <div
-            className="stack"
+            key={activeTab}
+            className="stack rise"
             style={{ gap: 24 }}
             role="tabpanel"
             id={`panel-${activeTab}`}

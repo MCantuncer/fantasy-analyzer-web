@@ -185,7 +185,7 @@ export function FilmRoomPage({
           {weekDates(r)} · Final · {r.teams.length} teams
         </p>
       </header>
-      <div className="fr-flow">
+      <div className="fr-flow rise">
         {/* Phones read top to bottom in the order of the o-N classes; desktop splits into two columns. */}
         <div className="fr-col">
           <div className="fr-first o-1">
