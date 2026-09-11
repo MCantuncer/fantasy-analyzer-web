@@ -173,19 +173,22 @@ export function IddaaCompare({ onBack, onHealth, onCrazy, searchLeague = null }:
         </div>
       </div>
       {how && <HowToRead bands={data?.bands ?? null} onClose={() => setHow(false)} />}
-      {q.isPending && <Waiting label="Loading the night" className="wt-solo" />}
-      {q.error && (
-        <section className="card error stack" role="alert">
-          <p>{q.error instanceof Error ? q.error.message : "Couldn't load the comparison."}</p>
-        </section>
-      )}
-      {data ? (
-        <Night data={data} onDay={setDay} key={data.day ?? 0} searchSlot={searchSlot} searchLeague={searchLeague} />
-      ) : (
-        // Without a night the running record still shows (it reads its own record).
-        <OurRecord data={null} />
-      )}
-      {data && <LookLine data={data} />}
+      {/* The night arrives under the head, which stood through the wait. */}
+      <div className="stack rise">
+        {q.isPending && <Waiting label="Loading the night" className="wt-solo" />}
+        {q.error && (
+          <section className="card error stack" role="alert">
+            <p>{q.error instanceof Error ? q.error.message : "Couldn't load the comparison."}</p>
+          </section>
+        )}
+        {data ? (
+          <Night data={data} onDay={setDay} key={data.day ?? 0} searchSlot={searchSlot} searchLeague={searchLeague} />
+        ) : (
+          // Without a night the running record still shows (it reads its own record).
+          <OurRecord data={null} />
+        )}
+        {data && <LookLine data={data} />}
+      </div>
     </div>
   )
 }
