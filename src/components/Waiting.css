@@ -43,6 +43,22 @@
   text-shadow: none;
 }
 
+/* A part of a standing page that waits (My Players, the trade list): a stage at its own size under the part's
+   name, which is the lamp. The name is dim while it waits and every make lights it. */
+.wt.wt-part {
+  min-height: var(--part-h, 240px);
+}
+
+[data-waiting] {
+  opacity: calc(0.5 + 0.5 * var(--lk, 0));
+  text-shadow: 0 0 calc(14px * var(--lk, 0)) rgb(var(--lamp) / calc(0.6 * var(--lk, 0)));
+}
+
+:root[data-theme='light'] [data-waiting] {
+  opacity: calc(0.4 + 0.6 * var(--lk, 0));
+  text-shadow: none;
+}
+
 /* The one real fact of a long wait. It is laid over the stage, so nothing moves when it comes or goes. */
 .wt-fact {
   position: absolute;
@@ -114,6 +130,15 @@
   z-index: 11;
 }
 
+/* A part's scene is drawn in the part: it scrolls, stacks and is clipped with it. */
+.wt-sv.wt-sv-part {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 1px;
+  height: 1px;
+  z-index: 1;
+}
+
 .wt-floor {
   stroke: color-mix(in srgb, var(--text) 24%, transparent);
   stroke-width: 1;
@@ -180,7 +205,7 @@
     z-index: 41;
   }
 
-  .wt:not(.wt-solo) {
+  .wt:not(.wt-solo, .wt-part) {
     min-height: clamp(260px, calc(100dvh - 232px), 640px);
   }
 }
