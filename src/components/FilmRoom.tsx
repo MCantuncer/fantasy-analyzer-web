@@ -47,8 +47,8 @@ import { FilmShare } from './FilmShare'
 import { PlayerLink } from './PlayerCard'
 import { PlayerHead } from './PlayerHead'
 import { ShotSplit } from './ShotSplit'
-import { Bone } from './Skeleton'
 import { TeamCrest } from './TeamCrest'
+import { Waiting } from './Waiting'
 import { YouTag } from './YouTag'
 import './FilmRoom.css'
 
@@ -92,9 +92,7 @@ export function FilmRoom({ leagueRef, creds, teams, colours, myTeamId, period, o
       <div className="fr stack" aria-busy="true">
         {head}
         <h1 className="fr-title">Film Room</h1>
-        <p className="muted small">Pulling the tape: the first look at a week takes a few seconds.</p>
-        <Bone h={220} className="fr-bone" />
-        <Bone h={120} className="fr-bone" />
+        <Waiting label="Pulling the tape" />
       </div>
     )
   if (recap.isError || !r)
