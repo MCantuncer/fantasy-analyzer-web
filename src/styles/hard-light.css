@@ -99,6 +99,27 @@
   }
 }
 
+/* Everything is linked (lib/linked): pointing at one thing keeps it lit everywhere it lives, and the other
+   keyed things step back. A thing that holds something lit stays; inside a thing that stepped back, nothing
+   steps back twice. */
+:where([data-k]) {
+  transition: opacity 180ms var(--arrive);
+}
+
+:root[data-linking] [data-k]:not([data-hot], :has([data-hot])) {
+  opacity: 0.3;
+}
+
+:root[data-linking] [data-k]:not([data-hot], :has([data-hot])) [data-k] {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where([data-k]) {
+    transition: none;
+  }
+}
+
 /* Phones have no tab above the page: the lamp is the line over your section in the bottom bar. */
 @media (max-width: 640px) {
   .room::before {

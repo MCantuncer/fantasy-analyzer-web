@@ -17,6 +17,7 @@ import type { AnalysisReport, PickupIdea, PlayerRef } from '../api/client'
 import { bestMoveOf, pickupKey } from '../lib/bestMove'
 import { pct, possessive, ptsDiff, signedInt } from '../lib/format'
 import { teamColours } from '../lib/league'
+import { catKey, linked } from '../lib/linked'
 import { ifMade, keptDays, lastName, longDay, shortDay, spotGames, waitLabel } from '../lib/moveTiming'
 import { InjuryBadges } from './InjuryBadges'
 import { SpotDays } from './MoveTiming'
@@ -135,7 +136,12 @@ function WeekLine({
       {shown.map(([c, v]) => {
         const steal = v > 0 && close.includes(c)
         return (
-          <span key={c} className="mvl-wk" title={steal ? `${c} is close: a category you can steal` : undefined}>
+          <span
+            key={c}
+            className="mvl-wk"
+            title={steal ? `${c} is close: a category you can steal` : undefined}
+            {...linked(catKey(c))}
+          >
             <span className="mvl-wk-c">
               {steal && <Target size={12} weight="bold" className="mvl-steal" aria-hidden="true" />}
               {c}
