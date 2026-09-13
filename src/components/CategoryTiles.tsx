@@ -1,6 +1,7 @@
 import { ArrowDown, Ranking } from '@phosphor-icons/react'
 import type { CategoryOutlook } from '../api/client'
 import { ordinal } from '../lib/format'
+import { catKey, linked } from '../lib/linked'
 import './CategoryTiles.css'
 
 export const TAG = {
@@ -49,6 +50,7 @@ export function CategoryTiles({
             <li
               key={c.category}
               className={`mvcat-cell mvcat-${tag.tone}`}
+              {...linked(catKey(c.category))}
               aria-label={`${c.category}${lower ? ' (lower is better)' : ''}: wins ${share}% of weeks, ${ordinal(c.league_rank)} in the league, ${tag.label}`}
             >
               <span className="mvcat-top" aria-hidden="true">

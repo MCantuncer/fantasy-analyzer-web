@@ -89,7 +89,9 @@
 
 .mvt-item {
   border-radius: 16px;
-  transition: background-color 120ms;
+  transition:
+    background-color 120ms,
+    opacity 180ms var(--arrive);
 }
 
 .mvt-item:not(.open):hover {

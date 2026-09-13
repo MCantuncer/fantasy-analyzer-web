@@ -20,6 +20,7 @@ import { PlayerChips, PlayerLink } from './PlayerCard'
 import { PlayerInline } from './PlayerInline'
 import { SpotDays } from './MoveTiming'
 import { teamLogoUrl } from '../lib/league'
+import { catKey, lives } from '../lib/linked'
 import {
   moveCopy,
   ticketSaid,
@@ -257,7 +258,12 @@ export function Pickups({ pickups, faab, waiverPriority, teams, week, today }: P
               const run = p.add.hot_run ?? null
               const d = gain(p)
               return (
-                <li key={p.add.id} id={`pickup-${i}`} className={isOpen ? 'fa-item open' : 'fa-item'}>
+                <li
+                  key={p.add.id}
+                  id={`pickup-${i}`}
+                  className={isOpen ? 'fa-item open' : 'fa-item'}
+                  {...lives(...cats.map(catKey))}
+                >
                   {/* The row is a box, not a button, so the name opens the player card and the verb opens
                       ESPN. The odds are the Details toggle, stretched over the rest of the row (Pickups.css). */}
                   <div className="move-row fa-row">
@@ -281,7 +287,7 @@ export function Pickups({ pickups, faab, waiverPriority, teams, week, today }: P
                       </span>
                       {p.stream && <span className="fa-tag fa-stream">This week</span>}
                       {cats.map((c) => (
-                        <span key={c} className="fa-tag">
+                        <span key={c} className="fa-tag" {...lives(catKey(c))}>
                           {c}
                         </span>
                       ))}

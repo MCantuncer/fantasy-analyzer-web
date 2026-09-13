@@ -110,7 +110,9 @@
 
 .fa-item {
   border-radius: 16px;
-  transition: background-color 120ms ease;
+  transition:
+    background-color 120ms ease,
+    opacity 180ms var(--arrive);
 }
 
 .fa-item + .fa-item {
