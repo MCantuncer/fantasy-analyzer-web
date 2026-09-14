@@ -240,8 +240,7 @@ button.kn-head:focus-visible {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.kn-cutrule,
-.kn-nowrule {
+.kn-cutrule {
   position: absolute;
   top: 2px;
   bottom: -4px;
@@ -250,8 +249,10 @@ button.kn-head:focus-visible {
   border-radius: 1px;
   background: var(--text);
 }
-.kn-nowrule {
-  background: var(--gold-text);
+/* Now is the house's one line (components/NowLine): it only takes the cut rule's reach here */
+.kn-tl .kn-nowrule {
+  top: 2px;
+  bottom: -4px;
 }
 .kn-cutlab,
 .kn-nowlab {
@@ -644,9 +645,6 @@ button.kn-head:hover {
 }
 .kn-mark.is-now .lab {
   color: var(--gold-text);
-}
-.kn-mark.is-now .rule {
-  background: var(--gold-text); /* the text gold: 3:1 and more on both themes */
 }
 
 /* phones: one kind at a time, picked from the tabs; the time keeps its column */

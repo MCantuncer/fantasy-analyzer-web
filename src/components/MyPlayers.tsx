@@ -44,6 +44,7 @@ import {
 import type { Fill, GameCall, PlayerRow, RowCall, StatusCounts, Swap } from '../lib/myPlayers'
 import { shortNames } from '../lib/todayMatchup'
 import { longDayLabel, tipOff } from '../lib/scores'
+import { NowLine } from './NowLine'
 import { PlayerLink } from './PlayerCard'
 import { ColumnHead, EmptyRow, Field, Row, Slide, Totals, TotalsBeforeTip } from './QuietField'
 import type { RowExtras } from './QuietField'
@@ -1001,7 +1002,7 @@ function CallNote({ call, now, tray }: { call: GameCall; now: number; tray: Tray
           <div className="mpn-lanes" role="img" aria-label={laneWords(call, name, sub, time)}>
             <span className="mpn-art" style={cols} aria-hidden="true">
               <span className="mpn-now-l">{due ? 'Now · word due' : 'Now'}</span>
-              <span className="mpn-now" />
+              <NowLine className="mpn-now" />
               {word && !due && (
                 <span className={`mpn-word-l${x(call.wordFrom) > 55 ? ' end' : ''}`}>
                   Word usually {clockShort(call.wordFrom)}–{clockShort(call.wordTo)}

@@ -1,0 +1,83 @@
+/* Now (nowline): one line of light on a time axis, upright or lying. Gold and breathing while live; cream and
+   still when the page is quiet or the thing is final. It arrives once, drawn from its start. */
+
+.nowline {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--now-ink);
+  pointer-events: none;
+}
+
+/* its falloff: a soft edge of the same light */
+.nowline::before {
+  content: '';
+  position: absolute;
+  inset: 0 -1px;
+  background: var(--now-ink);
+  opacity: 0.28;
+  filter: blur(2px);
+}
+
+.nowline.lying {
+  position: relative;
+  display: block;
+  top: auto;
+  bottom: auto;
+  width: 100%;
+  height: 1px;
+}
+
+.nowline.lying::before {
+  inset: -1px 0;
+}
+
+.nowline[data-state='quiet'],
+.nowline[data-state='final'] {
+  --now-ink: var(--text-2);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nowline {
+    animation: arrive-now-drop 620ms var(--arrive) var(--d, 0ms) backwards;
+  }
+
+  .nowline.lying {
+    animation-name: arrive-now-run;
+  }
+
+  .nowline[data-state='live'] {
+    animation:
+      arrive-now-drop 620ms var(--arrive) var(--d, 0ms) backwards,
+      now-breath 2.8s ease-in-out calc(var(--d, 0ms) + 700ms) 3;
+  }
+
+  .nowline.lying[data-state='live'] {
+    animation-name: arrive-now-run, now-breath;
+  }
+}
+
+@keyframes arrive-now-drop {
+  from {
+    clip-path: inset(0 -6px 100% -6px);
+  }
+  to {
+    clip-path: inset(-6px -6px -6px -6px);
+  }
+}
+
+@keyframes arrive-now-run {
+  from {
+    clip-path: inset(-6px 100% -6px 0);
+  }
+  to {
+    clip-path: inset(-6px -6px -6px -6px);
+  }
+}
+
+@keyframes now-breath {
+  50% {
+    opacity: 0.55;
+  }
+}
