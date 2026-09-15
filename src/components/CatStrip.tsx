@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react'
-import { barShare, pairCells, pairFigure, pairLabel, type PairCell, type StripSide } from '../lib/catStrip'
+import { barShare, pairCells, pairFigure, pairLabel, statLabel, type PairCell, type StripSide } from '../lib/catStrip'
 import { formatStat } from '../lib/league'
+import { catKey, linked } from '../lib/linked'
 import { CATEGORY_ORDER } from '../lib/statOrder'
 import { TeamCrest } from './TeamCrest'
 import './CatStrip.css'
@@ -20,9 +21,6 @@ export interface CatStripProps {
 
 const BAR = 28
 const MIN_BAR = 3
-
-/** TO is drawn flipped (fewer turnovers is the win), so its label says which way is good. */
-const statLabel = (stat: string) => (stat === 'TO' ? 'TO↓' : stat)
 
 function ordered(cats: readonly string[]): string[] {
   const known = CATEGORY_ORDER.filter((c) => cats.includes(c))
@@ -204,7 +202,7 @@ export function CatStripPick({ rows, them, label }: { rows: readonly PickRow[]; 
           r.winner === 'me' ? 'you take it' : `${them.name} take it`
         }`
         return (
-          <div key={r.stat} className="cs-ki" role="listitem" aria-label={said}>
+          <div key={r.stat} className="cs-ki" role="listitem" aria-label={said} {...linked(catKey(r.stat))}>
             <span className="cs-pl" aria-hidden="true">
               {statLabel(r.stat)}
             </span>

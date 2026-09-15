@@ -1,0 +1,720 @@
+/* League → your matchup as a stage (stg- prefix). Your wall above, theirs below, nine lanes of floor
+   between them. Light comes through the leader's wall and stops at a hard edge; the edge's place is the
+   lead and the signed margin is printed past it. No card: the stage stands on the page.
+   --stg-a and --stg-b are how far the light reaches from your wall and from theirs (0 to 1), set per
+   lane: one of them is 0. Phones first; the wide layout is a container query on the stage itself. */
+
+@property --stg-a {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --stg-b {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+.stg {
+  --stg-L: 22px; /* a lane's label */
+  --stg-V: 46px; /* a team's two rows of figures */
+  --stg-W: 3px; /* a wall */
+  --stg-H: 216px; /* the floor between the walls */
+  --stg-G: 0px; /* the gutter that names the rows */
+  --stg-lead: var(--help);
+  --stg-trail: var(--hurt);
+  container: stg / inline-size;
+  min-width: 0;
+}
+
+/* Someone else's matchup has no side to take: both edges in ink. */
+.stg:not(.mine) {
+  --stg-lead: var(--text);
+  --stg-trail: var(--text);
+}
+
+/* ---------- Head: title and when, the counts, the switch and Film Room ---------- */
+.stg-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 14px 24px;
+}
+
+.stg-ttl {
+  min-width: 0;
+}
+
+.stg-title {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.stg-sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 7px;
+  margin: 6px 0 0;
+  font-size: 13.5px;
+  color: var(--text-2);
+}
+
+.stg-sub > * + *::before {
+  content: '·';
+  margin-right: 7px;
+  color: var(--faint);
+  font-weight: 400;
+}
+
+.stg-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.stg-live b {
+  color: var(--gold-text);
+  font-weight: 600;
+}
+
+.stg-live i {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--gold);
+  animation: stg-breathe 2.4s ease-in-out infinite;
+}
+
+@keyframes stg-breathe {
+  50% {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--gold) 20%, transparent);
+  }
+}
+
+.stg-final {
+  font-weight: 600;
+}
+
+button.stg-retry {
+  min-height: 44px;
+  margin: -14px 0;
+  padding: 0 4px;
+  background: none;
+  border: 0;
+  color: var(--accent-text);
+  font-size: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.stg-counts {
+  display: flex;
+  gap: 22px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stg-counts li {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.stg-counts b {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.stg-counts span {
+  margin-top: 3px;
+  font-size: 12.5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.stg-counts li[data-h] {
+  min-width: 44px;
+  cursor: default;
+}
+
+.stg-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1 0 100%;
+}
+
+.stg-tools .lo-view {
+  flex: 1;
+}
+
+.stg-tools .lo-view button {
+  min-height: 44px;
+}
+
+/* ---------- The two teams and the tally ---------- */
+.stg-body {
+  margin-top: 18px;
+}
+
+.stg-side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+
+.stg-id {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  text-align: center;
+}
+
+.stg-id .crest {
+  flex: none;
+}
+
+.stg-who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.stg-nm {
+  font-size: 13.5px;
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.stg-rc {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.stg-tally {
+  display: grid;
+  grid-template-columns: auto auto auto;
+  align-items: center;
+  justify-items: center;
+  gap: 2px 10px;
+}
+
+.stg-tally > b {
+  font-size: 56px;
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+}
+
+.stg-tally > b.them {
+  grid-column: 3;
+  grid-row: 1;
+  color: var(--faint);
+}
+
+.stg-tally.quiet > b {
+  color: var(--muted);
+}
+
+/* Phones: a dash between the two numbers, and the ties with the other score on one line under them. */
+.stg-tie {
+  display: contents;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.stg-tie::before {
+  content: '';
+  grid-column: 2;
+  grid-row: 1;
+  width: 12px;
+  height: 2px;
+  background: var(--border);
+}
+
+.stg-tie > span {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  justify-self: center;
+  white-space: nowrap;
+}
+
+.stg-tie > small {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+.stg-tie small b {
+  font-weight: 650;
+  color: var(--text-2);
+}
+
+/* ---------- The floor: nine lanes between two walls ---------- */
+.stg-plan {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  min-width: 0;
+  margin-top: 14px;
+}
+
+.stg-gut {
+  display: none;
+}
+
+/* Phones: whose figures a row is, named over and under the lanes. */
+.stg-cap {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 26px;
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+
+.stg-cap b {
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.stg-cap span:last-child:not(.crest) {
+  margin-left: auto;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.stg-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  cursor: default;
+  transition:
+    --stg-a 520ms var(--arrive),
+    --stg-b 520ms var(--arrive),
+    opacity 180ms var(--arrive);
+}
+
+.stg-ch {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  height: var(--stg-L);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+  transition: color 180ms var(--arrive);
+}
+
+.stg-nv {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  height: var(--stg-V);
+  line-height: 1.15;
+}
+
+.stg-plan.one .stg-nv {
+  height: calc(var(--stg-V) - 14px);
+}
+
+.stg-nv b {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+.stg-nv small {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--faint);
+}
+
+.stg-nv.lead b {
+  font-weight: 700;
+  color: var(--text);
+}
+
+/* The wall, cut through: closed it is a dark edge, and the leader's opening is the line the light comes from. */
+.stg-wl {
+  position: relative;
+  z-index: 2;
+  height: var(--stg-W);
+  background: var(--wall-edge);
+}
+
+.stg-wl::after {
+  content: '';
+  position: absolute;
+  inset: 0 28%;
+  background: rgb(var(--lamp));
+  box-shadow: 0 0 10px rgb(var(--lamp) / 0.5);
+  opacity: 0;
+  transition: opacity 300ms var(--arrive);
+}
+
+.stg-col[data-lead='a'] .stg-wl.a::after,
+.stg-col[data-lead='b'] .stg-wl.b::after {
+  opacity: 1;
+}
+
+.stg-fl {
+  position: relative;
+  height: var(--stg-H);
+  background: var(--floor);
+  transition: background-color 180ms var(--arrive);
+}
+
+/* Half way across: a lead of a tenth. */
+.stg-plan::after {
+  content: '';
+  position: absolute;
+  left: var(--stg-G);
+  right: 0;
+  top: calc(var(--stg-top, 26px) + var(--stg-L) + var(--stg-rows, var(--stg-V)) + var(--stg-W) + var(--stg-H) / 2);
+  height: 1px;
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+  pointer-events: none;
+}
+
+.stg-plan.one {
+  --stg-rows: calc(var(--stg-V) - 14px);
+}
+
+.stg-shaft {
+  --stg-s: var(--stg-a);
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: calc(var(--stg-s) * 100%);
+  pointer-events: none;
+  clip-path: polygon(30% 0, 70% 0, calc(70% + var(--stg-s) * 24%) 100%, calc(30% - var(--stg-s) * 8%) 100%);
+  background: linear-gradient(
+    180deg,
+    rgb(var(--lamp) / calc(0.56 * var(--lamp-a))),
+    rgb(var(--lamp) / calc(0.25 * var(--lamp-a))) 34px,
+    rgb(var(--lamp) / calc(0.13 * var(--lamp-a))) 120px,
+    rgb(var(--lamp) / calc(0.08 * var(--lamp-a)))
+  );
+  filter: drop-shadow(0 0 10px rgb(var(--lamp) / calc(0.16 * var(--lamp-a))));
+}
+
+/* Their light is the same light from the other wall. */
+.stg-shaft.b {
+  --stg-s: var(--stg-b);
+  top: auto;
+  bottom: 0;
+  transform: scaleY(-1);
+}
+
+/* Where the light stops: a hard edge in the ink of who it helps, and the signed margin printed past it. */
+.stg-col[data-lead='a'] .stg-fl {
+  --stg-s: var(--stg-a);
+}
+
+.stg-col[data-lead='b'] .stg-fl {
+  --stg-s: var(--stg-b);
+}
+
+.stg-edge {
+  position: absolute;
+  z-index: 2;
+  left: calc(30% - var(--stg-s) * 8%);
+  right: calc(30% - var(--stg-s) * 24%);
+  height: 2px;
+  border-radius: 1px;
+  opacity: 0;
+}
+
+.stg-col[data-lead='a'] .stg-edge {
+  top: calc(var(--stg-s) * 100% - 1px);
+  background: var(--stg-lead);
+  opacity: 1;
+}
+
+.stg-col[data-lead='b'] .stg-edge {
+  bottom: calc(var(--stg-s) * 100% - 1px);
+  background: var(--stg-trail);
+  opacity: 1;
+}
+
+.stg-mg {
+  position: absolute;
+  z-index: 2;
+  left: -10px;
+  right: -10px;
+  margin-left: calc(var(--stg-s) * 16%);
+  font-size: 12.5px;
+  font-weight: 650;
+  line-height: 16px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.stg-col[data-lead='a'] .stg-mg {
+  top: calc(var(--stg-s) * 100% + 7px);
+  color: var(--stg-lead);
+}
+
+.stg-col[data-lead='b'] .stg-mg {
+  bottom: calc(var(--stg-s) * 100% + 7px);
+  color: var(--stg-trail);
+}
+
+.stg-col[data-lead='a'].deep .stg-mg {
+  top: calc(var(--stg-s) * 100% - 25px);
+}
+
+.stg-col[data-lead='b'].deep .stg-mg {
+  bottom: calc(var(--stg-s) * 100% - 25px);
+}
+
+.stg-col[data-lead='tie'] .stg-mg {
+  top: calc(50% - 8px);
+  margin-left: 0;
+  color: var(--muted);
+}
+
+/* Pointed at, here or from anywhere a category is named: the lane's floor lifts a step. */
+.stg-col[data-hot] .stg-fl {
+  background: color-mix(in srgb, var(--text) 4%, var(--floor));
+}
+
+.stg-col[data-hot] .stg-ch {
+  color: var(--text);
+}
+
+/* On a light floor the light is white, so the opening is drawn and the inks go a step darker. */
+:root[data-theme='light'] .stg-wl::after {
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--floor);
+}
+
+:root[data-theme='light'] .stg.mine .stg-fl {
+  --stg-lead: #1b57a5;
+  --stg-trail: #a3400c;
+}
+
+/* ---------- Arrival: the light comes through lane by lane, then its number ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .stg-col {
+    animation: arrive-shaft 640ms var(--arrive) calc(380ms + var(--i) * 40ms) backwards;
+  }
+
+  .stg-mg {
+    animation: arrive-margin 320ms var(--arrive) calc(760ms + var(--i) * 40ms) backwards;
+  }
+}
+
+@keyframes arrive-shaft {
+  from {
+    --stg-a: 0;
+    --stg-b: 0;
+  }
+}
+
+@keyframes arrive-margin {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stg-live i {
+    animation: none;
+  }
+
+  .stg-col,
+  .stg-wl::after,
+  .stg-fl,
+  .stg-ch {
+    transition: none;
+  }
+}
+
+/* ---------- Wide: the teams stand beside the floor, each on the row of its own figures ---------- */
+@container stg (min-width: 720px) {
+  .stg-head {
+    gap: 14px 28px;
+  }
+
+  .stg-title {
+    font-size: 30px;
+  }
+
+  .stg-sub {
+    font-size: 14px;
+  }
+
+  .stg-counts {
+    gap: 26px;
+    margin-left: auto;
+  }
+
+  .stg-tools {
+    flex: none;
+  }
+
+  .stg-ttl + .stg-tools {
+    margin-left: auto;
+  }
+
+  .stg-tools .lo-view {
+    flex: none;
+  }
+
+  .stg-body {
+    --stg-L: 26px;
+    --stg-V: 50px;
+    --stg-H: 286px;
+    --stg-G: 58px;
+    --stg-top: 0px;
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    column-gap: 24px;
+    margin-top: 26px;
+  }
+
+  .stg-side {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: var(--stg-L) var(--stg-rows, var(--stg-V)) calc(var(--stg-H) + 2 * var(--stg-W)) var(
+        --stg-rows,
+        var(--stg-V)
+      );
+    gap: 0;
+  }
+
+  .stg-body:has(.stg-plan.one) {
+    --stg-rows: calc(var(--stg-V) - 14px);
+  }
+
+  .stg-id {
+    grid-row: 2;
+    flex-direction: row;
+    gap: 12px;
+    text-align: left;
+  }
+
+  .stg-id.theirs {
+    grid-row: 4;
+  }
+
+  .stg-rc {
+    justify-content: flex-start;
+  }
+
+  .stg-nm {
+    font-size: 16px;
+  }
+
+  .stg-tally {
+    grid-row: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    gap: 14px;
+    padding-left: 2px;
+  }
+
+  .stg-tally > b {
+    font-size: 92px;
+    line-height: 0.8;
+  }
+
+  .stg-tie {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 16px;
+  }
+
+  .stg-tie::before {
+    order: 2;
+    flex: 1;
+    width: auto;
+    height: 1px;
+  }
+
+  .stg-tie > small {
+    order: 3;
+  }
+
+  .stg-plan {
+    grid-template-columns: var(--stg-G) repeat(var(--n), minmax(0, 1fr));
+    margin-top: 0;
+  }
+
+  .stg-cap {
+    display: none;
+  }
+
+  .stg-gut {
+    grid-column: 1;
+    grid-row: 1;
+    display: block;
+    position: relative;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-2);
+  }
+
+  .stg-gut span {
+    position: absolute;
+    right: 8px;
+    top: calc(var(--stg-L) + 9px);
+    line-height: 14px;
+    white-space: nowrap;
+  }
+
+  .stg-gut span + span {
+    top: calc(var(--stg-L) + 28px);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+  }
+
+  .stg-plan.one .stg-gut span {
+    top: calc(var(--stg-L) + 11px);
+  }
+
+  .stg-ch {
+    font-size: 12.5px;
+  }
+
+  .stg-nv b {
+    font-size: 16.5px;
+  }
+
+  .stg-mg {
+    left: -8px;
+    right: -8px;
+    font-size: 13px;
+  }
+}
