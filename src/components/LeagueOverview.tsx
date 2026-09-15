@@ -3,6 +3,7 @@ import { CalendarDots, Television } from '@phosphor-icons/react'
 import type { LeagueRef, LeagueOverview as Overview, MatchupSide, OverviewMatchup, SeasonRow } from '../api/client'
 import type { Credentials } from '../lib/credentials'
 import { isFresh, seenWeek } from '../lib/filmRoom'
+import { ordinal } from '../lib/format'
 import { flipHint, teamColours } from '../lib/league'
 import MatchupProjection from './MatchupProjection'
 import { MatchupScout } from './MatchupScout'
@@ -131,6 +132,30 @@ export function LeagueOverview({
   const fresh = finished.length > 0 && isFresh(lastEnd, new Date())
   const unseen =
     !!leagueRef && finished.length > 0 && seenWeek(leagueRef.leagueId, leagueRef.season) < finished[finished.length - 1]
+  const stage = featured && hasBox(featured) ? featured : null
+  const when = (
+    <span>
+      Week {o.matchup_period}
+      {week && (
+        <>
+          {' · '}
+          <span className="lo-wk-long">{week}</span>
+          <span className="lo-wk-short">{weekShort}</span>
+        </>
+      )}
+    </span>
+  )
+  const filmTool = leagueRef && onFilm && <FilmRoomPicker weeks={finished} unseen={unseen} onPick={openFilm} />
+  // A team's season under its name on the stage: its record and where that puts it, as the standings rank it.
+  const ranked = [...o.teams].sort(
+    (x, y) => (x.seed ?? 99) - (y.seed ?? 99) || y.wins - x.wins || x.losses - y.losses || x.id - y.id,
+  )
+  const standing = (id: number) => {
+    const i = ranked.findIndex((t) => t.id === id)
+    if (i < 0) return undefined
+    const t = ranked[i]
+    return `${t.wins}–${t.losses}–${t.ties} · ${ordinal(i + 1)}`
+  }
   if (film !== undefined && leagueRef && onFilm)
     return (
       <FilmRoom
@@ -155,22 +180,15 @@ export function LeagueOverview({
         />
       )}
 
-      <div className="league-head">
-        <span className="lo-week">
-          <CalendarDots size={16} aria-hidden="true" />
-          <span>
-            Week {o.matchup_period}
-            {week && (
-              <>
-                {' · '}
-                <span className="lo-wk-long">{week}</span>
-                <span className="lo-wk-short">{weekShort}</span>
-              </>
-            )}
+      {!stage && (
+        <div className="league-head">
+          <span className="lo-week">
+            <CalendarDots size={16} aria-hidden="true" />
+            {when}
           </span>
-        </span>
-        {leagueRef && onFilm && <FilmRoomPicker weeks={finished} unseen={unseen} onPick={openFilm} />}
-      </div>
+          {filmTool}
+        </div>
+      )}
 
       {leagueRef && onFilm && fresh && (
         <FilmRoomEntry
@@ -183,16 +201,16 @@ export function LeagueOverview({
         />
       )}
 
-      {featured &&
-        hasBox(featured) &&
+      {stage &&
         (() => {
-          const [a, b] = sides(featured)
+          const [a, b] = sides(stage)
           const sheetSide = (s: MatchupSide): SheetSide => ({
             id: s.team_id,
             name: nameOf(s.team_id),
             colour: colours.get(s.team_id),
             week: s.categories ?? [],
             left: s.games?.left ?? null,
+            standing: standing(s.team_id),
           })
           const hint = mine ? flipHint(a, b) : null
           const check = mine && onCheckTrade
@@ -208,6 +226,8 @@ export function LeagueOverview({
               onView={pickView}
               today={mine ? today.data : null}
               myId={o.my_team_id ?? null}
+              when={when}
+              tools={filmTool}
               weekExtras={
                 mine && (
                   <>
