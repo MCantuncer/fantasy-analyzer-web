@@ -1,0 +1,227 @@
+/* The stat sheet (ss-): one ten-column grid for every lineup and box score. Name, then MIN FG FT 3PM REB AST
+   STL BLK TO PTS. Minutes are light that ends at its number. Narrow, the ten sit under the name. */
+
+.ss {
+  --ss-nm: 236px; /* the name column */
+  --ss-ow: 132px; /* the owner column, where a sheet has one */
+  --ss-cols: minmax(0, 1.9fr) minmax(0, 1.2fr) minmax(0, 1.2fr) repeat(7, minmax(0, 1fr));
+  container: ss / inline-size;
+  position: relative;
+  font-size: 14px;
+}
+
+.ss-h,
+.ss-r {
+  display: grid;
+  grid-template-columns: var(--ss-nm) var(--ss-cols);
+  align-items: center;
+}
+
+.ss-own .ss-h,
+.ss-own .ss-r {
+  grid-template-columns: var(--ss-nm) var(--ss-ow) var(--ss-cols);
+}
+
+.ss-h {
+  height: 34px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.ss-r {
+  min-height: 54px;
+  box-shadow: inset 0 1px 0 var(--divider);
+}
+
+.ss-who {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  padding-right: 10px;
+}
+
+/* the name over its one quiet line; a long name wraps, it is never cut */
+.ss-nm {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.28;
+}
+
+.ss-nm b {
+  font-size: 15px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.ss-nm small {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.ss-ow {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  padding-right: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--muted);
+  overflow-wrap: anywhere; /* a long team name takes a second line, it never runs into the minutes */
+}
+
+.ss-c {
+  text-align: center;
+  line-height: 1.1;
+}
+
+/* the made share under FG and FT */
+.ss-c small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.ss-z {
+  color: var(--muted);
+}
+
+.ss-pts {
+  font-weight: 700;
+}
+
+/* Minutes of 48 as light: the strip ends in one hard edge, and the number is printed just past it. */
+.ss-min {
+  display: flex;
+  align-items: center;
+  padding-left: 4px;
+  text-align: left;
+}
+
+.ss-min b {
+  margin-left: 8px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.ss-tr {
+  flex: none;
+  width: calc(var(--m, 0) * (100% - 40px));
+  min-width: 2px;
+  height: 14px;
+  border-right: 2px solid var(--pen);
+  background: linear-gradient(
+    90deg,
+    rgb(var(--lamp) / calc(0.1 * var(--lamp-a))),
+    rgb(var(--lamp) / calc(0.46 * var(--lamp-a)))
+  );
+  transform-origin: 0 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ss-tr {
+    animation: arrive-grow 520ms var(--arrive) calc(var(--d, 0ms) + var(--i, 0) * 30ms) backwards;
+  }
+}
+
+@keyframes arrive-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.ss-tot {
+  font-weight: 650;
+}
+
+.ss-tot .ss-who {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.ss-tot .ss-min b {
+  margin-left: 0;
+  font-weight: 650;
+}
+
+/* ---------- Narrow: the ten sit under the name as plain figures ---------- */
+@container ss (max-width: 640px) {
+  .ss .ss-h,
+  .ss .ss-r {
+    grid-template-columns:
+      minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1.5fr) repeat(6, minmax(0, 1fr))
+      minmax(0, 1.1fr);
+  }
+
+  .ss-h {
+    height: 30px;
+    font-size: 12px;
+  }
+
+  /* the first two columns have no figures under them: their names stay for screen readers only */
+  .ss-h .ss-who,
+  .ss-h .ss-ow {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .ss-r {
+    row-gap: 8px;
+    min-height: 0;
+    padding: 10px 0 11px;
+  }
+
+  .ss-r .ss-who {
+    grid-column: 1 / -1;
+    padding-right: 0;
+  }
+
+  .ss-own .ss-r .ss-who {
+    grid-column: 1 / 7;
+    padding-right: 8px;
+  }
+
+  .ss-r .ss-ow {
+    grid-column: 7 / -1;
+    justify-content: flex-end;
+    padding-right: 0;
+    text-align: right;
+  }
+
+  .ss-r .ss-c {
+    font-size: 13.5px;
+  }
+
+  .ss-min {
+    display: block;
+    padding: 0;
+    text-align: center;
+  }
+
+  .ss-min b {
+    margin: 0;
+  }
+
+  .ss-tr {
+    display: none;
+  }
+
+  /* someone who has not played is a name only */
+  .ss-nostat {
+    padding: 8px 0;
+  }
+
+  .ss-nostat .ss-c {
+    display: none;
+  }
+}
