@@ -336,6 +336,8 @@ export function Report({
                 film={film}
                 onFilm={onFilm}
                 onCheckTrade={(teamId) => openCheck({ ...EMPTY_DEAL, partner: teamId })}
+                pickups={report.pickups}
+                onSeeMove={() => onTab('moves')}
               />
             ) : (
               <Season rows={report.season} myTeamId={report.team_id} playoffTeams={report.league.playoff_teams} />

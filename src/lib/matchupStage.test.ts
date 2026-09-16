@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { PairCell } from './catStrip'
-import { DEEP, lightReach, marginText } from './matchupStage'
+import { DEEP, landing, lightReach, marginText } from './matchupStage'
 
 const cell = (stat: string, a: number | null, b: number | null, leader: PairCell['leader']): PairCell => ({
   stat,
@@ -47,5 +47,18 @@ describe('marginText', () => {
     expect(marginText(cell('TO', 50, 58, 'a'))).toBe('−8')
     expect(marginText(cell('STL', 37, 37, 'tie'))).toBe('=')
     expect(marginText(cell('STL', null, null, 'none'))).toBe('')
+  })
+})
+
+describe('landing', () => {
+  it('stands on the side it lands, to the light\'s own scale, with its margin signed', () => {
+    expect(landing(14.4, 144)).toEqual({ side: 'a', reach: 0.5, text: '+14' })
+    expect(landing(-28.8, 144)).toEqual({ side: 'b', reach: 1, text: '−29' })
+  })
+
+  it('a small margin still stands clear of the wall, and level lands nowhere', () => {
+    expect(landing(0.6, 144)?.reach).toBe(0.035)
+    expect(landing(0.4, 144)).toBeNull()
+    expect(landing(3, 0)).toBeNull()
   })
 })

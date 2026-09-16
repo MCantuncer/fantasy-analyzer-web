@@ -718,3 +718,162 @@ button.stg-retry {
     font-size: 13px;
   }
 }
+
+/* ---------- The Game plan beside the floor, and where its category can still land ---------- */
+.stg-body > .gp {
+  margin-top: 18px;
+}
+
+/* Where the margin comes to rest (not where the arriving light has it now): the pen starts from here. */
+.stg-from {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 16px;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.stg-col[data-lead='a'] .stg-from {
+  top: calc(var(--stg-at) * 100% + 7px);
+}
+
+.stg-col[data-lead='b'] .stg-from {
+  bottom: calc(var(--stg-at) * 100% + 7px);
+}
+
+.stg-col[data-lead='a'].deep .stg-from {
+  top: calc(var(--stg-at) * 100% - 25px);
+}
+
+.stg-col[data-lead='b'].deep .stg-from {
+  bottom: calc(var(--stg-at) * 100% - 25px);
+}
+
+.stg-col[data-lead='tie'] .stg-from,
+.stg-col[data-lead='none'] .stg-from {
+  top: calc(50% - 8px);
+}
+
+/* A hollow ring where the light's edge would stand, to the same scale, and its margin past it. */
+.stg-land {
+  --stg-y: clamp(36px, calc(var(--stg-to) * 100%), calc(100% - 36px));
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  right: 0;
+  height: 0;
+  color: var(--stg-lead);
+  pointer-events: none;
+}
+
+.stg-land.a {
+  top: var(--stg-y);
+}
+
+.stg-land.b {
+  bottom: var(--stg-y);
+  color: var(--stg-trail);
+}
+
+.stg-land i {
+  position: absolute;
+  left: calc(50% - 5.5px);
+  top: -5.5px;
+  box-sizing: border-box;
+  width: 11px;
+  height: 11px;
+  border: 1.8px solid currentColor;
+  border-radius: 50%;
+}
+
+.stg-land b {
+  position: absolute;
+  left: -10px;
+  right: -10px;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 16px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.stg-land.a b {
+  bottom: 10px;
+}
+
+.stg-land.b b {
+  top: 10px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stg-land i {
+    animation: arrive-land 300ms var(--land) 1280ms backwards;
+  }
+
+  .stg-land b {
+    animation: arrive-margin 300ms var(--arrive) 1280ms backwards;
+  }
+}
+
+@keyframes arrive-land {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+
+/* Wide enough for three: the plan stands beside the floor, as tall as it. */
+@container stg (min-width: 1040px) {
+  .stg-body.planned {
+    grid-template-columns: 200px minmax(0, 1fr) 304px;
+  }
+
+  .stg-body > .gp {
+    margin-top: 0;
+    padding: 18px 20px 16px;
+  }
+
+  .stg-body > .gp .gp-rows li {
+    min-height: 40px;
+  }
+}
+
+/* Between the two: the plan lies under the stage, its line on the left and its players on the right. */
+@container stg (min-width: 720px) and (max-width: 1039.98px) {
+  .stg-body > .gp {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto auto auto 1fr;
+    column-gap: 36px;
+    margin-top: 22px;
+    padding: 18px 20px 16px;
+  }
+
+  .stg-body > .gp > * {
+    grid-column: 1;
+  }
+
+  .stg-body > .gp .gp-rows {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    margin-top: 0;
+  }
+
+  .stg-body > .gp .gp-rows li:first-child {
+    border-top: 0;
+  }
+
+  .stg-body > .gp .gp-sum {
+    grid-row: 4;
+    align-self: end;
+    padding-bottom: 0;
+  }
+
+  .stg-body > .gp .gp-add {
+    grid-column: 2;
+    grid-row: 4;
+    margin-top: 0;
+  }
+}

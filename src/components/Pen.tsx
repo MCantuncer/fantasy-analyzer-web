@@ -11,6 +11,9 @@ import './Pen.css'
  * drawn, a later one shows its content unmarked. The ink is decoration; what it says is in the words.
  */
 
+/** The shortest arc worth drawing between two stacked things, in px. */
+const STROKE = 18
+
 const Book = createContext<PenBook | null>(null)
 const never = () => () => {}
 
@@ -111,7 +114,9 @@ export function PenCorrection({ word, delay = 0, ...props }: MarkProps & { word:
 }
 
 /** Where a number can still land: an arc from one thing to another, inside the nearest positioned box.
- *  It leaves the first from its top edge and comes down onto the second. */
+ *  Side by side, it leaves the first from its top edge and comes down onto the second. One above the
+ *  other (a lane of the stage), it leaves the side of the first that faces the second, bows out to the
+ *  right by at most 22px and stops just short of the second; two things closer than a short stroke get no arc. */
 export function PenArc({
   from,
   to,
@@ -135,7 +140,18 @@ export function PenArc({
       const a = from.current?.getBoundingClientRect()
       const b = to.current?.getBoundingClientRect()
       if (!s || !a || !b || !a.width || !b.width) return setD('')
-      const right = b.left + b.width / 2 >= a.left + a.width / 2
+      const ax = a.left + a.width / 2
+      const bx = b.left + b.width / 2
+      const up = b.bottom <= a.top
+      if (bow == null && (up || b.top >= a.bottom) && Math.abs(bx - ax) < Math.max(a.width, b.width) / 2) {
+        const y0 = up ? a.top - 3 : a.bottom + 3
+        const y1 = up ? b.bottom + 4 : b.top - 4
+        const len = Math.abs(y1 - y0)
+        if (len < STROKE) return setD('')
+        const out = Math.min(22, s.width * 0.42) / len
+        return setD(penArc(ax + 2 - s.left, y0 - s.top, bx + 5 - s.left, y1 - s.top, up ? -out : out, seed))
+      }
+      const right = bx >= ax
       const x0 = (right ? a.right - a.width * 0.25 : a.left + a.width * 0.25) - s.left
       const x1 = (right ? b.left + b.width * 0.25 : b.right - b.width * 0.25) - s.left
       setD(penArc(x0, a.top - 3 - s.top, x1, b.top - 4 - s.top, (bow ?? 0.18) * (right ? 1 : -1), seed))
