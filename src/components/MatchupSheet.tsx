@@ -4,6 +4,7 @@ import type { CategoryScore } from '../api/client'
 import { catKey, linked } from '../lib/linked'
 import { todayLine, type Record3 } from '../lib/matchupSheet'
 import type { TodayData } from '../lib/todayData'
+import type { WeekPlan } from '../lib/weekPlan'
 import { MatchupStage } from './MatchupStage'
 import { TodayLoading, TodayMatchup } from './TodayMatchup'
 import { MaybeHandshake } from './MaybeHandshake'
@@ -79,6 +80,10 @@ export function MatchupSheet({
   weekExtras,
   when,
   tools,
+  plan,
+  planPending = false,
+  through,
+  onSeeMove,
 }: {
   title: string
   /** The first side: you, in your own matchup. */
@@ -97,12 +102,20 @@ export function MatchupSheet({
   when?: ReactNode
   /** What sits beside the Today | Week switch (the Film Room). */
   tools?: ReactNode
+  /** The week's Game plan (your own matchup only), beside the stage. */
+  plan?: WeekPlan | null
+  /** The plan is on its way: its place beside the stage is held. */
+  planPending?: boolean
+  /** The week's last day ("Sun 29"), on the plan. */
+  through?: string | null
+  /** Opens the plan's pickup in Moves. */
+  onSeeMove?: () => void
 }) {
   const line = today ? todayLine(today) : null
   const isToday = view === 'today'
 
   return (
-    <section className="lms-sheet" aria-labelledby="lms-title">
+    <section className={`lms-sheet${plan || planPending ? ' planned' : ''}`} aria-labelledby="lms-title">
       <MatchupStage
         title={title}
         a={a}
@@ -116,6 +129,10 @@ export function MatchupSheet({
         line={line}
         when={when}
         tools={tools}
+        plan={plan}
+        planPending={planPending}
+        through={through}
+        onSeeMove={onSeeMove}
       />
 
       {isToday ? (

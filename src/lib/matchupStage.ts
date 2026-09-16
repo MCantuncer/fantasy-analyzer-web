@@ -32,3 +32,19 @@ export function marginText(cell: PairCell): string {
   const size = isRatio(cell.stat) ? Math.abs(d).toFixed(3).replace(/^0(?=\.)/, '') : String(Math.round(Math.abs(d)))
   return `${d > 0 ? '+' : '−'}${size}`
 }
+
+/** Where a category can still land, on the stage: whose side of the floor, how far from that side's wall
+ *  (the same scale as the light: a fifth of the bigger total reaches the far wall) and the margin as printed. */
+export interface Landing {
+  side: 'a' | 'b'
+  reach: number
+  text: string
+}
+
+/** ``lands`` is the margin from a's side and ``scale`` the bigger projected total; level lands nowhere. */
+export function landing(lands: number, scale: number): Landing | null {
+  const whole = Math.round(lands)
+  if (whole === 0 || !(scale > 0)) return null
+  const reach = Math.min(1, Math.max(0.035, Math.abs(lands) / scale / 0.2))
+  return { side: whole > 0 ? 'a' : 'b', reach, text: `${whole > 0 ? '+' : '−'}${Math.abs(whole)}` }
+}

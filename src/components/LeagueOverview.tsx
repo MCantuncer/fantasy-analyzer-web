@@ -1,6 +1,13 @@
 import { useMemo, useState } from 'react'
 import { CalendarDots, Television } from '@phosphor-icons/react'
-import type { LeagueRef, LeagueOverview as Overview, MatchupSide, OverviewMatchup, SeasonRow } from '../api/client'
+import type {
+  LeagueRef,
+  LeagueOverview as Overview,
+  MatchupSide,
+  OverviewMatchup,
+  PickupIdea,
+  SeasonRow,
+} from '../api/client'
 import type { Credentials } from '../lib/credentials'
 import { isFresh, seenWeek } from '../lib/filmRoom'
 import { ordinal } from '../lib/format'
@@ -8,6 +15,9 @@ import { flipHint, teamColours } from '../lib/league'
 import MatchupProjection from './MatchupProjection'
 import { MatchupScout } from './MatchupScout'
 import { useManagerStyles } from '../lib/useManagerStyles'
+import { useMatchupProjection } from '../lib/useMatchupProjection'
+import { weekPlan } from '../lib/weekPlan'
+import { PenPage } from './Pen'
 import { FilmRoom, FilmRoomEntry, FilmRoomPicker } from './FilmRoom'
 import './LeagueOverview.css'
 import { Standings } from './Standings'
@@ -32,6 +42,17 @@ interface Props {
   onFilm?: (period: number | null | undefined) => void
   /** Opens Check a Trade with a team across from you (only where your analysis is loaded). */
   onCheckTrade?: (teamId: number) => void
+  /** Your pickups, once the analysis has them: the Game plan names the one that moves its category most. */
+  pickups?: PickupIdea[]
+  /** Opens Moves, where a pickup's timing and the way to make it live. */
+  onSeeMove?: () => void
+}
+
+/** "Sun 29": the week's last day, on the Game plan. */
+function lastDay(iso: string | null | undefined) {
+  if (!iso) return null
+  const d = new Date(`${iso}T12:00:00Z`)
+  return `${d.toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' })} ${d.getUTCDate()}`
 }
 
 function shortDate(iso: string | null | undefined) {
@@ -43,8 +64,8 @@ function shortDate(iso: string | null | undefined) {
   })
 }
 
-/** The League page: your matchup as a line-score sheet, the week's matchups and the wire, then the standings. */
-export function LeagueOverview({
+/** Your matchup as a stage, the week's matchups and the wire, then the standings. */
+function LeaguePage({
   overview: o,
   onVerify,
   projected,
@@ -53,6 +74,8 @@ export function LeagueOverview({
   film,
   onFilm,
   onCheckTrade,
+  pickups,
+  onSeeMove,
 }: Props) {
   const verified = o.my_team_id != null
   const styles = useManagerStyles(leagueRef, creds ?? null, verified)
@@ -117,6 +140,14 @@ export function LeagueOverview({
       // Private mode: the pick lasts until the page reloads.
     }
   }
+
+  // The Game plan reads the same projection as the Projected final: one request for both.
+  const projection = useMatchupProjection(leagueRef, creds ?? null, o.my_team_id ?? null, !!mine)
+  const plan = useMemo(() => {
+    if (!mine) return null
+    const [a, b] = mine.away.team_id === o.my_team_id ? [mine.away, mine.home] : [mine.home, mine.away]
+    return weekPlan(projection.data, { mine: a.categories ?? [], theirs: b.categories ?? [] }, pickups)
+  }, [mine, o.my_team_id, projection.data, pickups])
 
   const week = [shortDate(o.week_start), shortDate(o.week_end)].filter(Boolean).join(' – ')
   // Phones: "Nov 23 – 29" when the week sits in one month.
@@ -228,6 +259,10 @@ export function LeagueOverview({
               myId={o.my_team_id ?? null}
               when={when}
               tools={filmTool}
+              plan={mine ? plan : null}
+              planPending={!!mine && projection.isLoading}
+              through={lastDay(o.week_end)}
+              onSeeMove={onSeeMove}
               weekExtras={
                 mine && (
                   <>
@@ -297,5 +332,14 @@ export function LeagueOverview({
 
       {!verified && <SeatExample />}
     </div>
+  )
+}
+
+/** The League page. One page for the pen: at most three marks on it, and never two of a kind. */
+export function LeagueOverview(props: Props) {
+  return (
+    <PenPage>
+      <LeaguePage {...props} />
+    </PenPage>
   )
 }
