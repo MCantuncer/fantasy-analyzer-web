@@ -148,12 +148,19 @@
 .vr-ladder .v {
   font-family: var(--font-num);
   text-align: right;
+  white-space: nowrap;
   color: var(--text-2);
   width: 48px;
 }
 .vr-ladder td.v.up {
   color: var(--text);
   font-weight: 650;
+}
+/* The moonshot watch stretched this far rung's chance (the same binoculars as its Crazy 1 card). */
+.vr-ladder .vr-watch {
+  margin-right: 3px;
+  vertical-align: -1px;
+  color: var(--accent);
 }
 .vr-ladder .cl {
   width: 52px;

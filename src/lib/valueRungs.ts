@@ -89,10 +89,25 @@ export function isValue(r: CompareRung): boolean {
 }
 
 /** "7+ assists at 2.11: ours 62%, needs 47%, book 39%, value +0.30, landed" for screen readers. */
+/** The chance a rung's row shows: on far rungs (ours 3% or less) the moonshot watch's stretched chance
+ *  when there is one (api moonwatch.stretch), else ours. Kupons and the value picks keep ours. */
+export function shownChance(r: CompareRung): number | null {
+  return r.stretched ?? r.ours
+}
+
+/** The row's value at the chance it shows (shownChance). */
+export function shownValue(r: CompareRung): number | null {
+  const p = shownChance(r)
+  return r.stretched == null || p == null ? r.value : Math.round((p * r.odd - 1) * 1000) / 1000
+}
+
 export function rungLabel(r: CompareRung, unit: string): string {
   const res = r.hit == null ? '' : r.hit ? ', landed' : ', missed'
-  const ours = r.ours == null ? 'none' : pctText(r.ours)
-  const value = r.value == null ? '' : `, value ${signed2(r.value)}`
+  const p = shownChance(r)
+  const from = r.stretched != null && r.ours != null ? ` (the moonshot watch stretched it from ${pctText(r.ours)})` : ''
+  const ours = p == null ? 'none' : `${pctText(p)}${from}`
+  const v = shownValue(r)
+  const value = v == null ? '' : `, value ${signed2(v)}`
   return `${r.n}+ ${unit} at ${odds(r.odd)}: ours ${ours}, needs ${pctText(price(r.odd))}, book ${pctText(r.book)}${value}${res}`
 }
 

@@ -2117,6 +2117,8 @@ export interface components {
             cut?: components["schemas"]["BookCut"];
             /** @description The quarter and first-half picks' record over the same nights (app/quarterbook.py) */
             quarters?: components["schemas"]["QuarterRecord"] | null;
+            /** @description Far rungs: Our chance against the stretched one */
+            stretch?: components["schemas"]["StretchRecord"];
         };
         /** BookRecordRequest */
         BookRecordRequest: {
@@ -2693,6 +2695,11 @@ export interface components {
              * @description Our chance from our line as it is, before any reason was muted
              */
             alone?: number | null;
+            /**
+             * Stretched
+             * @description On rungs ours gives 3% or less: ours with the moonshot watch's shift for his night (app/analysis/moonwatch.py stretch); the page shows it, value and the Kupons keep ours
+             */
+            stretched?: number | null;
             /**
              * Value
              * @description Average return of one unit at these odds if our chance is right: ours x odd - 1
@@ -8751,6 +8758,55 @@ export interface components {
              * @description Brier score of the pulled chance
              */
             score_pulled: number | null;
+        };
+        /**
+         * StretchRecord
+         * @description The far rungs with a stretched chance (bookcompare.stretch_record): Our chance against the
+         *     stretched one, before the Kupons use it.
+         */
+        StretchRecord: {
+            /**
+             * Rungs
+             * @description Settled rungs with a stretched chance
+             * @default 0
+             */
+            rungs: number;
+            /**
+             * Hits
+             * @description Of those, how many he reached
+             * @default 0
+             */
+            hits: number;
+            ours?: components["schemas"]["StretchSide"] | null;
+            stretched?: components["schemas"]["StretchSide"] | null;
+        };
+        /** StretchSide */
+        StretchSide: {
+            /**
+             * Said
+             * @description This side's average chance over the stretched rungs
+             */
+            said: number;
+            /**
+             * Score
+             * @description Brier score over the same rungs (lower is better)
+             */
+            score: number;
+            /**
+             * Picks
+             * @description Rungs this side called worth the price (chance x odds over 1)
+             */
+            picks: number;
+            /**
+             * Picks Hit
+             * @description Of those, how many he reached
+             */
+            picks_hit: number;
+            /**
+             * Net
+             * @description Net units of one unit on each of those picks
+             */
+            net: number;
         };
         /** StyleCategory */
         StyleCategory: {
