@@ -175,12 +175,6 @@ button.lmr-close:hover {
   background: var(--field-hover);
 }
 
-/* The lineup's team switch bleeds to the box's edges. */
-.lmr-box .tm-bar {
-  margin-inline: -12px;
-  padding-inline: 12px;
-}
-
 @keyframes lmr-open {
   from {
     opacity: 0;
@@ -241,11 +235,6 @@ button.lmr-close:hover {
 
   .lmr-box {
     padding: 16px 20px;
-  }
-
-  .lmr-box .tm-bar {
-    margin-inline: -20px;
-    padding-inline: 20px;
   }
 
   .lmr-box-head .lo-view {

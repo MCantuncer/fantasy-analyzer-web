@@ -1,4 +1,3 @@
-import type { GameLine } from '../api/client'
 import { categoryScores } from './nightGrade'
 import type { Category as NightCategory } from './nightGrade'
 import { CATEGORY_ORDER } from './statOrder'
@@ -141,47 +140,6 @@ export function leftOnBench(rows: PlayerRow[], openSlots: string[]): LeftOnBench
     row: best,
     hole: holes.find((h) => fits.has(h.slot)) ?? null,
     more: produced.length - 1,
-  }
-}
-
-/**
- * The one thing besides points that a line is adding (or costing): the category it moves most, by at
- * least one spread. A drag shows only for shooting and turnovers (0/4 FG, 4 TO): a low count is not
- * news, so nobody reads as bad a few minutes into his game. Never a zero count, never "few turnovers".
- */
-export function chipFor(line: GameLine | null): string | null {
-  if (!line || line.minutes <= 0) return null
-  const z = categoryScores(line)
-  const pick = CHIP_CATS.filter((c) => {
-    const v = z[c]
-    if (Math.abs(v) < 1) return false
-    if (c === 'TO') return v < 0
-    return v > 0 || c === 'FG' || c === 'FT'
-  }).sort((a, b) => Math.abs(z[b]) - Math.abs(z[a]))[0]
-  if (!pick) return null
-  if (pick === 'FG') return `${line.fgm}/${line.fga} FG`
-  if (pick === 'FT') return `${line.ftm}/${line.fta} FT`
-  return `${count(line, pick)} ${pick}`
-}
-
-function count(l: GameLine, c: NightCategory): number {
-  switch (c) {
-    case '3PM':
-      return l.tpm
-    case 'REB':
-      return l.reb
-    case 'AST':
-      return l.ast
-    case 'STL':
-      return l.stl
-    case 'BLK':
-      return l.blk
-    case 'TO':
-      return l.to
-    case 'PTS':
-      return l.pts
-    default:
-      return 0
   }
 }
 

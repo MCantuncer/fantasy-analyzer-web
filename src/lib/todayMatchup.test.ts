@@ -5,7 +5,6 @@ import type { Totals } from './myPlayers'
 import {
   benchProduced,
   categoryValue,
-  chipFor,
   dayCategories,
   dayRecord,
   initialName,
@@ -147,7 +146,7 @@ describe('benchProduced', () => {
   })
 })
 
-describe('chipFor, leftOnBench, shortNames', () => {
+describe('leftOnBench, shortNames', () => {
   const ln = (x: Partial<GameLine>): GameLine => ({
     player_id: 1,
     name: 'P',
@@ -167,14 +166,6 @@ describe('chipFor, leftOnBench, shortNames', () => {
     fta: 2,
     starter: true,
     ...x,
-  })
-  it('names the biggest non-points category, drags only for shooting and turnovers', () => {
-    expect(chipFor(ln({ ast: 9 }))).toBe('9 AST')
-    expect(chipFor(ln({ fgm: 0, fga: 8 }))).toBe('0/8 FG')
-    expect(chipFor(ln({ to: 6 }))).toBe('6 TO')
-    expect(chipFor(ln({ reb: 0 }))).toBeNull()
-    expect(chipFor(ln({}))).toBeNull()
-    expect(chipFor(null)).toBeNull()
   })
   it('finds the slot a benched scorer could have filled', () => {
     const sp = (id: number, slot: string, extra: Partial<LineupSpot> = {}): LineupSpot => ({
