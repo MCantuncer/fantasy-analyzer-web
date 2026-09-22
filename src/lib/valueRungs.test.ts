@@ -30,6 +30,8 @@ import {
   price,
   rungCount,
   rungLabel,
+  shownChance,
+  shownValue,
   rungWinner,
   signed2,
   valueOf,
@@ -92,6 +94,16 @@ describe('formats', () => {
     expect(rungLabel(rung(7, 2.11, 0.616, true, 0.39), 'assists')).toBe(
       '7+ assists at 2.11: ours 62%, needs 47%, book 39%, value +0.30, landed',
     )
+  })
+  it('a far rung shows the moonshot watch’s stretched chance, its value at that chance', () => {
+    const far = { ...rung(40, 27.17, 0.025, null), stretched: 0.045 }
+    expect(shownChance(far)).toBe(0.045)
+    expect(shownValue(far)).toBeCloseTo(0.045 * 27.17 - 1, 3)
+    expect(far.value).toBeCloseTo(0.025 * 27.17 - 1, 6) // the Kupons and the value picks keep ours
+    expect(rungLabel(far, 'points')).toContain('(the moonshot watch stretched it from ')
+    const near = rung(20, 1.36, 0.48, null)
+    expect(shownChance(near)).toBe(0.48)
+    expect(shownValue(near)).toBe(near.value)
   })
 })
 
