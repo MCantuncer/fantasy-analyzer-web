@@ -197,6 +197,11 @@ describe('TradePark, picking', () => {
     expect(screen.getByRole('button', { name: 'Shop Davion Mitchell' }).textContent).toBe('1')
     expect(screen.getByRole('button', { name: 'Shop Jarrett Allen' }).textContent).toBe('2')
     expect(screen.getByText('Finding deals')).toBeInTheDocument()
+    // the deal's place waits with the house scene, shot into "You get"; what is checked stands clear of it
+    const getEnd = document.querySelector('.tt-get')!
+    expect(getEnd.querySelector('.wt.wt-part.park-wait')).not.toBeNull()
+    expect(getEnd.querySelector('[data-part-lamp]')?.textContent).toBe('You get')
+    expect(getEnd.querySelector('.tt-end-label .park-note')?.textContent).toBe('Checking 2 rosters for Mitchell + Allen')
     await act(() => vi.advanceTimersByTimeAsync(600))
     expect(shop).not.toHaveBeenCalled()
     await act(() => vi.advanceTimersByTimeAsync(150))
