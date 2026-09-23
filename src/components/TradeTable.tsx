@@ -142,12 +142,15 @@ export function DeltaChip({ before, after }: { before: number; after: number }) 
   )
 }
 
-/** The head of one end: "↗ You give" or "↙ You get", with a slot on the right. */
-export function EndLabel({ end, children }: { end: 'give' | 'get'; children?: ReactNode }) {
+/**
+ * The head of one end: "↗ You give" or "↙ You get", with a slot on the right. While its end waits for
+ * its data, `lamp` makes the name the lamp the waiting scene's shots go into (WaitingPart).
+ */
+export function EndLabel({ end, lamp = false, children }: { end: 'give' | 'get'; lamp?: boolean; children?: ReactNode }) {
   const Icon = end === 'give' ? ArrowUpRight : ArrowDownLeft
   return (
     <div className="tt-end-label">
-      <span className="tt-end-name">
+      <span className="tt-end-name" data-part-lamp={lamp ? '' : undefined}>
         <Icon size={16} aria-hidden="true" />
         {end === 'give' ? 'You give' : 'You get'}
       </span>
