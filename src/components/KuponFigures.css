@@ -1,0 +1,33 @@
+/* Our Estimates, head figures (kf-): the night's Kupons by where they stand. The number over its word. */
+.kf {
+  display: flex;
+  gap: 28px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kf-f {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  white-space: nowrap;
+}
+
+.kf-f b {
+  font-size: 20px;
+  line-height: 24px;
+  font-weight: 650;
+  color: var(--text);
+}
+
+.kf-l {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--muted);
+}
+
+/* A Kupon that is out steps back; the ones still in play keep the light. */
+.kf-f[data-is='lost'] b {
+  color: var(--text-2);
+}
