@@ -103,10 +103,19 @@ export interface OddsPlateProps {
  * The odds on the centre line: a label ("Playoffs"), the big number and, after a deal, the Playoffs
  * bar with its ghost tick at today's odds and ▲N; then optional lines for the other team (ink), a
  * note and a status.
+ *
+ * Edges show who gains (side by side only): the plate's edge toward your end is signed for your odds,
+ * and its edge toward their end stands in ink when theirs rise. Whole points, as the numbers print.
  */
 export function OddsPlate({ label, value, from, sub, them, note, status }: OddsPlateProps) {
+  const you = from != null ? ptsDiff(from, value) : 0
+  const they = them ? ptsDiff(them.before, them.after) : 0
   return (
-    <div className="tt-plate">
+    <div
+      className="tt-plate"
+      data-you={you > 0 ? 'up' : you < 0 ? 'down' : undefined}
+      data-them={they > 0 ? 'up' : undefined}
+    >
       <span className="tt-plate-k">{label}</span>
       {from != null ? (
         <PlayoffsLine before={from} after={value} big="tt-plate-big" />
