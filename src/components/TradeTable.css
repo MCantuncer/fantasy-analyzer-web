@@ -509,12 +509,6 @@
 }
 
 /* ---------- States ---------- */
-.tt-skel {
-  display: block;
-  border-radius: 8px;
-  background: var(--raised);
-}
-
 .tt-fade {
   animation: tt-fade 150ms ease-out;
 }
