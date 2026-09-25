@@ -1,5 +1,3 @@
-import type { CSSProperties } from 'react'
-
 /**
  * Front Row (Can, 2026-11-15): a game's box score opens in place, right under the game's row, and the
  * page never moves you. These are the motion constants and the one helper that keeps a thing still on
@@ -73,27 +71,4 @@ export function holdAt(get: () => Element | null, y0: number, ms: number, y1?: n
   addEventListener('keydown', onKey, true)
   stop = quit
   tick()
-}
-
-/** Where a game sits in the grid: the id of the last card in its row (the box goes right after it). */
-export function rowEndOf(ids: number[], id: number, cols: number): number | null {
-  const k = ids.indexOf(id)
-  if (k < 0) return null
-  if (cols <= 0) return ids[ids.length - 1] ?? null
-  return ids[Math.min(Math.floor(k / cols) * cols + cols - 1, ids.length - 1)]
-}
-
-/** The edge a game card grows from when it comes forward: edge cards grow inward, so they never overhang the box. */
-export function tabOrigin(ids: number[], id: number, cols: number): string {
-  if (cols <= 1) return '0% 100%'
-  const k = ids.indexOf(id)
-  const at = k % cols
-  if (at === 0) return '0% 100%'
-  if (at === cols - 1) return '100% 100%'
-  return '50% 100%'
-}
-
-/** Style for a game card: where it grows from when it comes forward as the open box's tab. */
-export function tabStyle(origin: string): CSSProperties {
-  return { '--sc-tab-origin': origin } as CSSProperties
 }
