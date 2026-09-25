@@ -1,0 +1,603 @@
+/* Scores, the night (Hard Light). One clock for every game: a lane is two clubs, the score, our call and four
+   quarter panes standing on the night's hours. A played quarter is lit from the side of the club that won it;
+   what is still ahead is hollow. Now runs through every lane. Classes are prefixed nc-. */
+
+.nc {
+  --nc-c1: 92px;
+  --nc-c2: 44px;
+  --nc-c3: 88px;
+  --nc-c5: 184px;
+  --nc-gap: 14px;
+  /* where the axis starts and how far from the right it ends, for what is drawn across every lane */
+  --nc-ax0: calc(var(--nc-c1) + var(--nc-c2) + var(--nc-c3) + 3 * var(--nc-gap));
+  --nc-ax1: calc(var(--nc-c5) + var(--nc-gap));
+  position: relative;
+  min-width: 0;
+}
+
+.nc-head,
+.nc-lane {
+  display: grid;
+  grid-template-columns: var(--nc-c1) var(--nc-c2) var(--nc-c3) minmax(0, 1fr) var(--nc-c5);
+  column-gap: var(--nc-gap);
+}
+
+/* ---------- The heads, and the hours as the axis's own head ---------- */
+.nc-head {
+  height: 40px;
+  align-items: start;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 18px;
+}
+.nc-h-score {
+  text-align: right;
+}
+.nc-h-call {
+  display: flex;
+  align-items: center;
+}
+.nc-h-call .nc-mark {
+  margin-left: auto;
+}
+.nc-hours {
+  position: relative;
+  height: 18px;
+  font-weight: 500;
+}
+.nc-hour {
+  position: absolute;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.nc-hour[data-edge='first'] {
+  transform: none;
+}
+.nc-hour[data-edge='last'] {
+  transform: translateX(-100%);
+}
+/* Now's own time stands where an hour would: the hour steps aside. */
+.nc-hour[data-near='now'] {
+  visibility: hidden;
+}
+
+/* ---------- The clock behind the lanes: an hour is a hairline, Now is the line of light ---------- */
+.nc-clock {
+  position: absolute;
+  inset: 40px 0 0;
+  pointer-events: none;
+}
+.nc-hr {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+}
+.nc-now {
+  position: absolute;
+  top: -40px;
+  bottom: 0;
+  width: 0;
+  z-index: 3;
+}
+.nc-now b {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: translateX(-50%);
+  color: var(--gold-text);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 18px;
+  white-space: nowrap;
+}
+.nc-now[data-state='quiet'] b {
+  color: var(--text-2);
+}
+.nc-now .nowline {
+  top: 22px;
+}
+
+/* ---------- Live, Up next, Final ---------- */
+.nc-group-head {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  margin: 0;
+  padding-top: 10px;
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 650;
+}
+.nc-group-head[data-group='live'] {
+  color: var(--gold-text);
+}
+.nc-group-head .num {
+  color: var(--muted);
+  font-weight: 500;
+}
+.nc-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+
+/* ---------- A lane ---------- */
+.nc-lane {
+  position: relative;
+  z-index: 1;
+  align-items: start;
+  border-top: 1px solid var(--divider);
+}
+.nc .nc-main {
+  grid-column: 1 / 5;
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-template-rows: 52px 20px;
+  align-items: center;
+  justify-content: stretch;
+  gap: 0 var(--nc-gap);
+  min-width: 0;
+  min-height: 96px;
+  padding: 12px 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+.nc button.nc-main {
+  cursor: pointer;
+  transition: background 180ms var(--arrive);
+}
+@media (hover: hover) {
+  .nc button.nc-main:hover {
+    background: color-mix(in srgb, var(--text) 3%, transparent);
+  }
+}
+.nc button.nc-main:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+.nc-teams,
+.nc-scores,
+.nc-calls {
+  grid-row: 1;
+  display: grid;
+  grid-template-rows: 26px 26px;
+  align-items: center;
+}
+.nc-teams {
+  grid-column: 1;
+}
+.nc-team {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-2);
+  font-size: 15px;
+  font-weight: 650;
+}
+.nc-team::before {
+  content: '';
+  width: 3px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--tc);
+}
+.nc-team.lead {
+  color: var(--text);
+}
+
+.nc-status {
+  grid-column: 1;
+  grid-row: 2;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.nc-status[data-live] {
+  color: var(--gold-text);
+  font-weight: 600;
+}
+.nc-caret {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  color: var(--muted);
+  transition: transform 320ms var(--arrive);
+}
+.nc-lane.is-open .nc-caret {
+  transform: rotate(180deg);
+}
+
+.nc-scores {
+  grid-column: 2;
+  justify-items: end;
+}
+.nc-scores b {
+  color: var(--text-2);
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1;
+}
+.nc-scores b.lead {
+  color: var(--text);
+  font-weight: 750;
+}
+.nc-wait {
+  color: var(--muted);
+}
+
+.nc-calls {
+  grid-column: 3;
+  color: var(--muted);
+  font-size: 14px;
+}
+.nc-calls > span {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.nc-calls b {
+  min-width: 26px;
+  font-weight: 500;
+  text-align: right;
+}
+.nc-calls .fav b {
+  color: var(--text-2);
+  font-weight: 650;
+}
+.nc-calls em {
+  color: var(--text-2);
+  font-size: 12.5px;
+  font-style: normal;
+}
+.nc-calls .nc-mark {
+  align-self: center;
+  margin-left: auto;
+}
+
+/* The sum under a short rule: the game's total, the real one under the score and ours under our call. */
+.nc-sum {
+  grid-row: 2;
+  align-self: start;
+  min-width: 26px;
+  margin-top: 1px;
+  padding-top: 3px;
+  border-top: 1px solid color-mix(in srgb, var(--ghost) 55%, transparent);
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1;
+  text-align: right;
+}
+.nc-sum-real {
+  grid-column: 2;
+  justify-self: end;
+}
+.nc-sum-real:empty {
+  visibility: hidden;
+}
+.nc-sum-call {
+  grid-column: 3;
+  justify-self: start;
+}
+
+/* Our call's mark: hollow while the game is open, a green dot when right, a red cross when not. */
+.nc-mark {
+  --z: 10px;
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: var(--z);
+  height: var(--z);
+  border-radius: 50%;
+}
+.nc-mark[data-mark='open'] {
+  box-shadow: inset 0 0 0 1.6px var(--ghost);
+}
+.nc-mark[data-mark='hit'] {
+  background: var(--good);
+}
+.nc-mark[data-mark='miss']::before,
+.nc-mark[data-mark='miss']::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 125%;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--bad);
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+.nc-mark[data-mark='miss']::after {
+  transform: translate(-50%, -50%) rotate(-45deg);
+}
+
+.nc .nc-main > button.pro-call {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: start;
+  margin: 0 0 0 -12px;
+}
+
+/* ---------- The panes ---------- */
+.nc-axis {
+  grid-column: 4;
+  grid-row: 1 / 3;
+  align-self: start;
+  position: relative;
+  display: block;
+  height: 64px;
+}
+.nc-pane {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  overflow: hidden;
+  font-style: normal;
+  background: var(--floor);
+  container-type: inline-size;
+}
+/* The pane's cut edge, over the light that falls in it. */
+.nc-pane::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 0 1px var(--wall-edge);
+  pointer-events: none;
+}
+.nc-pane[data-kind='ahead'] {
+  background: none;
+}
+.nc-pane[data-kind='ahead']::after {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ghost) 45%, transparent);
+}
+.nc-light {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: calc(var(--m) * 100%);
+  transition: height 520ms var(--arrive);
+}
+.nc-light[data-side='away'] {
+  top: 0;
+  border-bottom: 1px solid rgb(var(--lamp) / 0.85);
+  background: linear-gradient(
+    180deg,
+    rgb(var(--lamp) / calc(0.36 * var(--lamp-a))),
+    rgb(var(--lamp) / calc(0.12 * var(--lamp-a)))
+  );
+}
+.nc-light[data-side='home'] {
+  bottom: 0;
+  border-top: 1px solid rgb(var(--lamp) / 0.85);
+  background: linear-gradient(
+    0deg,
+    rgb(var(--lamp) / calc(0.36 * var(--lamp-a))),
+    rgb(var(--lamp) / calc(0.12 * var(--lamp-a)))
+  );
+}
+:root[data-theme='light'] .nc-light[data-side='away'] {
+  border-bottom-color: var(--text-2);
+}
+:root[data-theme='light'] .nc-light[data-side='home'] {
+  border-top-color: var(--text-2);
+}
+.nc-pane b {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  color: var(--text-2);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1;
+  text-align: center;
+}
+.nc-qa {
+  top: 5px;
+}
+.nc-qh {
+  bottom: 5px;
+}
+.nc-pane b.won {
+  color: var(--text);
+  font-weight: 700;
+}
+/* A pane too narrow for its numbers keeps its light. */
+@container (max-width: 21px) {
+  .nc-pane b {
+    display: none;
+  }
+}
+
+/* ---------- Who is in it ---------- */
+.nc-own {
+  display: none;
+}
+.nc-players {
+  grid-column: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 14px 0;
+}
+.nc-player {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  font-size: 13.5px;
+  line-height: 1.2;
+}
+.nc-player .crest {
+  flex: none;
+}
+.nc-player-name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+}
+.nc-pts {
+  flex: none;
+  font-weight: 700;
+}
+.nc-out {
+  flex: none;
+  color: var(--bad);
+  font-size: 12.5px;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+}
+
+/* ---------- The box under its lane ---------- */
+.nc .sc-slot {
+  margin-bottom: 20px;
+}
+.nc .sc-join {
+  display: none;
+}
+
+/* While a new day loads, the last one stays on screen, a little faded. */
+.scores.scores-switching .nc {
+  opacity: 0.55;
+  transition: opacity 0.2s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .scores.scores-switching .nc {
+    transition: none;
+  }
+}
+
+/* ---------- Arriving: lanes rise in order, the panes are struck in along the clock, the mark lands ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .nc-lane {
+    animation: arrive-rise 460ms var(--arrive) calc(120ms + var(--i, 0) * 60ms) backwards;
+  }
+  .nc-pane {
+    animation: arrive-strike 300ms linear calc(420ms + var(--x, 0) * 7ms) backwards;
+  }
+  .nc-calls .nc-mark {
+    animation: arrive-call 300ms var(--land) calc(760ms + var(--i, 0) * 40ms) backwards;
+  }
+}
+@keyframes arrive-strike {
+  from {
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes arrive-call {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- Phones: no names beside the clock; crests with a count stand under the panes ---------- */
+@media (max-width: 640px) {
+  .nc {
+    --nc-c1: 84px;
+    --nc-c2: 36px;
+    --nc-c3: 68px;
+    --nc-c5: 0px;
+    --nc-gap: 8px;
+    --nc-ax1: 0px;
+  }
+  .nc-head,
+  .nc-lane {
+    grid-template-columns: var(--nc-c1) var(--nc-c2) var(--nc-c3) minmax(0, 1fr);
+  }
+  .nc .nc-main {
+    grid-column: 1 / -1;
+  }
+  .nc-h-who,
+  .nc-players {
+    display: none;
+  }
+  .nc-team {
+    font-size: 14.5px;
+  }
+  .nc-scores b {
+    font-size: 18px;
+  }
+  .nc-calls {
+    font-size: 13px;
+  }
+  .nc-calls > span {
+    gap: 5px;
+  }
+  .nc-calls b,
+  .nc-sum {
+    min-width: 22px;
+  }
+  .nc-axis {
+    grid-row: 1;
+    height: 50px;
+  }
+  .nc-pane b {
+    display: none;
+  }
+  .nc-own {
+    grid-column: 4;
+    grid-row: 2;
+    justify-self: end;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-2);
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .nc-own > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
+  /* The Pro word sits on the status line, clear of the panes. */
+  .nc .nc-main > button.pro-call {
+    grid-column: 2 / 4;
+    grid-row: 2;
+    justify-self: end;
+    margin: -12px -6px;
+  }
+  /* Room for the night's first and last hour, and Now between them. */
+  .nc-hour:not([data-end]),
+  .nc-hour[data-near] {
+    display: none;
+  }
+  .nc-hour[data-end='first'] {
+    transform: none;
+  }
+  .nc-hour[data-end='last'] {
+    transform: translateX(-100%);
+  }
+}

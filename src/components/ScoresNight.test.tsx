@@ -1,0 +1,113 @@
+import { cleanup, render, screen } from '@testing-library/react'
+import { afterEach, describe, expect, it } from 'vitest'
+import type { Game } from '../api/client'
+import { nightScale } from '../lib/nightClock'
+import { game } from '../test/fixtures'
+import { GameLane, NightClock, NightHead, type LaneSides } from './ScoresNight'
+
+afterEach(cleanup)
+
+const MIN = 60_000
+const TIP = new Date('2026-10-23T23:00:00Z').getTime()
+const SIDES: LaneSides = { you: { name: 'Kucukesat Aspavas', colour: 'gold' }, rival: null }
+
+function lane(g: Game, now: number, over: Partial<Parameters<typeof GameLane>[0]> = {}) {
+  const scale = nightScale([g], now)!
+  return render(
+    <GameLane game={g} scale={scale} now={now} players={[]} sides={SIDES} open={false} index={0} onPick={() => {}} {...over} />,
+  )
+}
+
+describe('GameLane', () => {
+  it('lights each played quarter from the side of the club that won it, and leaves a level one dark', () => {
+    const g = game({ quarters: { away: [30, 25, 28, 31], home: [26, 25, 34, 25] } })
+    const { container } = lane(g, TIP + 600 * MIN)
+    const panes = [...container.querySelectorAll('.nc-pane')]
+    expect(panes.map((p) => p.getAttribute('data-kind'))).toEqual(['played', 'played', 'played', 'played'])
+    expect(panes.map((p) => p.querySelector('.nc-light')?.getAttribute('data-side') ?? null)).toEqual([
+      'away',
+      null,
+      'home',
+      'away',
+    ])
+    expect(panes[0].querySelector('.nc-qa')).toHaveClass('won')
+    expect(panes[0].querySelector('.nc-qh')).not.toHaveClass('won')
+    expect(panes[2].textContent).toBe('2834')
+    expect(screen.getByText('Final')).toBeInTheDocument()
+  })
+
+  it('stands a game still to come as four hollow panes, and is no button with nothing to open', () => {
+    const { container } = lane(game({ status: 'scheduled' }), TIP - 60 * MIN)
+    expect([...container.querySelectorAll('.nc-pane')].map((p) => p.getAttribute('data-kind'))).toEqual([
+      'ahead',
+      'ahead',
+      'ahead',
+      'ahead',
+    ])
+    expect(container.querySelector('[data-game]')!.tagName).toBe('DIV')
+    expect(screen.queryByRole('button')).toBeNull()
+  })
+
+  it('marks our call hollow while the game is open, with a dot once right and a cross once wrong', () => {
+    const call = { away: 110, home: 104, chance: 0.69 }
+    const mark = (c: HTMLElement) => c.querySelector('.nc-calls .nc-mark')!.getAttribute('data-mark')
+    const open = lane(game({ status: 'live', clock: 'Q2 3:00', call }), TIP + 40 * MIN)
+    expect(mark(open.container)).toBe('open')
+    // We had the away club, 69% sure: the mark sits on its row.
+    expect(open.container.querySelector('.nc-calls .fav')!.textContent).toBe('11069%')
+    cleanup()
+    expect(mark(lane(game({ call }), TIP + 600 * MIN).container)).toBe('hit')
+    cleanup()
+    const lost = game({
+      call,
+      away: { pro_team_id: 10, abbrev: 'HOU', name: 'Houston Rockets', score: 99 },
+      home: { pro_team_id: 24, abbrev: 'SA', name: 'San Antonio Spurs', score: 108 },
+    })
+    expect(mark(lane(lost, TIP + 600 * MIN).container)).toBe('miss')
+  })
+
+  it('says a final went to overtime', () => {
+    const g = game({
+      away: { pro_team_id: 10, abbrev: 'HOU', name: 'Houston Rockets', score: 125 },
+      home: { pro_team_id: 24, abbrev: 'SA', name: 'San Antonio Spurs', score: 121 },
+      quarters: { away: [30, 25, 28, 31], home: [26, 25, 34, 29] },
+    })
+    const { container } = lane(g, TIP + 600 * MIN)
+    expect(screen.getByText('Final · OT')).toBeInTheDocument()
+    expect(container.querySelectorAll('.nc-pane')).toHaveLength(5)
+  })
+
+  it('offers our call as a Pro feature where a Free account has none', () => {
+    lane(game({ status: 'scheduled' }), TIP - 60 * MIN, { proCall: true })
+    expect(screen.getByRole('button', { name: /Our call, Pro feature/ })).toBeInTheDocument()
+  })
+})
+
+describe('NightHead and NightClock', () => {
+  it('names the columns, and draws now only while it is on the night', () => {
+    const g = game({ status: 'live', clock: 'Q2 3:00' })
+    const on = nightScale([g], TIP + 40 * MIN)!
+    const { container, rerender } = render(
+      <div>
+        <NightHead scale={on} calls matchup />
+        <NightClock scale={on} live />
+      </div>,
+    )
+    expect(screen.getByText('Score')).toBeInTheDocument()
+    expect(screen.getByText('In your matchup')).toBeInTheDocument()
+    expect(container.querySelector('.nc-h-call .nc-mark')).toHaveAttribute('data-mark', 'open')
+    expect(container.querySelectorAll('.nc-hr')).toHaveLength(on.hours.length)
+    expect(container.querySelector('.nc-now .nowline')).toHaveAttribute('data-state', 'live')
+
+    const over = nightScale([game({})], TIP + 900 * MIN)!
+    rerender(
+      <div>
+        <NightHead scale={over} calls={false} matchup={false} />
+        <NightClock scale={over} live={false} />
+      </div>,
+    )
+    expect(container.querySelector('.nc-now')).toBeNull()
+    expect(screen.queryByText('Our call')).toBeNull()
+    expect(screen.getByText('Your players')).toBeInTheDocument()
+  })
+})
