@@ -118,6 +118,22 @@ export function longDayLabel(date: string | null | undefined): string {
   return new Date(y, m - 1, d).toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short' })
 }
 
+const DAY_MS = 86_400_000
+const utcDay = (date: string) => {
+  const [y, m, d] = date.split('-').map(Number)
+  return Date.UTC(y, m - 1, d)
+}
+
+/** What a day of games is called from today: "Tonight", "Last night", "Tomorrow", or its weekday. */
+export function nightName(date: string | null | undefined, today: string = usToday()): string {
+  if (!date) return ''
+  const diff = Math.round((utcDay(date) - utcDay(today)) / DAY_MS)
+  if (diff === 0) return 'Tonight'
+  if (diff === -1) return 'Last night'
+  if (diff === 1) return 'Tomorrow'
+  return new Date(utcDay(date)).toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' })
+}
+
 const OUT = new Set(['OUT', 'INJURY_RESERVE', 'SUSPENSION'])
 
 export function isOut(injuryStatus: string): boolean {

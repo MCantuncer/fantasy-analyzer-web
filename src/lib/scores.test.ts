@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { game, line } from '../test/fixtures'
-import { best, dayLabel, groupGames, leader, nightTotals, ratio, statLine, usToday, winner } from './scores'
+import { best, dayLabel, groupGames, leader, nightName, nightTotals, ratio, statLine, usToday, winner } from './scores'
 
 describe('scores helpers', () => {
   it("dates tonight in New York time, so a late game still counts as the evening's", () => {
@@ -58,5 +58,16 @@ describe('scores helpers', () => {
     // Only the groups that have games: a night of finals is one group.
     expect(groupGames([g(1, 'final'), g(2, 'final')]).map((x) => x.group)).toEqual(['final'])
     expect(groupGames([])).toEqual([])
+  })
+})
+
+describe('nightName', () => {
+  it('names a day of games from today', () => {
+    expect(nightName('2026-11-28', '2026-11-28')).toBe('Tonight')
+    expect(nightName('2026-11-27', '2026-11-28')).toBe('Last night')
+    expect(nightName('2026-11-29', '2026-11-28')).toBe('Tomorrow')
+    expect(nightName('2026-11-25', '2026-11-28')).toBe('Wednesday')
+    expect(nightName('2026-12-01', '2026-11-30')).toBe('Tomorrow')
+    expect(nightName(null)).toBe('')
   })
 })

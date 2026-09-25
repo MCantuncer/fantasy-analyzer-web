@@ -1,0 +1,310 @@
+/* Scores, the head (sh-): the night by name, where it stands, its figures and the lens; under it the days.
+   No frames: weight, a dot, the lamp line and the pen's one ring say it. */
+
+.sh {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: end;
+  gap: 16px 40px;
+  padding-top: 8px;
+}
+
+.sh-title {
+  font-size: 36px;
+  line-height: 40px;
+  letter-spacing: -0.02em;
+}
+
+.sh-sub {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 6px 0 0;
+  min-height: 32px;
+  font-size: 15px;
+  color: var(--text-2);
+}
+
+.sh-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.sh-state::after {
+  content: '·';
+  margin: 0 8px 0 0;
+  color: var(--muted);
+  font-weight: 400;
+}
+.sh-state[data-state='live'] {
+  color: var(--gold-text, var(--gold));
+}
+
+.sh-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+
+/* The date is the day picker: the words as they stand, a caret after them, the picker itself laid over both. */
+.sh-jump {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  border-radius: 4px;
+}
+.sh-jump select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  min-height: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.sh-jump:hover {
+  color: var(--text);
+}
+.sh-jump:has(select:focus-visible) {
+  outline: 2px solid var(--focus, var(--accent));
+  outline-offset: 2px;
+}
+.sh-jump-caret {
+  flex: none;
+  color: var(--muted);
+}
+
+/* The figures: a number over its word. */
+.sh-figs {
+  display: flex;
+  align-items: end;
+  gap: 8px 32px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sh-figs li {
+  display: grid;
+  gap: 2px;
+}
+.sh-figs b {
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 650;
+}
+.sh-figs li > span {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.sh-more {
+  font-style: normal;
+}
+/* Room for the ring round the tally: it stands inside the figure's own line, clear of the word under it. */
+.sh-called b {
+  justify-self: start;
+}
+.sh-called .pen {
+  padding: 0 10px;
+  margin: 0 -10px;
+  line-height: 24px;
+  vertical-align: 2px;
+}
+.sh-figs .sh-called > span {
+  margin-top: 2px;
+}
+.sh-called .nc-mark {
+  margin-right: 6px;
+}
+
+/* ---------- The days ---------- */
+.sh-days {
+  position: sticky;
+  top: var(--sc-bar, 111px);
+  z-index: 8;
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  margin: -4px -24px 0;
+  padding: 0 24px;
+  transition:
+    background-color 160ms ease,
+    box-shadow 160ms ease;
+}
+/* Pinned, it stands on the page's ground with a hairline under it; at rest the room's light passes through. */
+.scores.sc-pinned > .sh-days {
+  background: var(--bg);
+  box-shadow: 0 1px 0 var(--divider);
+}
+
+.sh-days button {
+  flex: none;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-2);
+  font-size: 16px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.sh-days button:hover:not(:disabled) {
+  color: var(--text);
+}
+.sh-days .sh-step {
+  width: 44px;
+  padding: 0;
+  color: var(--muted);
+}
+.sh-days .sh-step:first-child {
+  margin-left: -14px;
+}
+
+.sh-day {
+  position: relative;
+  gap: 10px;
+}
+.sh-day-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.sh-day-n {
+  font-size: 14px;
+  color: var(--muted);
+}
+.sh-day[aria-pressed='true'] {
+  color: var(--text);
+  font-weight: 650;
+}
+/* The open day carries the lamp, as the open tab does. */
+.sh-day[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 2px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, rgb(var(--lamp) / 0.95) 18%, rgb(var(--lamp) / 0.95) 82%, transparent);
+}
+:root[data-theme='light'] .sh-day[aria-pressed='true']::after {
+  background: var(--text);
+}
+
+/* ---------- Arriving: the name, then its figures one by one; the pen writes last ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .sh-name,
+  .sh-figs li,
+  .sh > .sl-lens {
+    animation: arrive-rise 460ms var(--arrive) backwards;
+  }
+  .sh-figs li:nth-child(1) {
+    animation-delay: 60ms;
+  }
+  .sh-figs li:nth-child(2) {
+    animation-delay: 110ms;
+  }
+  .sh-figs li:nth-child(3) {
+    animation-delay: 160ms;
+  }
+  .sh-figs li:nth-child(4) {
+    animation-delay: 210ms;
+  }
+  .sh-figs li:nth-child(5) {
+    animation-delay: 260ms;
+  }
+  .sh > .sl-lens {
+    animation-delay: 120ms;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sh-days {
+    transition: none;
+  }
+}
+
+/* ---------- Phones: name and lens on one line, the figures under them, five days across ---------- */
+@media (max-width: 640px) {
+  .sh {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 14px 12px;
+    padding-top: 4px;
+  }
+  .sh-title {
+    font-size: 28px;
+    line-height: 32px;
+  }
+  .sh-sub {
+    font-size: 14px;
+  }
+  /* The name and the lens share the first line; the sub-line and the figures take a line each. */
+  .sh-name {
+    display: contents;
+  }
+  .sh-title {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: center;
+  }
+  .sh-sub {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    margin-top: -10px;
+  }
+  .sh-figs {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    flex-wrap: wrap;
+    gap: 10px 20px;
+  }
+  .sh-more {
+    display: none;
+  }
+  .sh-figs b {
+    font-size: 20px;
+    line-height: 26px;
+  }
+  .sh > .sl-lens {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .sh-days {
+    top: var(--sc-bar, 65px);
+    gap: 0;
+    margin: 0 -16px;
+    padding: 0 8px;
+  }
+  /* Five days fill the line, so the next one is always a tap away: the steps are not needed. */
+  .sh-days .sh-step {
+    display: none;
+  }
+  .sh-days .sh-day {
+    flex: 1 1 0;
+    min-width: 0;
+    flex-direction: column;
+    gap: 0;
+    min-height: 56px;
+    padding: 0 2px;
+    font-size: 15px;
+  }
+  .sh-day-n {
+    font-size: 13px;
+    line-height: 16px;
+  }
+  .sh-day-name {
+    gap: 6px;
+  }
+}
