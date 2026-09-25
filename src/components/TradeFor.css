@@ -465,10 +465,13 @@
   text-align: right;
 }
 
-.tf-loading {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+/* The offers' place while they are built: the house waiting scene, shot into "You give". */
+.tf-wait {
+  --part-h: 340px;
+}
+
+.tf-strip-hold {
+  height: 112px;
 }
 
 /* ---------- Also on his team (the foot) ---------- */
