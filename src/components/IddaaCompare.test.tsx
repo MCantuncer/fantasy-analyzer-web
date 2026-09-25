@@ -215,6 +215,30 @@ describe('Game picks', () => {
     expect(within(section).getByRole('article', { name: 'XYZ at NY' })).toBeInTheDocument()
     window.history.replaceState(null, '', '/')
   })
+  it("follows the wires: a game's head there puts it on stage, and the match on stage is the pressed one", async () => {
+    const first = game(1, 'scheduled', '2099-11-22T22:00:00Z')
+    first.markets = [mk('winner', 'NY', 0.64, 0.58, odds2(1.3, 3.4))]
+    const second = { ...game(2, 'scheduled', '2099-11-22T23:00:00Z'), away: 'XYZ' }
+    second.markets = [mk('winner', 'NY', 0.64, 0.58, odds2(1.3, 3.4))]
+    window.history.replaceState(null, '', '/?view=estimates')
+    mount(night([first, second]))
+    const section = (await screen.findByRole('heading', { level: 2, name: 'Game picks' })).closest('section')!
+    const wires = screen.getByRole('region', { name: "Kupons across the night's games" })
+    const head = (name: RegExp) => within(wires).getByRole('button', { name })
+    expect(head(/IND at NY/)).toHaveAttribute('aria-pressed', 'true')
+    expect(head(/XYZ at NY/)).toHaveAttribute('aria-pressed', 'false')
+    fireEvent.click(head(/XYZ at NY/))
+    expect(within(section).getByRole('article', { name: 'XYZ at NY' })).toBeInTheDocument()
+    expect(head(/XYZ at NY/)).toHaveAttribute('aria-pressed', 'true')
+    // and the other way: the stage's own arrow moves the light on the wires
+    fireEvent.keyDown(window, { key: 'ArrowLeft' })
+    expect(head(/IND at NY/)).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.keyDown(window, { key: 'ArrowRight' })
+    // back to the first from its head (the last ask outlives the page, so it is left on the opening match)
+    fireEvent.click(head(/IND at NY/))
+    expect(within(section).getByRole('article', { name: 'IND at NY' })).toBeInTheDocument()
+    window.history.replaceState(null, '', '/')
+  })
   it('on phones folds the slate into a switcher that opens a sheet; picking a match closes it', async () => {
     const first = game(1, 'scheduled', '2099-11-22T22:00:00Z')
     first.markets = [mk('winner', 'NY', 0.64, 0.58, odds2(1.3, 3.4))]
@@ -487,7 +511,7 @@ describe('Our record on the page', () => {
     vi.restoreAllMocks()
   })
 
-  it('sits after the disagree list as three counts, with no record ribbon, scorecard or stat-by-stat list', async () => {
+  it('sits under the wires and over the disagree list as three counts, with no record ribbon, scorecard or stat-by-stat list', async () => {
     const g = game(1, 'scheduled', '2099-11-22T22:00:00Z')
     g.players = [
       {
@@ -510,7 +534,9 @@ describe('Our record on the page', () => {
     mount(night([g]))
     const rec = (await screen.findByRole('heading', { level: 2, name: 'Our record' })).closest('section')!
     const list = screen.getByRole('heading', { level: 2, name: /Where we and the book disagree/ }).closest('section')!
-    expect(list.compareDocumentPosition(rec) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    const wires = screen.getByRole('region', { name: "Kupons across the night's games" })
+    expect(wires.compareDocumentPosition(rec) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(rec.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect([...rec.querySelectorAll('.ic-rec-l')].map((l) => l.textContent)).toEqual(['bet open', 'Kupons tonight', 'rungs waiting'])
     expect(document.querySelector('.vr-ribbon, .vr-sc-card, .vr-rec-tile')).toBeNull()
     expect(screen.queryByText(/Who won, stat by stat/)).toBeNull()
