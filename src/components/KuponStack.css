@@ -173,3 +173,13 @@
 .ic-ks-edge .cc-eq-b svg {
   color: var(--ic-edge-1);
 }
+
+/* Linked hover (Hard Light): a slip that steps back fades what is written on it, not its paper, so
+   the edges tucked under it don't show through. */
+:root[data-linking] .ic-ks .ic-ku-slip[data-k]:not([data-hot], :has([data-hot])) {
+  opacity: 1;
+}
+:root[data-linking] .ic-ks .ic-ku-slip[data-k]:not([data-hot], :has([data-hot])) > * {
+  opacity: 0.3;
+  transition: opacity 160ms ease;
+}
