@@ -319,6 +319,7 @@ function Night({
   }, [flash])
 
   const slips = useKuponSlips(data, lines, kuponNight ?? null)
+  const picked = useMemo(() => pickGames(data, lines), [data, lines])
   const narrow = useMediaQuery(NARROW)
   const kupons = (
     <KuponSlipsView data={data} lines={lines} slips={slips} onMatch={openForm} record={kuponRecord ?? null} figures={figSlot} />
@@ -340,7 +341,12 @@ function Night({
       />
       {/* The page's order (Hard Light): the wires, the game on stage, our record, the slips, then where we
           and the book disagree and the tools. With no room for the wires' words the slips follow the games. */}
-      <KuponWires games={data.games} lines={lines} slots={slips.shown} />
+      <KuponWires
+        games={data.games}
+        lines={lines}
+        slots={slips.shown}
+        picksNote={picked.length > 0 ? <PicksNote games={picked} lines={lines} /> : null}
+      />
       {narrow && kupons}
       {data.games.length === 0 && (
         <div className="ic-sheet">
@@ -1949,10 +1955,36 @@ function swarm(lines: Line[], width: number) {
 
 /** Game picks: the night's head and quarter record, then one match at a time (Can 2026-11-24,
  *  "Slate and Stage", GameStage.tsx): a slate of the matches and the chosen one drawn on a stage. */
+/** The night over the game picks in one line: the bets, and once any is settled, how many won and the net. */
+function PicksNote({ games, lines }: { games: CompareGame[]; lines: Line[] }) {
+  const n = picksNight(games, lines)
+  return n.settled > 0 ? (
+    <>
+      Won <b className="num">{n.won}</b> of <b className="num">{n.settled}</b> {n.settled === 1 ? 'bet' : 'bets'} ·{' '}
+      <b className="num">{unitsSigned(n.net)}</b> at 1 a bet
+    </>
+  ) : (
+    <>
+      <b className="num">{n.bets}</b> {n.bets === 1 ? 'bet' : 'bets'}
+      {n.none > 0 && (
+        <>
+          {' '}
+          · <b className="num">{n.none}</b> no bet
+        </>
+      )}
+    </>
+  )
+}
+
+/** The games with a game pick to show: any of the winner, margin or total lines. */
+function pickGames(data: BookCompare, lines: Line[]): CompareGame[] {
+  return data.games.filter((g) => PICK_KINDS.some(([s]) => lines.some((l) => l.kind === 'game' && l.game.game_id === g.game_id && l.stat === s)))
+}
+
 function GamePicks({ data, lines, onCard }: { data: BookCompare; lines: Line[]; onCard: (game: number) => void }) {
   const kupons = useKuponPicks(lines)
   const of = (g: CompareGame, s: Stat) => lines.find((l) => l.kind === 'game' && l.game.game_id === g.game_id && l.stat === s)
-  const shown = data.games.filter((g) => PICK_KINDS.some(([s]) => of(g, s)))
+  const shown = pickGames(data, lines)
   // the same query as the running record (one fetch for the page); nothing when the server has none
   const { data: record } = useQuery({
     queryKey: ['book-record'],
@@ -1961,35 +1993,20 @@ function GamePicks({ data, lines, onCard }: { data: BookCompare; lines: Line[]; 
     staleTime: 5 * 60_000,
   })
   if (!shown.length) return null
-  const n = picksNight(shown, lines)
   return (
     <section className="ic-gp" aria-labelledby="ic-h-picks">
+      {/* with the wires on screen their foot row carries this head's words (IddaaCompare.css) */}
       <div className="ic-gp-head">
         <h2 id="ic-h-picks">
           <Target size={22} aria-hidden="true" />
           Game picks
         </h2>
         <span className="ic-gp-sm">
-          {n.settled > 0 ? (
-            <>
-              Won <b className="num">{n.won}</b> of <b className="num">{n.settled}</b> {n.settled === 1 ? 'bet' : 'bets'} ·{' '}
-              <b className="num">{unitsSigned(n.net)}</b> at 1 a bet
-            </>
-          ) : (
-            <>
-              <b className="num">{n.bets}</b> {n.bets === 1 ? 'bet' : 'bets'}
-              {n.none > 0 && (
-                <>
-                  {' '}
-                  · <b className="num">{n.none}</b> no bet
-                </>
-              )}
-            </>
-          )}
+          <PicksNote games={shown} lines={lines} />
         </span>
       </div>
-      <QuarterTrial rec={record?.quarters} />
       <GameSlate games={shown} lines={lines} of={of} kupons={kupons} onCard={onCard} />
+      <QuarterTrial rec={record?.quarters} />
     </section>
   )
 }

@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { COUPONS } from '../lib/coupons'
 import type { Coupon, CouponKind, CouponSlot, Leg } from '../lib/coupons'
 import { setStagedGame, useShownGame } from '../lib/gameStage'
-import type { CompareGame, Line } from '../lib/iddaaCompare'
+import type { CompareGame, Line, QuarterBet } from '../lib/iddaaCompare'
 import { setPlayerCardHost } from '../lib/playerCard'
 import { KuponWires } from './KuponWires'
 
@@ -150,6 +150,22 @@ describe('KuponWires', () => {
       ['wait'],
     ])
     expect(cells.map((c) => c.textContent)).toEqual(['ORL @ WSH: 2 of 3', '', 'POR @ PHX: 1 bet'])
+  })
+
+  it("says the night's count of game picks under the foot row's name when the page gives it", () => {
+    render(<KuponWires games={GAMES} lines={LINES} slots={SLOTS} picksNote={<>4 bets</>} />)
+    const foot = within(board()).getByRole('group', { name: 'Game picks' })
+    expect(foot.querySelector('.kw-nm')!.textContent).toBe('Game picks4 bets')
+  })
+
+  it("tags a game still to finish with its best quarter value, as the list of matches did", () => {
+    const quarter = (edge: number, hit: boolean | null = null) => ({ market: 'q_total', period: 1, line: 56.5, ours: 58, sides: [], pick: 'over', edge, actual: null, result: null, hit }) as QuarterBet
+    const games = GAMES.map((g) => (g.game_id === 3 ? { ...g, quarters: [quarter(0.06), quarter(0.14), quarter(-0.2)] } : g))
+    render(<KuponWires games={games} lines={LINES} slots={SLOTS} />)
+    const cell = [...within(board()).getByRole('group', { name: 'Game picks' }).querySelectorAll('.kw-cell')][2]
+    // its one game bet, then a small mark for each of the two quarter bets with value
+    expect([...cell.querySelectorAll('.kw-mk')].map((m) => m.className)).toEqual(['kw-mk', 'kw-mk kw-q', 'kw-mk kw-q'])
+    expect(cell.textContent).toBe('POR @ PHX: 3 bets, best quarter value +0.14')
   })
 
   it('stands Now after the games that have tipped, and draws nothing with no game', () => {
