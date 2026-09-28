@@ -358,7 +358,8 @@ describe('Scores', () => {
     )
     renderScores()
     // The lane's status line carries the clock; screen readers hear it as a sentence.
-    expect(await screen.findByText('Q4 2:31')).toHaveAttribute('aria-hidden', 'true')
+    await screen.findAllByText('Q4 2:31')
+    expect(document.querySelector('.nc-status span[aria-hidden="true"]')).toHaveTextContent('Q4 2:31')
     expect(screen.getAllByText(/Live, 2:31 left in the 4th quarter/).length).toBeGreaterThan(0)
     expect(document.querySelector('.nc-lane[data-status="live"] .nc-status[data-live] .nc-dot')).not.toBeNull()
     expect(screen.queryByText(/no quarter or game clock/)).toBeNull()
@@ -668,7 +669,8 @@ describe('Scores', () => {
         <PlayerCardHost leagueRef={{ leagueId: 1, season: 2027 }} creds={null} teams={[]} myTeamId={3} />
       </QueryClientProvider>,
     )
-    fireEvent.click(await screen.findByRole('button', { name: /HOU/ }))
+    // With cards on, the players under the night are buttons too: the game is the one that opens a box.
+    fireEvent.click(await screen.findByRole('button', { name: /HOU/, expanded: false }))
     const box = document.getElementById('box')!
     fireEvent.click(within(box).getByRole('button', { name: 'Alperen Sengun' }))
     expect(await screen.findByRole('dialog', { name: 'Alperen Sengun' })).toBeInTheDocument()

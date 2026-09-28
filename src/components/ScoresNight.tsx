@@ -1,8 +1,8 @@
 import type { CSSProperties, MouseEvent, ReactNode } from 'react'
 import { CaretDown } from '@phosphor-icons/react'
 import type { Game } from '../api/client'
-import { parseClock, periodSpoken } from '../lib/gameClock'
-import { along, gamePanes, hourLabel, lightDepth, wentToOvertime, type NightScale, type Pane } from '../lib/nightClock'
+import { along, gamePanes, hourLabel, lightDepth, type NightScale, type Pane } from '../lib/nightClock'
+import { playerKeys, statusOf } from '../lib/onCourt'
 import { percent, pick, verdict } from '../lib/ourCall'
 import { leader, tipOff } from '../lib/scores'
 import { teamLight } from '../lib/nbaTeams'
@@ -90,20 +90,6 @@ export function NightClock({ scale, live }: { scale: NightScale; live: boolean }
       )}
     </div>
   )
-}
-
-/** A game's state in words, and the same for a screen reader. */
-function statusOf(game: Game): { text: string; spoken?: string } {
-  if (game.status === 'scheduled') return { text: tipOff(game.start) }
-  if (game.status === 'final') return { text: wentToOvertime(game) ? 'Final · OT' : 'Final' }
-  const c = parseClock(game.clock)
-  if (!c) return { text: !game.away.score && !game.home.score ? 'Tip-off' : 'Live' }
-  if (c.isBreak)
-    return {
-      text: c.word ?? 'Break',
-      spoken: `Live, ${c.word === 'Half' ? 'halftime' : `end of the ${periodSpoken(c.period)}`}`,
-    }
-  return { text: `${c.label} ${c.time}`, spoken: `Live, ${c.time} left in the ${periodSpoken(c.period)}` }
 }
 
 /** Our call's mark: hollow while the game is open, a green dot when the pick was right, a red cross when not. */
@@ -318,7 +304,7 @@ export function GameLane({
       )}
       <span className="nc-players">
         {players.map((p) => (
-          <span key={p.player_id} className="nc-player">
+          <span key={p.player_id} className="nc-player" {...playerKeys(p.player_id)}>
             <PlayerHead player={{ id: p.player_id, name: p.name }} size={24} />
             <TeamCrest
               name={p.side === 'you' ? sides.you.name : (sides.rival?.name ?? '')}
