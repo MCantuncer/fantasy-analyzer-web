@@ -1,13 +1,11 @@
-import { useState } from 'react'
 import type { Game } from '../api/client'
-import { band, firstFinal, percent, pick, tally, timesInTen, verdict, type Call } from '../lib/ourCall'
+import { band, percent, pick, timesInTen, verdict } from '../lib/ourCall'
 import { nickname } from '../lib/scores'
 import './OurCall.css'
 
-/* Our call on the Scores page (Plate): the score we expected for each side, locked at tip-off, in
-   its own column on a faint plate right of the score, named in the card's foot with how sure we were
-   of the winner. After the final, one word judges the winner pick and one number says how far off
-   we were. Drawn large, in outline, in exactly one place: the box score. */
+/* Our call on the Scores page: the score we expected for each side, locked at tip-off. A game's lane
+   carries the figures and a mark (ScoresNight); here are the day's tally, the sentence a screen reader
+   hears, and the one place it is drawn large, in outline: the box score. */
 
 const AVG_MISS = 9 // a team's score, points: 8.9-9.4 in each of five seasons (api scripts/game_score_backtest.py)
 
@@ -28,79 +26,7 @@ function SolidCaret() {
   )
 }
 
-/** One side's figure in a team row's fourth column. */
-export function CallCell({ call, side }: { call: Call; side: 'away' | 'home' }) {
-  return (
-    <span className={`call${pick(call) === side ? ' call-pick' : ''}`} aria-hidden="true">
-      <span className="num">{call[side]}</span>
-      <OpenCaret />
-    </span>
-  )
-}
-
-/** The ledger's last line under the two teams: the game's total, ours on the plate under our two
-    figures (with a short rule, like a sum) and, from tip-off, the real one in the score column. */
-export function CallTotal({ game }: { game: Game }) {
-  const c = game.call
-  if (!c) return null
-  const a = game.away.score
-  const h = game.home.score
-  const real = game.status !== 'scheduled' && a != null && h != null ? a + h : null
-  return (
-    <span className="call-total-row" aria-hidden="true">
-      <span />
-      <span className="ct-label">Total</span>
-      <span className="ct-real num">{real ?? ''}</span>
-      <span className="ct-call num">{c.away + c.home}</span>
-    </span>
-  )
-}
-
-/** The flat plate behind both figures: a slip with our numbers on it. Not a line, no glow. */
-export function CallPlate() {
-  return <span className="call-plate" aria-hidden="true" />
-}
-
-/** "Our call · 84%" in the foot; only the figure takes its band's colour. */
-export function CallLabel({ call }: { call: Call }) {
-  const pct = percent(call)
-  return (
-    <span className="call-label" aria-hidden="true">
-      Our call{' '}
-      <span className="conf-band" data-band={band(pct)}>
-        · <span className="num">{pct}%</span>
-      </span>
-    </span>
-  )
-}
-
-/** After "Final": a tick and "Called it", or a cross and "Missed", then "off by N". */
-export function CallVerdict({ game }: { game: Game }) {
-  const v = verdict(game)
-  // The mark draws the first time this browser sees the game final; after that it just sits there.
-  const [fresh] = useState(() => v != null && firstFinal(game.id))
-  if (!v) return null
-  return (
-    <span className={`call-verdict${fresh ? ' fresh' : ''}`} aria-hidden="true">
-      {v.called ? (
-        <svg className="tick" viewBox="0 0 12 10" width="12" height="10">
-          <path d="M1.2 5.4 4.4 8.4 10.8 1.4" />
-        </svg>
-      ) : (
-        <svg className="cross" viewBox="0 0 10 10" width="10" height="10">
-          <path d="M1.5 1.5l7 7" />
-          <path d="M8.5 1.5l-7 7" />
-        </svg>
-      )}
-      <span className="word">{v.called ? 'Called it' : 'Missed'}</span>
-      <span className="off">
-        · off by <span className="num">{v.off}</span>
-      </span>
-    </span>
-  )
-}
-
-/** The card's sentence for screen readers (the column, label and verdict are hidden from them). */
+/** A game's sentence for screen readers (the figures and the mark in its lane are hidden from them). */
 export function CallSentence({ game }: { game: Game }) {
   const c = game.call
   if (!c) return null
@@ -113,22 +39,6 @@ export function CallSentence({ game }: { game: Game }) {
   else if (v)
     text += ` ${v.called ? 'Called the winner' : 'Missed the winner'}. Off by at most ${v.off} points for either team.`
   return <span className="sr-only">{text}</span>
-}
-
-/** Our calls on the summary row, once a final with a call lands: "Our calls tonight 1 of 1 right ·
-    15 pts off a team". Past days read "Our calls". What "Our call" means lives in How this works. */
-export function CallTally({ games, today }: { games: Game[]; today: boolean }) {
-  const t = tally(games)
-  if (!t) return null
-  return (
-    <span className="call-tally">
-      {today ? 'Our calls tonight' : 'Our calls'}{' '}
-      <b className="num">
-        {t.right} of {t.finals}
-      </b>{' '}
-      right <span className="dot">·</span> <b className="num">{t.avg}</b> pts off a team
-    </span>
-  )
 }
 
 /** The box score's band: our call drawn large in outline on its plate, the real score below in solid ink. */
