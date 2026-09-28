@@ -157,6 +157,16 @@ describe("Tonight's Kupons", () => {
     expect(within(slip).getByText('Probability')).toBeTruthy()
   })
 
+  it('links a slip to its Kupon and each pick to itself, so the wires above answer', () => {
+    const { container } = show(night())
+    const slip = container.querySelector('#ic-ku-safe') as HTMLElement
+    expect(slip.getAttribute('data-k')).toBe('kupon:safe')
+    const leg = slip.querySelector('.ic-ku-legs > li') as HTMLElement
+    const id = leg.dataset.ku
+    expect(leg.getAttribute('data-h')).toBe(`pick:${id}`)
+    expect(leg.getAttribute('data-k')).toMatch(new RegExp(`^pick:${id} game:\\d+ kupon:safe$`))
+  })
+
   it('says the merged slip waits on player bets only while they are still to come', () => {
     const { container, unmount } = show(night())
     expect(within(container.querySelector('#ic-ku-safe') as HTMLElement).getByText('Matches Only')).toBeTruthy()

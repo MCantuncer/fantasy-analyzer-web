@@ -126,6 +126,20 @@ describe('KuponWires', () => {
     expect(players.querySelector('.kw-tot')!.textContent).toBe('4.03Lost')
   })
 
+  it("links a Kupon's name, its picks and their games: pointing at one keeps the others lit", () => {
+    render(<KuponWires games={GAMES} lines={LINES} slots={SLOTS} />)
+    const players = within(board()).getByRole('group', { name: 'Players Only' })
+    expect(players.getAttribute('data-k')).toBe('kupon:players')
+    expect(players.querySelector('.kw-nm')!.getAttribute('data-h')).toBe('kupon:players')
+    const black = players.querySelector('.kw-pk[data-leg="black"]')!
+    expect(black.getAttribute('data-h')).toBe('pick:black')
+    expect(black.getAttribute('data-k')!.split(' ')).toEqual(['pick:black', 'game:1', 'kupon:players'])
+    // the game's head points at its game alone, and stays lit with every pick and Kupon played in it
+    const head = within(board()).getAllByRole('button', { name: / at / })[0]
+    expect(head.getAttribute('data-h')).toBe('game:1')
+    expect(head.getAttribute('data-k')!.split(' ')).toEqual(['game:1', 'pick:bane', 'kupon:safe', 'kupon:players', 'pick:black'])
+  })
+
   it('rings the pick that landed the first Kupon to come in, and only that one', () => {
     render(<KuponWires games={GAMES} lines={LINES} slots={SLOTS} />)
     const rings = board().querySelectorAll('.pen-ring')
