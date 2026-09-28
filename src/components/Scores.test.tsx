@@ -110,8 +110,8 @@ describe('Scores', () => {
     renderScores()
     expect(await screen.findByText(/Amen Thompson led with 20 pts, 10 reb/)).toBeInTheDocument()
     expect(screen.getByText('Your night')).toBeInTheDocument()
-    // No rival tonight: your row alone, one figure per category.
-    expect(screen.getByRole('list', { name: 'Your categories tonight' }).children).toHaveLength(9)
+    // No rival tonight: your column alone, one line per category.
+    expect(within(screen.getByRole('table', { name: 'Your categories' })).getAllByRole('row')).toHaveLength(9)
     // Nothing is open until you pick a game.
     expect(screen.getAllByRole('table').some((t) => t.classList.contains('box'))).toBe(false)
     fireEvent.click(screen.getByRole('button', { name: /HOU/ }))
@@ -163,23 +163,25 @@ describe('Scores', () => {
   it('puts tonight in your matchup against your opponent', async () => {
     mockApi()
     renderScores({ opponentId: 5, opponentName: 'Los Avokados' })
-    expect((await screen.findByRole('heading', { name: /Tonight in your matchup/ })).textContent).toBe(
-      'Tonight in your matchup · vs Los Avokados',
+    expect((await screen.findByRole('heading', { name: /in your matchup/ })).textContent).toBe(
+      'Friday in your matchup, against Los Avokados',
     )
     expect(screen.queryByText(/Flip /)).not.toBeInTheDocument()
-    // Line Score's sheet: the night's count and its word, then CatStrip pair with tonight's figures.
-    const strip = screen.getByRole('list', { name: "Tonight's categories" })
-    const items = within(strip).getAllByRole('listitem')
-    expect(items).toHaveLength(9)
-    expect(items.slice(0, 2).map((i) => i.getAttribute('aria-label')?.split(':')[0])).toEqual(['FG%', 'FT%'])
-    const leads = items.map((i) => i.getAttribute('aria-label') ?? '')
-    const w = leads.filter((x) => / you lead$/.test(x)).length
-    const l = leads.filter((x) => / Avokados lead$/.test(x)).length
-    expect(document.querySelector('.sc-tn-big')).toHaveAttribute('aria-label', expect.stringMatching(new RegExp(`^${w} won, ${l} lost`)))
+    // One ledger: a line per category with yours, the margin signed for you, and theirs.
+    const ledger = screen.getByRole('table', { name: 'The night by category' })
+    const rows = within(ledger).getAllByRole('row').slice(1)
+    expect(rows.map((r) => within(r).getByRole('rowheader').textContent)).toEqual(['FG%', 'FT%', '3PM', 'REB', 'AST', 'STL', 'BLK', 'TO', 'PTS'])
+    const w = rows.filter((r) => r.getAttribute('data-lead') === 'you').length
+    const l = rows.filter((r) => r.getAttribute('data-lead') === 'them').length
+    expect(document.querySelector('.sm-big')).toHaveAttribute('aria-label', expect.stringMatching(new RegExp(`^${w} won, ${l} lost`)))
     expect(screen.getByText(/the night|so far/)).toBeInTheDocument()
-    // Tonight only: no week figures and no "close this week" flags.
-    expect(strip.querySelector('.cs-pk')).toBeNull()
-    expect(strip.querySelector('.cs-close')).toBeNull()
+    // A line you lead carries a plus, one you trail a minus, a level one an equals sign.
+    for (const r of rows) {
+      const d = within(r).getAllByRole('cell')[1].textContent!
+      expect(d).toMatch({ you: /^\+/, them: /^\u2212/, level: /^=$/ }[r.getAttribute('data-lead') as 'you' | 'them' | 'level'])
+    }
+    // Each line is tied to its category everywhere on the page.
+    expect(rows[3]).toHaveAttribute('data-h', 'cat:REB')
     // The old lines and tiles are gone.
     expect(screen.queryByText(/of your players combined/)).not.toBeInTheDocument()
     expect(document.querySelector('.night-res')).toBeNull()
@@ -188,7 +190,7 @@ describe('Scores', () => {
   it("names your and your rival's players beside a game's lane, yours first, each with its points", async () => {
     mockApi()
     renderScores({ opponentId: 5, opponentName: 'Los Avokados' })
-    await screen.findByRole('heading', { name: /Tonight in your matchup/ })
+    await screen.findByRole('heading', { name: /in your matchup/ })
     const lane = document.querySelector('.nc-lane.has-stake')!
     expect(lane).not.toBeNull()
     const players = [...lane.querySelectorAll('.nc-player')].map((p) => p.textContent)
@@ -204,7 +206,7 @@ describe('Scores', () => {
   it("opens a game under its lane and marks your rival's rows in the box score", async () => {
     mockApi()
     renderScores({ opponentId: 5, opponentName: 'Los Avokados' })
-    await screen.findByRole('heading', { name: /Tonight in your matchup/ })
+    await screen.findByRole('heading', { name: /in your matchup/ })
     fireEvent.click(screen.getByRole('button', { name: /HOU/ }))
     const open = screen.getByRole('button', { expanded: true, name: /HOU/ })
     expect(open.closest('.nc-lane')).toHaveClass('is-open')
