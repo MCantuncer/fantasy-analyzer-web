@@ -2212,6 +2212,22 @@
   flex: none;
   color: var(--text-2);
 }
+/* With the wires on screen (960px and up) their foot row says "Game picks" and the night's count, and the
+   lamp's light lands on the card: this head is kept for screen readers only, and the card sits right under. */
+@media (min-width: 960px) {
+  .kw + .ic-gp > .ic-gp-head {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .kw:has(+ .ic-gp) .kw-beam {
+    bottom: -16px;
+  }
+}
 .ic-gp-sm {
   font-size: 13px;
   line-height: 18px;
