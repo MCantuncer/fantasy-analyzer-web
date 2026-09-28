@@ -185,8 +185,13 @@ describe('TradeFor, a player picked', () => {
     fireEvent.click(screen.getByRole('button', { name: /Evan Mobley/ }))
     expect(container.querySelector('.tf-card-nm')?.textContent).toBe('Evan Mobley')
     expect(container.querySelector('.tt-plate-status')?.textContent).toBe('Building offers')
+    // the offers' place waits with the house scene, shot into where their count will stand
+    expect(container.querySelector('.tt-give .wt.wt-part.tf-wait')).not.toBeNull()
+    expect(container.querySelector('.tt-give [data-part-lamp]')?.textContent).toBe('Offers')
 
     await screen.findByText('No offer to send')
+    expect(container.querySelector('.wt')).toBeNull()
+    expect(container.querySelector('[data-part-lamp]')).toBeNull()
     expect(container.querySelector('.tt-plate')?.textContent).toBe(
       'Playoffs53%, from 54%, down 1 point.53%▼1Ceiling: he comes free, Neemias Queta goes',
     )

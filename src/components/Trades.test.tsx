@@ -195,13 +195,17 @@ describe('TradeItem', () => {
     expect(screen.getAllByRole('button', { name: /^Show details/ })[0]).toHaveAttribute('aria-expanded', 'false')
   })
 
-  it('puts Playoffs on the centre line: the after-odds, the bar with a tick at today, ▲N and theirs in ink', () => {
+  it('puts Playoffs on the centre line: the after-odds, the gain as a strip of light ending at ▲N, and theirs in ink', () => {
     const { container } = show(<Trades fair={[idea]} edge={[]} />)
     const odds = container.querySelector('.mvt-deal .plo') as HTMLElement
     expect(odds.querySelector('.plo-k')).toHaveTextContent('Playoffs')
     expect(odds.querySelector('.plo-big')).toHaveTextContent('55%')
     expect(odds.querySelector('.plo-line .sr-only')).toHaveTextContent('55%, from 51%, up 4 points.')
-    expect(odds.querySelector('.cd-bar')).toHaveClass('cd-up')
+    // 4 points of the 10 that reach the strip's far end, the edge in the helps colour
+    const strip = odds.querySelector('.plo-gain') as HTMLElement
+    expect(strip).toHaveClass('plo-up')
+    expect(strip.style.getPropertyValue('--g')).toBe('0.4')
+    expect(odds.querySelector('.cd-bar')).toBeNull()
     expect(odds.querySelector('.plo-d')).toHaveClass('plo-help')
     expect(odds.querySelector('.plo-d')?.textContent).toBe('▲4')
     expect(odds.querySelector('.plo-them [aria-hidden]')?.textContent).toBe('Them 89% → 88% ▼1')

@@ -1,21 +1,25 @@
 import { CaretRight, Check, Clock, Lightning, LinkSimple, ShieldCheck, Ticket, User, X } from '@phosphor-icons/react'
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties, FocusEvent, PointerEvent, ReactNode } from 'react'
-import { WHY_NOT, couponsOf, fmtOdds, legWhy, whyNot } from '../lib/coupons'
+import { createPortal } from 'react-dom'
+import { WHY_NOT, fmtOdds, legWhy, whyNot } from '../lib/coupons'
 import type { Coupon, CouponKind, CouponSlot, CouponSpec, Leg } from '../lib/coupons'
 import { STAT_NAME, STAT_UNIT, betFace, clock, nightLabel } from '../lib/iddaaCompare'
 import type { BookCompare, Line } from '../lib/iddaaCompare'
 import { bringKupon } from '../lib/kuponFront'
+import { kuponTally } from '../lib/kuponTally'
 import { teamLight } from '../lib/nbaTeams'
 import { usePlayerCard } from '../lib/playerCard'
 import type { CardBet } from '../lib/playerCard'
 import { happenedOf, worldOf } from '../lib/kuponWorlds'
 import { useMediaQuery } from '../lib/useMediaQuery'
 import { Chance } from './EstimateBits'
+import { KuponFigures } from './KuponFigures'
 import { KuponStack } from './KuponStack'
 import { KuponRecordView, NightHistory, SlipState } from './KuponNight'
-import { leadsOf, slotOf } from '../lib/kuponNight'
-import type { KuponNight, KuponRecord, Lead } from '../lib/kuponNight'
+import type { KuponNight, KuponRecord } from '../lib/kuponNight'
+import { useKuponSlips } from '../lib/useKuponSlips'
+import type { KuponSlips } from '../lib/useKuponSlips'
 import { RivalsTab } from './RivalsTab'
 import { WhyPanel, WorldLine } from './WhyWorlds'
 import { PlayerInline, PlayerList } from './PlayerInline'
@@ -35,9 +39,8 @@ const STACK = '(max-width: 899px)'
 export function Kupons({
   data,
   lines,
-  onMatch,
   night = null,
-  record = null,
+  ...rest
 }: {
   data: BookCompare
   lines: Line[]
@@ -46,52 +49,44 @@ export function Kupons({
   night?: KuponNight | null
   /** One row per settled Kupon over the last nights (POST /api/book-compare/kupons/record). */
   record?: KuponRecord | null
+  /** The page head's spot for the night's figures (how many Kupons landed, are alive, lost). */
+  figures?: HTMLElement | null
+}) {
+  const slips = useKuponSlips(data, lines, night)
+  return <KuponSlipsView data={data} lines={lines} slips={slips} {...rest} />
+}
+
+/** The slips themselves, for a page that holds the night's Kupons itself (the wires read the same ones). */
+export function KuponSlipsView({
+  data,
+  lines,
+  slips,
+  onMatch,
+  record = null,
+  figures = null,
+}: {
+  data: BookCompare
+  lines: Line[]
+  slips: KuponSlips
+  onMatch?: OpenMatch
+  record?: KuponRecord | null
+  figures?: HTMLElement | null
 }) {
   const phone = useMediaQuery(STACK)
   const [lit, setLit] = useState<{ group: CouponKind; leg: string | null } | null>(null)
   // The copy whose seal is pointed at or focused: a dotted line runs from it to its original's mark.
   const [point, setPoint] = useState<{ from: CouponKind; to: CouponKind } | null>(null)
-  // The night as the server kept it (Can 2026-11-29): before the cut each slip is the kind's latest version, not
-  // fixed yet; once the last pass has run, the Kupons it saved (1 to 3 a kind), the one shown picked on the slip.
-  const kept = night && night.day === data.day && Array.isArray(night.versions) && night.versions.length > 0 ? night : null
-  const [now, setNow] = useState(() => Date.now())
-  useEffect(() => {
-    if (!kept) return
-    const t = window.setInterval(() => setNow(Date.now()), 60_000)
-    return () => window.clearInterval(t)
-  }, [kept])
-  const [pick, setPick] = useState<Partial<Record<CouponKind, number>>>({})
-  const leads = useMemo(() => (kept ? leadsOf(kept, now) : null), [kept, now])
-  const atOf = (l: Lead) => Math.min(pick[l.kind] ?? l.pick, Math.max(0, l.versions.length - 1))
-  const slots = useMemo(() => {
-    if (!leads) return couponsOf(lines)
-    const shownAt = (k: string) => {
-      const l = leads.find((x) => x.kind === k)
-      return l ? l.versions[atOf(l)]?.at : undefined
-    }
-    return leads.map((l) => {
-      const v = l.versions[atOf(l)] ?? null
-      const slot = slotOf(l.kind, v, lines, data.games)
-      // a carbon copy only while its original shows the same look; else its picks are printed in full
-      if (v && slot.same && shownAt(slot.same) !== v.at) slot.same = null
-      return slot
-    })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [leads, lines, data.games, pick])
+  const { kept, now, leads, atOf, slots, twin, shown } = slips
   const shots = useMemo(() => whyNot(lines), [lines])
-  // Three slips while game bets are out (lib/coupons GAME_LEGS). With them back there are four, and
-  // while Matches Only has the same picks as Highest Confidence one slip holds both (Can 2026-11-22),
-  // so the rail drops to three and Surprise still ends it.
-  const twin = slots.find((s) => s.spec.kind === 'matches' && s.same === 'safe') ?? null
-  const shown = twin ? slots.filter((s) => s !== twin) : slots
   if (!kept && !slots.some((s) => s.coupon)) return null
+  const tally = kuponTally(shown)
   /** A saved Kupon picked on a slip: it slides in from the side of its time. */
   const turn = (kind: CouponKind, to: number) => {
     const l = leads?.find((x) => x.kind === kind)
     if (!l) return
     const was = atOf(l)
     if (to === was) return
-    setPick((p) => ({ ...p, [kind]: to }))
+    slips.setPick(kind, to)
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
     requestAnimationFrame(() =>
       document.querySelectorAll<HTMLElement>(`#ic-ku-${kind} .ic-ku-mid, #ic-ku-${kind} .ic-ku-picks`).forEach((el) =>
@@ -182,6 +177,7 @@ export function Kupons({
   }
   return (
     <section className="ic-ku" aria-labelledby="ic-ku-h">
+      {figures && tally && createPortal(<KuponFigures tally={tally} />, figures)}
       <div className="ic-ku-head">
         <h2 id="ic-ku-h">
           <Ticket size={22} aria-hidden="true" />
@@ -194,7 +190,7 @@ export function Kupons({
         <span className="ic-ku-hint">iddaa's bet slips</span>
       </div>
       {phone ? (
-        <KuponStack slots={shown} twin={twin} slip={slip} icon={(k) => <Ico k={k} />} />
+        <KuponStack slots={shown} twin={twin} slip={slip} icon={(k) => <KuponIco k={k} />} />
       ) : (
         <div className="ic-ku-railbox">
           <ol className={`ic-ku-rail${shown.length === 3 ? ' three' : ''}`}>{shown.map((s) => slip(s, false))}</ol>
@@ -209,7 +205,7 @@ export function Kupons({
 }
 
 /** The slip's mark: Phosphor regular at 20px; Matches Only keeps its two circles. */
-function Ico({ k, size = 20, bold = false }: { k: CouponKind; size?: number; bold?: boolean }) {
+export function KuponIco({ k, size = 20, bold = false }: { k: CouponKind; size?: number; bold?: boolean }) {
   const weight = bold ? 'bold' : 'regular'
   if (k === 'safe') return <ShieldCheck className="ic-ku-ico" size={size} weight={weight} aria-hidden="true" />
   if (k === 'players') return <User className="ic-ku-ico" size={size} weight={weight} aria-hidden="true" />
@@ -346,19 +342,19 @@ function KuponSlip({
         {also ? (
           <h3 className="ic-ku-names">
             <span>
-              <Ico k={spec.kind} />
+              <KuponIco k={spec.kind} />
               {spec.title}
             </span>
             <span className="sr-only"> and </span>
             <span>
-              <Ico k={also.kind} />
+              <KuponIco k={also.kind} />
               {also.title}
             </span>
           </h3>
         ) : (
           <h3>
             <span>
-              <Ico k={spec.kind} />
+              <KuponIco k={spec.kind} />
               {spec.title}
             </span>
           </h3>
@@ -494,7 +490,7 @@ function SameStamp({
         onBlur={() => onPoint?.(false)}
       >
         <span className="cc-seal">
-          <Ico k={kind} size={22} bold />
+          <KuponIco k={kind} size={22} bold />
         </span>
       </button>
       {waiting && (
@@ -645,7 +641,7 @@ function QuietSlip({
       <div className="ic-ku-sh">
         <h3>
           <span>
-            <Ico k={spec.kind} />
+            <KuponIco k={spec.kind} />
             {spec.title}
           </span>
         </h3>
@@ -725,7 +721,7 @@ function betOf(l: Leg, kupon: Coupon | null, lines: Line[] | null): CardBet {
     meta: [STAT_NAME[l.stat], `${g.away} @ ${g.home}`, clock(g.tip)].join(' · '),
     kupon: kupon ? (
       <p className="ic-kw-ku">
-        <Ico k={kupon.spec.kind} />
+        <KuponIco k={kupon.spec.kind} />
         <span>
           {kupon.spec.title} · <span className="num">{fmtOdds(kupon.listed)}</span> ·{' '}
           <span className="num">~{pctOf(kupon.chance)}%</span>
