@@ -99,6 +99,25 @@ function renderScores(matchup: TonightMatchup | null = null) {
   )
 }
 
+/** A club's sheet in the open box score. */
+const sheet = (club: string) => screen.getByRole('table', { name: `${club} box score` })
+/** The players of a sheet (or one of its row groups), in order, by their short names. */
+const players = (el: Element) => [...el.querySelectorAll('.bx-name')].map((n) => n.textContent)
+
+/** A phone: the box score shows one club at a time, with the team switch. */
+function onPhone() {
+  const real = window.matchMedia
+  window.matchMedia = ((q: string) => ({
+    matches: /max-width/.test(q),
+    media: q,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  })) as unknown as typeof window.matchMedia
+  return () => {
+    window.matchMedia = real
+  }
+}
+
 describe('Scores', () => {
   afterEach(() => {
     cleanup()
@@ -113,25 +132,45 @@ describe('Scores', () => {
     // No rival tonight: your column alone, one line per category.
     expect(within(screen.getByRole('table', { name: 'Your categories' })).getAllByRole('row')).toHaveLength(9)
     // Nothing is open until you pick a game.
-    expect(screen.getAllByRole('table').some((t) => t.classList.contains('box'))).toBe(false)
+    expect(screen.queryByRole('table', { name: /box score$/ })).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: /HOU/ }))
     expect(screen.getByRole('button', { expanded: true, name: /HOU/ })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: /Box score: Houston Rockets/ })).toBeInTheDocument()
 
-    const box = screen.getAllByRole('table').find((t) => t.classList.contains('box')) as HTMLElement
-    // Points right after minutes, then the shooting splits, like the player card game log.
-    const heads = [...box.querySelectorAll('thead th')].map((h) => h.textContent)
-    expect(heads).toEqual(['PLAYER', 'OWNER', 'MIN', 'FG', 'FT', '3PM', 'REB', 'AST', 'STL', 'BLK', 'TO', 'PTS'])
-    const amen = within(box).getByRole('row', { name: /Amen Thompson/ })
-    expect(amen).toHaveClass('mine')
-    expect(within(box).getByRole('row', { name: /Tari Eason/ })).toHaveTextContent('FA')
-    // One team at a time, opening on the team with my players; the switch shows the other one.
-    expect(screen.getByRole('button', { name: 'Houston Rockets' })).toHaveAttribute('aria-pressed', 'true')
-    expect(within(box).queryByRole('row', { name: /Wembanyama/ })).not.toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'San Antonio Spurs' }))
-    expect(within(box).getByRole('row', { name: /Wembanyama/ })).toHaveTextContent('AVK')
-    expect(within(box).queryByRole('row', { name: /Amen Thompson/ })).not.toBeInTheDocument()
+    // A club is a stat sheet: its name, the owner, then the site's ten columns.
+    const hou = sheet('Houston Rockets')
+    const heads = within(hou).getAllByRole('columnheader').map((h) => h.textContent)
+    expect(heads).toEqual(['Houston Rockets', 'Owner', 'MIN', 'FG', 'FT', '3PM', 'REB', 'AST', 'STL', 'BLK', 'TO', 'PTS'])
+    const amen = within(hou).getByRole('row', { name: /A\. Thompson/ })
+    expect(amen).toHaveClass('bx-you')
+    expect(amen).toHaveTextContent('KEA (you)')
+    expect(within(hou).getByRole('row', { name: /T\. Eason/ })).toHaveTextContent('FA')
+    // The club's totals close its sheet.
+    expect(within(hou).getByRole('row', { name: /^Team/ }).querySelector('.ss-pts')).toHaveTextContent('61')
+    // A wide screen shows both clubs, one under the other, with no team switch.
+    expect(screen.queryByRole('group', { name: 'Team' })).toBeNull()
+    expect(within(sheet('San Antonio Spurs')).getByRole('row', { name: /V\. Wembanyama/ })).toHaveTextContent('AVK')
     expect(screen.getByText(/Best free agent in this game/)).toHaveTextContent('Tari Eason')
+  })
+
+  it('shows one club at a time on a phone, opening on the club with my players', async () => {
+    const restore = onPhone()
+    try {
+      mockApi()
+      renderScores()
+      fireEvent.click(await screen.findByRole('button', { name: /HOU/ }))
+      expect(within(screen.getByRole('group', { name: 'Team' })).getByRole('button', { name: 'Rockets' })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      )
+      expect(players(sheet('Houston Rockets'))).toContain('A. Thompson')
+      expect(screen.queryByRole('table', { name: 'San Antonio Spurs box score' })).toBeNull()
+      fireEvent.click(screen.getByRole('button', { name: 'Spurs' }))
+      expect(players(sheet('San Antonio Spurs'))).toEqual(['V. Wembanyama'])
+      expect(screen.queryByRole('table', { name: 'Houston Rockets box score' })).toBeNull()
+    } finally {
+      restore()
+    }
   })
 
   it('sorts the team by a category, then back to the game order', async () => {
@@ -139,25 +178,27 @@ describe('Scores', () => {
     renderScores()
     await screen.findByText(/Amen Thompson led with 20 pts, 10 reb/)
     fireEvent.click(screen.getByRole('button', { name: /HOU/ }))
-    const box = screen.getAllByRole('table').find((t) => t.classList.contains('box')) as HTMLElement
-    const order = () => [...box.querySelectorAll('tbody th[scope="row"]')].map((th) => th.textContent?.split(' ')[0])
-    expect(order()).toEqual(['Alperen', 'Amen', 'Tari'])
+    const box = sheet('Houston Rockets')
+    const order = () => players(box)
+    expect(order()).toEqual(['A. Sengun', 'A. Thompson', 'T. Eason'])
 
     const reb = within(box).getByRole('button', { name: 'REB' })
+    const head = reb.closest('[role="columnheader"]')
     fireEvent.click(reb)
-    // Most rebounds first among Houston's players.
-    expect(order()).toEqual(['Amen', 'Alperen', 'Tari'])
-    expect(reb.closest('th')).toHaveAttribute('aria-sort', 'descending')
-    expect(box).toHaveAttribute('data-col', '7')
+    // Most rebounds first among Houston's players; the column stands in full ink, on the other club too.
+    expect(order()).toEqual(['A. Thompson', 'A. Sengun', 'T. Eason'])
+    expect(head).toHaveAttribute('aria-sort', 'descending')
+    expect(box.querySelectorAll('.ss-r .ss-lit').length).toBeGreaterThan(0)
+    expect(within(sheet('San Antonio Spurs')).getByRole('columnheader', { name: 'REB' })).toHaveAttribute('aria-sort', 'descending')
 
     fireEvent.click(reb)
-    expect(order()).toEqual(['Tari', 'Alperen', 'Amen'])
-    expect(reb.closest('th')).toHaveAttribute('aria-sort', 'ascending')
+    expect(order()).toEqual(['T. Eason', 'A. Sengun', 'A. Thompson'])
+    expect(head).toHaveAttribute('aria-sort', 'ascending')
 
     fireEvent.click(reb)
-    expect(order()).toEqual(['Alperen', 'Amen', 'Tari'])
-    expect(reb.closest('th')).not.toHaveAttribute('aria-sort')
-    expect(box).not.toHaveAttribute('data-col')
+    expect(order()).toEqual(['A. Sengun', 'A. Thompson', 'T. Eason'])
+    expect(head).not.toHaveAttribute('aria-sort')
+    expect(box.querySelector('.ss-lit')).toBeNull()
   })
 
   it('puts tonight in your matchup against your opponent', async () => {
@@ -211,13 +252,17 @@ describe('Scores', () => {
     const open = screen.getByRole('button', { expanded: true, name: /HOU/ })
     expect(open.closest('.nc-lane')).toHaveClass('is-open')
 
-    const box = screen.getAllByRole('table').find((t) => t.classList.contains('box')) as HTMLElement
-    expect(within(box).getByRole('row', { name: /Amen Thompson/ })).toHaveClass('mine')
-    const sengun = within(box).getByRole('row', { name: /Alperen Sengun/ })
-    expect(sengun).toHaveClass('rival')
+    const box = sheet('Houston Rockets')
+    const amen = within(box).getByRole('row', { name: /A\. Thompson/ })
+    expect(amen).toHaveClass('bx-you')
+    const sengun = within(box).getByRole('row', { name: /A\. Sengun/ })
+    expect(sengun).toHaveClass('bx-rival')
     expect(sengun).toHaveTextContent('(your opponent)')
-    expect(within(box).getByRole('row', { name: /Tari Eason/ })).not.toHaveClass('rival')
-    expect(screen.getByRole('button', { name: 'Houston Rockets' }).style.getPropertyValue('--tl')).not.toBe('')
+    expect(within(box).getByRole('row', { name: /T\. Eason/ })).not.toHaveClass('bx-rival')
+    // A matchup player's row is tied to his name beside the lane; a free agent's is not.
+    expect(amen).toHaveAttribute('data-h', 'p:2')
+    expect(within(box).getByRole('row', { name: /T\. Eason/ })).not.toHaveAttribute('data-h')
+    expect((box.closest('.bx-team') as HTMLElement).style.getPropertyValue('--tl')).not.toBe('')
   })
 
   it('rings the five on the floor, lists them first as a lineup, and lets you turn that off', async () => {
@@ -254,26 +299,23 @@ describe('Scores', () => {
     mockApi({ '/api/scores': () => live })
     renderScores()
     fireEvent.click(await screen.findByRole('button', { name: /HOU/ }))
-    const box = screen.getAllByRole('table').find((t) => t.classList.contains('box')) as HTMLElement
-    const key = within(box).getByRole('button', { name: 'On court' })
+    const box = sheet('Houston Rockets')
+    const key = screen.getByRole('button', { name: 'On court' })
     expect(key).toHaveAttribute('aria-pressed', 'true')
 
     // Five first, on by default while the game is on: the five PG to C, then the Bench cut and the rest.
-    const [five, rest] = box.querySelectorAll('tbody')
-    const who = ['Fred VanVleet', 'Reed Sheppard', 'Amen Thompson', 'Jabari Smith Jr.', 'Alperen Sengun', 'Tari Eason']
-    const names = (b: Element) =>
-      [...b.querySelectorAll('tr:not(.sc-bench-break) > th')].map((th) => who.find((n) => th.textContent!.includes(n)))
-    expect(names(five)).toEqual(['Fred VanVleet', 'Reed Sheppard', 'Amen Thompson', 'Jabari Smith Jr.', 'Alperen Sengun'])
+    const [five, rest] = box.querySelectorAll('[role="rowgroup"]')
+    expect(players(five)).toEqual(['F. VanVleet', 'R. Sheppard', 'A. Thompson', 'J. Smith Jr.', 'A. Sengun'])
     expect(rest).toHaveTextContent('Bench1')
-    expect(names(rest)).toEqual(['Tari Eason'])
+    expect(players(rest)).toEqual(['T. Eason'])
 
-    const sengun = within(box).getByRole('row', { name: /Alperen Sengun/ })
+    const sengun = within(box).getByRole('row', { name: /A\. Sengun/ })
     expect(sengun).toHaveClass('sc-on')
     expect(sengun).not.toHaveClass('sc-on-in') // already on the floor when the box opened: no draw-in
     expect(sengun.querySelector('.sc-ring')).not.toBeNull()
-    expect(sengun.querySelector('.sc-pos')).toHaveTextContent('C')
+    expect(sengun.querySelector('.bx-pos')).toHaveTextContent('C')
     expect(sengun).toHaveTextContent('On the court, C')
-    const tari = within(box).getByRole('row', { name: /Tari Eason/ })
+    const tari = within(box).getByRole('row', { name: /T\. Eason/ })
     expect(tari).toHaveClass('sc-off', 'sc-dnp')
     expect(tari.querySelector('.sc-ring')).toBeNull()
 
@@ -281,8 +323,8 @@ describe('Scores', () => {
     fireEvent.click(key)
     expect(key).toHaveAttribute('aria-pressed', 'false')
     expect(localStorage.getItem('sc-floor')).toBe('off')
-    expect(box.querySelectorAll('tbody')).toHaveLength(1)
-    expect(within(box).getByRole('row', { name: /Alperen Sengun/ }).querySelector('.sc-ring')).not.toBeNull()
+    expect(box.querySelectorAll('[role="rowgroup"]')).toHaveLength(1)
+    expect(within(box).getByRole('row', { name: /A\. Sengun/ }).querySelector('.sc-ring')).not.toBeNull()
     fireEvent.click(key)
     expect(localStorage.getItem('sc-floor')).toBeNull()
   })
@@ -306,15 +348,14 @@ describe('Scores', () => {
     mockApi({ '/api/scores': () => live })
     renderScores()
     fireEvent.click(await screen.findByRole('button', { name: /HOU/ }))
-    const box = screen.getAllByRole('table').find((t) => t.classList.contains('box')) as HTMLElement
-    expect(within(box).getByRole('button', { name: 'On court' })).toHaveAttribute('aria-pressed', 'true')
+    const box = sheet('Houston Rockets')
+    expect(screen.getByRole('button', { name: 'On court' })).toHaveAttribute('aria-pressed', 'true')
     expect(box.querySelectorAll('.sc-ring')).toHaveLength(2)
-    expect(within(box).getByRole('row', { name: /Tari Eason/ })).toHaveClass('sc-off')
-    expect(box.querySelectorAll('tbody')[1]).toHaveTextContent('Bench1')
+    expect(within(box).getByRole('row', { name: /T\. Eason/ })).toHaveClass('sc-off')
+    expect(box.querySelectorAll('[role="rowgroup"]')[1]).toHaveTextContent('Bench1')
 
-    fireEvent.click(screen.getByRole('button', { name: 'San Antonio Spurs' }))
-    expect(within(box).getByRole('button', { name: 'On court' })).toBeInTheDocument()
-    expect(within(box).getByRole('row', { name: /Wembanyama/ }).querySelector('.sc-ring')).not.toBeNull()
+    const spurs = sheet('San Antonio Spurs')
+    expect(within(spurs).getByRole('row', { name: /V\. Wembanyama/ }).querySelector('.sc-ring')).not.toBeNull()
   })
 
   it('shows nothing about the floor when ESPN has no say', async () => {
@@ -333,9 +374,10 @@ describe('Scores', () => {
     mockApi({ '/api/scores': () => live })
     renderScores()
     fireEvent.click(await screen.findByRole('button', { name: /HOU/ }))
-    const box = screen.getAllByRole('table').find((t) => t.classList.contains('box')) as HTMLElement
+    const box = document.getElementById('box') as HTMLElement
+    expect(players(sheet('Houston Rockets'))).toHaveLength(3)
     expect(box.querySelector('.sc-oc-key')).toBeNull()
-    expect(box.querySelector('.sc-ring, tr.sc-on, tr.sc-off')).toBeNull()
+    expect(box.querySelector('.sc-ring, .sc-on, .sc-off')).toBeNull()
     expect(box).not.toHaveTextContent('On the court')
   })
 
@@ -343,9 +385,10 @@ describe('Scores', () => {
     mockApi()
     renderScores()
     fireEvent.click(await screen.findByRole('button', { name: /HOU/ }))
-    const box = screen.getAllByRole('table').find((t) => t.classList.contains('box')) as HTMLElement
+    const box = document.getElementById('box') as HTMLElement
+    expect(players(sheet('Houston Rockets'))).toHaveLength(3)
     expect(box.querySelector('.sc-oc-key')).toBeNull()
-    expect(box.querySelector('tr.sc-on')).toBeNull()
+    expect(box.querySelector('.sc-on')).toBeNull()
   })
 
   it('shows the quarter and clock of a live game', async () => {
@@ -365,7 +408,7 @@ describe('Scores', () => {
     expect(screen.queryByText(/no quarter or game clock/)).toBeNull()
   })
 
-  it('shows where each player of the shown team ends tonight under a live box score', async () => {
+  it('shows where each player of both clubs ends tonight under a live box score', async () => {
     const live = { ...DAY, live: true, games: [{ ...DAY.games[0], status: 'live', clock: 'Half' }] }
     const lines = {
       league_id: 1,
@@ -395,7 +438,10 @@ describe('Scores', () => {
     const panel = await screen.findByRole('region', { name: 'Live line' })
     expect(within(panel).getByText(/as of Half/)).toBeInTheDocument()
     const rows = within(panel).getAllByRole('listitem')
-    expect(rows.map((r) => r.querySelector('.lvl-who')?.textContent)).toEqual(['Amen Thompson', 'Tari Eason'])
+    // Both clubs are on show, so both are listed, each under its name.
+    expect(rows.map((r) => r.querySelector('.lvl-who')?.textContent)).toEqual(['Amen Thompson', 'Tari Eason', 'Victor Wembanyama'])
+    expect(within(panel).getByRole('list', { name: 'San Antonio Spurs' })).toHaveTextContent('Victor Wembanyama')
+    expect(within(panel).getByRole('heading', { name: 'Houston Rockets' })).toBeInTheDocument()
     // Each row leads with a small face.
     expect(rows.every((r) => r.querySelector('.lvl-name .head'))).toBe(true)
     expect(rows[0]).toHaveTextContent('20 now, ends about 31, +15 against his line of 16.')
@@ -408,9 +454,6 @@ describe('Scores', () => {
     expect(within(table).getByText('was 27')).toBeInTheDocument()
     expect(within(table).getByText('Bonus')).toBeInTheDocument()
     expect(rows[1]).toHaveTextContent('5 fouls')
-    // The other team's players once the switch shows them.
-    fireEvent.click(screen.getByRole('button', { name: 'San Antonio Spurs' }))
-    expect(within(screen.getByRole('region', { name: 'Live line' })).getAllByRole('listitem')).toHaveLength(1)
   })
 
   it('shows a break as a paused word with no clock', async () => {
@@ -588,7 +631,7 @@ describe('Scores', () => {
     release(DAY)
     expect(await screen.findByText(/Amen Thompson led with 20 pts, 10 reb/)).toBeInTheDocument()
     expect(screen.queryByText('Fetching box score')).not.toBeInTheDocument()
-    expect(screen.getAllByRole('table').some((t) => t.classList.contains('box'))).toBe(true)
+    expect(sheet('Houston Rockets')).toBeInTheDocument()
   })
   it('opens a box score in place and closes it with Close, Esc or the game itself', async () => {
     mockApi()
@@ -670,7 +713,7 @@ describe('Scores', () => {
     // With cards on, the players under the night are buttons too: the game is the one that opens a box.
     fireEvent.click(await screen.findByRole('button', { name: /HOU/, expanded: false }))
     const box = document.getElementById('box')!
-    fireEvent.click(within(box).getByRole('button', { name: 'Alperen Sengun' }))
+    fireEvent.click(within(box).getByRole('button', { name: 'A. Sengun' }))
     expect(await screen.findByRole('dialog', { name: 'Alperen Sengun' })).toBeInTheDocument()
 
     fireEvent.keyDown(document.activeElement ?? document, { key: 'Escape' })
