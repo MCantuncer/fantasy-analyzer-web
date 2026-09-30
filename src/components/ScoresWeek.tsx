@@ -1,9 +1,10 @@
-import { useMemo, useState, type CSSProperties } from 'react'
+import { useId, useMemo, useState, type CSSProperties } from 'react'
 import { CalendarDots, CaretDown } from '@phosphor-icons/react'
 import type { FixtureDay } from '../api/client'
 import { dayLabel, isOut, usToday } from '../lib/scores'
 import { PlayerLink } from './PlayerCard'
 import { PlayerHead, TeamLogo } from './PlayerHead'
+import './HowItWorks.css'
 import './ScoresWeek.css'
 
 type Side = FixtureDay['games'][number]['home']
@@ -53,25 +54,27 @@ function buildRows(week: FixtureDay[]): Row[] {
   return [...rows.values()].sort((a, b) => b.starts - a.starts || a.name.localeCompare(b.name))
 }
 
+/**
+ * Your players' games left this week. With one day left it is a list: the player, and his game that day.
+ * With more, a grid: a column per day, picked from its head, and the starts each player has left.
+ */
 export function ScoresWeek({ week, onPick }: { week: FixtureDay[]; onPick: (day: number) => void }) {
   const rows = useMemo(() => buildRows(week), [week])
-  const [all, setAll] = useState(false)
+  const single = week.length === 1
   const starts = rows.reduce((n, r) => n + r.starts, 0)
   // Counted from the cells: a sitter whose game already tipped off today isn't in the fixtures.
   const sitsByDay = week.map((_, i) => rows.filter((r) => r.cells[i].kind === 'sit').length)
   const sitTotal = sitsByDay.reduce((n, x) => n + x, 0)
-  const nbaGames = week.reduce((n, d) => n + d.games.length, 0)
   const today = usToday()
   // Sized to its content: the name, one 76px column per day left and the starts (ScoresWeek.css).
   const cols = { '--sw-days': week.length } as CSSProperties
   // Phones squeeze the day columns: fewer days keep the logo, more days keep only the letters.
   const fit = week.length <= 3 ? 'roomy' : week.length <= 5 ? 'snug' : 'tight'
   return (
-    <section className="sw" aria-labelledby="week-title" data-fit={fit}>
+    <section className="sw" aria-labelledby="week-title" data-fit={fit} data-days={single ? 'one' : 'many'}>
       <div className="sw-head">
         <h2 id="week-title">
-          <CalendarDots className="sw-head-ic" aria-hidden="true" />
-          Still to play this week
+          Still to play <span className="sr-only">this week</span>
         </h2>
         <p className="sw-sum">
           <b className="num">{starts}</b> {starts === 1 ? 'start' : 'starts'} left
@@ -87,49 +90,51 @@ export function ScoresWeek({ week, onPick }: { week: FixtureDay[]; onPick: (day:
         <p className="sw-empty">None of your players has a game left this week.</p>
       ) : (
         <div className="sw-grid" role="table" aria-label="Your players' games left this week" style={cols}>
-          <div className="sw-row" role="row">
-            <span role="columnheader" className="sw-h">
-              <span className="sr-only">Player</span>
-            </span>
-            {week.map((d, i) => {
-              const n = sitsByDay[i]
-              const isToday = d.date === today
-              return (
-                <span key={d.day} role="columnheader" className="sw-h sw-h-day">
-                  <button
-                    type="button"
-                    className="sw-day"
-                    onClick={() => onPick(d.day)}
-                    title={`Games on ${dayLabel(d.date)}${n > 0 ? ` · ${n} ${n === 1 ? 'player sits' : 'players sit'}: more games than lineup spots` : ''}`}
-                    aria-label={`${dayLabel(d.date)}${isToday ? ', today' : ''}${n > 0 ? `, ${n} sit` : ''}`}
-                  >
-                    {isToday && <i className="sw-today" aria-hidden="true" />}
-                    <span className="sw-day-name">
-                      {dayLabel(d.date)
-                        .split(' ')
-                        .map((part) => (
-                          <span key={part}>{part}</span>
-                        ))}
-                    </span>
-                    {n > 0 && (
-                      <span className="sw-day-sit" aria-hidden="true">
-                        <BenchBadge />
-                        {n}
+          {!single && (
+            <div className="sw-row" role="row">
+              <span role="columnheader" className="sw-h">
+                <span className="sr-only">Player</span>
+              </span>
+              {week.map((d, i) => {
+                const n = sitsByDay[i]
+                const isToday = d.date === today
+                return (
+                  <span key={d.day} role="columnheader" className="sw-h sw-h-day">
+                    <button
+                      type="button"
+                      className="sw-day"
+                      onClick={() => onPick(d.day)}
+                      title={`Games on ${dayLabel(d.date)}${n > 0 ? ` · ${n} ${n === 1 ? 'player sits' : 'players sit'}: more games than lineup spots` : ''}`}
+                      aria-label={`${dayLabel(d.date)}${isToday ? ', today' : ''}${n > 0 ? `, ${n} sit` : ''}`}
+                    >
+                      {isToday && <i className="sw-today" aria-hidden="true" />}
+                      <span className="sw-day-name">
+                        {dayLabel(d.date)
+                          .split(' ')
+                          .map((part) => (
+                            <span key={part}>{part}</span>
+                          ))}
                       </span>
-                    )}
-                  </button>
-                </span>
-              )
-            })}
-            <span role="columnheader" className="sw-h sw-h-starts">
-              Starts
-            </span>
-          </div>
+                      {n > 0 && (
+                        <span className="sw-day-sit" aria-hidden="true">
+                          <BenchBadge />
+                          {n}
+                        </span>
+                      )}
+                    </button>
+                  </span>
+                )
+              })}
+              <span role="columnheader" className="sw-h sw-h-starts">
+                Starts
+              </span>
+            </div>
+          )}
           {rows.map((r) => (
             <div key={r.id} className="sw-row" role="row">
               <span role="rowheader" className="sw-name">
                 <PlayerLink player={{ id: r.id, name: r.name }} decorative>
-                  <PlayerHead player={{ id: r.id, name: r.name }} size={22} team={r.team} />
+                  <PlayerHead player={{ id: r.id, name: r.name }} size={single ? 32 : 22} team={r.team} />
                 </PlayerLink>
                 <span className="sw-name-text">
                   <PlayerLink player={{ id: r.id, name: r.name }}>
@@ -148,6 +153,7 @@ export function ScoresWeek({ week, onPick }: { week: FixtureDay[]; onPick: (day:
                       <span className="sw-logo">
                         <TeamLogo abbrev={c.opp.abbrev} size={16} />
                       </span>
+                      {single && <span className="sw-on">{weekday(week[i].date)}</span>}
                       <span className="sw-at">{c.home ? 'vs\u00a0' : '@'}</span>
                       {c.opp.abbrev}
                       {c.kind === 'sit' && <BenchBadge />}
@@ -156,20 +162,44 @@ export function ScoresWeek({ week, onPick }: { week: FixtureDay[]; onPick: (day:
                   <span className="sr-only">{cellTitle(c)}</span>
                 </span>
               ))}
-              <span role="cell" className="num sw-starts">
-                {r.starts}
-              </span>
+              {!single && (
+                <span role="cell" className="num sw-starts">
+                  {r.starts}
+                </span>
+              )}
             </div>
           ))}
         </div>
       )}
-      <div className="sw-foot">
-        <button type="button" className="sw-all-btn" aria-expanded={all} onClick={() => setAll(!all)}>
-          {all ? 'Hide NBA games' : `All ${nbaGames} NBA games`}
-          <CaretDown className="sw-all-caret" aria-hidden="true" />
-        </button>
+    </section>
+  )
+}
+
+/** "Sun" from "Sun 29". */
+function weekday(date: string | null | undefined): string {
+  return dayLabel(date).split(' ')[0]
+}
+
+/** Every NBA game left this week, a row at the foot of the page: for a matchup your players are not in. */
+export function AllNbaGames({ week, onPick }: { week: FixtureDay[]; onPick: (day: number) => void }) {
+  const [open, setOpen] = useState(false)
+  const id = useId()
+  const games = week.reduce((n, d) => n + d.games.length, 0)
+  const first = dayLabel(week[0]?.date)
+  const last = dayLabel(week[week.length - 1]?.date)
+  return (
+    <section className="hiw-sec sw-nba" aria-label="NBA games left this week">
+      <button type="button" className="hiw-row" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
+        <CalendarDots className="hiw-ic" aria-hidden="true" />
+        <b>
+          All {games} NBA {games === 1 ? 'game' : 'games'}{' '}
+          <span className="sw-nba-days">{first === last ? first : `${first} to ${last}`}</span>
+        </b>
+        <CaretDown className="hiw-caret" aria-hidden="true" />
+      </button>
+      <div id={id} className="sw-nba-body" hidden={!open}>
+        {open && <AllGames week={week} onPick={onPick} />}
       </div>
-      {all && <AllGames week={week} onPick={onPick} />}
     </section>
   )
 }
@@ -198,7 +228,6 @@ function BenchBadge() {
   )
 }
 
-/** Every NBA game left this week, for checking a matchup the grid doesn't show. */
 function AllGames({ week, onPick }: { week: FixtureDay[]; onPick: (day: number) => void }) {
   return (
     <ol className="sw-all">
