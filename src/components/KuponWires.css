@@ -365,19 +365,39 @@
   height: 62px;
 }
 
+/* its open sheet lies over the Now line and whatever follows the board */
+.kw-gp:has(.kw-cell:hover),
+.kw-gp:focus-within {
+  z-index: 6;
+}
+
 .kw-cells {
   height: 100%;
 }
 
 .kw-cell {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 5px;
   min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  font: inherit;
   font-size: 12.5px;
   color: var(--muted);
+}
+
+button.kw-cell {
+  cursor: pointer;
+}
+
+button.kw-cell:hover {
+  color: var(--text-2);
 }
 
 /* a game's best quarter value, in ink (never gold) */
@@ -392,8 +412,131 @@
 
 .kw-ms {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: 6px;
+  max-width: 100%;
+}
+
+/* the quarter bets with value keep their own line, so a game's marks never run into the next game's */
+.kw-qs {
+  gap: 5px;
+}
+
+/* A game's picks, spelled out under its marks while you point at them: the market, the bet, and what the
+   game gave it (its odds until then). */
+.kw-sheet {
+  position: absolute;
+  top: calc(100% - 2px);
+  display: grid;
+  grid-template-columns: 9px auto auto minmax(max-content, 1fr);
+  column-gap: 10px;
+  width: max-content;
+  min-width: 250px;
+  padding: 10px 14px 6px;
+  border: 1px solid var(--wall-edge);
+  border-radius: 10px;
+  background: var(--raised);
+  box-shadow: var(--shadow);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--text-2);
+  text-align: left;
+  white-space: nowrap;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.kw-sheet[data-side='left'] {
+  left: 0;
+}
+
+.kw-sheet[data-side='right'] {
+  right: 0;
+}
+
+/* pointing has to rest a moment, so crossing the row with the mouse opens nothing */
+.kw-cell:focus-visible > .kw-sheet {
+  visibility: visible;
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .kw-cell:hover > .kw-sheet {
+    visibility: visible;
+    opacity: 1;
+    transition:
+      opacity 0.12s ease-out 0.09s,
+      visibility 0s linear 0.09s;
+  }
+}
+
+.kw-sh-h,
+.kw-sh-r {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+}
+
+.kw-sh-h {
+  padding-bottom: 8px;
+}
+
+.kw-sh-h b {
+  grid-column: 1 / 4;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--text);
+}
+
+.kw-sh-h span {
+  color: var(--muted);
+  text-align: right;
+}
+
+.kw-sh-r {
+  min-height: 28px;
+  border-top: 1px solid var(--border);
+}
+
+.kw-sh-r[data-first] {
+  border-top-color: var(--wall-edge);
+}
+
+.kw-sh-r .kw-mk {
+  justify-self: center;
+}
+
+.kw-sh-k {
+  color: var(--muted);
+}
+
+.kw-sh-r b {
+  font-weight: 650;
+  color: var(--text);
+}
+
+.kw-sh-g {
+  color: var(--text);
+  text-align: right;
+}
+
+.kw-sh-g em {
+  margin-right: 2px;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-style: normal;
+  color: var(--muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kw-cell:hover > .kw-sheet {
+    transition: none;
+  }
 }
 
 /* the hairline between two games */
