@@ -510,29 +510,27 @@ describe('Scores', () => {
     expect(bodies(fetchMock, '/api/scores')).toContainEqual(expect.objectContaining({ day: 5, with_sits: false }))
   })
 
-  it("draws this week's games as a grid: opponent per cell, who is out and who sits", async () => {
+  it("lists the week's last day beside the night: the day and the opponent, who is out and who sits", async () => {
     mockApi({ '/api/scores/sits': () => ({ days: [{ day: 5, date: '2026-10-24', sits: [13] }] }) })
     renderScores()
     const week = await screen.findByRole('region', { name: 'Still to play this week' })
     expect(week).toHaveTextContent('1 start left · 1 player sits on full days')
-    expect(within(week).getByRole('button', { name: 'Sat 24, 1 sit' })).toBeInTheDocument()
-    expect(within(week).getByRole('columnheader', { name: 'Starts' })).toBeInTheDocument()
-    // No legend in words: the badge and the summary line carry it, the day head's title spells it out.
+    // One day left is a list, not a grid: no day heads, no starts column.
+    expect(within(week).queryAllByRole('columnheader')).toHaveLength(0)
+    expect(week.closest('.sc-under')).toHaveAttribute('data-beside')
+    // No legend in words: the badge and the summary line carry it.
     expect(week).not.toHaveTextContent('sits: more games that day than your lineup spots')
-    expect(within(week).getByRole('button', { name: 'Sat 24, 1 sit' })).toHaveAttribute(
-      'title',
-      'Games on Sat 24 · 1 player sits: more games than lineup spots',
-    )
     const row = (name: string) => within(week).getByRole('rowheader', { name }).parentElement as HTMLElement
     expect(within(row('G. Antetokounmpo')).getByText('Plays CHA')).toBeInTheDocument()
     // The opponent in words: "@CHA" away, "vs MIA" at home.
-    expect(row('G. Antetokounmpo').querySelector('.sw-op')).toHaveTextContent('@CHA')
-    expect(row('K. Dunn').querySelector('.sw-op')).toHaveTextContent('vs MIA')
+    expect(row('G. Antetokounmpo').querySelector('.sw-op')).toHaveTextContent('Sat@CHA')
+    expect(row('K. Dunn').querySelector('.sw-op')).toHaveTextContent(/^Satvs\sMIA$/)
     expect(within(row('D. Mitchell')).getByText('Out, vs MIA')).toBeInTheDocument()
     expect(within(row('K. Dunn')).getByText('Sits (no lineup spot), vs MIA')).toBeInTheDocument()
-    // The full list of NBA games is one tap away.
-    fireEvent.click(within(week).getByRole('button', { name: 'All 2 NBA games' }))
-    expect(week).toHaveTextContent('NO@DEN')
+    // The full list of NBA games is one tap away, in a row of its own at the foot of the page.
+    const nba = screen.getByRole('region', { name: 'NBA games left this week' })
+    fireEvent.click(within(nba).getByRole('button', { name: 'All 2 NBA games Sat 24' }))
+    expect(nba).toHaveTextContent('NO@DEN')
   })
 
   it("gives each week row a small face, and the name opens the player's card", async () => {
