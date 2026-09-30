@@ -12,9 +12,10 @@ import {
   WarningCircle,
   X,
 } from '@phosphor-icons/react'
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { fetchShop, type AnalysisReport, type PlayerRef, type ShopDeal, type ShopReport, type ShopTeam } from '../api/client'
 import type { Credentials } from '../lib/credentials'
+import { followCrossing } from '../lib/crossing'
 import { ordinal, pct, ptsDiff, signed, signedInt, tradeKey } from '../lib/format'
 import { injuryShort } from '../lib/injury'
 import { HeadStack, PlayerHead } from './PlayerHead'
@@ -38,6 +39,7 @@ import { PlayerLink } from './PlayerCard'
 import { PlayerInline, PlayerList } from './PlayerInline'
 import { TeamCrest } from './TeamCrest'
 import { EndLabel, OddsPlate, TheirSide, TradeTable, Wants } from './TradeTable'
+import { WaitingPart } from './Waiting'
 import './TradePark.css'
 import { shortValue, useRoundValues, valueTitle } from '../lib/tradeValue'
 
@@ -165,6 +167,11 @@ export function TradePark({ report, keep, creds, picks, onPicks, onCheck }: Prop
   const dealIndex = deal && market ? market.deals.indexOf(deal) : -1
   const inDeal = new Set(deal?.give.map((p) => p.id) ?? [])
   const tableRef = useRef<HTMLDivElement>(null)
+  // The deal on the table lights the seam between its beams; a folded or re-ordered roster moves them.
+  const dealKey = deal ? tradeKey(deal) : null
+  useLayoutEffect(() => {
+    if (dealKey && tableRef.current) return followCrossing(tableRef.current)
+  }, [dealKey, folded])
   const putOnTable = (d: ShopDeal) => {
     if (data) setChosen({ data, key: tradeKey(d) })
     const el = tableRef.current
@@ -437,16 +444,13 @@ export function TradePark({ report, keep, creds, picks, onPicks, onCheck }: Prop
   } else if (!data) {
     get = (
       <>
-        <EndLabel end="get" />
-        <p className="park-note">
-          Checking {teams.length} rosters for {whoLinks}
-        </p>
-        <div className="park-loading" aria-hidden="true">
-          <span className="tt-skel" style={{ height: 48, width: '60%' }} />
-          <span className="tt-skel" style={{ height: 64 }} />
-          <span className="tt-skel" style={{ height: 136 }} />
-          <span className="tt-skel" style={{ height: 160 }} />
-        </div>
+        {/* what is being checked sits at the far end of the head, clear of the shots into "You get" */}
+        <EndLabel end="get" lamp>
+          <span className="park-note">
+            Checking {teams.length} rosters for {whoLinks}
+          </span>
+        </EndLabel>
+        <WaitingPart className="park-wait" />
       </>
     )
   } else {

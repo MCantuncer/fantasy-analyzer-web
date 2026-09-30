@@ -1,23 +1,13 @@
-/* Quiet Field: a lineup's rows (Today, and My Players next). No row has a box, a fill or an outline. The
-   starters and their total sit on one soft field, the bench on the bare page; rows part by air, hold by
-   alignment, and say their state through weight and tone. Names pinned left, PTS pinned right, the stats
-   between slide. The rows sit in a `.tm` wrapper, which carries the tokens below. tm- prefix.
-   Layout follows the lineup's own width (the tm-box container on .tm-slidebox), not the window's:
-   under 640px the phone columns, where the name and PTS pin, the next column peeks under a fade at the
-   right edge, and a mouse gets ‹ › in the column head; from 640 all ten columns fit and nothing pins. */
+/* My Players' lineup rows on the stat sheet (Hard Light). The sheet (StatSheet.css, ss-) gives the grid:
+   the name column, then MIN FG FT 3PM REB AST STL BLK TO PTS, minutes as a strip of light, and where
+   the lineup is narrow the ten figures under the name with nothing to swipe. This file adds what a
+   lineup you manage carries inside a row: the slot, the face-and-name button, the tag, the game's state,
+   the night's grade, the words of a row with no figures, and the why behind a play chance. tm- prefix.
+   The rows sit in a `.tm` wrapper, which carries the tokens below. */
 
 .tm {
-  --tm-pl: 6px; /* row inset, left */
-  --tm-pr: 8px; /* row inset, right */
-  --tm-slot-w: 26px;
+  --tm-slot-w: 34px;
   --tm-face: 30px;
-  /* how much of the next column shows at the right edge, under the fade: "there's more" */
-  --tm-peek: 24px;
-  /* Phones: the name takes what MIN, FG, FT and PTS leave (224px with the insets and gaps), less the
-     peek. The 118px floor keeps a final score ("W 116–104") or a live clock whole beside the face on
-     the narrowest phones. 100cqw is the scroller, so the rows and the snap read one width. Wider boxes
-     show more columns whole (the steps after the narrow rules below), so the cut always lands as a peek.
-     Both are set on .tm-slide (below), where the steps and the pager's room override them. */
   --g-good: var(--good);
   --g-bad: var(--bad);
   display: flex;
@@ -30,13 +20,18 @@
   --g-bad: #962c1b;
 }
 
+.tm-slidebox {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
 .tm-slide-head {
   display: flex;
   align-items: center;
   gap: 8px;
   min-height: 44px;
-  padding: 0 0 0 8px;
-  font-size: 12px;
+  font-size: 12.5px;
   color: var(--text-2);
 }
 
@@ -45,193 +40,24 @@
   min-width: 0;
 }
 
-/* ‹ › for a mouse: ‹ at the end of the pinned name corner, where the sliding columns start, and › in
-   the room kept for it right before PTS, beside the fade, where the hidden columns are. Touch swipes
-   instead, cued by the peeking column, so it never sees them or the room. */
-.tm-pager {
-  display: none;
-  flex: none;
+/* The sheet: room in the name column for the slot before the face and the grade after the name. */
+.tm-sheet {
+  --ss-nm: 292px;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .tm-pager {
-    display: flex;
-  }
-
-  .tm-slide.tm-paged {
-    --tm-rsv: 32px;
-  }
-}
-
-.tm-ch-pin > .tm-pager {
+.tm-gl {
   margin-left: auto;
-}
-
-.tm-colhead > .tm-pts > .tm-pager {
-  position: absolute;
-  top: 50%;
-  left: 0;
-  transform: translateY(-50%);
-}
-
-.tm-pager button {
-  width: 32px;
-  height: 32px;
-  min-height: 0;
-  padding: 0;
-  border-color: transparent;
-  border-radius: 50%;
-  color: var(--text);
-}
-
-.tm-pager button:not(:disabled):hover {
-  background: var(--field-hover);
-}
-
-.tm-pager button:disabled {
-  color: var(--muted);
-  opacity: 0.45;
-}
-
-/* The scroller and its head: a size container, so the name measure follows the space the lineup has. */
-.tm-slidebox {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  container: tm-box / inline-size;
-}
-
-/* One column track at least as wide as the rows, so the field's backdrop can span the scroller. */
-.tm-slide {
-  display: grid;
-  grid-template-columns: minmax(min-content, 1fr);
-  align-content: start;
-  padding-bottom: 4px;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  container-type: inline-size;
-  isolation: isolate;
-  scrollbar-width: none;
-  /* columns land whole beside the pinned name: no half-cut digits */
-  scroll-snap-type: x mandatory;
-  scroll-padding-left: var(--tm-pin);
-  /* the room a mouse's › takes right before PTS (see the pager); none on touch */
-  --tm-rsv: 0px;
-  --tm-name: clamp(118px, 100cqw - 224px - var(--tm-peek) - var(--tm-rsv), 210px);
-  /* where the sliding columns start: slot + name */
-  --tm-pin: calc(var(--tm-pl) + var(--tm-slot-w) + 4px + var(--tm-name) + 4px);
-}
-
-.tm-slide::-webkit-scrollbar {
-  display: none;
-}
-
-.tm-slide > * {
-  grid-column: 1;
-}
-
-.tm-pretip .tm-slide {
-  overflow-x: hidden;
-}
-
-/* The field: a sticky backdrop the width of the scroller, so its rounded corners never scroll away. */
-.tm-field {
-  display: grid;
-  grid-template-columns: minmax(min-content, 1fr);
-}
-
-.tm-field > * {
-  grid-row: auto;
-  grid-column: 1;
-  position: relative;
-}
-
-.tm-field > .tm-field-bg {
-  grid-row: 1 / span 2;
-  position: sticky;
-  left: 0;
-  z-index: 0;
-  display: none;
-  width: 100cqw;
-  border-radius: var(--field-r);
-  background: var(--field);
-  pointer-events: none;
-}
-
-.tm-field > .tm-list {
-  grid-row: 1;
-  padding-top: 8px;
-}
-
-.tm-field > .tm-tot {
-  grid-row: 2;
+  padding-right: 10px;
 }
 
 .tm-list {
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  display: contents;
 }
 
-.tm-colhead,
-.tm-row,
-.tm-tot {
-  display: grid;
-  grid-template-columns:
-    var(--tm-slot-w) var(--tm-name) 30px 50px 46px 32px 32px 32px 30px 30px 30px calc(34px + var(--tm-rsv));
-  column-gap: 4px;
-  align-items: center;
-  min-width: max-content;
-}
-
-/* The column head: with the slot words, the only small caps here. */
-.tm-colhead {
-  --tm-bg: var(--surface);
-  min-height: 28px;
-  padding: 0 var(--tm-pr) 4px var(--tm-pl);
-  font-size: 11px;
-  font-weight: 650;
-  letter-spacing: 0.05em;
-  color: var(--text-2);
-}
-
-.tm-colhead span {
-  text-align: center;
-  scroll-snap-align: start;
-}
-
-.tm-colhead > span:nth-child(2) {
-  grid-column: 3;
-}
-
-.tm-colhead > .tm-pts {
-  color: var(--text);
-}
-
-.tm-ch-pin {
-  position: sticky;
-  left: var(--tm-pl);
-  z-index: 2;
-  grid-column: 1 / 3;
-  grid-row: 1;
-  align-self: stretch;
-  display: flex;
-  align-items: center;
-  background: var(--surface);
-  box-shadow: calc(-1 * var(--tm-pl)) 0 0 var(--surface);
-}
-
-/* Player row: slot (then the grade once the night is done) · face, name over the game · the line.
-   Transparent; only its pinned cells carry the colour of what they sit on (--tm-bg). */
+/* ---------- A row ---------- */
 .tm-row {
-  --tm-bg: var(--surface);
   position: relative;
-  min-height: 56px;
-  padding: 6px var(--tm-pr) 6px var(--tm-pl);
 }
-
 
 .tm-row:focus-visible {
   outline: 2px solid var(--focus);
@@ -239,47 +65,40 @@
   border-radius: 10px;
 }
 
-.tm .tm-spine,
-.tm .tm-who,
-.tm .tm-tot-lab {
-  position: sticky;
-  z-index: 2;
-  align-self: stretch;
+.tm-row > .ss-who {
+  gap: 0;
 }
 
-/* Pinned on the row's own inset, so nothing jumps at the start or end of a swipe. */
-.tm-row > .tm-spine {
-  left: var(--tm-pl);
+.tm-spine {
+  flex: none;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 3px;
-  background: var(--tm-bg);
-  box-shadow:
-    calc(-1 * var(--tm-pl)) 0 0 var(--tm-bg),
-    4px 0 0 var(--tm-bg);
+  width: var(--tm-slot-w);
+}
+
+.tm-slot {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--muted);
 }
 
 .tm-who {
   position: relative;
-}
-
-.tm-row > .tm-who {
-  left: calc(var(--tm-pl) + var(--tm-slot-w) + 4px);
   display: flex;
+  flex: 1;
   align-items: center;
-  gap: 10px;
+  gap: 11px;
   min-width: 0;
-  padding-right: 4px;
-  background: var(--tm-bg);
 }
 
 /* The player's face, then his name over the game's state: one button that opens his card, 44px+ tall.
-   No resting underline; the name underlines on hover. */
+   No resting underline; the name underlines on hover. It stays above the row's why tap. */
 .tm-who > .tm-pick {
+  position: relative;
+  z-index: 2;
   display: flex;
-  flex: 1;
+  flex: 0 1 auto;
   align-items: center;
   gap: inherit;
   min-width: 0;
@@ -308,9 +127,6 @@ button.pc-link.tm-pick:focus-visible {
 
 .tm-who .head {
   flex: none;
-  /* PlayerHead sets its size inline; the lineup's face size wins */
-  width: var(--tm-face) !important;
-  height: var(--tm-face) !important;
 }
 
 .tm-head-hole {
@@ -318,120 +134,68 @@ button.pc-link.tm-pick:focus-visible {
   width: var(--tm-face);
   height: var(--tm-face);
   border-radius: 50%;
-  background: color-mix(in srgb, var(--text) 8%, transparent);
+  box-shadow: inset 0 0 0 1.5px var(--ghost);
 }
 
 .tm-txt {
-  flex: 1;
-  min-width: 0;
   display: flex;
+  flex: 1;
   flex-direction: column;
   justify-content: center;
   gap: 1px;
+  min-width: 0;
 }
 
-/* Soft edges where the numbers slide under the pinned name (and its column head) and PTS. */
-.tm-row > .tm-who::after,
-.tm-tot-lab::after,
-.tm-ch-pin::after,
-.tm-pts::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 14px;
-  pointer-events: none;
-}
-
-.tm-row > .tm-who::after,
-.tm-tot-lab::after,
-.tm-ch-pin::after {
-  left: 100%;
-  background: linear-gradient(to right, var(--tm-bg), transparent);
-}
-
-.tm-pts::before {
-  right: 100%;
-  background: linear-gradient(to left, var(--tm-bg), transparent);
-}
-
-.tm .tm-colhead > .tm-pts,
-.tm .tm-stats > .tm-pts {
-  position: sticky;
-  right: var(--tm-pr);
-  z-index: 2;
-  align-self: stretch;
+.tm-l1,
+.tm-l2 {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding-left: var(--tm-rsv);
-  background: var(--tm-bg);
-  box-shadow: var(--tm-pr) 0 0 var(--tm-bg);
+  gap: 0 6px;
+  min-width: 0;
 }
 
-.tm-slot {
-  font-size: 10.5px;
-  letter-spacing: 0.02em;
-  font-weight: 650;
-  line-height: 1;
+/* a long name wraps; it is never cut */
+.tm-l1 {
+  flex-wrap: wrap;
+}
+
+.tm-nm {
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 550;
+  line-height: 21px;
+  letter-spacing: -0.005em;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+.tm-empty-name {
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+/* The game's state: a step under the name and muted, so the name leads. */
+.tm-st {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 4px;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 17px;
   color: var(--muted);
 }
 
-/* The night's grade: a small filled chip on the face's top-right corner, in its tier's colour (the A
-   range, B–C, D–F). It's about his night, not about you, so not the help/hurt pair. A 1.5px ring in
-   the row's colour parts it from the face; the team-colour edge along the bottom stays clear. */
-.tm-who > .tm-grade {
-  position: absolute;
-  top: calc(50% - var(--tm-face) / 2 - 5px);
-  /* right edge 3px past the face's corner: a wider "B+" grows left along the face's top, never into the
-     name, and stays clear of the team-colour ring at the face's foot */
-  left: calc(var(--tm-face) + 3px);
-  z-index: 3;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5px;
-  min-width: 16px;
-  height: 16px;
-  padding: 0 4px;
-  border-radius: 8px;
-  background: var(--tm-chip);
-  box-shadow: 0 0 0 1.5px var(--tm-bg);
-  color: var(--tm-chip-ink);
-  font-size: 10.5px;
-  font-weight: 800;
-  line-height: 16px;
-  letter-spacing: -0.01em;
-  transform: translateX(-100%);
-  pointer-events: none;
+.tm-st b {
+  font-weight: 650;
+  color: var(--text);
 }
 
-/* the + or − at about 80% of the letter, sitting high but inside the pill */
-.tm-grade sup {
-  position: relative;
-  top: -1.5px;
-  font-size: 8.5px;
-  font-weight: 800;
-  line-height: 1;
-  vertical-align: 0;
-}
-
-.tm-grade {
-  --tm-chip: var(--text-2);
-  --tm-chip-ink: var(--bg);
-}
-
-.tm-grade.top {
-  --tm-chip: var(--g-good);
-}
-
-.tm-grade.low {
-  --tm-chip: var(--g-bad);
-}
-
-:root[data-theme='light'] .tm-grade {
-  --tm-chip-ink: #fff;
+/* The dot says live, so the clock is plain ink: five live rows are not five gold words. */
+.tm-clk {
+  color: var(--text);
+  font-weight: 550;
 }
 
 /* Live: filled gold while he's on the floor, hollow gold while he sits. The only gold in a row. */
@@ -451,97 +215,56 @@ button.pc-link.tm-pick:focus-visible {
   box-shadow: inset 0 0 0 1.5px var(--gold);
 }
 
-.tm-l1,
-.tm-l2 {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-}
-
-.tm-nm {
-  flex: 0 1 auto;
-  min-width: 0;
-  font-size: 15px;
-  font-weight: 550;
-  line-height: 21px;
-  letter-spacing: -0.005em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  text-align: left;
-}
-
-.tm-init {
+/* Words that depend on room: the long forms where the sheet is wide, the short ones where it is narrow. */
+.tm-nmid {
   display: none;
 }
 
-.tm-empty-name {
-  font-weight: 500;
-  color: var(--text-2);
-}
-
-.tm-st {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  /* a step under the name and muted, so the name leads */
-  font-size: 12px;
-  line-height: 16px;
-  color: var(--muted);
-  white-space: nowrap;
-  overflow: hidden;
-}
-
-/* The dot says live, so the clock is plain ink: five live rows are not five gold words. */
-.tm-clk {
-  color: var(--text);
-  font-weight: 550;
-}
-
-.tm-w400,
-.tm-wmid,
-.tm-wide {
-  display: none;
-}
-
+/* A tag is a plain weighted word in its tone: no plate, no capsule. */
 .tm-tag {
   display: inline-flex;
+  flex: none;
   align-items: center;
-  height: 15px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--text-2);
 }
 
-.tm-tag.tm-out {
-  color: var(--bad);
-}
-
-.tm-tag.tm-bench-tag {
-  color: var(--warn);
-}
-
-/* The play-chance tag after a name (My Players): amber for a real doubt, coral when he likely sits,
-   green when he's coming back. A likely player gets the neutral tag. */
-.tm-l1 > .tm-tag {
-  flex: none;
-}
-
-.tm-tag.tm-toss {
-  color: var(--warn);
-}
-
+.tm-tag.tm-out,
 .tm-tag.tm-low {
   color: var(--bad);
 }
 
+.tm-tag.tm-bench-tag,
+.tm-tag.tm-toss {
+  color: var(--warn);
+}
+
 .tm-tag.tm-up {
   color: var(--good);
+}
+
+/* The night's grade: a plain letter at the end of the name column, in its tier's ink (the A range,
+   B to C, D to F). It is about his night, not about you, so not the helps and hurts pair. */
+.tm-grade {
+  flex: none;
+  margin-left: auto;
+  padding: 0 10px 0 8px;
+  font-size: 15px;
+  font-style: normal;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--text-2);
+}
+
+.tm-grade.top {
+  color: var(--g-good);
+}
+
+.tm-grade.low {
+  color: var(--g-bad);
 }
 
 /* Ruled out tonight: the one state that dims his face. */
@@ -550,11 +273,6 @@ button.pc-link.tm-pick:focus-visible {
 }
 
 /* A rated row: a tap off the face and name opens its why under it. The card button stays on top. */
-.tm-who > .tm-pick {
-  position: relative;
-  z-index: 2;
-}
-
 button.tm-why-hit {
   position: absolute;
   inset: 0;
@@ -578,11 +296,8 @@ button.tm-why-hit:focus-visible {
 
 /* The why, under its row, indented to the name. No box. */
 .tm-why {
-  position: sticky;
-  left: 0;
-  width: 100cqw;
-  padding: 0 var(--tm-pr) 10px calc(var(--tm-pl) + var(--tm-slot-w) + 4px + var(--tm-face) + 10px);
-  font-size: 12.5px;
+  padding: 0 0 10px calc(var(--tm-slot-w) + var(--tm-face) + 11px);
+  font-size: 13px;
   line-height: 18px;
   color: var(--text-2);
 }
@@ -596,82 +311,14 @@ button.tm-why-hit:focus-visible {
   color: var(--muted);
 }
 
-.tm-st b {
-  font-weight: 650;
-  color: var(--text);
-}
-
-.tm-stats {
-  display: contents;
-}
-
-.tm-stats > span {
-  font-size: 14px;
-  line-height: 1.1;
-  text-align: center;
-}
-
-.tm-stats > span small {
-  display: block;
-  margin-top: 1px;
-  font-size: 10px;
-  color: var(--muted);
-}
-
-.tm-stats > span.tm-z {
-  color: var(--muted);
-}
-
-/* Minutes against his average, under MIN: the voice of the .500 under FG, one step stronger. */
-.tm-stats > span small.tm-md {
-  color: var(--text-2);
-}
-
-/* What moved the grade: the figure keeps its ink, a 7px caret says which way. */
-.tm-stats > span.tm-drv {
-  position: relative;
-}
-
-.tm-stats > span.tm-drv > i {
-  position: absolute;
-  top: 2px;
-  margin-left: 2px;
-  display: flex;
-  width: 7px;
-  height: 7px;
-}
-
-.tm-stats > span.tm-drv > i svg {
-  width: 7px;
-  height: 7px;
-}
-
-.tm-stats > span.tm-drv-up > i {
-  color: var(--g-good);
-}
-
-.tm-stats > span.tm-drv-down > i {
-  color: var(--g-bad);
-}
-
-.tm-stats > span.tm-pts {
-  font-size: 17px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-}
-
 /* ---------- State, by content ---------- */
-/* Played: the name firms up, the numbers come forward. */
+/* Played: the name firms up. */
 .tm-row.tm-card .tm-nm {
   font-weight: 650;
 }
 
-.tm-row.tm-card .tm-stats > span:not(.tm-z) {
-  color: var(--text);
-}
-
-/* Final: settled. The figures step back one tone; PTS and the grade stay strong. */
-.tm-row.tm-final .tm-stats > span:not(.tm-pts):not(.tm-z):not(.tm-drv) {
+/* Final: settled. The figures step back one tone; PTS, the grade and what moved it stay strong. */
+.tm-row.tm-final .ss-c:not(.ss-pts):not(.ss-z):not(.ss-drv) {
   color: var(--text-2);
 }
 
@@ -681,133 +328,48 @@ button.tm-why-hit:focus-visible {
   color: var(--text-2);
 }
 
-.tm-row.tm-nogame .tm-st {
-  color: var(--muted);
-}
-
-/* Rows with no figures run their words over the empty stat area: nothing clips under the pin. */
-.tm-row.tm-q > .tm-who::after {
-  display: none;
-}
-
-.tm-row.tm-q .tm-pick,
-.tm-row.tm-q .tm-txt,
-.tm-row.tm-q .tm-st {
-  overflow: visible;
-}
-
-.tm-row.tm-q .tm-nm {
-  flex: none;
-  overflow: visible;
-}
-
-/* No figures and no note (DNP, no game, OUT): one compact line, the state muted after the name. */
-.tm-row.tm-q:not(.tm-usual) {
-  min-height: 44px;
-  padding-block: 0;
-}
-
-.tm-row.tm-q:not(.tm-usual) .tm-txt {
-  flex-direction: row;
-  align-items: baseline;
-  justify-content: flex-start;
-  gap: 1px 8px;
-}
-
-/* the words run on over the empty stat area, as above */
-.tm-row.tm-q:not(.tm-usual) .tm-l1,
-.tm-row.tm-q:not(.tm-usual) .tm-l2 {
-  flex: none;
-}
-
-/* With a note beside it (My Players' bench: "1 left this week"), a long second line ("next Sat @ MIL
-   1:00 AM") goes under the name instead of over the note. */
-.tm-row.tm-q:not(.tm-usual):has(> .tm-note:not(:empty)) .tm-txt {
-  flex-wrap: wrap;
-}
-
-.tm-row.tm-q:not(.tm-usual):has(> .tm-note:not(:empty)) .tm-l2 {
-  flex: 0 1 auto;
-  max-width: 100%;
-}
-
-/* "usually 15 PTS · 7 REB · 3 AST": quiet, a step smaller than the game line. */
+/* "usually 15 PTS · 7 REB · 3 AST", his next game, the play words: quiet, where the figures would be. */
 .tm-note {
-  grid-column: 3 / -1;
-  overflow: hidden;
-  font-size: 12px;
-  line-height: 15px;
+  display: block;
+  min-width: 0;
+  padding-left: 4px;
+  font-size: 13px;
+  line-height: 17px;
   color: var(--muted);
-  white-space: nowrap;
 }
 
-/* ---------- Starters so far: the foot of the field. Air above it, no rule. ---------- */
-.tm-tot {
-  --tm-bg: var(--surface);
-  min-height: 56px;
-  margin-top: 6px;
-  padding: 12px var(--tm-pr) 14px var(--tm-pl);
+/* ---------- Starters so far: the foot of the sheet ---------- */
+.tm-tot.ss-r {
+  min-height: 52px;
 }
 
 .tm-tot-lab {
-  grid-column: 1 / 3;
-  left: var(--tm-pl);
-  display: flex;
-  align-items: center;
-  font-size: 13px;
-  font-weight: 650;
-  background: var(--tm-bg);
-  box-shadow: calc(-1 * var(--tm-pl)) 0 0 var(--tm-bg);
+  padding-left: var(--tm-slot-w);
 }
 
-.tm-tot .tm-stats > span {
-  font-weight: 650;
-}
-
-.tm-tot .tm-stats > span.tm-pts {
-  font-size: 18px;
-  font-weight: 750;
-}
-
-/* Before the first tip: words, not a row of zeros. */
 .tm-tot-note {
-  grid-column: 3 / -1;
-  font-size: 12.5px;
+  padding-left: 4px;
+  font-size: 13px;
   color: var(--text-2);
-  white-space: nowrap;
 }
 
-/* ---------- Bench: off the field, on the bare page, one step quieter ---------- */
-.tm-sub,
-.tm-sublab {
-  position: sticky;
-  align-self: flex-start;
-  justify-self: start;
-}
-
+/* ---------- Bench and IR: under the sheet, one step quieter ---------- */
 .tm-sub {
-  left: var(--tm-pl);
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-  margin: 26px 0 4px var(--tm-pl);
+  margin: 26px 0 4px;
   font-size: 13px;
   font-weight: 650;
 }
 
-/* Sticky at its own indent, so "No game" and "IR" stay over the faces while the stats slide. */
 .tm-sublab {
-  --tm-sub-x: calc(var(--tm-pl) + var(--tm-slot-w) + 4px);
-  left: var(--tm-sub-x);
-  margin: 10px 0 0 var(--tm-sub-x);
-  font-size: 12px;
+  margin: 10px 0 0 var(--tm-slot-w);
+  font-size: 12.5px;
   font-weight: 600;
   color: var(--muted);
 }
 
-.tm-row.tm-benchrow {
-  min-height: 44px;
-  padding-block: 2px;
+.tm-row.tm-benchrow.ss-r {
+  min-height: 46px;
+  box-shadow: none;
 }
 
 .tm-row.tm-benchrow .tm-nm,
@@ -825,265 +387,46 @@ button.tm-why-hit:focus-visible {
 }
 
 /* Left on the bench: the warn words say it; the name stays at full ink. */
-.tm-row.tm-left {
-  min-height: 56px;
-}
-
 .tm-row.tm-left .tm-nm {
   color: var(--text);
 }
 
-@media (min-width: 400px) {
-  .tm-w400 {
-    display: inline;
-  }
-}
-
-/* ---------- Phone widths: a to-come row reads in three short lines, the note pinned under the tip time ---------- */
-/* Narrow boxes (the 118px name floor would push FT under the PTS fade): MIN and FG show whole and FT is
-   the column that peeks, so the name gets the room back. */
-@container tm-box (width < 366px) {
-  .tm-slide {
-    --tm-name: clamp(108px, 100cqw - 198px - var(--tm-rsv), 200px);
-  }
-}
-
-/* and under 306px (a 320px phone in a padded box) FG is the one that peeks */
-@container tm-box (width < 306px) {
-  .tm-slide {
-    --tm-name: clamp(108px, 100cqw - 144px - var(--tm-rsv), 200px);
-  }
-}
-
-/* Wider boxes, up to the 640 layout: each step shows one more column whole once the name would pass
-   about 206px, and the name takes the rest, so the next column always peeks by the same amount. */
-@container tm-box (width >= 454px) {
-  .tm-slide {
-    --tm-name: calc(100cqw - 260px - var(--tm-peek) - var(--tm-rsv));
-  }
-}
-
-@container tm-box (width >= 490px) {
-  .tm-slide {
-    --tm-name: calc(100cqw - 296px - var(--tm-peek) - var(--tm-rsv));
-  }
-}
-
-@container tm-box (width >= 526px) {
-  .tm-slide {
-    --tm-name: calc(100cqw - 332px - var(--tm-peek) - var(--tm-rsv));
-  }
-}
-
-@container tm-box (width >= 560px) {
-  .tm-slide {
-    --tm-name: calc(100cqw - 366px - var(--tm-peek) - var(--tm-rsv));
-  }
-}
-
-@container tm-box (width >= 594px) {
-  .tm-slide {
-    --tm-name: calc(100cqw - 400px - var(--tm-peek) - var(--tm-rsv));
-  }
-}
-
-@container tm-box (width >= 628px) {
-  .tm-slide {
-    --tm-name: calc(100cqw - 434px - var(--tm-peek) - var(--tm-rsv));
-  }
-}
-
-/* With a mouse's › taking 32px before PTS, the narrow steps start 32px wider. */
-@media (hover: hover) and (pointer: fine) {
-  @container tm-box (width < 398px) {
-    .tm-slide.tm-paged {
-      --tm-name: clamp(108px, 100cqw - 198px - var(--tm-rsv), 200px);
-    }
-  }
-
-  @container tm-box (width < 338px) {
-    .tm-slide.tm-paged {
-      --tm-name: clamp(108px, 100cqw - 144px - var(--tm-rsv), 200px);
-    }
-  }
-}
-
-@container tm-box (width < 640px) {
-  .tm-row.tm-usual {
-    grid-template-rows: auto auto;
-    padding-block: 5px 6px;
-  }
-
-  .tm-row.tm-usual .tm-txt {
-    gap: 0;
-  }
-
-  .tm-row.tm-usual > .tm-spine,
-  .tm-row.tm-usual > .tm-who {
-    grid-row: 1;
-  }
-
-  .tm-row.tm-usual > .tm-note {
-    position: sticky;
-    left: calc(var(--tm-pl) + var(--tm-slot-w) + 4px + var(--tm-face) + 10px);
-    z-index: 2;
-    grid-row: 2;
-    grid-column: 2 / -1;
-    justify-self: start;
-    width: max-content;
-    /* never past the screen: the line ends in an ellipsis */
-    max-width: calc(100cqw - var(--tm-pl) - var(--tm-slot-w) - 4px - var(--tm-face) - 10px - var(--tm-pr));
-    margin: 1px 0 0 calc(var(--tm-face) + 10px);
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .tm-note.tm-note-wide {
+/* ---------- Narrow: the name takes the row, the figures or the words sit under it ---------- */
+@container ss (max-width: 640px) {
+  .tm-wmid,
+  .tm-wide {
     display: none;
-  }
-
-  /* before the first tip, the words go under the label */
-  .tm-tot.tm-tot-empty {
-    grid-template-rows: auto auto;
-    row-gap: 2px;
-  }
-
-  .tm-tot-empty > .tm-tot-note {
-    grid-row: 2;
-    grid-column: 1 / -1;
-  }
-}
-
-/* ---------- 640 up: all ten columns at once, and the starters' soft field. ---------- */
-@container tm-box (width >= 640px) {
-  .tm-slide {
-    --tm-pl: 12px;
-    --tm-pr: 16px;
-    --tm-slot-w: 34px;
-    --tm-face: 34px;
-  }
-
-  /* The starters and their total on one soft field, once there's room for it to read as a block. */
-  .tm-field > .tm-field-bg {
-    display: block;
-  }
-
-  .tm-field .tm-row,
-  .tm-field .tm-tot {
-    --tm-bg: var(--field);
-  }
-
-  .tm-row {
-    min-height: 58px;
-  }
-
-  .tm-row > .tm-who {
-    gap: 12px;
-  }
-
-  .tm-nm {
-    font-size: 15.5px;
-  }
-
-  /* the note sits on the tip-time line, starting on the MIN edge */
-  .tm-note {
-    align-self: end;
-    padding-bottom: 7px;
-    font-size: 12.5px;
-    line-height: 16px;
-  }
-
-  .tm-field > .tm-list {
-    padding-top: 10px;
-  }
-
-  .tm-benchrow .tm-note {
-    align-self: center;
-    padding-bottom: 0;
-  }
-
-  .tm-wmid {
-    display: inline;
   }
 
   .tm-nmid {
-    display: none;
-  }
-
-  /* All ten fit (their floors come to 636px with the insets), so nothing is pinned. The name takes the room
-     first, up to 220px (510px is the slot, the ten at their floors, the gaps and the insets); the figures
-     share what's left, each to its cap. A faint tint follows the pointer or the keyboard so the eye keeps
-     its place across the line: feedback, never a resting style. */
-  .tm-colhead,
-  .tm-row,
-  .tm-tot {
-    grid-template-columns:
-      var(--tm-slot-w) clamp(126px, 100cqw - 510px, 220px)
-      minmax(40px, 64px) minmax(52px, 84px) minmax(48px, 84px)
-      repeat(6, minmax(36px, 64px)) minmax(48px, 72px);
-    min-width: 0;
-  }
-
-  .tm-slide {
-    scroll-snap-type: none;
-  }
-
-  .tm-short {
-    display: none;
-  }
-
-  .tm-init,
-  .tm-wide {
     display: inline;
   }
 
-  .tm .tm-spine,
-  .tm .tm-tot-lab,
-  .tm .tm-colhead > .tm-pts,
-  .tm .tm-stats > .tm-pts {
-    position: static;
+  .tm-row.ss-words {
+    row-gap: 2px;
   }
 
-  .tm .tm-who {
-    position: relative;
-    left: auto;
+  /* under the name, not under the slot and the face */
+  .tm-row .ss-note {
+    padding-left: calc(var(--tm-slot-w) + var(--tm-face) + 11px);
   }
 
-  .tm-row > .tm-who::after,
-  .tm-tot-lab::after,
-  .tm-ch-pin::after,
-  .tm-pts::before {
+  .tm-note,
+  .tm-tot-note {
+    padding-left: 0;
+  }
+
+  /* said on line 2 here ("next Mon vs LAC · 0 left"), or nothing to say */
+  .tm-row .ss-note:has(> .tm-note-wide),
+  .tm-row .ss-note:has(> .tm-note:empty) {
     display: none;
   }
 
-  .tm-row > .tm-spine,
-  .tm-row > .tm-who,
-  .tm .tm-stats > .tm-pts,
-  .tm .tm-colhead > .tm-pts,
-  .tm-ch-pin,
-  .tm-tot-lab {
-    background: transparent;
-    box-shadow: none;
+  .tm-tot.tm-tot-empty .ss-note {
+    padding-left: var(--tm-slot-w);
   }
 
-  .tm-list .tm-row {
-    border-radius: 10px;
-    transition: background-color 0.12s ease;
-  }
-
-  .tm-row:focus-within {
-    background: var(--field-hover);
-  }
-
-  @media (hover: hover) {
-    .tm-row:hover {
-      background: var(--field-hover);
-    }
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .tm-row {
-    transition: none;
+  .tm-why {
+    padding-left: calc(var(--tm-slot-w) + var(--tm-face) + 11px);
   }
 }
