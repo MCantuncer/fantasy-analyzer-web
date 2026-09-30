@@ -1,0 +1,248 @@
+/* Scores, the box score on the stat sheet (bx-). A club is a sheet: its name over the ten columns, the five
+   on the floor ringed, the bench under its cut, the club's totals last. Nothing here is a frame. */
+
+.bx-tools {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 4px 20px 0;
+}
+
+/* "On court": the pen's loop and two words; pressed, the five lead the list and the key stands in full ink. */
+.bx-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.bx-key:hover,
+.bx-key[aria-pressed='true'] {
+  color: var(--text);
+}
+.bx-key[aria-pressed='true'] {
+  font-weight: 600;
+}
+.bx-key .sc-oc-glyph {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  overflow: visible;
+}
+.bx .sc-ring path,
+.bx-key .sc-oc-glyph path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* With both clubs on show there is no team switch in the title: its tools keep the line's end. */
+@media (min-width: 641px) {
+  .bx .sc-bp-title .sc-tools {
+    grid-column: 3;
+  }
+}
+
+/* ---------- A club ---------- */
+.bx-team {
+  padding: 0 20px 12px;
+}
+.bx-sheet {
+  --ss-nm: 228px;
+  --ss-ow: 92px;
+}
+.bx-team + .bx-team {
+  margin-top: 16px;
+}
+
+/* The column names stay in view under the box's title while its players scroll by. */
+.bx-sheet .ss-h {
+  position: sticky;
+  top: calc(var(--sc-top, 111px) + var(--sc-pin, 0px) + 69px);
+  z-index: 3;
+  height: 48px;
+  background: var(--surface);
+}
+
+.bx-club {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--text);
+}
+.bx-club::before {
+  content: '';
+  flex: none;
+  width: 3px;
+  height: 16px;
+  border-radius: 1px;
+  background: var(--tl);
+}
+
+/* ---------- A player ---------- */
+.bx button.bx-pick {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  flex: 0 1 auto;
+  min-width: 0;
+  min-height: 44px;
+  text-align: left;
+}
+
+.bx-face {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+
+.bx .sc-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 54px; /* the drawn loop is about 44px across, 6px clear of the 32px face */
+  height: 54px;
+  margin: -27px 0 0 -27px;
+  overflow: visible;
+  color: var(--text);
+  pointer-events: none;
+}
+
+.bx-sheet .ss-nm b {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+}
+.bx-pos {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+/* Off the floor while the five are named: the face steps back. Hasn't played: the grey that reads as DNP. */
+.bx .sc-off .bx-face .head {
+  opacity: 0.7;
+  filter: saturate(0.35);
+}
+.bx .sc-dnp .bx-face .head {
+  opacity: 0.5;
+  filter: grayscale(1);
+}
+
+/* ---------- The owner ---------- */
+.bx-owner {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+.bx-you .bx-owner,
+.bx-rival .bx-owner {
+  color: var(--text);
+}
+.bx-fa {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* ---------- The bench cut ---------- */
+.bx-cut {
+  display: flex;
+  align-items: flex-end;
+  min-height: 40px;
+  padding-bottom: 8px;
+  box-shadow: inset 0 1px 0 var(--divider);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.bx-cut .num {
+  margin-left: 8px;
+  font-weight: 500;
+}
+
+/* ---------- The score by quarter (phones) ---------- */
+.bx-q {
+  display: grid;
+  gap: 2px;
+  padding: 4px 16px 8px;
+  font-size: 14px;
+}
+.bx-q-row {
+  display: grid;
+  grid-template-columns: minmax(52px, 1.4fr) repeat(calc(var(--bx-q, 4) + 1), minmax(0, 1fr));
+  align-items: center;
+  min-height: 28px;
+  text-align: center;
+  color: var(--text-2);
+}
+.bx-q-row > :first-child {
+  text-align: left;
+  font-weight: 600;
+  color: var(--text);
+}
+.bx-q-row > b {
+  font-weight: 700;
+  color: var(--text);
+}
+.bx-q-head {
+  min-height: 24px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Checking in while you watch: the pen goes round once. */
+  .bx .sc-on-in .sc-ring path {
+    stroke-dasharray: 1;
+    animation: pen-check-in 360ms var(--stroke, cubic-bezier(0.6, 0, 0.3, 1)) both;
+  }
+  .bx .sc-off .bx-face .head {
+    transition:
+      opacity 220ms ease,
+      filter 220ms ease;
+  }
+}
+@keyframes pen-check-in {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@media (max-width: 640px) {
+  .bx-tools,
+  .bx-team {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  /* The phone's title is two lines tall. */
+  .bx-sheet .ss-h {
+    top: calc(var(--sc-top, 65px) + var(--sc-pin, 0px) + 86px);
+    height: 34px;
+  }
+}
+
+@media (forced-colors: active) {
+  .bx .sc-ring path,
+  .bx-key .sc-oc-glyph path {
+    stroke: CanvasText;
+  }
+}
