@@ -180,6 +180,48 @@
   font-weight: 650;
 }
 
+/* Words in place of the figures, for someone who has none: across the stat columns. */
+.ss-note {
+  grid-column: 2 / -1;
+  min-width: 0;
+}
+
+.ss-own .ss-note {
+  grid-column: 3 / -1;
+}
+
+/* What moved a finished night's grade: the figure keeps its ink, a 7px caret says which way. */
+.ss-drv {
+  position: relative;
+}
+
+.ss-drv > i {
+  position: absolute;
+  top: -2px;
+  display: inline-flex;
+  width: 7px;
+  height: 7px;
+  margin-left: 2px;
+}
+
+.ss-drv > i svg {
+  width: 7px;
+  height: 7px;
+}
+
+.ss-drv-up > i {
+  color: var(--good);
+}
+
+.ss-drv-down > i {
+  color: var(--bad);
+}
+
+/* Minutes against his average, under MIN. */
+.ss-min small.ss-md {
+  color: var(--text-2);
+}
+
 /* ---------- Narrow: the ten sit under the name as plain figures ---------- */
 @container ss (max-width: 640px) {
   .ss .ss-h,
@@ -252,5 +294,10 @@
 
   .ss-nostat .ss-c {
     display: none;
+  }
+
+  /* his words sit under the name */
+  .ss .ss-note {
+    grid-column: 1 / -1;
   }
 }

@@ -157,6 +157,16 @@ describe("Tonight's Kupons", () => {
     expect(within(slip).getByText('Probability')).toBeTruthy()
   })
 
+  it('links a slip to its Kupon and each pick to itself, so the wires above answer', () => {
+    const { container } = show(night())
+    const slip = container.querySelector('#ic-ku-safe') as HTMLElement
+    expect(slip.getAttribute('data-k')).toBe('kupon:safe')
+    const leg = slip.querySelector('.ic-ku-legs > li') as HTMLElement
+    const id = leg.dataset.ku
+    expect(leg.getAttribute('data-h')).toBe(`pick:${id}`)
+    expect(leg.getAttribute('data-k')).toMatch(new RegExp(`^pick:${id} game:\\d+ kupon:safe$`))
+  })
+
   it('says the merged slip waits on player bets only while they are still to come', () => {
     const { container, unmount } = show(night())
     expect(within(container.querySelector('#ic-ku-safe') as HTMLElement).getByText('Matches Only')).toBeTruthy()
@@ -220,6 +230,32 @@ describe("Tonight's Kupons", () => {
     expect(slip.querySelector('.was')!.textContent).toMatch(/^Probability was ~\d+%$/)
     expect(slip.querySelectorAll('.ic-ku-leg.lost')).toHaveLength(1)
     expect(slip.querySelectorAll('.ic-ku-leg.won')).toHaveLength(2)
+  })
+  it("fills the page head's spot with how the Kupons stand, and leaves it empty with no Kupon", () => {
+    const spot = document.createElement('div')
+    document.body.append(spot)
+    // no player bets yet: Highest Confidence alone is built (Matches Only is its copy, in the same slip)
+    const open = render(<Kupons data={night()} lines={linesOf(night(), NOW)} figures={spot} />)
+    const figures = () => [...spot.querySelectorAll('li')].map((f) => f.textContent)
+    expect(figures()).toEqual(['1 Kupon alive'])
+    open.unmount()
+    expect(spot.innerHTML).toBe('')
+    // every game pick lost
+    const data = night()
+    data.games = data.games.map((g) => ({
+      ...g,
+      status: 'final',
+      away_score: 100,
+      home_score: 99,
+      markets: g.markets.map((m) => ({ ...m, ours_hit: false })),
+    }))
+    const done = render(<Kupons data={data} lines={linesOf(data, NOW)} figures={spot} />)
+    expect(figures()).toEqual(['1 Kupon lost'])
+    done.unmount()
+    gameBets.on = false
+    render(<Kupons data={night()} lines={linesOf(night(), NOW)} figures={spot} />)
+    expect(spot.innerHTML).toBe('')
+    spot.remove()
   })
   it("opens the player's card from the name a Kupon lost on and from a name that sat out", () => {
     const open = vi.fn()
