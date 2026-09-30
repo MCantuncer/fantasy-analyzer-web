@@ -6,6 +6,15 @@
 .pg-box {
   --pg-house: 0.5;
 }
+/* The box has no frame (ScoresBoxSheet.css): its parts keep the page's edge, as its title does. */
+.bx.pg-box :is(.pg-call, .pg-how, .pg-stakes, .pg-outline, .pg-foot, .qtr, .qtr-how-btn, .qtr-disc-in) {
+  padding-left: 0;
+  padding-right: 0;
+}
+.bx.pg-box .qtr-how {
+  margin-left: 0;
+  margin-right: 0;
+}
 
 /* ---------- Our call and why ---------- */
 .pg-call {
