@@ -45,6 +45,8 @@ import {
 } from '../lib/iddaaCompare'
 import type { BookCompare, CompareGame, Line, ListSort, SortKey, Stat } from '../lib/iddaaCompare'
 import { useEscapeLayer } from '../lib/escapeStack'
+import { useKuponSlips } from '../lib/useKuponSlips'
+import { useMediaQuery } from '../lib/useMediaQuery'
 import { useSwipeToClose } from '../lib/swipeToClose'
 import { teamLight } from '../lib/nbaTeams'
 import { usePlayerCard } from '../lib/playerCard'
@@ -55,7 +57,8 @@ import { useFeature } from '../lib/pro'
 import { PlayerHead, TeamLogo } from './PlayerHead'
 import { PlayerLink } from './PlayerCard'
 import { RungLadder, RungNote } from './RungTrack'
-import { Kupons } from './Kupons'
+import { KuponSlipsView } from './Kupons'
+import { KuponWires } from './KuponWires'
 import { OurRecord } from './OurRecord'
 import { EstimateTools } from './EstimateTools'
 import { HowToRead } from './HowToRead'
@@ -90,6 +93,8 @@ interface Props {
 const PAGE = 12
 const PAGE_PHONE = 8
 const PHONE = '(max-width: 719px)'
+/** Under this the Kupon wires have no room for their words (KuponWires.css): the slips follow the games. */
+const NARROW = '(max-width: 959px)'
 
 /** True at phone widths, following the window as it resizes. */
 function usePhone() {
@@ -130,6 +135,7 @@ export function IddaaCompare({ onBack, onHealth, onCrazy, searchLeague = null }:
   const [how, setHow] = useState(false)
   // the page head's spot for search: the night below fills it (it holds the night's lines)
   const [searchSlot, setSearchSlot] = useState<HTMLDivElement | null>(null)
+  const [figSlot, setFigSlot] = useState<HTMLDivElement | null>(null)
   if (!allowed || ended) return <ProInside ended={ended} onBack={onBack} />
   const howButton = (where: 'wide' | 'phone') => (
     <button
@@ -151,9 +157,14 @@ export function IddaaCompare({ onBack, onHealth, onCrazy, searchLeague = null }:
           <button type="button" className="ic-ib ic-back" aria-label="Back" title="Back" onClick={onBack}>
             <ArrowLeft size={22} aria-hidden="true" />
           </button>
-          <h1 className="page-title" data-wait-lamp="">
-            Our Estimates
-          </h1>
+          <div className="ic-head-t">
+            <h1 className="page-title" data-wait-lamp="">
+              Our Estimates
+            </h1>
+            {data && <NightMeta data={data} />}
+          </div>
+          {/* how the night's Kupons stand: the slips below fill it (they hold the Kupons) */}
+          {data && <div className="ic-figs" ref={setFigSlot} />}
           <div className="ic-head-btns">
             {howButton('wide')}
             {onHealth && (
@@ -164,11 +175,10 @@ export function IddaaCompare({ onBack, onHealth, onCrazy, searchLeague = null }:
             )}
             {onCrazy && <CrazyDoor onOpen={onCrazy} />}
           </div>
+          {howButton('phone')}
         </div>
         <div className="ic-head-r2">
           {data && <NightTabs data={data} onDay={setDay} />}
-          {howButton('phone')}
-          {data && <NightMeta data={data} />}
           {data && data.games.length > 0 && <div className="ic-sr-slot" ref={setSearchSlot} />}
         </div>
       </div>
@@ -182,7 +192,14 @@ export function IddaaCompare({ onBack, onHealth, onCrazy, searchLeague = null }:
           </section>
         )}
         {data ? (
-          <Night data={data} onDay={setDay} key={data.day ?? 0} searchSlot={searchSlot} searchLeague={searchLeague} />
+          <Night
+            data={data}
+            onDay={setDay}
+            key={data.day ?? 0}
+            searchSlot={searchSlot}
+            figSlot={figSlot}
+            searchLeague={searchLeague}
+          />
         ) : (
           // Without a night the running record still shows (it reads its own record).
           <OurRecord data={null} />
@@ -201,11 +218,13 @@ function Night({
   data,
   onDay,
   searchSlot,
+  figSlot,
   searchLeague,
 }: {
   data: BookCompare
   onDay: (d: number) => void
   searchSlot: HTMLElement | null
+  figSlot: HTMLElement | null
   searchLeague: SearchLeague | null
 }) {
   const [stat, setStat] = useState<Stat | 'ALL'>('ALL')
@@ -299,8 +318,12 @@ function Night({
     }
   }, [flash])
 
-  // The page's order, set once for the redesign (The Slip Rail): Kupons, game picks, where we and the
-  // book disagree, our record, then the tools.
+  const slips = useKuponSlips(data, lines, kuponNight ?? null)
+  const picked = useMemo(() => pickGames(data, lines), [data, lines])
+  const narrow = useMediaQuery(NARROW)
+  const kupons = (
+    <KuponSlipsView data={data} lines={lines} slips={slips} onMatch={openForm} record={kuponRecord ?? null} figures={figSlot} />
+  )
   return (
     <>
       <NightSearch
@@ -316,43 +339,51 @@ function Night({
           setOpen(null)
         }}
       />
-      <Kupons data={data} lines={lines} onMatch={openForm} night={kuponNight ?? null} record={kuponRecord ?? null} />
-      <GamePicks data={data} lines={lines} onCard={setCard} />
-      {data.games.length === 0 ? (
+      {/* The page's order (Hard Light): the wires, the game on stage, our record, the slips, then where we
+          and the book disagree and the tools. With no room for the wires' words the slips follow the games. */}
+      <KuponWires
+        games={data.games}
+        lines={lines}
+        slots={slips.shown}
+        picksNote={picked.length > 0 ? <PicksNote games={picked} lines={lines} /> : null}
+      />
+      {narrow && kupons}
+      {data.games.length === 0 && (
         <div className="ic-sheet">
           <Empty data={data} onDay={onDay} />
         </div>
-      ) : (
-        <>
-          <GapList
-            lines={lines}
-            games={data.games}
-            settled={settled}
-            stat={stat}
-            game={game}
-            pages={pages}
-            sort={sort}
-            onSort={setSort}
-            fold={fold}
-            open={open}
-            flash={flash}
-            onStat={(s) => {
-              setStat(s)
-              setPages(1)
-              setOpen(null)
-            }}
-            onGame={(g) => {
-              setGame(g)
-              setPages(1)
-              setOpen(null)
-            }}
-            onMore={() => setPages((p) => p + 1)}
-            onFold={() => setFold((f) => !f)}
-            onOpen={(id) => setOpen((o) => (o === id ? null : id))}
-          />
-        </>
       )}
+      <GamePicks data={data} lines={lines} onCard={setCard} />
       <OurRecord data={data} lines={lines} />
+      {!narrow && kupons}
+      {data.games.length > 0 && (
+        <GapList
+          lines={lines}
+          games={data.games}
+          settled={settled}
+          stat={stat}
+          game={game}
+          pages={pages}
+          sort={sort}
+          onSort={setSort}
+          fold={fold}
+          open={open}
+          flash={flash}
+          onStat={(s) => {
+            setStat(s)
+            setPages(1)
+            setOpen(null)
+          }}
+          onGame={(g) => {
+            setGame(g)
+            setPages(1)
+            setOpen(null)
+          }}
+          onMore={() => setPages((p) => p + 1)}
+          onFold={() => setFold((f) => !f)}
+          onOpen={(id) => setOpen((o) => (o === id ? null : id))}
+        />
+      )}
       <EstimateTools
         data={data}
         lines={lines}
@@ -390,7 +421,7 @@ function ringSpot(el: HTMLElement | null) {
   window.setTimeout(() => el.classList.remove('ic-flash'), 1900)
 }
 
-/** The nights, in the head's second row. */
+/** The nights, in the head's second row: the open one carries the lamp's line, on the head's rule. */
 function NightTabs({ data, onDay }: { data: BookCompare; onDay: (d: number) => void }) {
   const latest = data.days[data.days.length - 1]
   const settled = data.games.length > 0 && data.games.every((g) => g.status === 'final')
@@ -429,7 +460,7 @@ function NightTabs({ data, onDay }: { data: BookCompare; onDay: (d: number) => v
   )
 }
 
-/** One meta line beside the night tabs: "1 live · 3 up next · Next tip 01:00", in the slate's own words
+/** The night's state, one line under the page's name: "1 live · 3 up next · Next tip 01:00", in the slate's own words
  *  (Live, Up next) so the two never disagree; "First tip" until any game has tipped. The last look at iddaa is the foot's. */
 function NightMeta({ data }: { data: BookCompare }) {
   const n = data.games.length
@@ -1924,10 +1955,36 @@ function swarm(lines: Line[], width: number) {
 
 /** Game picks: the night's head and quarter record, then one match at a time (Can 2026-11-24,
  *  "Slate and Stage", GameStage.tsx): a slate of the matches and the chosen one drawn on a stage. */
+/** The night over the game picks in one line: the bets, and once any is settled, how many won and the net. */
+function PicksNote({ games, lines }: { games: CompareGame[]; lines: Line[] }) {
+  const n = picksNight(games, lines)
+  return n.settled > 0 ? (
+    <>
+      Won <b className="num">{n.won}</b> of <b className="num">{n.settled}</b> {n.settled === 1 ? 'bet' : 'bets'} ·{' '}
+      <b className="num">{unitsSigned(n.net)}</b> at 1 a bet
+    </>
+  ) : (
+    <>
+      <b className="num">{n.bets}</b> {n.bets === 1 ? 'bet' : 'bets'}
+      {n.none > 0 && (
+        <>
+          {' '}
+          · <b className="num">{n.none}</b> no bet
+        </>
+      )}
+    </>
+  )
+}
+
+/** The games with a game pick to show: any of the winner, margin or total lines. */
+function pickGames(data: BookCompare, lines: Line[]): CompareGame[] {
+  return data.games.filter((g) => PICK_KINDS.some(([s]) => lines.some((l) => l.kind === 'game' && l.game.game_id === g.game_id && l.stat === s)))
+}
+
 function GamePicks({ data, lines, onCard }: { data: BookCompare; lines: Line[]; onCard: (game: number) => void }) {
   const kupons = useKuponPicks(lines)
   const of = (g: CompareGame, s: Stat) => lines.find((l) => l.kind === 'game' && l.game.game_id === g.game_id && l.stat === s)
-  const shown = data.games.filter((g) => PICK_KINDS.some(([s]) => of(g, s)))
+  const shown = pickGames(data, lines)
   // the same query as the running record (one fetch for the page); nothing when the server has none
   const { data: record } = useQuery({
     queryKey: ['book-record'],
@@ -1936,35 +1993,20 @@ function GamePicks({ data, lines, onCard }: { data: BookCompare; lines: Line[]; 
     staleTime: 5 * 60_000,
   })
   if (!shown.length) return null
-  const n = picksNight(shown, lines)
   return (
     <section className="ic-gp" aria-labelledby="ic-h-picks">
+      {/* with the wires on screen their foot row carries this head's words (IddaaCompare.css) */}
       <div className="ic-gp-head">
         <h2 id="ic-h-picks">
           <Target size={22} aria-hidden="true" />
           Game picks
         </h2>
         <span className="ic-gp-sm">
-          {n.settled > 0 ? (
-            <>
-              Won <b className="num">{n.won}</b> of <b className="num">{n.settled}</b> {n.settled === 1 ? 'bet' : 'bets'} ·{' '}
-              <b className="num">{unitsSigned(n.net)}</b> at 1 a bet
-            </>
-          ) : (
-            <>
-              <b className="num">{n.bets}</b> {n.bets === 1 ? 'bet' : 'bets'}
-              {n.none > 0 && (
-                <>
-                  {' '}
-                  · <b className="num">{n.none}</b> no bet
-                </>
-              )}
-            </>
-          )}
+          <PicksNote games={shown} lines={lines} />
         </span>
       </div>
-      <QuarterTrial rec={record?.quarters} />
       <GameSlate games={shown} lines={lines} of={of} kupons={kupons} onCard={onCard} />
+      <QuarterTrial rec={record?.quarters} />
     </section>
   )
 }
