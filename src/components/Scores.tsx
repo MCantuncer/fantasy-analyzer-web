@@ -674,6 +674,7 @@ function BoxTitle({
   game,
   date,
   teamSwitch,
+  tools,
   onClose,
   onHop,
   hops,
@@ -682,6 +683,8 @@ function BoxTitle({
   game: Game
   date: string | null | undefined
   teamSwitch?: (short: boolean) => ReactNode
+  /** A key that belongs to the box (On court): beside the title on a wide screen, a line of its own on a phone. */
+  tools?: ReactNode
   /** Before tip-off: the countdown and lineup-news line, and the title reads "Pre-game box". */
   pregame?: ReactNode
 }) {
@@ -782,6 +785,7 @@ function BoxTitle({
           </span>
         )}
         {!phone && teamSwitch?.(narrow)}
+        {!phone && tools && <div className="bx-keys">{tools}</div>}
         <div className="sc-tools">
           {(['prev', 'next'] as const).map((d, i) => (
             <button
@@ -811,6 +815,7 @@ function BoxTitle({
         </div>
       </div>
       {phone && teamSwitch && <div className="sc-switch-row">{teamSwitch(true)}</div>}
+      {phone && tools && <div className="bx-tools">{tools}</div>}
     </>
   )
 }
@@ -829,7 +834,7 @@ function BoxScoreFetching({
   onRetry: () => void
 }) {
   return (
-    <div className="sc-box sc-box-fetching" aria-busy={!failed}>
+    <div className="sc-box bx sc-box-fetching" aria-busy={!failed}>
       <BoxTitle game={game} date={date} {...nav} />
       <div className="sc-box-wait" role="status">
         {failed ? (
@@ -918,19 +923,24 @@ function BoxScore({
   )
   return (
     <div className="sc-box bx" style={rivalColour ? ({ '--rival': rivalColour } as CSSProperties) : undefined}>
-      <BoxTitle game={game} date={date} teamSwitch={phone ? teamSwitch : undefined} {...nav} />
+      <BoxTitle
+        game={game}
+        date={date}
+        teamSwitch={phone ? teamSwitch : undefined}
+        tools={
+          known && (
+            <OnCourtKey
+              on={fiveFirst}
+              onChange={(on) => {
+                setFiveFirst(on)
+                saveFiveFirst(on)
+              }}
+            />
+          )
+        }
+        {...nav}
+      />
       <CallBand game={game} />
-      {known && (
-        <div className="bx-tools">
-          <OnCourtKey
-            on={fiveFirst}
-            onChange={(on) => {
-              setFiveFirst(on)
-              saveFiveFirst(on)
-            }}
-          />
-        </div>
-      )}
       {phone && <BoxQuarters game={game} />}
       {shown.map((s) => (
         <TeamSheet
