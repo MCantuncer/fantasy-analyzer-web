@@ -174,6 +174,22 @@ describe('our game picks', () => {
     expect(linesOf(data, new Date())[0].barem).toBeNull() // our side at 1.33 or less: no bet
   })
 
+  it('holds overs on totals and team points for the week from Nov 30, and keeps unders and other lines', () => {
+    const data = night([], 'scheduled')
+    data.games[0].tip = '2026-12-01T00:30:00Z'
+    const ou = [{ side: 'under' as const, odd: 1.9 }, { side: 'over' as const, odd: 1.9 }]
+    const mk = (market: 'total' | 'team_pts', team: string, ours: number, book: number) => ({
+      market, team, book_team: team, won: '', ours, book, actual: null, gap: ours - book, ours_hit: null, book_hit: null, closer: null, odds: ou,
+    })
+    data.games[0].markets = [mk('total', '', 230, 226.5), mk('team_pts', 'PHI', 112, 115.5), mk('team_pts', 'MIL', 116, 112.5)]
+    const [tot, phi, mil] = linesOf(data, new Date('2026-11-30T12:00:00Z'))
+    expect(tot.barem).toBeNull() // over: held
+    expect(phi.barem?.label).toBe('PHI under 115.5') // under: still a bet
+    expect(mil.barem).toBeNull()
+    data.games[0].tip = '2026-12-08T13:00:00Z' // after the week: overs come back
+    expect(linesOf(data, new Date('2026-12-08T12:00:00Z'))[0].barem?.label).toBe('Over 226.5')
+  })
+
   it('reads the slip faces, our called score and the night tally', () => {
     const data = night([], 'scheduled')
     const odds2 = (a: number, b: number) => [{ side: 'pick' as const, odd: a }, { side: 'other' as const, odd: b }]

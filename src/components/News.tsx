@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Waiting } from './Waiting'
-import { useEffect, useState } from 'react'
+import { createContext, useContext, useEffect, useState } from 'react'
 import { CaretDown, Eye, Pulse, SealCheck, TrendUp } from '@phosphor-icons/react'
 import { fetchInjuryImpact, fetchNews } from '../api/client'
 import type {
@@ -39,11 +39,40 @@ interface Props {
   leagueId: number
   season: number | null
   myTeamId: number | null
+  /** The team you play this week, when the league's week is known. */
+  opponentId?: number | null
   teams: { id: number; abbrev: string }[]
   creds: Credentials | null
 }
 
-export function News({ leagueId, season, myTeamId, teams, creds }: Props) {
+/** Whose seats the room is lit from (Hard Light): yours and this week's opponent's. Null outside a league. */
+const Seats = createContext<{ mine: number | null; opponent: number | null } | null>(null)
+
+/**
+ * A face in the story column. In a league the light falls only on your players and on this week's
+ * opponent's; everyone else stands in the room's shade (`data-shade`), so the stories that touch your
+ * week are the ones you see first. Outside a league every face is lit.
+ */
+function Face({
+  player,
+  size,
+  team,
+}: {
+  player: { player_id: number; name: string; owner_team_id?: number | null }
+  size: number
+  team?: string
+}) {
+  const seats = useContext(Seats)
+  const owner = player.owner_team_id ?? null
+  const lit = !seats || (owner != null && (owner === seats.mine || owner === seats.opponent))
+  return (
+    <span className="news-face" data-shade={lit ? undefined : ''}>
+      <PlayerHead player={{ id: player.player_id, name: player.name }} size={size} team={team} />
+    </span>
+  )
+}
+
+export function News({ leagueId, season, myTeamId, opponentId = null, teams, creds }: Props) {
   const [filter, setFilter] = useState<NewsFilter>('all')
   const [scope, setScope] = useState<NewsScope>('nba')
   const [showHeld, setShowHeld] = useState(false)
@@ -98,97 +127,101 @@ export function News({ leagueId, season, myTeamId, teams, creds }: Props) {
     ...(myTeamId !== null ? [{ id: 'mine' as const, label: 'My Roster' }] : []),
   ]
 
+  const seats = abbrev.size > 0 && myTeamId !== null ? { mine: myTeamId, opponent: opponentId } : null
+
   return (
-    <div className="stack news">
-      <header className="news-head">
-        <h2>NBA News</h2>
-        <NewsRefresh data={data} now={now} refresh={refresh} />
-        {news.isError && (
-          <p className="small muted" role="status">
-            Couldn't refresh the news just now. Trying again shortly.
-          </p>
-        )}
-      </header>
+    <Seats.Provider value={seats}>
+      <div className="stack news">
+        <header className="news-head">
+          <h2>NBA News</h2>
+          <NewsRefresh data={data} now={now} refresh={refresh} />
+          {news.isError && (
+            <p className="small muted" role="status">
+              Couldn't refresh the news just now. Trying again shortly.
+            </p>
+          )}
+        </header>
 
-      <div className="news-toolbar" role="toolbar" aria-label="Filter stories">
-        <div className="news-chips" role="group" aria-label="Which players">
-          {scopes.map((s) => (
+        <div className="news-toolbar" role="toolbar" aria-label="Filter stories">
+          <div className="news-chips" role="group" aria-label="Which players">
+            {scopes.map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                className="news-chip"
+                aria-pressed={scope === s.id}
+                onClick={() => setScope(s.id)}
+              >
+                {s.label}
+              </button>
+            ))}
+          </div>
+          {kindChips.length > 0 && (
+            <>
+              <span className="news-chip-seam" aria-hidden="true" />
+              <div className="news-chips" role="group" aria-label="Kind of news">
+                {kindChips.map((k) => (
+                  <button
+                    key={k.id}
+                    type="button"
+                    className="news-chip"
+                    aria-pressed={kind === k.id}
+                    // Pressed again, a kind chip lets every kind back in.
+                    onClick={() => setFilter(kind === k.id ? 'all' : k.id)}
+                  >
+                    {k.label} <span className="num">{k.count}</span>
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
+        </div>
+
+        <div className="split">
+          <div className="wide">
+            <section className="news-feed" aria-label="Stories">
+              {shown.length === 0 ? (
+                <EmptyNews data={data} />
+              ) : (
+                groupByDay(shown, now).map((g) => (
+                  <div key={g.day} className="news-group">
+                    <h3 className="news-day">{g.day}</h3>
+                    {g.stories.map((s) => (
+                      <Story
+                        key={s.id}
+                        story={s}
+                        now={now}
+                        myTeamId={myTeamId}
+                        abbrev={abbrev}
+                        leagueId={leagueId}
+                        season={season}
+                        creds={creds}
+                      />
+                    ))}
+                  </div>
+                ))
+              )}
+            </section>
             <button
-              key={s.id}
               type="button"
-              className="news-chip"
-              aria-pressed={scope === s.id}
-              onClick={() => setScope(s.id)}
+              className="news-held-row"
+              aria-pressed={showHeld}
+              onClick={() => setShowHeld((v) => !v)}
             >
-              {s.label}
+              <Eye className="news-held-ic" aria-hidden="true" />
+              <span className="news-held-text">Show stories seen only on social sites</span>
+              <span className="news-held-switch" aria-hidden="true" />
             </button>
-          ))}
+          </div>
+          <div className="narrow stack news-rail">
+            <Trending players={data.trending} myTeamId={myTeamId} abbrev={abbrev} />
+            <Sources sources={data.sources} now={now} />
+          </div>
         </div>
-        {kindChips.length > 0 && (
-          <>
-            <span className="news-chip-seam" aria-hidden="true" />
-            <div className="news-chips" role="group" aria-label="Kind of news">
-              {kindChips.map((k) => (
-                <button
-                  key={k.id}
-                  type="button"
-                  className="news-chip"
-                  aria-pressed={kind === k.id}
-                  // Pressed again, a kind chip lets every kind back in.
-                  onClick={() => setFilter(kind === k.id ? 'all' : k.id)}
-                >
-                  {k.label} <span className="num">{k.count}</span>
-                </button>
-              ))}
-            </div>
-          </>
-        )}
-      </div>
 
-      <div className="split">
-        <div className="wide">
-          <section className="news-feed" aria-label="Stories">
-            {shown.length === 0 ? (
-              <EmptyNews data={data} />
-            ) : (
-              groupByDay(shown, now).map((g) => (
-                <div key={g.day} className="news-group">
-                  <h3 className="news-day">{g.day}</h3>
-                  {g.stories.map((s) => (
-                    <Story
-                      key={s.id}
-                      story={s}
-                      now={now}
-                      myTeamId={myTeamId}
-                      abbrev={abbrev}
-                      leagueId={leagueId}
-                      season={season}
-                      creds={creds}
-                    />
-                  ))}
-                </div>
-              ))
-            )}
-          </section>
-          <button
-            type="button"
-            className="news-held-row"
-            aria-pressed={showHeld}
-            onClick={() => setShowHeld((v) => !v)}
-          >
-            <Eye className="news-held-ic" aria-hidden="true" />
-            <span className="news-held-text">Show stories seen only on social sites</span>
-            <span className="news-held-switch" aria-hidden="true" />
-          </button>
-        </div>
-        <div className="narrow stack news-rail">
-          <Trending players={data.trending} myTeamId={myTeamId} abbrev={abbrev} />
-          <Sources sources={data.sources} now={now} />
-        </div>
+        <HowItWorks notes={HOW_NOTES} />
       </div>
-
-      <HowItWorks notes={HOW_NOTES} />
-    </div>
+    </Seats.Provider>
   )
 }
 
@@ -334,6 +367,7 @@ function NewsOwner({
   myTeamId: number | null
   abbrev: Map<number, string>
 }) {
+  const seats = useContext(Seats)
   const own = ownership(player, myTeamId, abbrev.size > 0)
   if (own === 'none') return null
   if (own === 'free') {
@@ -350,6 +384,14 @@ function NewsOwner({
         {code}
         <span className="news-owner-dot" aria-hidden="true" />
         <span className="sr-only">Your team</span>
+      </span>
+    )
+  }
+  if (seats && player.owner_team_id === seats.opponent) {
+    return (
+      <span className="news-owner news-owner-opp" title="This week's opponent">
+        {code}
+        <span className="sr-only">, this week's opponent</span>
       </span>
     )
   }
@@ -370,7 +412,7 @@ function PlayerRow({
   return (
     <li className="news-player">
       <PlayerLink player={{ id: player.player_id, name: player.name }} decorative>
-        <PlayerHead player={{ id: player.player_id, name: player.name }} size={32} team={player.pro_team} />
+        <Face player={player} size={32} team={player.pro_team} />
       </PlayerLink>
       <span className="news-player-id news-player-line">
         <span className="news-player-name">
@@ -470,7 +512,7 @@ function GainRow({ b, myTeamId, abbrev }: { b: Beneficiary; myTeamId: number | n
     <li className="news-gain">
       <div className="row news-gain-head">
         <PlayerLink player={{ id: b.player_id, name: b.name }} decorative>
-          <PlayerHead player={{ id: b.player_id, name: b.name }} size={28} />
+          <Face player={b} size={28} />
         </PlayerLink>
         <span className="name">
           <PlayerLink player={{ id: b.player_id, name: b.name }} />

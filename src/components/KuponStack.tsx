@@ -5,6 +5,7 @@ import { flushSync } from 'react-dom'
 import { fmtOdds } from '../lib/coupons'
 import type { CouponKind, CouponSlot } from '../lib/coupons'
 import { FRONT_EVENT } from '../lib/kuponFront'
+import { lives } from '../lib/linked'
 import './KuponStack.css'
 
 /** Tonight's Kupons on phones and small tablets (The Slip Rail, under 900px): the same slips as the
@@ -108,7 +109,12 @@ export function KuponStack({
       {edges.length > 0 && (
         <ul className="ic-ks-edges" aria-label="Other Kupons">
           {edges.map((s, i) => (
-            <li key={s.spec.kind} className={`ic-ks-at${Math.min(i + 1, 3)}`} style={{ zIndex: edges.length - i }}>
+            <li
+              key={s.spec.kind}
+              className={`ic-ks-at${Math.min(i + 1, 3)}`}
+              style={{ zIndex: edges.length - i }}
+              {...lives(`kupon:${s.spec.kind}`)}
+            >
               <Edge
                 slot={s}
                 also={s.spec.kind === 'safe' && twin ? twin : null}

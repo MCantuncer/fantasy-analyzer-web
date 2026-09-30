@@ -81,9 +81,9 @@
   flex: none;
 }
 
-/* Head. Row 1: Back, the title, How to read and Site health. Row 2, the Night Line: the night
-   tabs, one meta line and the search key, on the head's rule (the line search writes on;
-   NightFile.css). */
+/* Head. Row 1: Back, the page's name over the night's state, how the night's Kupons stand, then
+   How to read, Site health and Crazy 1's door. Row 2, the Night Line: the night tabs and the search
+   key, on the head's rule (the line search writes on; NightFile.css). */
 .ic-head {
   display: flex;
   flex-direction: column;
@@ -93,12 +93,34 @@
 }
 .ic-head-r1 {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   min-width: 0;
 }
-.ic-head-r1 .page-title {
+.ic-head-t {
   flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ic-figs {
+  flex: none;
+  margin: 0 24px;
+}
+.ic-figs:empty {
+  display: none;
+}
+/* not enough room beside the name: the figures take their own line, under it */
+@media (max-width: 999px) {
+  .ic-figs {
+    order: 5;
+    flex-basis: 100%;
+    margin: 4px 0 0 42px;
+  }
+}
+.ic-head-r1 .page-title {
   min-width: 0;
   font-size: 32px;
   line-height: 40px;
@@ -120,14 +142,9 @@
   min-width: 0;
   min-height: 44px;
 }
-/* one line: the meta and the key keep their size; a long run of nights scrolls inside itself */
+/* one line: the key keeps its size; a long run of nights scrolls inside itself */
 .ic-head-r2 > .ic-nights {
   flex: 0 1 auto;
-}
-.ic-head-r2 > .ic-meta {
-  flex: none;
-  flex-wrap: nowrap;
-  white-space: nowrap;
 }
 @media (max-width: 1119px) {
   /* a strip that runs on past its left edge fades there rather than cutting a night in half */
@@ -189,21 +206,20 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 0 16px;
+  padding: 0 12px;
   border: 0;
   border-radius: var(--radius-sm);
-  background: var(--accent-soft);
-  color: var(--text);
+  background: transparent;
+  color: var(--text-2);
   font: inherit;
   font-size: 14px;
   font-weight: 500;
+  white-space: nowrap;
   cursor: pointer;
 }
 .ic-how-btn:hover {
   background: var(--ic-hover);
-}
-.ic-how-btn svg {
-  color: var(--text-2);
+  color: var(--text);
 }
 .ic-how-phone {
   display: none;
@@ -237,16 +253,19 @@
   }
 }
 
-/* Night tabs: chronological pills in the head's second row; a long row scrolls inside itself. */
+/* Night tabs: the nights in order in the head's second row; a long row scrolls inside itself. The open
+   night carries the lamp's line, and the row reaches down to the head's rule so the line sits on it. */
 .ic-nights {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 4px;
   overflow-x: auto;
   scrollbar-width: none;
   position: relative;
   min-width: 0;
   max-width: 100%;
+  padding-bottom: 15px;
+  margin-bottom: -15px;
 }
 .ic-nights::-webkit-scrollbar {
   display: none;
@@ -280,11 +299,30 @@
   font-size: 13px;
   font-weight: 500;
 }
-.ic-night[aria-selected='true'] {
-  background: var(--accent-soft);
-}
 .ic-night[aria-selected='true'] b {
   color: var(--text);
+}
+.ic-night[aria-selected='true']::after {
+  content: '';
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: -15px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(var(--lamp) / 0.95) 18%,
+    rgb(var(--lamp) / 0.95) 82%,
+    transparent
+  );
+  box-shadow: 0 0 12px rgb(var(--lamp) / 0.35);
+}
+/* On cream, light can't read as a line: the lamp is ink. */
+:root[data-theme='light'] .ic-night[aria-selected='true']::after {
+  background: var(--text);
+  box-shadow: none;
 }
 .ic-night:not([aria-selected='true']):hover {
   background: var(--ic-hover);
@@ -995,10 +1033,37 @@
   .ic {
     --band-max: 50px;
   }
-  /* Phones: row 1 keeps Back, the title and Site health; How to read moves beside the night tabs
-     and the meta wraps under them. Health drops its pulse so the title keeps one line at 360px. */
+  /* Phones: row 1 keeps Back, the name and Site health; the night's state takes the line under them
+     with How to read (the book alone) at its end, and the figures the line after. Health drops its
+     pulse so the name keeps one line at 360px. */
   .ic-head {
     gap: 8px;
+  }
+  .ic-head-r1 {
+    gap: 4px 8px;
+  }
+  .ic-head-t {
+    display: contents;
+  }
+  .ic-head-r1 .page-title {
+    flex: 1;
+  }
+  .ic-head-btns {
+    order: 1;
+  }
+  .ic-head-r1 > .ic-head-t > .ic-meta {
+    order: 2;
+    flex: 1 1 calc(100% - 56px);
+    min-width: 0;
+    gap: 2px 12px;
+  }
+  .ic-head-r1 > .ic-how-phone {
+    order: 3;
+    margin-left: auto;
+  }
+  .ic-figs {
+    order: 4;
+    margin: 0 0 4px;
   }
   .ic-head-btns {
     gap: 2px;
@@ -1020,8 +1085,6 @@
   .ic-how-wide {
     display: none;
   }
-  /* Phones: line 1 is the nights strip with the search key at its end; line 2 the meta with
-     How to read (the book alone) at its end, under the key. */
   .ic-how-phone {
     display: grid;
     place-items: center;
@@ -1030,28 +1093,12 @@
     background: transparent;
     color: var(--text-2);
   }
-  .ic-how-phone svg {
-    color: currentColor;
-  }
+  /* the nights strip with the search key at its end */
   .ic-head-r2 {
-    flex-wrap: wrap;
     gap: 8px 12px;
   }
   .ic-head-r2 > .ic-nights {
-    order: 1;
-    flex: 1 1 calc(100% - 69px);
-  }
-  .ic-head-r2 > .ic-sr-slot {
-    order: 2;
-  }
-  .ic-head-r2 > .ic-meta {
-    order: 3;
-    flex: 1 1 calc(100% - 56px);
-    min-width: 0;
-    gap: 2px 12px;
-  }
-  .ic-head-r2 > .ic-how-phone {
-    order: 4;
+    flex: 1 1 auto;
   }
   .ic-night {
     padding: 0 12px;
@@ -2164,6 +2211,22 @@
 .ic-gp-head h2 svg {
   flex: none;
   color: var(--text-2);
+}
+/* With the wires on screen (960px and up) their foot row says "Game picks" and the night's count, and the
+   lamp's light lands on the card: this head is kept for screen readers only, and the card sits right under. */
+@media (min-width: 960px) {
+  .kw + .ic-gp > .ic-gp-head {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .kw:has(+ .ic-gp) .kw-beam {
+    bottom: -16px;
+  }
 }
 .ic-gp-sm {
   font-size: 13px;
