@@ -56,8 +56,14 @@ const SLOTS = [
 ]
 
 /** A game line with a bet on it, settled or not. */
-const pick = (gameId: number, stat: Line['stat'], hit: boolean | null) =>
-  ({ kind: 'game', stat, game: GAMES.find((g) => g.game_id === gameId)!, barem: {}, oursHit: hit }) as Line
+const BET: Partial<Record<Line['stat'], [string, number]>> = { MAR: ['ORL −4.5', 1.85], TOT: ['Over 219.5', 1.9], WIN: ['ORL to win', 1.45] }
+const pick = (gameId: number, stat: Line['stat'], hit: boolean | null) => {
+  const g = GAMES.find((x) => x.game_id === gameId)!
+  const [label, odd] = BET[stat]!
+  // the handicap and the total as the final 116-91 gave them
+  const actual = hit == null ? null : stat === 'TOT' ? 207 : 25
+  return { kind: 'game', stat, game: g, team: g.away, other: g.home, barem: { label, odd }, oursHit: hit, actual } as Line
+}
 
 const LINES = [pick(1, 'MAR', true), pick(1, 'TOT', false), pick(1, 'WIN', true), pick(3, 'WIN', null)]
 
@@ -144,12 +150,43 @@ describe('KuponWires', () => {
   it("shows each game's own picks at the foot: a mark a bet, the count once they are settled", () => {
     render(<KuponWires games={GAMES} lines={LINES} slots={SLOTS} />)
     const cells = [...within(board()).getByRole('group', { name: 'Game picks' }).querySelectorAll('.kw-cell')]
-    expect(cells.map((c) => [...c.querySelectorAll('.kw-mk')].map((m) => m.getAttribute('data-state')))).toEqual([
+    expect(cells.map((c) => [...c.querySelectorAll('.kw-ms .kw-mk')].map((m) => m.getAttribute('data-state')))).toEqual([
       ['hit', 'miss', 'hit'],
       [],
       ['wait'],
     ])
-    expect(cells.map((c) => c.textContent)).toEqual(['ORL @ WSH: 2 of 3', '', 'POR @ PHX: 1 bet'])
+    expect(cells.map((c) => c.querySelector(':scope > .num')?.textContent ?? '')).toEqual(['2 of 3', '', '1 bet'])
+  })
+
+  it("spells a game's picks out under its marks: the market, the bet, and what the game gave it", () => {
+    render(<KuponWires games={GAMES} lines={LINES} slots={SLOTS} />)
+    const foot = within(board()).getByRole('group', { name: 'Game picks' })
+    const done = within(foot).getByRole('button', { name: /^Game picks, ORL @ WSH/ })
+    expect(done.querySelector('.kw-sh-h')!.textContent).toBe('ORL @ WSHFinal 116-91')
+    expect([...done.querySelectorAll('.kw-sh-r')].map((r) => [r.getAttribute('data-state'), r.textContent])).toEqual([
+      ['hit', 'HandicapORL −4.5Got ORL −25'],
+      ['miss', 'Total pointsOver 219.5Got 207'],
+      ['hit', 'Match resultORL to winGot ORL −25'],
+    ])
+    expect(done.getAttribute('aria-label')).toBe(
+      'Game picks, ORL @ WSH: Handicap ORL −4.5, won, got ORL −25; Total points Over 219.5, lost, got 207; Match result ORL to win, won, got ORL −25',
+    )
+    // still to tip: the price stands where the result will
+    const open = within(foot).getByRole('button', { name: /^Game picks, POR @ PHX/ })
+    expect(open.querySelector('.kw-sh-r')!.textContent).toBe('Match resultORL to winOdds 1.45')
+    // a game with no pick is no button
+    expect(within(foot).queryByRole('button', { name: /BKN @ CHA/ })).toBeNull()
+  })
+
+  it("puts a game on the stage from its picks at the foot", () => {
+    render(
+      <>
+        <KuponWires games={GAMES} lines={LINES} slots={SLOTS} />
+        <Asked />
+      </>,
+    )
+    fireEvent.click(screen.getByRole('button', { name: /^Game picks, POR @ PHX/ }))
+    expect(screen.getByRole('status').textContent).toBe('3')
   })
 
   it("says the night's count of game picks under the foot row's name when the page gives it", () => {
@@ -164,8 +201,13 @@ describe('KuponWires', () => {
     render(<KuponWires games={games} lines={LINES} slots={SLOTS} />)
     const cell = [...within(board()).getByRole('group', { name: 'Game picks' }).querySelectorAll('.kw-cell')][2]
     // its one game bet, then a small mark for each of the two quarter bets with value
-    expect([...cell.querySelectorAll('.kw-mk')].map((m) => m.className)).toEqual(['kw-mk', 'kw-mk kw-q', 'kw-mk kw-q'])
-    expect(cell.textContent).toBe('POR @ PHX: 3 bets, best quarter value +0.14')
+    expect([...cell.querySelectorAll('.kw-ms .kw-mk')].map((m) => m.className)).toEqual(['kw-mk', 'kw-mk kw-q', 'kw-mk kw-q'])
+    expect(cell.querySelector(':scope > .num')!.textContent).toBe('3 bets +0.14')
+    // the quarter bets are spelled out after the game's own, each by its quarter
+    expect([...cell.querySelectorAll('.kw-sh-r')].map((r) => r.textContent).slice(1)).toEqual([
+      '1st quarter totalOver 56.5',
+      '1st quarter totalOver 56.5',
+    ])
   })
 
   it('stands Now after the games that have tipped, and draws nothing with no game', () => {

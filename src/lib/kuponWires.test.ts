@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Coupon, Leg } from './coupons'
-import type { CompareGame, Line } from './iddaaCompare'
-import { gameMarks, nowColumn, tipOrder, wireBet, wireNote, wireOf } from './kuponWires'
+import type { CompareGame, Line, QuarterBet } from './iddaaCompare'
+import { gameDetails, gameMarks, nowColumn, tipOrder, wireBet, wireNote, wireOf } from './kuponWires'
 
 const NOW = new Date('2026-11-29T01:00:00Z')
 
@@ -123,5 +123,17 @@ describe("a game's own picks", () => {
     expect(gameMarks(GAMES[0], [bet(true), bet(false), bet(true)], NOW)).toEqual(['hit', 'miss', 'hit'])
     expect(gameMarks(GAMES[1], [bet(null), bet(null)], NOW)).toEqual(['live', 'live'])
     expect(gameMarks(GAMES[2], [bet(null)], NOW)).toEqual(['wait'])
+  })
+
+  it('spells each pick out: its market, the bet, its price, and what the game gave it once played', () => {
+    const line = (stat: Line['stat'], label: string, hit: boolean | null, actual: number | null) =>
+      ({ stat, game: { ...GAMES[0], status: 'final' }, team: GAMES[0].home, other: GAMES[0].away, barem: { label, odd: 1.8 }, oursHit: hit, actual }) as Line
+    const quarter = { market: 'q_total', period: 2, line: 55.5, ours: 58, sides: [{ side: 'over', odd: 1.7 }], pick: 'over', edge: 0.1, actual: 51, result: 'lost', hit: false } as QuarterBet
+    const got = gameDetails(GAMES[0], [line('MAR', 'H1 −3.5', true, 6), line('TOT', 'Under 220.5', null, null)], [quarter], { MAR: 'Handicap', TOT: 'Total points' }, NOW)
+    expect(got.map((p) => [p.state, p.kind, p.bet, p.odd, p.got, p.quarter])).toEqual([
+      ['hit', 'Handicap', 'H1 −3.5', 1.8, `${GAMES[0].home} −6`, false],
+      ['off', 'Total points', 'Under 220.5', 1.8, null, false],
+      ['miss', '2nd quarter total', 'Over 55.5', 1.7, '51', true],
+    ])
   })
 })
