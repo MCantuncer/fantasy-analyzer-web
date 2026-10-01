@@ -75,7 +75,7 @@ function writeDeal(d: CheckDeal) {
   const value = encodeDeal(d)
   if (value) q.set(CHECK_PARAM, value)
   else q.delete(CHECK_PARAM)
-  window.history.replaceState(null, '', `?${q.toString()}`)
+  window.history.replaceState(window.history.state, '', `?${q.toString()}`)
 }
 
 function Marks({ p, kept }: { p: PlayerRef; kept: boolean }) {
