@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { AnalysisReport, LeagueOverview as Overview } from '../api/client'
 import { BestMove } from './BestMove'
 import { Builds } from './Builds'
@@ -31,6 +31,7 @@ import { Untouchable, UntouchableLine, UntouchableWorking } from './Untouchable'
 import { HowItWorks, type HowPart } from './HowItWorks'
 import { useUntouchableAsked } from '../lib/untouchable'
 import { tradeKey } from '../lib/format'
+import { setTradeChecker } from '../lib/managerCard'
 import { useManagerStyles } from '../lib/useManagerStyles'
 import { partnerLine } from '../lib/managerStyles'
 import '../styles/moves.css'
@@ -192,6 +193,16 @@ export function Report({
     onTab('park')
     window.scrollTo({ top: 0 })
   }
+
+  // A team's card offers its trade idea to Check a Trade, which lives here.
+  const checkRef = useRef(openCheck)
+  useEffect(() => {
+    checkRef.current = openCheck
+  })
+  useEffect(() => {
+    setTradeChecker((deal) => checkRef.current(deal))
+    return () => setTradeChecker(null)
+  }, [])
 
   // The trade tools' segment: Trade Park (finding deals), Trade For, or Check a Trade.
   const tradeMode: TradeMode = tab === 'trade-for' ? 'trade-for' : parkMode === 'check' ? 'check' : 'park'

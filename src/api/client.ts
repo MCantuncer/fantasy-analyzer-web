@@ -51,6 +51,11 @@ export type AuthResult = components['schemas']['AuthResult']
 export type AuthConfig = components['schemas']['AuthConfig']
 export type LeagueOverview = components['schemas']['LeagueOverview']
 export type OverviewTeam = components['schemas']['OverviewTeam']
+/** A fantasy team's card (the team & manager card); not the NBA team card's ``NbaTeam``. */
+export type FantasyTeamCard = components['schemas']['TeamCard']
+export type TeamCardCategory = components['schemas']['TeamCardCategory']
+export type TeamCardWeek = components['schemas']['TeamCardWeek']
+export type TeamCardPlayer = components['schemas']['TeamCardPlayer']
 export type MatchupSide = components['schemas']['MatchupSide']
 export type MatchupProjection = components['schemas']['MatchupProjection']
 export type StartsLeft = components['schemas']['StartsLeft']
@@ -1069,6 +1074,16 @@ export function fetchPlayerCard(ref: LeagueRef, playerId: number, creds: Credent
   return post<PlayerCard>(
     '/api/player-card',
     { league_id: ref.leagueId, season: ref.season, player_id: playerId, core: true },
+    creds,
+    SCORES_TIMEOUT_MS,
+  )
+}
+
+/** One fantasy team at a glance: manager, standing, season totals, weeks, roster and moves. */
+export function fetchTeamCard(ref: LeagueRef, teamId: number, creds: Credentials | null) {
+  return post<FantasyTeamCard>(
+    '/api/team-card',
+    { league_id: ref.leagueId, season: ref.season, team_id: teamId },
     creds,
     SCORES_TIMEOUT_MS,
   )
