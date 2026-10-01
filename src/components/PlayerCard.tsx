@@ -58,6 +58,8 @@ import type { FormTile, GarbageNight, GarbageTally } from '../lib/playerCard'
 import { teamColour, teamName } from '../lib/nbaTeams'
 import type { CardBet, CardPlayer, Deal, PlayerCardApi } from '../lib/playerCard'
 import { teamLogoUrl } from '../lib/league'
+import { nextGameAside, viewerZone, weekView, zoneCity } from '../lib/cardWeek'
+import { CardWeek } from './CardWeek'
 import { teamQuery, useTeamCardOpen } from '../lib/teamCard'
 import { teamByAbbrev } from '../lib/teamSearch'
 import { NextGameLine, NextGameLocked } from './NextGameLine'
@@ -637,6 +639,11 @@ function CardBody({ card, season, teams, myTeamId, news, onRetryNews, nextGame, 
   const line = card.season_line
   const ownIds = useId()
   const ids = tabsIds ?? ownIds
+  const zone = useMemo(viewerZone, [])
+  const week = useMemo(
+    () => weekView(card.week, card.games, card.injury_status, new Date(), zone, teamName(card.pro_team)),
+    [card.week, card.games, card.injury_status, card.pro_team, zone],
+  )
   const top = useRef<HTMLDivElement>(null)
 
   // A tab switch from far down the game log starts the other tab at its top, under the tabs.
@@ -676,15 +683,21 @@ function CardBody({ card, season, teams, myTeamId, news, onRetryNews, nextGame, 
           </button>
         )}
 
+        {week && (
+          <Section id="pc-week-title" title="Schedule this week" aside={`${week.range} · ${zoneCity(zone)} time`}>
+            <CardWeek view={week} zone={zone} />
+          </Section>
+        )}
+
         {showNext
           ? nextGame && (
-              <Section id="pc-next-title" title="Next game">
+              <Section id="pc-next-title" title="Next game" aside={nextGameAside(week) ?? undefined}>
                 <NextGameLine line={nextGame} />
               </Section>
             )
           : card.injury_status !== 'OUT' &&
             !lastSeason && (
-              <Section id="pc-next-title" title="Next game">
+              <Section id="pc-next-title" title="Next game" aside={nextGameAside(week) ?? undefined}>
                 <NextGameLocked />
               </Section>
             )}
