@@ -8,6 +8,7 @@ import type { Credentials } from '../lib/credentials'
 import { ordinal, pct, ptsDiff, signedInt } from '../lib/format'
 import { teamColours } from '../lib/league'
 import { PlayerHead } from './PlayerHead'
+import { TeamLink } from './TeamLink'
 import { TeamCrest } from './TeamCrest'
 import { WaitingPart } from './Waiting'
 import './TradeOfTheDay.css'
@@ -119,7 +120,7 @@ function Half({
       <div className="totd-top">
         <TeamCrest name={side.team_name} colour={colour} size={32} />
         <span className="totd-tn">
-          {side.team_name}
+          <TeamLink teamId={side.team_id}>{side.team_name}</TeamLink>
           {isMe && (
             <span className="totd-me">
               <User size={14} weight="bold" aria-hidden="true" />
