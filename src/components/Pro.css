@@ -67,7 +67,7 @@ button.pro-lock:hover {
   white-space: nowrap;
 }
 
-/* "Our call [PRO]" in the Scores card foot. */
+/* "Our call [PRO]" on a Scores game. */
 button.pro-call {
   display: inline-flex;
   align-items: center;
@@ -83,11 +83,6 @@ button.pro-call {
   font-size: 13.5px;
   font-weight: 500;
   white-space: nowrap;
-}
-
-/* In the card foot: pushed right, its 44px target kept without making the foot taller. */
-.game-foot button.pro-call {
-  margin: -12px -6px -12px auto;
 }
 
 button.pro-call:hover {
