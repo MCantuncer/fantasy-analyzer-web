@@ -2,6 +2,7 @@ import { useId, useState, type CSSProperties, type ReactNode } from 'react'
 import type { ManagerStyleRow, ManagerStyles } from '../api/client'
 import { ACTIVITY_LABEL, LINEUP_LABEL, inOrder, pct, weeksWon } from '../lib/managerStyles'
 import { catShare, strip, vsMedian, type Chip, type Strip } from '../lib/styleStrip'
+import { TeamLink } from './TeamLink'
 import { TeamCrest } from './TeamCrest'
 import './StyleRows.css'
 
@@ -194,7 +195,9 @@ export function StyleRows({
               <span className="sr-rank num">{i + 1}</span>
               <TeamCrest name={t.name} colour={colours.get(t.team_id)} size={22} />
               <span className="sr-name">
-                <b>{t.name}</b>
+                <b>
+                  <TeamLink teamId={t.team_id}>{t.name}</TeamLink>
+                </b>
                 <span className="sr-rec num">
                   {t.record}
                   {you && <span className="sr-you"> · You</span>}

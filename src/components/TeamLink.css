@@ -1,14 +1,25 @@
-/* A fantasy team's name as a way into its card: reads as the name, underlines on hover. */
+/* A fantasy team's name as a way into its card: reads as the name, underlines on hover. The class undoes
+   the site's button look; what a page may set on the name itself (wrapping, clamp, ellipsis) is left at
+   zero specificity (:where), so the page's own class always wins. */
 .tl {
   display: inline;
   min-width: 0;
+  min-height: 0;
   padding: 0;
+  gap: 0;
   border: 0;
+  border-radius: 0;
   background: none;
   color: inherit;
   font: inherit;
-  text-align: inherit;
   cursor: pointer;
+}
+
+:where(.tl) {
+  letter-spacing: inherit;
+  white-space: inherit;
+  overflow-wrap: inherit;
+  text-align: inherit;
 }
 
 .tl:hover {

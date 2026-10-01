@@ -25,6 +25,7 @@ import { PickupClimb } from './PickupClimb'
 import { PlayerHead } from './PlayerHead'
 import { PlayerLink } from './PlayerCard'
 import { PlayerInline } from './PlayerInline'
+import { TeamLink } from './TeamLink'
 import { TeamCrest } from './TeamCrest'
 import { AcceptChance } from './AcceptChance'
 import './BestMove.css'
@@ -316,7 +317,7 @@ export function BestMove({
           {theyBefore != null && theyAfter != null && theyDiff != null && (
             <p className="mvl-them">
               <TeamCrest name={trade.partner_team_name} colour={theirs} size={16} />
-              <span>{trade.partner_team_name}</span>
+              <TeamLink teamId={trade.partner_team_id}>{trade.partner_team_name}</TeamLink>
               <span className="num">
                 {pct(theyBefore)} → <b>{pct(theyAfter)}</b>
               </span>
@@ -340,7 +341,7 @@ export function BestMove({
       >
         <span className="mvl-sub mvl-partner">
           <TeamCrest name={trade.partner_team_name} colour={theirs} size={16} />
-          Trade with {trade.partner_team_name}
+          Trade with <TeamLink teamId={trade.partner_team_id}>{trade.partner_team_name}</TeamLink>
         </span>
       </Head>
       <Lane
