@@ -1,0 +1,838 @@
+/* "Schedule this week" on the player card (wk-): seven US days on one floor, lit where he played. */
+
+.wk {
+  --wk-th: 72px; /* frame height */
+  --wk-ov: 0px; /* room over the frames for a back-to-back span */
+  --wk-fw: min(calc(100% - 8px), 60px); /* frame width inside its column */
+  --wk-lit-top: rgb(var(--lamp) / 0.1);
+  --wk-lit-foot: rgb(var(--lamp) / 0.8);
+  --wk-lit-edge: rgb(var(--lamp));
+  --wk-lit-ink: var(--text);
+  --wk-stage: linear-gradient(180deg, transparent, color-mix(in srgb, var(--floor) 75%, transparent));
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+:root[data-theme='light'] .wk {
+  --wk-lit-top: #4a4239;
+  --wk-lit-foot: #1a1714;
+  --wk-lit-edge: #1a1714;
+  --wk-lit-ink: #f4f1ea;
+  --wk-stage: linear-gradient(180deg, color-mix(in srgb, var(--floor) 30%, transparent), var(--floor));
+}
+
+.wk[data-b2b] {
+  --wk-ov: 26px;
+}
+
+/* ---- the count and the league ---- */
+.wk-top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.wk-count {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+
+.wk-count-1 {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+}
+
+.wk-big {
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 0.86;
+  color: var(--text);
+}
+
+.wk-word {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.wk-marks {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  line-height: 1;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+.wk-mk-w {
+  display: inline-flex;
+}
+
+.wk-ahead {
+  margin-left: 5px;
+}
+
+.wk-ahead .num {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.wk-mk {
+  width: 10px;
+  height: 10px;
+  overflow: visible;
+}
+
+.wk-mk-dot circle {
+  fill: var(--text);
+}
+
+.wk-mk-live circle {
+  fill: var(--now-ink);
+}
+
+.wk-mk-ring circle {
+  fill: none;
+  stroke: var(--ghost);
+  stroke-width: 1.6;
+}
+
+.wk-mk-x path {
+  stroke: var(--bad);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.wk-nba {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  flex: none;
+}
+
+.wk-nba-lbl {
+  align-self: flex-end;
+  padding: 0 5px 18px 0;
+  font-size: 12.5px;
+  line-height: 1.15;
+  color: var(--muted);
+  text-align: right;
+}
+
+.wk-slot,
+.wk-ring {
+  display: block;
+}
+
+.wk-bk {
+  display: grid;
+  grid-template-rows: auto auto auto;
+  justify-items: center;
+  width: 22px;
+}
+
+.wk-bk b {
+  font: 500 12px/1 var(--font-num);
+  color: var(--faint);
+  margin-bottom: 3px;
+}
+
+.wk-bk i {
+  display: block;
+  width: 16px;
+  height: var(--h);
+  background: color-mix(in srgb, var(--ghost) 42%, var(--surface));
+}
+
+:root[data-theme='light'] .wk-bk i {
+  background: color-mix(in srgb, var(--ghost) 32%, var(--surface));
+}
+
+.wk-x {
+  width: 100%;
+  padding-top: 5px;
+  border-top: 1px solid var(--wall-edge);
+  font: 500 12px/1 var(--font-num);
+  color: var(--faint);
+  text-align: center;
+}
+
+.wk-his b,
+.wk-his .wk-x {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.wk-his i {
+  background: linear-gradient(0deg, rgb(var(--lamp) / 0.62), rgb(var(--lamp) / 0.2));
+  box-shadow: inset 0 2px 0 rgb(var(--lamp));
+}
+
+:root[data-theme='light'] .wk-his i {
+  background: var(--text);
+  box-shadow: none;
+}
+
+/* the ring sits a little wide of the bucket, so the figures stay clear of the ink */
+.wk-ring > .wk-bk {
+  margin: -7px -12px -6px;
+  padding: 7px 12px 6px;
+  width: 46px;
+}
+
+/* ---- the floor: one column per US day ---- */
+.wk-floor {
+  display: grid;
+  grid-template-columns: repeat(var(--wk-n, 7), minmax(0, 1fr));
+  position: relative;
+}
+
+.wk-col {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+  gap: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: center;
+}
+
+button.wk-col {
+  cursor: pointer;
+}
+
+/* the stage the light falls on, behind the frames */
+.wk-col::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(22px + var(--wk-ov));
+  height: var(--wk-th);
+  background: var(--wk-stage);
+  pointer-events: none;
+}
+
+.wk-dh {
+  position: relative;
+  height: 22px;
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: 3px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.wk-dh .num {
+  font-weight: 500;
+}
+
+.wk-game .wk-dh {
+  color: var(--text-2);
+}
+
+.wk-played .wk-dh,
+button.wk-col:hover .wk-dh {
+  color: var(--text);
+}
+
+.wk-today .wk-dh {
+  color: var(--gold-text);
+}
+
+.wk-over {
+  position: relative;
+  height: var(--wk-ov);
+}
+
+.wk-tile {
+  position: relative;
+  height: var(--wk-th);
+  width: var(--wk-fw);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding-top: 6px;
+}
+
+/* a game: a frame standing on the floor, open at its foot */
+.wk-fr {
+  position: absolute;
+  inset: 0;
+  border: 1.5px solid var(--ghost);
+  border-bottom: 0;
+  border-radius: 3px 3px 0 0;
+  pointer-events: none;
+}
+
+.wk-next .wk-fr,
+.wk-col[aria-expanded='true'] .wk-fr {
+  border-color: var(--text);
+  border-width: 1.75px;
+}
+
+.wk-ha {
+  position: relative;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--text-2);
+}
+
+.wk-logo {
+  position: relative;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+}
+
+.wk-logo .team-logo-ab {
+  font-weight: 750;
+  color: var(--text);
+}
+
+/* played: solid light risen to a hard edge; every played frame is the same height ("he played", never a stat) */
+.wk-lit {
+  position: absolute;
+  inset: 0;
+  border-radius: 3px 3px 0 0;
+  background: linear-gradient(
+    0deg,
+    var(--wk-lit-foot),
+    color-mix(in srgb, var(--wk-lit-foot) 55%, var(--wk-lit-top)) 45%,
+    var(--wk-lit-top)
+  );
+  transform-origin: 50% 100%;
+}
+
+.wk-lit::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--wk-lit-edge);
+  box-shadow: 0 0 10px rgb(var(--lamp) / 0.55);
+}
+
+:root[data-theme='light'] .wk-lit::before {
+  box-shadow: none;
+}
+
+.wk-played .wk-fr {
+  display: none;
+}
+
+.wk-played .wk-ha {
+  color: var(--wk-lit-ink);
+}
+
+/* live: the light is rising now */
+.wk-live-col .wk-fr {
+  border-color: var(--now-ink);
+  border-width: 1.75px;
+}
+
+.wk-live-col .wk-lit {
+  background: linear-gradient(0deg, rgb(var(--lamp) / 0.5), rgb(var(--lamp) / 0.06) 60%, transparent);
+}
+
+.wk-live-col .wk-lit::before {
+  display: none;
+}
+
+:root[data-theme='light'] .wk-live-col .wk-lit {
+  background: linear-gradient(0deg, #fff, transparent 70%);
+}
+
+/* ruled out, or sat it out: the frame fades; the pen strikes a game he is ruled out of */
+.wk-miss .wk-fr,
+.wk-miss .wk-ha {
+  opacity: 0.55;
+}
+
+.wk-miss .wk-logo {
+  opacity: 0.38;
+  filter: saturate(0.4);
+}
+
+.wk-miss .wk-t {
+  color: var(--muted);
+}
+
+.wk-strike {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.wk-strike path {
+  fill: none;
+  stroke: var(--pen);
+  stroke-width: 2;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1;
+  animation: pen-draw 400ms var(--stroke) 1120ms both;
+}
+
+/* the floor rail: solid behind Now, hollow ahead; today's column splits where Now stands */
+.wk-rail {
+  position: relative;
+  height: 4px;
+  --wk-done: color-mix(in srgb, var(--text-2) 70%, transparent);
+}
+
+.wk-rail::before,
+.wk-rail::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+
+.wk-behind .wk-rail::before {
+  left: 0;
+  right: 0;
+  background: var(--wk-done);
+}
+
+.wk-ahead-day .wk-rail::after,
+.wk-col:not(.wk-behind):not(.wk-ahead-day):not(.wk-today) .wk-rail::after {
+  left: 0;
+  right: 0;
+  box-shadow: inset 0 1px 0 var(--ghost), inset 0 -1px 0 var(--ghost);
+  opacity: 0.75;
+}
+
+.wk-today .wk-rail::before {
+  left: 0;
+  width: var(--wk-nx, 0);
+  background: var(--wk-done);
+}
+
+.wk-today .wk-rail::after {
+  left: var(--wk-nx, 0);
+  right: 0;
+  box-shadow: inset 0 1px 0 var(--ghost), inset 0 -1px 0 var(--ghost);
+  opacity: 0.75;
+}
+
+.wk-col:first-child .wk-rail::after {
+  box-shadow: inset 1px 1px 0 var(--ghost), inset 0 -1px 0 var(--ghost);
+}
+
+.wk-col:last-child .wk-rail::after {
+  box-shadow: inset -1px 1px 0 var(--ghost), inset 0 -1px 0 var(--ghost);
+}
+
+/* the game opened by a tap: the floor under it lights like the open tab */
+.wk-col[aria-expanded='true'] .wk-tm::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -3px;
+  width: var(--wk-fw);
+  height: 2px;
+  border-radius: 2px;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, transparent, rgb(var(--lamp) / 0.95) 15%, rgb(var(--lamp) / 0.95) 85%, transparent);
+  box-shadow: 0 0 10px rgb(var(--lamp) / 0.5);
+}
+
+:root[data-theme='light'] .wk-col[aria-expanded='true'] .wk-tm::before {
+  background: var(--text);
+  box-shadow: none;
+}
+
+/* under the frame: minutes, Live, Out, or the tip in the viewer's clock */
+.wk-tm {
+  position: relative;
+  margin-top: 8px;
+  min-height: 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.wk-t {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.wk-lw {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.wk-min {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+.wk-min em {
+  margin-left: 2px;
+  font: 500 12px var(--font-ui, inherit);
+  font-style: normal;
+  color: var(--muted);
+}
+
+.wk-live {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--gold-text);
+}
+
+.wk-live i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--now-ink);
+}
+
+.wk-out {
+  font-size: 12.5px;
+  font-weight: 750;
+  color: var(--bad);
+}
+
+/* back-to-back: a measured span from the day before's frame to this one, and its name */
+.wk-span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(-50% - var(--wk-fw) / 2);
+  right: calc(50% - var(--wk-fw) / 2);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.wk-span::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 15px;
+  height: 5px;
+  border: 1.25px solid var(--text-2);
+  border-bottom: 0;
+}
+
+.wk-span span {
+  position: relative;
+  padding: 0 5px;
+  background: var(--surface);
+  font-size: 12.5px;
+  font-weight: 650;
+  line-height: 1.15;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+/* Now: one gold line from today's name to the floor */
+.wk-now {
+  position: absolute;
+  top: 19px;
+  width: 1.5px;
+  height: calc(var(--wk-ov) + var(--wk-th) + 8px);
+  margin-left: -0.75px;
+  background: var(--now-ink);
+  z-index: 4;
+  pointer-events: none;
+  transform-origin: 50% 0;
+}
+
+.wk-now::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -2px;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  border-radius: 50%;
+  background: var(--now-ink);
+}
+
+:root:not([data-theme='light']) .wk-now {
+  box-shadow: 0 0 6px rgb(240 173 50 / 0.55);
+}
+
+/* ---- the game opened in place ---- */
+.wk-open {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 420ms var(--arrive);
+}
+
+.wk-open.is-open {
+  grid-template-rows: 1fr;
+}
+
+.wk-open > div {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.wk-open-in {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  column-gap: 12px;
+  row-gap: 2px;
+  align-items: center;
+  padding-top: 14px;
+  border-top: 1px solid var(--divider);
+}
+
+.wk-open-logo {
+  grid-row: 1 / 3;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+}
+
+.wk-opp {
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.wk-opp em {
+  margin-right: 5px;
+  font-style: normal;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.wk-us {
+  grid-column: 2;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.wk-loc {
+  grid-column: 3;
+  grid-row: 1;
+  text-align: right;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  line-height: 1.1;
+}
+
+.wk-loc .num {
+  margin-left: 5px;
+  font-size: 21px;
+  font-weight: 650;
+}
+
+.wk-loc2 {
+  grid-column: 3;
+  grid-row: 2;
+  text-align: right;
+  font-size: 12.5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.wk-loc-st {
+  color: var(--text-2);
+}
+
+.wk-loc-out {
+  color: var(--bad);
+  font-weight: 750;
+}
+
+.wk-loc-live {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  color: var(--gold-text);
+}
+
+.wk-loc-live i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--now-ink);
+}
+
+.wk-line {
+  grid-column: 1 / -1;
+  margin-top: 12px;
+}
+
+/* ---- phones ---- */
+@media (max-width: 640px) {
+  .wk {
+    --wk-th: 62px;
+    --wk-fw: calc(100% - 6px);
+  }
+
+  .wk-bk {
+    width: 20px;
+  }
+}
+
+@media (max-width: 374px) {
+  .wk-dh {
+    font-size: 12px;
+    gap: 2px;
+  }
+}
+
+/* ---- arrival: at rest by 1.58s ---- */
+@keyframes wk-up {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes wk-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes wk-rise {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}
+
+@keyframes wk-frame {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes wk-land {
+  from {
+    transform: scale(0);
+  }
+}
+
+@keyframes wk-breath {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.wk-dh {
+  animation: wk-fade 360ms var(--arrive) calc(var(--i) * 40ms) both;
+}
+
+.wk-fr {
+  animation: wk-frame 520ms var(--arrive) calc(160ms + var(--i) * 60ms) both;
+}
+
+.wk-lit {
+  animation: wk-up 640ms var(--arrive) calc(220ms + var(--i) * 70ms) both;
+}
+
+.wk-ha,
+.wk-logo {
+  animation: wk-fade 360ms var(--arrive) calc(460ms + var(--i) * 60ms) both;
+}
+
+.wk-tm {
+  animation: wk-rise 400ms var(--arrive) calc(560ms + var(--i) * 50ms) both;
+}
+
+.wk-span {
+  animation: wk-fade 400ms var(--arrive) 900ms both;
+}
+
+.wk-mk-w .wk-mk {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: wk-land 340ms var(--land) calc(240ms + var(--i) * 70ms) both;
+}
+
+.wk-big {
+  animation: wk-rise 460ms var(--arrive) 80ms both;
+}
+
+.wk-bk i {
+  transform-origin: 50% 100%;
+  animation: wk-up 560ms var(--arrive) calc(260ms + var(--i) * 50ms) both;
+}
+
+.wk-now {
+  animation: wk-up 600ms var(--arrive) 520ms both;
+}
+
+.wk-live-col .wk-fr {
+  animation:
+    wk-frame 520ms var(--arrive) 400ms both,
+    wk-breath 2.8s ease-in-out 1.2s 3;
+}
+
+.wk-live-col .wk-now {
+  animation:
+    wk-up 600ms var(--arrive) 520ms both,
+    wk-breath 2.8s ease-in-out 1.2s 3;
+}
+
+.wk-mk-w .wk-mk-live {
+  animation:
+    wk-land 340ms var(--land) calc(240ms + var(--i) * 70ms) both,
+    wk-breath 2.8s ease-in-out 1.2s 3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wk *,
+  .wk *::before,
+  .wk *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

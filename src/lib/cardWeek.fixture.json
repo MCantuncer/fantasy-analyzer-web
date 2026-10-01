@@ -1,0 +1,157 @@
+{
+ "midweek": {
+  "days": [
+   {
+    "day": 35,
+    "date": "2026-11-23",
+    "game": {
+     "game_id": 401910036,
+     "opponent": "CHA",
+     "home": false,
+     "start": "2026-11-24T00:00:00Z",
+     "status": "final",
+     "back_to_back": false
+    }
+   },
+   {
+    "day": 36,
+    "date": "2026-11-24",
+    "game": null
+   },
+   {
+    "day": 37,
+    "date": "2026-11-25",
+    "game": {
+     "game_id": 401909321,
+     "opponent": "LAC",
+     "home": true,
+     "start": "2026-11-26T01:00:00Z",
+     "status": "final",
+     "back_to_back": false
+    }
+   },
+   {
+    "day": 38,
+    "date": "2026-11-26",
+    "game": null
+   },
+   {
+    "day": 39,
+    "date": "2026-11-27",
+    "game": {
+     "game_id": 401909331,
+     "opponent": "MIN",
+     "home": false,
+     "start": "2026-11-28T01:30:00Z",
+     "status": "scheduled",
+     "back_to_back": false
+    }
+   },
+   {
+    "day": 40,
+    "date": "2026-11-28",
+    "game": null
+   },
+   {
+    "day": 41,
+    "date": "2026-11-29",
+    "game": {
+     "game_id": 401910051,
+     "opponent": "LAL",
+     "home": true,
+     "start": "2026-11-29T21:00:00Z",
+     "status": "scheduled",
+     "back_to_back": false
+    }
+   }
+  ],
+  "nba": [
+   {
+    "games": 2,
+    "teams": 3
+   },
+   {
+    "games": 3,
+    "teams": 18
+   },
+   {
+    "games": 4,
+    "teams": 9
+   }
+  ]
+ },
+ "monday": {
+  "days": [
+   {
+    "day": 42,
+    "date": "2026-11-30",
+    "game": null
+   },
+   {
+    "day": 43,
+    "date": "2026-12-01",
+    "game": {
+     "game_id": 401910069,
+     "opponent": "PHI",
+     "home": false,
+     "start": "2026-12-02T00:00:00Z",
+     "status": "scheduled",
+     "back_to_back": false
+    }
+   },
+   {
+    "day": 44,
+    "date": "2026-12-02",
+    "game": {
+     "game_id": 401910076,
+     "opponent": "DET",
+     "home": false,
+     "start": "2026-12-03T00:00:00Z",
+     "status": "scheduled",
+     "back_to_back": true
+    }
+   },
+   {
+    "day": 45,
+    "date": "2026-12-03",
+    "game": null
+   },
+   {
+    "day": 46,
+    "date": "2026-12-04",
+    "game": null
+   },
+   {
+    "day": 47,
+    "date": "2026-12-05",
+    "game": {
+     "game_id": 401909453,
+     "opponent": "POR",
+     "home": false,
+     "start": "2026-12-06T03:00:00Z",
+     "status": "scheduled",
+     "back_to_back": false
+    }
+   },
+   {
+    "day": 48,
+    "date": "2026-12-06",
+    "game": null
+   }
+  ],
+  "nba": [
+   {
+    "games": 1,
+    "teams": 1
+   },
+   {
+    "games": 2,
+    "teams": 8
+   },
+   {
+    "games": 3,
+    "teams": 21
+   }
+  ]
+ }
+}
