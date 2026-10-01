@@ -13,7 +13,8 @@ import {
 import type { AnalysisReport, PickupIdea } from '../api/client'
 import { ImpactBars } from './ImpactBars'
 import { InjuryBadges } from './InjuryBadges'
-import { ordinal, pct, ptsDiff, signedInt } from '../lib/format'
+import { ordinal, pct } from '../lib/format'
+import { GainStrip } from './PlayoffsMark'
 import { PlayerHead } from './PlayerHead'
 import { useKeepRowInView } from '../lib/useKeepRowInView'
 import { PlayerChips, PlayerLink } from './PlayerCard'
@@ -83,7 +84,6 @@ function NameWithSignals({ player }: { player: PickupIdea['add'] }) {
 /** Before the Scores feed answers: no game known. */
 const NO_GAME: TodayGame = { state: 'none', game: null, opp: null, satOut: false, back: null, next: null }
 
-const gain = (p: PickupIdea) => ptsDiff(p.playoff_pct_before, p.playoff_pct_after)
 /** Rows shown before the list folds: the best few are the decision, the long tail is for browsing. */
 const SHOW = 5
 
@@ -256,7 +256,6 @@ export function Pickups({ pickups, faab, waiverPriority, teams, week, today }: P
               const waiting = waits(p.timing, gameDate)
               const cats = topCats(p.category_changes)
               const run = p.add.hot_run ?? null
-              const d = gain(p)
               return (
                 <li
                   key={p.add.id}
@@ -307,10 +306,7 @@ export function Pickups({ pickups, faab, waiverPriority, teams, week, today }: P
                       <span className="fa-after num" aria-hidden="true">
                         {pct(p.playoff_pct_after)}
                       </span>
-                      <span className={`fa-delta num ${d >= 0 ? 'good' : 'bad'}`} aria-hidden="true">
-                        {d !== 0 && <span className="fa-ar">{d > 0 ? '▲' : '▼'}</span>}
-                        {signedInt(d)} pts
-                      </span>
+                      <GainStrip before={p.playoff_pct_before} after={p.playoff_pct_after} />
                       {isOpen && move.ifMade && (
                         <span className="fa-if" aria-hidden="true">
                           {move.ifMade}

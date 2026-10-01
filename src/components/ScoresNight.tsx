@@ -8,7 +8,7 @@ import { leader, tipOff } from '../lib/scores'
 import { teamLight } from '../lib/nbaTeams'
 import { CallSentence } from './OurCall'
 import { NowLine } from './NowLine'
-import { PlayerHead } from './PlayerHead'
+import { PlayerHead, TeamLogo } from './PlayerHead'
 import { PlayerLink } from './PlayerCard'
 import { ProCall } from './Pro'
 import { TeamCrest } from './TeamCrest'
@@ -217,6 +217,7 @@ export function GameLane({
         style={{ '--tc': teamLight(t.abbrev) ?? 'var(--ghost)' } as CSSProperties}
         title={side === 'home' ? `${t.name} (home)` : t.name}
       >
+        <TeamLogo abbrev={t.abbrev} size={20} />
         {t.abbrev}
         {side === 'home' && <span className="sr-only"> (home)</span>}
       </span>

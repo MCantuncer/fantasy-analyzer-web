@@ -269,12 +269,13 @@ describe('Pickups hot run', () => {
 })
 
 describe('Pickups rows (Quiet Lead)', () => {
-  it('numbers the rows and leads with the after-odds over the ▲ delta', () => {
+  it('numbers the rows and leads with the after-odds over the gain strip', () => {
     const other = { ...pickup, add: ref(3, 'Neemias Queta'), playoff_pct_after: 0.18 } as PickupIdea
     const { container } = render(<Pickups pickups={[pickup, other]} faab={50} />)
     expect([...container.querySelectorAll('.fa-rk')].map((e) => e.textContent)).toEqual(['1', '2'])
     expect(container.querySelector('.fa-after')?.textContent).toBe('20%')
-    expect(container.querySelector('.fa-delta')?.textContent).toBe('▲+6 pts')
+    expect(container.querySelector('.fa-odds .plo-d')?.textContent).toBe('▲6')
+    expect(container.querySelector<HTMLElement>('.fa-odds .plo-gain')?.style.getPropertyValue('--g')).toBe('0.6')
     expect(container.querySelector('.fa-odds .sr-only')?.textContent).toBe('Details. Playoff odds 14% to 20%')
   })
 

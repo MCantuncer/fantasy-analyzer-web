@@ -399,3 +399,45 @@
   }
 }
 
+
+/* Phones, more than one day left: the name gets a line of its own above its days, so it is never cut,
+   and the days share the whole width. */
+@media (max-width: 640px) {
+  .sw[data-days='many'] .sw-grid {
+    grid-template-columns: repeat(var(--sw-days), minmax(0, 1fr)) 36px;
+  }
+
+  /* The Player column has no column of its own here: its empty head leaves the grid. */
+  .sw[data-days='many'] .sw-h:first-child {
+    position: absolute;
+  }
+
+  .sw[data-days='many'] .sw-name {
+    grid-column: 1 / -1;
+    gap: 8px;
+    min-height: 36px;
+    padding: 8px 0 0;
+    font-size: 14px;
+  }
+
+  .sw[data-days='many'] .sw-name-text,
+  .sw[data-days='many'] .sw-name-text button.pc-link {
+    overflow: visible;
+    white-space: normal;
+    text-align: left;
+  }
+
+  .sw[data-days='many'] .sw-initial {
+    display: inline;
+  }
+
+  .sw[data-days='many'] .sw-cell,
+  .sw[data-days='many'] .sw-starts {
+    min-height: 32px;
+    box-shadow: none;
+  }
+
+  .sw[data-fit='tight'] .sw-op {
+    font-size: 12px;
+  }
+}

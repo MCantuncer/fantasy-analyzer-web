@@ -260,25 +260,10 @@
     transform-origin: 100% 50%;
   }
 
-  /* the seam is lit between the highest and the lowest beam (lib/crossing): the light runs wall to wall */
-  .tt-mid[data-cross]::after {
-    content: '';
-    position: absolute;
-    left: calc(50% - 1px);
-    top: var(--cross-top);
-    width: 2px;
-    height: calc(var(--cross-bottom) - var(--cross-top));
-    background: rgb(var(--lamp) / calc(0.6 * var(--lamp-a)));
-  }
-
   /* on paper white light does not show: the beams and the lit seam are drawn in the quiet ink */
   :root[data-theme='light'] .park-row.park-in,
   :root[data-theme='light'] .park-get .park-card {
     --beam-ink: var(--ghost);
-  }
-
-  :root[data-theme='light'] .tt-mid[data-cross]::after {
-    background: var(--ghost);
   }
 
   /* the beam says it: the words stay for screen readers */
@@ -296,16 +281,6 @@
   .park-row.park-in::after,
   .park-get .park-card::after {
     animation: park-beam 420ms var(--arrive) 120ms backwards;
-  }
-
-  .tt-mid[data-cross]::after {
-    animation: park-seam 420ms var(--arrive) 460ms backwards;
-  }
-}
-
-@keyframes park-seam {
-  from {
-    opacity: 0;
   }
 }
 
