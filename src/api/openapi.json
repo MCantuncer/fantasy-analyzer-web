@@ -4137,6 +4137,115 @@
         }
       }
     },
+    "/api/team-card": {
+      "post": {
+        "summary": "Team Card",
+        "description": "One fantasy team at a glance: manager, standing, season totals, weeks, roster and moves.",
+        "operationId": "team_card_api_team_card_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "x-espn-s2",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Espn-S2"
+            }
+          },
+          {
+            "name": "x-espn-swid",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Espn-Swid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeamCardRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamCard"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/manager-styles": {
       "post": {
         "summary": "Manager Styles",
@@ -22362,6 +22471,431 @@
           "expected_cats_won"
         ],
         "title": "TeamBuild"
+      },
+      "TeamCard": {
+        "properties": {
+          "league_id": {
+            "type": "integer",
+            "title": "League Id"
+          },
+          "season": {
+            "type": "integer",
+            "title": "Season"
+          },
+          "team_id": {
+            "type": "integer",
+            "title": "Team Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "abbrev": {
+            "type": "string",
+            "title": "Abbrev"
+          },
+          "manager": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Manager",
+            "description": "The manager's name as ESPN shows it to the league"
+          },
+          "seed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seed"
+          },
+          "wins": {
+            "type": "integer",
+            "title": "Wins"
+          },
+          "losses": {
+            "type": "integer",
+            "title": "Losses"
+          },
+          "ties": {
+            "type": "integer",
+            "title": "Ties"
+          },
+          "games_back": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Games Back"
+          },
+          "streak": {
+            "type": "integer",
+            "title": "Streak",
+            "description": "Weeks won (+) or lost (-) in a row, newest back; 0 after a tied week"
+          },
+          "waiver_rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Waiver Rank"
+          },
+          "faab_spent": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Faab Spent",
+            "description": "None in leagues without FAAB"
+          },
+          "faab_budget": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Faab Budget"
+          },
+          "adds": {
+            "type": "integer",
+            "title": "Adds"
+          },
+          "drops": {
+            "type": "integer",
+            "title": "Drops"
+          },
+          "trades": {
+            "type": "integer",
+            "title": "Trades"
+          },
+          "lineup_moves": {
+            "type": "integer",
+            "title": "Lineup Moves"
+          },
+          "ir_moves": {
+            "type": "integer",
+            "title": "Ir Moves"
+          },
+          "current_week": {
+            "type": "integer",
+            "title": "Current Week"
+          },
+          "my_team_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "My Team Id",
+            "description": "The caller's own team in this league, if verified"
+          },
+          "categories": {
+            "items": {
+              "$ref": "#/components/schemas/TeamCardCategory"
+            },
+            "type": "array",
+            "title": "Categories"
+          },
+          "weeks": {
+            "items": {
+              "$ref": "#/components/schemas/TeamCardWeek"
+            },
+            "type": "array",
+            "title": "Weeks"
+          },
+          "roster": {
+            "items": {
+              "$ref": "#/components/schemas/TeamCardPlayer"
+            },
+            "type": "array",
+            "title": "Roster"
+          },
+          "last_adds": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Last Adds",
+            "description": "Player ids of the newest pickups still on the roster, newest first"
+          }
+        },
+        "type": "object",
+        "required": [
+          "league_id",
+          "season",
+          "team_id",
+          "name",
+          "abbrev",
+          "wins",
+          "losses",
+          "ties",
+          "streak",
+          "adds",
+          "drops",
+          "trades",
+          "lineup_moves",
+          "ir_moves",
+          "current_week",
+          "categories",
+          "weeks",
+          "roster",
+          "last_adds"
+        ],
+        "title": "TeamCard"
+      },
+      "TeamCardCategory": {
+        "properties": {
+          "cat": {
+            "type": "string",
+            "title": "Cat"
+          },
+          "lower_better": {
+            "type": "boolean",
+            "title": "Lower Better",
+            "default": false
+          },
+          "teams": {
+            "items": {
+              "$ref": "#/components/schemas/TeamCardValue"
+            },
+            "type": "array",
+            "title": "Teams",
+            "description": "Every team of the league, so any two can be compared"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cat",
+          "teams"
+        ],
+        "title": "TeamCardCategory"
+      },
+      "TeamCardPlayer": {
+        "properties": {
+          "player_id": {
+            "type": "integer",
+            "title": "Player Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "positions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Positions"
+          },
+          "pro_team": {
+            "type": "string",
+            "title": "Pro Team",
+            "description": "NBA team abbreviation as ESPN writes it; empty for a free agent"
+          },
+          "injury_status": {
+            "type": "string",
+            "title": "Injury Status"
+          },
+          "slot": {
+            "type": "string",
+            "title": "Slot",
+            "description": "Lineup slot today: PG, SG, SF, PF, C, G, F, UTIL, BE or IR"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "starter",
+              "bench",
+              "ir"
+            ],
+            "title": "Role"
+          },
+          "acquired": {
+            "type": "string",
+            "title": "Acquired",
+            "description": "DRAFT, ADD or TRADE"
+          },
+          "acquired_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acquired At",
+            "description": "When this team got him, ISO time"
+          },
+          "games": {
+            "type": "integer",
+            "title": "Games",
+            "description": "Games played this season"
+          },
+          "per_game": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GameStats"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "This season per game; none before his first game"
+          }
+        },
+        "type": "object",
+        "required": [
+          "player_id",
+          "name",
+          "positions",
+          "pro_team",
+          "injury_status",
+          "slot",
+          "role",
+          "acquired",
+          "games"
+        ],
+        "title": "TeamCardPlayer"
+      },
+      "TeamCardRequest": {
+        "properties": {
+          "league_id": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "League Id"
+          },
+          "season": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Season",
+            "description": "ESPN season year, e.g. 2027 for 2026-27"
+          },
+          "team_id": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Team Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "league_id",
+          "team_id"
+        ],
+        "title": "TeamCardRequest"
+      },
+      "TeamCardValue": {
+        "properties": {
+          "team_id": {
+            "type": "integer",
+            "title": "Team Id"
+          },
+          "value": {
+            "type": "number",
+            "title": "Value",
+            "description": "Season total; FG% and FT% as a share (0.468)"
+          },
+          "rank": {
+            "type": "integer",
+            "title": "Rank",
+            "description": "1 = best in the league (fewest for turnovers); ties share the better place"
+          }
+        },
+        "type": "object",
+        "required": [
+          "team_id",
+          "value",
+          "rank"
+        ],
+        "title": "TeamCardValue"
+      },
+      "TeamCardWeek": {
+        "properties": {
+          "week": {
+            "type": "integer",
+            "title": "Week"
+          },
+          "opponent_id": {
+            "type": "integer",
+            "title": "Opponent Id"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "final",
+              "live",
+              "ahead"
+            ],
+            "title": "State"
+          },
+          "wins": {
+            "type": "integer",
+            "title": "Wins",
+            "default": 0
+          },
+          "losses": {
+            "type": "integer",
+            "title": "Losses",
+            "default": 0
+          },
+          "ties": {
+            "type": "integer",
+            "title": "Ties",
+            "default": 0
+          },
+          "cats": {
+            "additionalProperties": {
+              "type": "string",
+              "enum": [
+                "win",
+                "loss",
+                "tie"
+              ]
+            },
+            "type": "object",
+            "title": "Cats",
+            "description": "Each category's result, finished weeks only"
+          }
+        },
+        "type": "object",
+        "required": [
+          "week",
+          "opponent_id",
+          "state"
+        ],
+        "title": "TeamCardWeek"
       },
       "TeamForm": {
         "properties": {
