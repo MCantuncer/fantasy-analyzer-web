@@ -67,6 +67,7 @@ import { CHECK_PARAM } from './lib/tradeCheck'
 import { SCOUT_PARAM, scoutOf, scoutWanted } from './lib/sample'
 import { GAME_PARAM } from './lib/gameStage'
 import { FOLLOW_PARAM } from './lib/nightFile'
+import { markNavigation, restoreScroll, writePageUrl } from './lib/pageHistory'
 
 interface Selection {
   leagueId: number
@@ -148,7 +149,7 @@ function writeUrl(
   const check = new URLSearchParams(window.location.search).get(CHECK_PARAM)
   if (selection && !verifying && tab === 'park' && check) q.set(CHECK_PARAM, check)
   const search = q.toString()
-  window.history.replaceState(null, '', search ? `?${search}` : window.location.pathname)
+  writePageUrl(search ? `?${search}` : window.location.pathname)
 }
 
 export default function App() {
@@ -166,11 +167,29 @@ export default function App() {
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
-  const [selection, setSelection] = useState<Selection | null>(initial.selection)
-  const [tab, setTab] = useState<string>(initial.tab)
-  const [verifying, setVerifying] = useState(initial.verifying)
+  // The page on screen, mirrored in the URL. The setters below move to another page, which gets
+  // its own browser history entry (see pageHistory); Back and Forward set the raw state.
+  const [selection, putSelection] = useState<Selection | null>(initial.selection)
+  const [tab, putTab] = useState<string>(initial.tab)
+  const [verifying, putVerifying] = useState(initial.verifying)
   // Film Room week on the League tab (null = last finished week); undefined = the overview.
-  const [film, setFilm] = useState<number | null | undefined>(initial.film)
+  const [film, putFilm] = useState<number | null | undefined>(initial.film)
+  const setSelection = useCallback((s: Selection | null) => {
+    markNavigation()
+    putSelection(s)
+  }, [])
+  const setTab = useCallback((t: string) => {
+    markNavigation()
+    putTab(t)
+  }, [])
+  const setVerifying = useCallback((v: boolean) => {
+    markNavigation()
+    putVerifying(v)
+  }, [])
+  const setFilm = useCallback((f: number | null | undefined) => {
+    markNavigation()
+    putFilm(f)
+  }, [])
   const [theme, setTheme] = useState<Theme>(() => loadTheme())
   const [creds, setCreds] = useState<Credentials | null>(() => loadCredentials())
   const [keep, setKeep] = useState<number[]>([])
@@ -187,12 +206,20 @@ export default function App() {
   // The team the verify page opens on: the one already picked, when "Verify" was pressed for it.
   const [verifyTeam, setVerifyTeam] = useState<number | null>(null)
   // Our Estimates, or Site health for admins, stands in for My leagues while it is open.
-  const [admin, setAdmin] = useState<AdminView>(initial.admin)
+  const [admin, putAdmin] = useState<AdminView>(initial.admin)
+  const setAdmin = useCallback((a: AdminView) => {
+    markNavigation()
+    putAdmin(a)
+  }, [])
   // Signed out: the sample league, scouting one team. A door opens the join sheet over it.
   const [joining, setJoining] = useState<'signup' | 'signin' | null>(null)
   // A league pasted in the join sheet that couldn't be added straight away (a private one): My leagues starts with it.
   const [pendingInput, setPendingInput] = useState('')
-  const [scoutId, setScoutId] = useState<number | null>(() => scoutWanted())
+  const [scoutId, putScoutId] = useState<number | null>(() => scoutWanted())
+  const setScoutId = useCallback((id: number | null) => {
+    markNavigation()
+    putScoutId(id)
+  }, [])
   const sample = useQuery({
     queryKey: ['sample'],
     queryFn: fetchSample,
@@ -493,6 +520,32 @@ export default function App() {
     setReport(null)
     stopAnalysis()
   }
+
+  // The browser's Back and Forward: show the page their history entry names, where it was left.
+  const showEntry = useRef<(state: unknown) => void>(() => {})
+  showEntry.current = (state) => {
+    const at = readUrl()
+    const other = at.selection?.leagueId !== selection?.leagueId || at.selection?.season !== selection?.season
+    if (other) {
+      // Another league (or none): what openLeague / goHome would leave behind.
+      putSelection(at.selection)
+      setReport(null)
+      setSince(NO_NEWS)
+      setFocusAdd(0)
+      stopAnalysis()
+    }
+    putTab(at.tab)
+    putVerifying(at.verifying)
+    putFilm(at.film)
+    putAdmin(at.admin)
+    putScoutId(scoutWanted())
+    restoreScroll(state)
+  }
+  useEffect(() => {
+    const onPop = (e: PopStateEvent) => showEntry.current(e.state)
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [])
 
   function toggleKeep(id: number) {
     if (!selection || !myTeamId) return

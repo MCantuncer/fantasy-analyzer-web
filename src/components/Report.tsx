@@ -187,7 +187,7 @@ export function Report({
     const value = encodeDeal(deal)
     if (value) q.set(CHECK_PARAM, value)
     else q.delete(CHECK_PARAM)
-    window.history.replaceState(null, '', `?${q.toString()}`)
+    window.history.replaceState(window.history.state, '', `?${q.toString()}`)
     setCheckOpened((n) => n + 1)
     setParkMode('check')
     onTab('park')
