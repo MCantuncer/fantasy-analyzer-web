@@ -385,6 +385,87 @@
   box-shadow: inset 3px 0 0 var(--gold);
 }
 
+/* Two walls facing, as in Trade Park (Hard Light): from 900px the offer on the table and the player you
+   want are bands of light that run out of their walls, and a beam carries each over the dark centre to
+   the seam, where the odds stand. The plate hides a beam that passes behind it. */
+@media (min-width: 900px) {
+  .tt button.tf-offer[aria-current='true'],
+  .tf .tf-card {
+    --beam: calc(var(--tt-mid, 184px) / 2);
+    --beam-ink: rgb(var(--lamp) / calc(0.6 * var(--lamp-a)));
+    position: relative;
+    z-index: 1;
+  }
+
+  .tt button.tf-offer[aria-current='true']::before,
+  .tf .tf-card::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+  }
+
+  /* the offer's plate runs out of the wall: it reaches the wall's inner edge, 24px on, and ends square */
+  .tt button.tf-offer[aria-current='true'] {
+    width: calc(100% + 24px);
+    padding-right: 40px;
+    border-radius: var(--radius-row) 0 0 var(--radius-row);
+  }
+
+  .tt button.tf-offer[aria-current='true']::before {
+    inset: 0 0 0 30%;
+    background: linear-gradient(90deg, transparent, var(--house));
+  }
+
+  .tf .tf-card::before {
+    top: -8px;
+    bottom: -8px;
+    left: -24px;
+    right: 0;
+    background: linear-gradient(270deg, transparent 12%, var(--house));
+  }
+
+  .tt button.tf-offer[aria-current='true']::after,
+  .tf .tf-card::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: var(--beam);
+    height: 2px;
+    margin-top: -1px;
+  }
+
+  .tt button.tf-offer[aria-current='true']::after {
+    left: 100%;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--beam-ink) 35%, transparent), var(--beam-ink));
+    transform-origin: 0 50%;
+  }
+
+  .tf .tf-card::after {
+    right: calc(100% + 24px);
+    background: linear-gradient(270deg, color-mix(in srgb, var(--beam-ink) 35%, transparent), var(--beam-ink));
+    transform-origin: 100% 50%;
+  }
+
+  /* on paper white light does not show: the beams are drawn in the quiet ink */
+  :root[data-theme='light'] .tt button.tf-offer[aria-current='true'],
+  :root[data-theme='light'] .tf .tf-card {
+    --beam-ink: var(--ghost);
+  }
+}
+
+@media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+  .tt button.tf-offer[aria-current='true']::after,
+  .tf .tf-card::after {
+    animation: tf-beam 420ms var(--arrive) 120ms backwards;
+  }
+}
+
+@keyframes tf-beam {
+  from {
+    transform: scaleX(0);
+  }
+}
+
 .tf-offer-top {
   display: flex;
   align-items: baseline;

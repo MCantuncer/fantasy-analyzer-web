@@ -89,6 +89,37 @@
   background: var(--surface-2);
 }
 
+/* The seam is lit between the highest and the lowest beam the walls send (lib/crossing): the light runs
+   wall to wall. Only where the walls stand side by side. */
+@media (min-width: 900px) {
+  .tt-mid[data-cross]::after {
+    content: '';
+    position: absolute;
+    left: calc(50% - 1px);
+    top: var(--cross-top);
+    width: 2px;
+    height: calc(var(--cross-bottom) - var(--cross-top));
+    background: rgb(var(--lamp) / calc(0.6 * var(--lamp-a)));
+  }
+
+  /* on paper white light does not show: the lit seam is drawn in the quiet ink */
+  :root[data-theme='light'] .tt-mid[data-cross]::after {
+    background: var(--ghost);
+  }
+}
+
+@media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+  .tt-mid[data-cross]::after {
+    animation: tt-seam 420ms var(--arrive) 460ms backwards;
+  }
+}
+
+@keyframes tt-seam {
+  from {
+    opacity: 0;
+  }
+}
+
 /* ---------- The odds plate ---------- */
 .tt-plate {
   position: sticky;

@@ -187,10 +187,15 @@
   font-size: 15px;
   font-weight: 650;
 }
-.nc-team::before {
+/* The club's logo; its colour bar stands in when the logo can't load. */
+.nc-team .team-logo {
+  flex: none;
+}
+.nc-team:not(:has(.team-logo))::before {
   content: '';
   width: 3px;
   height: 14px;
+  margin: 0 8px 0 9px;
   border-radius: 2px;
   background: var(--tc);
 }
