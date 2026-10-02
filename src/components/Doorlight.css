@@ -1,0 +1,272 @@
+/* Doorlight (Doorlight.tsx): the way back to the page a link came from. The room you left keeps
+   its light on: a hard edge of lamp light at the wall side, falling off across the door. */
+
+.door-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  color: var(--text);
+  text-decoration: none;
+  background: var(--bg);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The light left on: hard at the edge, gone by nine tenths of the way. */
+.door-link::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgb(var(--lamp) / calc(0.17 * var(--lamp-a))),
+    rgb(var(--lamp) / calc(0.06 * var(--lamp-a))) 46%,
+    transparent 92%
+  );
+  box-shadow: inset 2px 0 0 rgb(var(--lamp) / 0.9);
+  pointer-events: none;
+}
+
+:root[data-theme='light'] .door-link::before {
+  box-shadow: inset 2px 0 0 var(--pen);
+}
+
+.door-link:active {
+  background: var(--surface);
+}
+
+.door-link:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.door-arrow {
+  position: relative;
+  flex: none;
+}
+
+.door-words {
+  position: relative;
+  display: flex;
+  min-width: 0;
+}
+
+.door-page {
+  flex: none;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+/* The part you pressed goes first when room runs out; the page never does. */
+.door-part {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted);
+  font-weight: 500;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Desktop: in the top bar, after the league, behind a short divider. Nothing else moves. */
+.door-bar {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  margin-left: 4px;
+  padding-left: 16px;
+  box-shadow: inset 1px 0 0 transparent;
+  position: relative;
+  animation: door-in 340ms var(--arrive) both;
+}
+
+.door-bar::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 1px;
+  height: 20px;
+  margin-top: -10px;
+  background: var(--border);
+}
+
+.door-bar .door-link {
+  height: 40px;
+  margin: 2px 0;
+  gap: 10px;
+  padding: 0 14px 0 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+}
+
+.door-bar .door-link:hover {
+  border-color: var(--text-2);
+}
+
+.door-bar .door-words {
+  align-items: baseline;
+  gap: 8px;
+}
+
+.door-bar .door-part {
+  font-size: 13px;
+}
+
+/* Narrow desktops: the page only. */
+@media (max-width: 1100px) {
+  .door-bar .door-part {
+    display: none;
+  }
+}
+
+@keyframes door-in {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+}
+
+/* Phones: a door in the left wall, 8px over the bottom bar, square at the wall. */
+.door-phone {
+  position: fixed;
+  left: 0;
+  bottom: calc(70px + env(safe-area-inset-bottom));
+  z-index: 15;
+  max-width: calc(100vw - 72px);
+  animation: door-slide 340ms var(--arrive) 380ms both;
+}
+
+/* A floor shade behind it, so rows passing under it don't read through. */
+.door-phone::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: -40px;
+  top: -20px;
+  bottom: -8px;
+  background: linear-gradient(90deg, var(--bg) 18%, color-mix(in oklab, var(--bg) 82%, transparent) 46%, transparent);
+  -webkit-mask-image: linear-gradient(to top, #000 40%, transparent);
+  mask-image: linear-gradient(to top, #000 40%, transparent);
+  pointer-events: none;
+}
+
+.door-phone .door-link {
+  min-height: 56px;
+  gap: 12px;
+  padding: 0 18px 0 16px;
+  border: 1px solid var(--border);
+  border-left: 0;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--surface);
+  box-shadow: var(--lift);
+  transition:
+    padding 200ms var(--arrive),
+    max-width 200ms var(--arrive);
+}
+
+.door-phone .door-link::before {
+  box-shadow: inset 3px 0 0 rgb(var(--lamp) / 0.9);
+}
+
+:root[data-theme='light'] .door-phone .door-link::before {
+  box-shadow: inset 3px 0 0 var(--pen);
+}
+
+.door-phone .door-words {
+  flex-direction: column;
+  gap: 1px;
+  line-height: 1.2;
+  transition: opacity 160ms ease;
+}
+
+.door-phone .door-page {
+  font-size: 15px;
+}
+
+.door-phone .door-part {
+  font-size: 12.5px;
+}
+
+/* Scrolling down: the edge and the arrow stay (52 × 56). */
+.door-phone[data-folded] .door-link {
+  padding: 0 0 0 16px;
+  width: 52px;
+}
+
+.door-phone[data-folded] .door-words {
+  opacity: 0;
+  width: 0;
+}
+
+@keyframes door-slide {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .door-bar,
+  .door-phone {
+    animation: door-fade 120ms ease both;
+  }
+
+  .door-phone .door-link,
+  .door-phone .door-words {
+    transition: none;
+  }
+}
+
+@keyframes door-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Toasts stand 8px above the door while it is there. */
+@media (max-width: 640px) {
+  :root[data-door] .toast {
+    bottom: calc(134px + env(safe-area-inset-bottom));
+  }
+}
+
+/* The ember: the tab of the page a link brought you from keeps a dim line, half an open lamp. */
+.topbar .sn-tabs .tab[data-ember]::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 40px;
+  height: 2px;
+  margin-left: -20px;
+  border-radius: 2px;
+  background: rgb(var(--lamp) / 0.4);
+  animation: door-fade 240ms ease both;
+}
+
+:root[data-theme='light'] .topbar .sn-tabs .tab[data-ember]::after {
+  background: rgb(26 23 20 / 0.3);
+}
+
+@media (max-width: 640px) {
+  .sn-item[data-ember] {
+    position: relative;
+  }
+
+  .sn-item[data-ember]::before {
+    content: '';
+    position: absolute;
+    top: -6px;
+    left: 50%;
+    width: 20px;
+    height: 2px;
+    margin-left: -10px;
+    border-radius: 2px;
+    background: rgb(var(--lamp) / 0.4);
+    animation: door-fade 240ms ease both;
+  }
+
+  :root[data-theme='light'] .sn-item[data-ember]::before {
+    background: rgb(26 23 20 / 0.3);
+  }
+}

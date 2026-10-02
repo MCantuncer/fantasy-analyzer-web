@@ -69,6 +69,8 @@ interface Props {
   creds: Credentials | null
   overview: Overview | null
   onTab: (tab: Tab) => void
+  /** A link inside a page opens another section; ``section`` names the part of the page it sat in. */
+  onJump?: (tab: Tab, section?: string) => void
   film?: number | null
   onFilm?: (period: number | null | undefined) => void
   /** Where the run is, for a preview whose trades are still being screened. */
@@ -117,6 +119,7 @@ export function Report({
   creds,
   overview,
   onTab,
+  onJump,
   film,
   onFilm,
   tradesStatus = { progress: 0, running: true },
@@ -348,7 +351,7 @@ export function Report({
                 onFilm={onFilm}
                 onCheckTrade={(teamId) => openCheck({ ...EMPTY_DEAL, partner: teamId })}
                 pickups={report.pickups}
-                onSeeMove={() => onTab('moves')}
+                onSeeMove={() => (onJump ?? onTab)('moves', 'Game plan')}
               />
             ) : (
               <Season rows={report.season} myTeamId={report.team_id} playoffTeams={report.league.playoff_teams} />
