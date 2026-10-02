@@ -197,7 +197,6 @@ function LeaguePage({
         myTeamId={o.my_team_id ?? null}
         period={film}
         onPeriod={openFilm}
-        onBack={() => onFilm(undefined)}
       />
     )
 
