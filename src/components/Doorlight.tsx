@@ -6,6 +6,8 @@ import './Doorlight.css'
 
 /** Phones: the door stands at the left wall above the bottom bar (same breakpoint as the bar). */
 const PHONE = '(max-width: 640px)'
+/** How long a landing's own scroll may run before scrolling counts as the visitor's. */
+const SETTLE_MS = 1200
 
 function usePhone() {
   const [phone, setPhone] = useState(() => window.matchMedia?.(PHONE).matches ?? false)
@@ -26,7 +28,14 @@ function useFolded(active: boolean) {
     setFolded(false)
     if (!active) return
     let last = window.scrollY
+    // The page may still be gliding to what the link landed on: only the visitor's own scrolling folds it.
+    let calm = false
+    const settle = window.setTimeout(() => {
+      calm = true
+      last = window.scrollY
+    }, SETTLE_MS)
     const onScroll = () => {
+      if (!calm) return
       const y = window.scrollY
       const end = y + window.innerHeight >= document.documentElement.scrollHeight - 24
       if (end || y < last - 4) setFolded(false)
@@ -34,7 +43,10 @@ function useFolded(active: boolean) {
       last = y
     }
     window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
+    return () => {
+      window.clearTimeout(settle)
+      window.removeEventListener('scroll', onScroll)
+    }
   }, [active])
   return folded
 }

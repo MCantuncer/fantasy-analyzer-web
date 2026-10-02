@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   ArrowSquareOut,
   ArrowsLeftRight,
@@ -50,7 +50,20 @@ interface Props {
   week?: AnalysisReport['week']
   /** Where to read today's games from (the Scores feed). Left out, the rows show the move alone. */
   today?: TodaySource | null
+  /** A pickup another page sent the visitor to: the list scrolls to it and marks its row. */
+  land?: PickupLanding | null
 }
+
+/** The player to land on; ``n`` counts up so asking for the same one again lands again. */
+export interface PickupLanding {
+  id: number
+  n: number
+}
+
+/** How long the landed row keeps its mark (Pickups.css fades it over the last part). */
+const LANDED_MS = 1600
+/** Rows near the top land with the list's heading in view, so the list is named on arrival. */
+const NAMED_ROWS = 3
 
 /** The categories a pickup helps most (up to two), for the small tags on its row. */
 function topCats(changes: Record<string, number>) {
@@ -160,14 +173,42 @@ function MoveHalf({ m, href, name }: { m: MoveCopy; href: string | null; name: s
   )
 }
 
-export function Pickups({ pickups, faab, waiverPriority, teams, week, today }: Props) {
+export function Pickups({ pickups, faab, waiverPriority, teams, week, today, land = null }: Props) {
   const { feed, pending } = useTodayFeed(today ?? null)
   const adds = week?.adds_allowed != null ? Math.max(week.adds_allowed - week.adds_used, 0) : null
   const [open, setOpen] = useState<number | null>(null)
   const [all, setAll] = useState(false)
   const keepRow = useKeepRowInView(open)
   const showNext = useFeature('next_game')
-  const shown = all ? pickups : pickups.slice(0, SHOW)
+  const landAt = land ? pickups.findIndex((p) => p.add.id === land.id) : -1
+  const shown = all || landAt >= SHOW ? pickups : pickups.slice(0, SHOW)
+  const [landed, setLanded] = useState<number | null>(null)
+  const panel = useRef<HTMLElement>(null)
+  // Arriving from another page's link: bring the player's row under the top bar (or the list's
+  // heading, when the row sits near the top), mark it a moment and give it focus. The scroll waits
+  // a frame so it comes after the new page opens at its top.
+  const landN = land?.n
+  useEffect(() => {
+    if (landN === undefined) return
+    if (landAt >= SHOW) setAll(true)
+    let clear = 0
+    const frame = requestAnimationFrame(() => {
+      const row = landAt >= 0 ? panel.current?.querySelector<HTMLElement>(`[data-pickup="${pickups[landAt].add.id}"]`) : null
+      const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+      const target = row && landAt >= NAMED_ROWS ? row : panel.current
+      target?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' })
+      if (!row) return
+      setLanded(pickups[landAt].add.id)
+      row.focus({ preventScroll: true })
+      clear = window.setTimeout(() => setLanded(null), LANDED_MS)
+    })
+    return () => {
+      cancelAnimationFrame(frame)
+      window.clearTimeout(clear)
+    }
+    // Only a new landing moves the page; new pickups arriving under it don't.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [landN])
   // Most days every idea in view drops the same player from the same odds: say that once, not on every row.
   const first = shown[0]
   const sharedDrop =
@@ -181,7 +222,7 @@ export function Pickups({ pickups, faab, waiverPriority, teams, week, today }: P
   const gameDate = feed?.date ?? first?.timing?.days[0]?.date ?? ''
 
   return (
-    <section className="fa-panel pickups-panel" aria-labelledby="pickups-title">
+    <section ref={panel} className="fa-panel pickups-panel" aria-labelledby="pickups-title">
       <h2 id="pickups-title" className="fa-title">
         <UserPlus size={20} aria-hidden="true" />
         FA Targets
@@ -260,7 +301,9 @@ export function Pickups({ pickups, faab, waiverPriority, teams, week, today }: P
                 <li
                   key={p.add.id}
                   id={`pickup-${i}`}
-                  className={isOpen ? 'fa-item open' : 'fa-item'}
+                  data-pickup={p.add.id}
+                  tabIndex={-1}
+                  className={['fa-item', isOpen && 'open', landed === p.add.id && 'fa-landed'].filter(Boolean).join(' ')}
                   {...lives(...cats.map(catKey))}
                 >
                   {/* The row is a box, not a button, so the name opens the player card and the verb opens

@@ -528,3 +528,52 @@ button.fa-more {
     gap: 8px 24px;
   }
 }
+
+/* Landing from another page's link (the Game plan's arrow): the list's heading or the row stops
+   under the top bar, and the row holds a gold edge and the room's light a moment, then lets go. */
+.pickups-panel,
+.fa-item {
+  scroll-margin-top: 128px;
+}
+
+.fa-item:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.fa-item.fa-landed {
+  position: relative;
+}
+
+.fa-item.fa-landed::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 16px 0 0 16px;
+  background: linear-gradient(90deg, rgb(var(--lamp) / calc(0.1 * var(--lamp-a))), transparent 85%);
+  box-shadow: inset 2px 0 0 var(--gold);
+  pointer-events: none;
+  animation: fa-landed 1.6s ease-out forwards;
+}
+
+@keyframes fa-landed {
+  0%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fa-item.fa-landed::before {
+    animation: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .pickups-panel,
+  .fa-item {
+    scroll-margin-top: 80px;
+  }
+}
