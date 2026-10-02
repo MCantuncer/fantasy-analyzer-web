@@ -153,10 +153,6 @@ export function CrazyOne({ onBack }: { onBack: () => void }) {
     <div className="cz">
       <div className={`cz-room${landed ? ' is-landed' : ''}`}>
         <div className="cz-top">
-          <button type="button" className="cz-back" onClick={onBack}>
-            <ArrowLeft size={20} aria-hidden="true" />
-            Our Estimates
-          </button>
           {/* a proofreader's correction in his ink: the house's "Our" struck out, his "My" written above it */}
           <p className="cz-proof">
             <span className="sr-only">Crazy 1’s call, not Our call</span>
@@ -183,10 +179,6 @@ export function CrazyOne({ onBack }: { onBack: () => void }) {
         {waiting && <CrazyLoading leaving={!q.isPending} />}
 
         <footer className="cz-foot">
-          <button type="button" className="cz-back cz-back-foot" onClick={onBack}>
-            <ArrowLeft size={20} aria-hidden="true" />
-            Back to Our Estimates
-          </button>
           <span>
             His beliefs come from a blind replay of five seasons (2021-22 to 2025-26) and this one so far. They catch a
             little more than expected on average, not every season. One good night is not a lead. None of his numbers go

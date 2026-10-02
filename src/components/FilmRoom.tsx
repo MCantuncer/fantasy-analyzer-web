@@ -67,10 +67,9 @@ interface Props {
   /** Week to open; null = the last finished week. */
   period: number | null
   onPeriod: (period: number) => void
-  onBack: () => void
 }
 
-export function FilmRoom({ leagueRef, creds, teams, colours, myTeamId, period, onPeriod, onBack }: Props) {
+export function FilmRoom({ leagueRef, creds, teams, colours, myTeamId, period, onPeriod }: Props) {
   const recap = useQuery({
     queryKey: ['recap', leagueRef.leagueId, leagueRef.season, period, creds?.swid ?? null],
     queryFn: () => fetchRecap(leagueRef, period, creds),
@@ -80,10 +79,6 @@ export function FilmRoom({ leagueRef, creds, teams, colours, myTeamId, period, o
   const r = recap.data
   const head = (
     <div className="fr-head">
-      <button type="button" className="fr-back" onClick={onBack}>
-        <CaretLeft size={15} aria-hidden="true" />
-        League
-      </button>
       {r && <WeekStepper recap={r} onPeriod={onPeriod} />}
     </div>
   )

@@ -174,10 +174,6 @@
   background: var(--ic-hover);
   color: var(--text);
 }
-.ic-back {
-  margin-left: -10px;
-  color: var(--text);
-}
 /* Site health (admins): the pulse and the word, a quiet 44px button beside How to read. */
 .ic-health {
   height: 44px;
@@ -1078,9 +1074,6 @@
   .ic-head-r1 .page-title {
     font-size: 26px;
     line-height: 32px;
-  }
-  .ic-back {
-    margin-left: -12px;
   }
   .ic-how-wide {
     display: none;
