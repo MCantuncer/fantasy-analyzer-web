@@ -139,28 +139,154 @@
   outline-offset: 2px;
 }
 
-/* Facts: four figures with their unit, then this week. */
+/* Facts: where they stand (a ladder), the category record with its split, the streak as a stamp, this week. */
 .mg-facts {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: 14px 36px;
-  padding: 6px var(--mc-pad) 18px;
-  animation: mg-up 460ms var(--arrive) 240ms both;
+  gap: 16px 36px;
+  padding: 2px var(--mc-pad) 18px;
 }
 
-.mg-tiles {
+/* Ordinals the printed way: the suffix up at the number's top right. */
+.mg-ord sup,
+.mg-rk small,
+.mg-fo-v small {
+  position: relative;
+  top: -0.62em;
+  margin-left: 1px;
+  font-size: 0.5em;
+  font-weight: 650;
+  line-height: 0;
+  vertical-align: baseline;
+}
+
+.mg-rk small,
+.mg-fo-v small {
+  font-size: 0.62em;
+  top: -0.45em;
+}
+
+/* The ladder: one notch per team, first on the left; theirs stands tall under its place. */
+.mg-ladder {
+  position: relative;
+  width: min(250px, 100%);
+  height: 82px;
+}
+
+.mg-ord {
+  position: absolute;
+  top: 0;
+  left: clamp(0px, calc((var(--at) - 0.5) / var(--n) * 100% - 14px), calc(100% - 92px));
+  white-space: nowrap;
+  font-family: var(--font-num);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 30px;
+  letter-spacing: -0.02em;
+  animation: mg-up 420ms var(--arrive) 260ms both;
+}
+
+.mg-of {
+  margin-left: 6px;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
+.mg-seats {
+  position: absolute;
+  top: 38px;
+  left: 0;
+  right: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: 4px;
+  align-items: end;
+  height: 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mg-seat {
+  position: relative;
+  height: 8px;
+  border-radius: 1.5px;
+  background: color-mix(in srgb, var(--text) 32%, transparent);
+  transform-origin: 50% 100%;
+  animation: mg-notch 320ms var(--arrive) calc(300ms + var(--k) * 28ms) both;
+}
+
+.mg-seat-out {
+  background: color-mix(in srgb, var(--text) 14%, transparent);
+}
+
+.mg-seat-them,
+.mg-seat-me {
+  height: 20px;
+  background: var(--text);
+}
+
+.mg-seat-me {
+  background: var(--gold);
+}
+
+/* The playoff line: a hair between the last seat in and the first one out. */
+.mg-seat-cut::before {
+  content: '';
+  position: absolute;
+  left: -3px;
+  bottom: -5px;
+  width: 1.5px;
+  height: 30px;
+  border-radius: 1px;
+  background: var(--text-2);
+  opacity: 0.6;
+}
+
+/* Games back: a bracket from first place to theirs (games ahead: from theirs to second). */
+.mg-gap {
+  position: absolute;
+  top: 62px;
+  left: calc((var(--from) - 0.5) / var(--n) * 100%);
+  width: calc((var(--to) - var(--from)) / var(--n) * 100%);
+  min-width: 24px;
   display: flex;
-  gap: 28px;
-  margin: 0;
+  flex-direction: column;
+  align-items: center;
 }
 
-.mg-tile dd {
-  margin: 0;
+.mg-gap-line {
+  align-self: stretch;
+  height: 5px;
+  border: 1.5px solid var(--text-2);
+  border-top: 0;
+  border-radius: 0 0 2px 2px;
+  transform-origin: 0 0;
+  animation: mg-draw-x 360ms var(--arrive) 720ms both;
 }
 
-.mg-tile b {
-  display: block;
+.mg-gap-n {
+  margin-top: 2px;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 15px;
+  color: var(--text-2);
+  white-space: nowrap;
+  animation: mg-fade 240ms ease-out 900ms both;
+}
+
+/* The record, with its wins, ties and losses as one split line. */
+.mg-rec {
+  display: grid;
+  min-width: 112px;
+  animation: mg-up 420ms var(--arrive) 320ms both;
+}
+
+.mg-rec b {
   font-family: var(--font-num);
   font-size: 21px;
   font-weight: 650;
@@ -168,37 +294,92 @@
   white-space: nowrap;
 }
 
-.mg-tile b small,
-.mg-rk small,
-.mg-fo-v small {
-  font-size: 0.62em;
-  font-weight: 600;
-  margin-left: 1px;
+.mg-rec-bar {
+  display: flex;
+  gap: 2px;
+  height: 3px;
+  margin: 6px 0 5px;
 }
 
-.mg-tile span {
-  display: block;
-  margin-top: 2px;
+.mg-rec-bar i {
+  flex: 1 1 0;
+  border-radius: 1px;
+}
+
+.mg-rec-w {
+  background: var(--good);
+}
+
+.mg-rec-t {
+  background: var(--ghost);
+}
+
+.mg-rec-l {
+  background: var(--bad);
+}
+
+.mg-rec > span {
   font-size: 12.5px;
   line-height: 16px;
   color: var(--muted);
   white-space: nowrap;
 }
 
-/* Streak the NBA way (W2, L11): green while winning, red while losing. */
-.mg-tile .mg-run-w {
+/* The streak the NBA way (W2, L11), stamped on: lands big, settles turned a little to the right. */
+.mg-stamp {
+  align-self: center;
+  display: inline-block;
+  padding: 3px 9px 2px;
+  border: 2.5px solid currentColor;
+  border-radius: 5px;
+  font-family: var(--font-num);
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 26px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  transform: rotate(6deg);
+  animation: mg-stamp 560ms var(--land) 620ms both;
+}
+
+.mg-stamp-w {
   color: var(--good);
 }
 
-.mg-tile .mg-run-l {
+.mg-stamp-l {
   color: var(--bad);
 }
 
-.mg-tile .mg-run .mg-run-v {
-  display: inline;
-  margin: 0;
-  font-size: inherit;
-  color: inherit;
+@keyframes mg-stamp {
+  0% {
+    opacity: 0;
+    transform: rotate(-12deg) scale(1.9);
+  }
+
+  55% {
+    opacity: 1;
+    transform: rotate(9deg) scale(0.92);
+  }
+
+  78% {
+    transform: rotate(5deg) scale(1.04);
+  }
+
+  100% {
+    transform: rotate(6deg) scale(1);
+  }
+}
+
+@keyframes mg-notch {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes mg-draw-x {
+  from {
+    transform: scaleX(0);
+  }
 }
 
 .mg-now {
@@ -1340,14 +1521,12 @@
   }
 
   .mg-facts {
-    gap: 6px;
-    padding: 4px 16px 10px;
+    gap: 12px 28px;
+    padding: 0 16px 12px;
   }
 
-  .mg-tiles {
+  .mg-ladder {
     width: 100%;
-    justify-content: space-between;
-    gap: 8px;
   }
 
   .mg-now {
