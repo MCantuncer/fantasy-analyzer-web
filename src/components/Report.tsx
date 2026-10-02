@@ -69,6 +69,8 @@ interface Props {
   creds: Credentials | null
   overview: Overview | null
   onTab: (tab: Tab) => void
+  /** A link inside a page opens another section; ``section`` names the part of the page it sat in. */
+  onJump?: (tab: Tab, section?: string) => void
   film?: number | null
   onFilm?: (period: number | null | undefined) => void
   /** Where the run is, for a preview whose trades are still being screened. */
@@ -117,6 +119,7 @@ export function Report({
   creds,
   overview,
   onTab,
+  onJump,
   film,
   onFilm,
   tradesStatus = { progress: 0, running: true },
@@ -357,7 +360,8 @@ export function Report({
                 pickups={report.pickups}
                 onSeeMove={(id) => {
                   setLandOn({ id, n: (landOn?.n ?? 0) + 1 })
-                  onTab('moves')
+                  if (onJump) onJump('moves', 'Game plan')
+                  else onTab('moves')
                 }}
               />
             ) : (

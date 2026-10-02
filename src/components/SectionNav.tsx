@@ -71,6 +71,7 @@ export function SectionNav({
   tabsRef,
   trailing,
   barTrailing,
+  ember = null,
 }: {
   sections: readonly Section[]
   active: string
@@ -80,6 +81,8 @@ export function SectionNav({
   trailing?: ReactNode
   /** The same for the phone's bottom bar, after More. */
   barTrailing?: ReactNode
+  /** The section a link brought you from (Doorlight): its tab keeps a dim ember. */
+  ember?: string | null
 }) {
   const row = useRef<HTMLDivElement>(null)
   // Tabs that run under the pinned key fade out at the edge rather than being cut.
@@ -104,6 +107,7 @@ export function SectionNav({
               className="tab"
               aria-selected={active === t.id}
               aria-controls={`panel-${t.id}`}
+              data-ember={ember === t.id && active !== t.id ? '' : undefined}
               onClick={() => onSelect(t.id)}
             >
               <SectionIcon id={t.id} active={active === t.id} size={17} />
@@ -115,7 +119,7 @@ export function SectionNav({
       </div>
       {/* On the page body, not in the sticky top bar's stacking context, so it layers over toasts. */}
       {createPortal(
-        <BottomBar sections={sections} active={active} onSelect={onSelect} trailing={barTrailing} />,
+        <BottomBar sections={sections} active={active} onSelect={onSelect} trailing={barTrailing} ember={ember} />,
         document.body,
       )}
     </>
@@ -127,11 +131,13 @@ function BottomBar({
   active,
   onSelect,
   trailing,
+  ember,
 }: {
   sections: readonly Section[]
   active: string
   onSelect: (id: string) => void
   trailing?: ReactNode
+  ember: string | null
 }) {
   const [open, setOpen] = useState(false)
   const bar = useRef<HTMLElement>(null)
@@ -143,6 +149,9 @@ function BottomBar({
   const first = shown.length <= 5 ? shown : PHONE_FIRST.flatMap((id) => shown.filter((s) => s.id === id))
   const rest = shown.length <= 5 ? [] : shown.filter((s) => !first.includes(s))
   const moreActive = rest.some((s) => s.id === lit)
+  const glow = ember && (has(BAR_ALIAS[ember]) ? BAR_ALIAS[ember] : ember)
+  const emberAt = (id: string) => (glow === id && lit !== id ? '' : undefined)
+  const moreEmber = !moreActive && rest.some((s) => s.id === glow) ? '' : undefined
 
   useEffect(() => {
     if (!open) return
@@ -185,6 +194,7 @@ function BottomBar({
           type="button"
           className="sn-item"
           aria-current={lit === s.id ? 'page' : undefined}
+          data-ember={emberAt(s.id)}
           onClick={() => pick(s.id)}
         >
           <SectionIcon id={s.id} active={lit === s.id} size={22} />
@@ -198,6 +208,7 @@ function BottomBar({
           aria-expanded={open}
           aria-controls="sn-more"
           aria-current={moreActive ? 'page' : undefined}
+          data-ember={moreEmber}
           onClick={() => setOpen((o) => !o)}
         >
           <DotsThreeOutline className="sn-ic" size={22} weight={moreActive || open ? 'fill' : 'regular'} aria-hidden="true" />
