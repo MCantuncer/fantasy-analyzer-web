@@ -44,8 +44,8 @@ interface Props {
   onCheckTrade?: (teamId: number) => void
   /** Your pickups, once the analysis has them: the Game plan names the one that moves its category most. */
   pickups?: PickupIdea[]
-  /** Opens Moves, where a pickup's timing and the way to make it live. */
-  onSeeMove?: () => void
+  /** Opens Moves on a pickup (the player's id), where its timing and the way to make it live. */
+  onSeeMove?: (playerId: number) => void
 }
 
 /** "Sun 29": the week's last day, on the Game plan. */
