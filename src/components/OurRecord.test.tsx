@@ -79,8 +79,8 @@ function night(final: number, tally: CompareTally[] = []): BookCompare {
     bands: { pts: 5 },
     look: { checked: null, ok: null, error: null, games: 3, matched: 3 },
     games: [
-      g(1, win('H1', 1.55, done(1) ? true : null), [scorer('Joel Embiid', 'H1', [[20, 1.4, 0.8], [25, 1.9, 0.55], [30, 2.9, 0.3]], done(1) ? 26 : null)]),
-      g(2, win('H2', 1.6, done(2) ? false : null), [scorer('Nikola Jokic', 'H2', [[22, 1.42, 0.81], [28, 2.1, 0.5]], done(2) ? 18 : null)]),
+      g(1, win('H1', 1.55, done(1) ? true : null), [scorer('Joel Embiid', 'H1', [[20, 1.4, 0.8], [25, 2.0, 0.6], [30, 2.9, 0.3]], done(1) ? 26 : null)]),
+      g(2, win('H2', 1.6, done(2) ? false : null), [scorer('Nikola Jokic', 'H2', [[22, 1.42, 0.72], [28, 2.1, 0.5]], done(2) ? 18 : null)]),
       g(3, win('A3', 1.7, done(3) ? true : null), []),
     ],
     tally,

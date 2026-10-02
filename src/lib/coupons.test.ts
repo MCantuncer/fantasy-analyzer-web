@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { COUPONS, TRUSTED_SETS, bestSet, bestSets, bookFar, candidates, couponOf, couponsOf, fmtOdds, legWhy, legWords, pays, whyNot, worthIt } from './coupons'
+import { COUPONS, POOL, TRUSTED_SETS, bestSet, bestSets, bookFar, candidates, couponOf, couponsOf, fmtOdds, gamePools, legWhy, legWords, pays, poolOf, whyNot, worthIt } from './coupons'
 import type { Leg } from './coupons'
 import { linesOf } from './iddaaCompare'
 import type { BookCompare, CompareGame, CompareMarket, ComparePlayer, Line } from './iddaaCompare'
@@ -71,6 +71,13 @@ const SIX = () => [
   game(6, 'UTA', 'OKC', [win('OKC', 0.9, 1.1)]), // 1.10: under 1.33, never used
 ]
 
+// SIX with a player in HOU too: each game's pool holds one rung a player, so four games reach 4.00
+const SEVEN = () => {
+  const g = SIX()
+  g[3] = { ...g[3], players: [scorer('Alperen Sengun', 'HOU', [[18, 1.5, 0.7], [22, 2.0, 0.5]])] }
+  return g
+}
+
 describe('ready-made coupons', () => {
   it('lists every priced player rung, and no game bet while they are out (GAME_LEGS)', () => {
     const pool = candidates(linesOf(night(SIX()), NOW))
@@ -90,25 +97,64 @@ describe('ready-made coupons', () => {
     ])
   })
 
-  it('builds Highest confidence near 4.50 from the likeliest picks, one per game', () => {
-    const slots = couponsOf(linesOf(night(SIX()), NOW))
+  it("builds Highest Confidence near 4.50 from the games' pools, one per game", () => {
+    const slots = couponsOf(linesOf(night(SEVEN()), NOW))
     // game bets are out for now, and Matches Only with them (Can 2026-11-28)
     expect(slots.map((s) => s.spec.kind)).toEqual(['safe', 'players', 'surprise'])
     const [safe, players] = slots
     const c = safe.coupon!
-    expect(c.legs.length).toBeGreaterThanOrEqual(3)
-    expect(c.legs.length).toBeLessThanOrEqual(4)
     expect(new Set(c.legs.map((l) => l.gameId)).size).toBe(c.legs.length)
     expect(c.odds).toBeGreaterThanOrEqual(4)
     expect(c.odds).toBeLessThanOrEqual(5.5)
-    // three player rungs at 1.4 x 2.1 x 1.47 = 4.32 and 30% win
-    expect(c.legs.map(legWords).sort()).toEqual(['Jalen Brunson 22+ points', 'Joel Embiid 20+ points', 'Nikola Jokic 28+ points'])
-    expect(c.chance).toBeCloseTo(0.76 * 0.8 * 0.5, 6)
+    // each player's pool pick pays most for our chance under 2.15 (Jokic 22+, not the 28+ the whole board took):
+    // 1.4 x 1.42 x 1.47 x 1.5 = 4.38 at 34%
+    expect(c.legs.map(legWords).sort()).toEqual(['Alperen Sengun 18+ points', 'Jalen Brunson 22+ points', 'Joel Embiid 20+ points', 'Nikola Jokic 22+ points'])
+    expect(c.chance).toBeCloseTo(0.8 * 0.81 * 0.76 * 0.7, 6)
     expect(c.implied).toBeCloseTo(1 / c.odds, 9)
-    expect(pays(10, c.odds)).toBe(43)
+    expect(pays(10, c.odds)).toBe(44)
     expect(fmtOdds(1.55 * 1.47 * 1.45 * 1.4)).toBe('4.63')
     expect(players.why).toBeNull()
     expect(c.legs.every((l) => l.kind === 'player')).toBe(true)
+    // three players can't reach 4.00 on their pool picks alone
+    expect(couponsOf(linesOf(night(SIX()), NOW))[0].why).toBe('short')
+  })
+
+  it("each game's pool: per player the rung that pays most for our chance under 2.15, the game's best two players", () => {
+    const g = SIX()
+    g[0] = {
+      ...g[0],
+      players: [
+        scorer('Joel Embiid', 'PHI', [[20, 1.4, 0.8], [25, 1.9, 0.55], [30, 2.9, 0.3]]), // 1.12 at 20+
+        scorer('Tyrese Maxey', 'PHI', [[18, 1.5, 0.7], [24, 2.1, 0.52]]), // 1.092 at 24+
+        scorer('Paul George', 'PHI', [[12, 1.45, 0.7], [16, 2.0, 0.45]]), // 1.015 at 12+: third, left out
+        scorer('Kelly Oubre', 'PHI', [[14, 2.6, 0.5]]), // 2.60: over the cap
+      ],
+    }
+    const pool = poolOf(candidates(linesOf(night(g), NOW)))
+    const inGame1 = pool.filter((c) => c.gameId === 1).map(legWords)
+    expect(POOL).toEqual({ players: 2, hi: 2.15 })
+    expect(inGame1).toEqual(['Joel Embiid 20+ points', 'Tyrese Maxey 24+ points'])
+    expect(pool.every((c) => c.odd < POOL.hi)).toBe(true)
+    // the page's pools: the player picks, then the side bet and the total
+    const games = gamePools(linesOf(night(g), NOW))
+    expect(games.get(1)!.players.map(legWords)).toEqual(inGame1)
+    expect(games.get(1)!.matches.map((c) => c.bet)).toEqual(['PHI to win'])
+    expect(games.get(6)).toBeUndefined() // 1.10: nothing priced worth a pick
+    expect(games.get(4)!.players).toEqual([])
+  })
+
+  it('Players Only is built from the pools, Surprise from every pick', () => {
+    const lines = linesOf(night(SEVEN()), NOW)
+    const pool = new Set(poolOf(candidates(lines)).map((c) => c.id))
+    const slots = couponsOf(lines)
+    const players = slots.find((s) => s.spec.kind === 'players')!
+    expect(players.coupon!.legs.every((l) => pool.has(l.id))).toBe(true)
+    // Surprise chases 12-20, with rungs no pool keeps (odds of 2.15 and up)
+    const wide = SEVEN()
+    wide[4] = { ...wide[4], players: [scorer('Jayson Tatum', 'BOS', [[26, 1.6, 0.66], [32, 3.2, 0.36]])] }
+    const surprise = couponsOf(linesOf(night(wide), NOW)).find((s) => s.spec.kind === 'surprise')!
+    expect(surprise.coupon).not.toBeNull()
+    expect(surprise.coupon!.legs.some((l) => l.odd >= POOL.hi)).toBe(true)
   })
 
   it('every Kupon waits for player bets while game bets are out', () => {
@@ -212,7 +258,7 @@ describe('ready-made coupons', () => {
     expect(players.coupon).not.toBeNull() // the other Kupons keep the whole pool
     expect(players.same).toBeNull() // never read as a copy of an empty Highest Confidence
     // the usual night: every Highest Confidence leg pays at least what our chance says
-    const [usual] = couponsOf(linesOf(night(SIX()), NOW))
+    const [usual] = couponsOf(linesOf(night(SEVEN()), NOW))
     expect(usual.coupon!.legs.every(worthIt)).toBe(true)
   })
 
@@ -244,7 +290,8 @@ describe('ready-made coupons', () => {
   })
 
   it('settles: a lost leg sinks the coupon, a player who sat out counts 1.00', () => {
-    const games = SIX().map((g) => ({ ...g, status: 'final' as const, away_score: 100, home_score: 110 }))
+    const games = SEVEN().map((g) => ({ ...g, status: 'final' as const, away_score: 100, home_score: 110 }))
+    games[3].players[0] = scorer('Alperen Sengun', 'HOU', [[18, 1.5, 0.7], [22, 2.0, 0.5]], 20)
     games[0].players[0] = { ...scorer('Joel Embiid', 'PHI', [[20, 1.4, 0.8], [25, 1.9, 0.55], [30, 2.9, 0.3]]), played: false }
     games[1].players[0] = scorer('Nikola Jokic', 'DEN', [[22, 1.42, 0.81], [28, 2.1, 0.5]], 30)
     games[2].players[0] = scorer('Jalen Brunson', 'NYK', [[22, 1.47, 0.76], [27, 2.2, 0.45]], 19)

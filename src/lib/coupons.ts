@@ -312,13 +312,72 @@ export interface CouponSlot {
   same: CouponKind | null
 }
 
+/** Each game's own pool (Can 2026-11-30): every match shows its own picks, 2 players and 2 match bets, and
+ *  Players Only and Highest Confidence are chosen from them; Surprise goes its own path.
+ *  Player picks: per player the rung under POOL.hi odds that pays most for our chance (chance x odds, the
+ *  likelier one on a tie), then the best POOL.players players of the game by that. Tested on the settled
+ *  nights of Nov 22-27 (5 nights) against the whole board: Players Only landed 3 of 5 both ways (slips said 23% vs
+ *  25%), Highest Confidence the same one slip. Ranking by our chance alone landed 0 of 5, a 2.65 cap 2 of
+ *  5. Match bets: the side (winner or handicap, whichever pays more for our chance) and the total. */
+export const POOL = { players: 2, hi: 2.15 }
+
+const value = (c: Pick<Leg, 'chance' | 'odd'>) => c.chance * c.odd
+const better = (a: Leg, b: Leg) => value(a) - value(b) || a.chance - b.chance
+
+/** The player picks of every game's pool, from the engine's candidates (game legs pass through). */
+export function poolOf(cs: Leg[]): Leg[] {
+  const byGame = new Map<number, Map<string, Leg>>()
+  const out: Leg[] = []
+  for (const c of cs) {
+    if (c.kind !== 'player') {
+      out.push(c)
+      continue
+    }
+    if (c.odd >= POOL.hi) continue
+    const game = byGame.get(c.gameId) ?? new Map<string, Leg>()
+    byGame.set(c.gameId, game)
+    const had = game.get(who(c.line))
+    if (!had || better(c, had) > 1e-12) game.set(who(c.line), c)
+  }
+  for (const game of byGame.values()) out.push(...[...game.values()].sort((a, b) => better(b, a)).slice(0, POOL.players))
+  return out
+}
+
+export interface GamePool {
+  gameId: number
+  /** Up to POOL.players player picks, best first. */
+  players: Leg[]
+  /** The side bet (winner or handicap) and the total, when the book prices them. */
+  matches: Leg[]
+}
+
+/** Every game's pool, for the page: its player picks (poolOf) and its two match bets. Game ids with no
+ *  priced pick are left out. */
+export function gamePools(lines: Line[]): Map<number, GamePool> {
+  const out = new Map<number, GamePool>()
+  const at = (id: number) => out.get(id) ?? (out.set(id, { gameId: id, players: [], matches: [] }).get(id) as GamePool)
+  const all = poolOf(candidates(lines, true))
+  for (const c of all) if (c.kind === 'player') at(c.gameId).players.push(c)
+  const games = all.filter((c) => c.kind === 'game')
+  for (const id of new Set(games.map((c) => c.gameId))) {
+    const mine = games.filter((c) => c.gameId === id)
+    const side = mine.filter((c) => c.stat !== 'TOT').sort((a, b) => better(b, a))[0]
+    const total = mine.find((c) => c.stat === 'TOT')
+    at(id).matches = [side, total].filter((c): c is Leg => c != null)
+  }
+  return out
+}
+
 /** The night's coupons, always in the same order (Can 2026-11-22: Surprise stays last); one the night
- *  can't fill keeps its place, with why. Without `games` (GAME_LEGS) no game bet is used and Matches
+ *  can't fill keeps its place, with why. Highest Confidence and Players Only are built from the games'
+ *  pools (poolOf), Surprise from every pick. Without `games` (GAME_LEGS) no game bet is used and Matches
  *  Only is not built. */
 export function couponsOf(lines: Line[], games = GAME_LEGS): CouponSlot[] {
-  const pool = candidates(lines, games)
-  const players = pool.some((c) => c.kind === 'player')
+  const every = candidates(lines, games)
+  const pooled = poolOf(every)
+  const players = every.some((c) => c.kind === 'player')
   const out: CouponSlot[] = COUPONS.filter((spec) => games || spec.only !== 'game').map((spec) => {
+    const pool = spec.kind === 'surprise' ? every : pooled
     const kind = spec.only ? pool.filter((c) => c.kind === spec.only) : pool
     // with no game bets a Kupon is player bets only, so each waits for them
     if ((spec.only === 'player' || !games) && !players)
