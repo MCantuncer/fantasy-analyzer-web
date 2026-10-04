@@ -1,57 +1,145 @@
-/* Our Estimates, the wires (kw-). The night's games in tip order are the columns; a Kupon is one wire strung
-   across them. Current runs as far as its picks have landed, stops dead at a miss, and is a hollow promise
-   ahead of Now. Light falls down the column of the game on the Game picks stage. */
+/* Our Estimates, the board (kw-), "The Pull" (Can 2026-11-30). The night's games in tip order are the columns,
+   each game's stub holds its pool (two player picks, a tear line, two match bets), and the pooled Kupons hang
+   the picks they took on their wires below. Surprise has a torn lane of its own. Gold says one thing on this
+   board: a pick worth its price (our chance x odds >= 1), which is what Highest Confidence is made of. */
 .kw {
-  --kw-nm: 216px;
-  --kw-tot: 128px;
-  --kw-hh: 66px;
-  --kw-cw: calc((100% - var(--kw-nm) - var(--kw-tot)) / var(--kw-n));
+  --kw-nm: 132px;
+  --kw-tot: 96px;
+  --kw-cw: 136px;
+  --kw-stub-head: 52px;
+  --kw-pk-h: 78px;
+  --kw-mb-h: 48px;
+  --kw-perf: 16px;
   position: relative;
   margin-top: 4px;
 }
 
-.kw-head,
-.kw-row {
+.kw-scroll {
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.kw-in {
+  position: relative;
+  width: calc(var(--kw-nm) + var(--kw-n) * var(--kw-cw) + var(--kw-tot));
+  min-width: 100%;
+}
+
+.kw-grid {
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: var(--kw-nm) minmax(0, 1fr) var(--kw-tot);
+  grid-template-columns: var(--kw-nm) repeat(var(--kw-n), var(--kw-cw)) var(--kw-tot);
+}
+
+/* the rail: what a row is */
+.kw-rail {
+  position: sticky;
+  left: 0;
+  z-index: 4;
+  grid-column: 1;
+  align-self: center;
+  padding-right: 12px;
+}
+
+/* a long night scrolls inside the board: the rail stays, with the page's ground behind it */
+.kw[data-wide] .kw-pools > .kw-rail,
+.kw[data-wide] .kw-hangs > .kw-rail {
+  background: var(--bg);
+}
+
+.kw-nm {
+  display: flex;
   align-items: center;
+  gap: 11px;
+  min-width: 0;
+  min-height: 44px;
 }
 
-.kw-head {
-  height: var(--kw-hh);
-  align-items: end;
-  padding-bottom: 10px;
-}
-
-.kw-t {
-  padding-bottom: 6px;
-  font-size: 12.5px;
-  font-weight: 600;
+.kw-nm svg {
+  flex: none;
   color: var(--muted);
-  text-align: right;
 }
 
-.kw-games,
-.kw-cells {
-  display: grid;
-  grid-template-columns: repeat(var(--kw-n), minmax(0, 1fr));
+.kw-nm b {
+  display: block;
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.22;
 }
 
-/* a column's head: the game, and where it stands */
-.kw-game {
+.kw-nm .kw-note {
+  display: block;
+  margin-top: 2px;
+  font-size: 12.5px;
+  line-height: 1.3;
+  color: var(--muted);
+}
+
+.kw-nm .kw-note b {
+  display: inline;
+  font-size: inherit;
+  font-weight: 600;
+  line-height: inherit;
+  color: var(--text-2);
+}
+
+.kw-pools .kw-rail {
+  align-self: start;
+  margin-top: calc(var(--kw-stub-head) + 10px);
+}
+
+.kw-pools .kw-rail b {
+  color: var(--text-2);
+  font-weight: 600;
+}
+
+.kw-hangs .kw-nm[data-is='alive'] svg,
+.kw-hangs .kw-nm[data-is='won'] svg {
+  color: var(--text);
+}
+
+.kw-hangs .kw-nm:first-of-type[data-is='alive'] svg,
+.kw-hangs .kw-nm:first-of-type[data-is='won'] svg {
+  color: var(--gold);
+}
+
+.kw-nm[data-is='none'] b {
+  color: var(--text-2);
+}
+
+/* ---------- a game's stub: its pool, always whole ---------- */
+.kw-stub {
+  --kw-py: calc(var(--kw-stub-head) + 2 * var(--kw-pk-h) + var(--kw-perf) / 2);
   position: relative;
+  display: flex;
+  flex-direction: column;
+  margin: 0 4px;
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--recess);
+  /* the tear line's two notches */
+  mask:
+    radial-gradient(circle 6px at 0 var(--kw-py), #0000 96%, #000),
+    radial-gradient(circle 6px at 100% var(--kw-py), #0000 96%, #000);
+  mask-composite: intersect;
+}
+
+.kw-stub[data-lit] {
+  background: linear-gradient(180deg, color-mix(in srgb, rgb(var(--lamp)) calc(6% * var(--lamp-a)), var(--surface)), var(--surface) 60%);
+}
+
+.kw-game {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 2px;
+  height: var(--kw-stub-head);
   min-width: 0;
-  min-height: 48px;
-  padding: 0;
+  padding: 0 6px;
   border: 0;
-  border-radius: var(--radius-sm);
+  border-radius: 14px 14px 0 0;
   background: none;
   color: var(--text-2);
   font: inherit;
@@ -91,7 +179,7 @@
 }
 
 .kw-live {
-  color: var(--gold-text);
+  color: var(--text);
   font-weight: 600;
 }
 
@@ -100,72 +188,285 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--gold);
+  background: var(--good);
 }
 
-/* a narrow column: the two clubs stack, and the score stays on the stage */
-.kw[data-tight] {
-  --kw-hh: 80px;
-}
-
-.kw[data-tight] .kw-g {
+.kw-pl {
   display: flex;
   flex-direction: column;
-  font-size: 13px;
-  line-height: 1.2;
 }
 
-.kw[data-tight] .kw-g em,
-.kw[data-tight] .kw-sc {
-  display: none;
-}
-
-/* a Kupon: its name, its wire, what it pays */
-.kw-row {
-  height: 98px;
+.kw-pl > .kw-pk {
+  height: var(--kw-pk-h);
   border-top: 1px solid var(--border);
 }
 
-.kw-nm {
+.kw-pk-gap {
+  display: block;
+}
+
+.kw-void {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 11px;
+  justify-content: center;
+  gap: 8px;
+  height: calc(2 * var(--kw-pk-h));
+  padding: 0 10px;
+  border-top: 1px solid var(--border);
+  background: repeating-linear-gradient(135deg, transparent 0 7px, color-mix(in srgb, var(--text) 5.5%, transparent) 7px 8px);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--muted);
+}
+
+.kw-void svg {
+  color: var(--faint);
+}
+
+.kw-perf {
+  position: relative;
+  flex: none;
+  height: var(--kw-perf);
+}
+
+.kw-perf::before {
+  content: '';
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 50%;
+  border-top: 1.5px dashed var(--wall-edge);
+}
+
+.kw-mbs > .kw-mb {
+  height: var(--kw-mb-h);
+}
+
+.kw-mbs > .kw-mb + .kw-mb {
+  border-top: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+}
+
+/* ---------- a pick: name over bet and odds over its bar and our chance ---------- */
+.kw-pk {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: 24px 18px 12px;
+  column-gap: 6px;
+  row-gap: 5px;
+  align-content: center;
+  padding: 0 9px;
+  color: var(--text);
+}
+
+.kw-pk-nm {
+  grid-area: 1 / 1 / 2 / 3;
+  align-self: center;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 13.5px;
+  font-weight: 650;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.kw-pk-nm .pin {
+  max-width: 100%;
+}
+
+/* the Kupons that took it, before its bar: the bet keeps its room */
+.kw-pk-cb {
+  grid-area: 3 / 1;
+  display: flex;
+  gap: 5px;
+  align-items: center;
   min-width: 0;
 }
 
-.kw-nm svg {
-  flex: none;
-  color: var(--muted);
+.kw-pk-cb > .kw-cb {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
-.kw-nm b {
-  display: block;
+.kw-pk-mk {
+  display: inline-flex;
+  flex: none;
+  gap: 2px;
+}
+
+.kw-pk-mk [data-kp='safe'] {
+  color: var(--gold);
+}
+
+.kw-pk-mk [data-kp='players'] {
+  color: var(--text);
+}
+
+.kw-pk-bt {
+  grid-area: 2 / 1;
+  align-self: center;
+  overflow: hidden;
+  font-size: 12.5px;
+  color: var(--text-2);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.kw-od {
   font-size: 15px;
-  font-weight: 650;
-  line-height: 1.25;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--text);
+}
+
+.kw-pk > .kw-od {
+  grid-area: 2 / 2;
+  align-self: center;
+  justify-self: end;
+}
+
+.kw-pk > .kw-cb,
+.kw-pk > .kw-pk-cb {
+  grid-area: 3 / 1;
+  align-self: center;
+}
+
+.kw-ch {
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 12px;
+  color: var(--text-2);
   white-space: nowrap;
 }
 
-.kw-nm span {
+.kw-pk > .kw-ch {
+  grid-area: 3 / 2;
+  align-self: center;
+  justify-self: end;
+}
+
+/* our chance (fill) against the price (tick at 1 / odds) */
+.kw-cb {
+  position: relative;
+  display: block;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--track);
+}
+
+.kw-cb i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  max-width: 100%;
+  border-radius: 2px;
+  background: var(--ghost);
+}
+
+.kw-cb s {
+  position: absolute;
+  top: -4px;
+  width: 2px;
+  height: 12px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--text);
+}
+
+.kw-cb[data-worth] i {
+  background: var(--gold);
+}
+
+/* settled: what the game gave it, in the outcome's colour */
+[data-state='hit'] > .kw-ch {
+  color: var(--good);
+}
+
+[data-state='miss'] > .kw-ch {
+  color: var(--bad);
+}
+
+[data-state='hit'] > .kw-cb i,
+[data-state='miss'] > .kw-cb i,
+[data-state='sat'] > .kw-cb i,
+[data-state='hit'] > .kw-pk-cb > .kw-cb i,
+[data-state='miss'] > .kw-pk-cb > .kw-cb i,
+[data-state='sat'] > .kw-pk-cb > .kw-cb i {
+  background: var(--ghost);
+}
+
+[data-state='miss'] > .kw-od,
+[data-state='sat'] > .kw-od {
+  color: var(--faint);
+  font-weight: 500;
+}
+
+/* a match bet: lighter, shorter, no face (match bets stay off the Kupons for now) */
+.kw-mb {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: 17px 10px;
+  column-gap: 6px;
+  row-gap: 6px;
+  align-content: center;
+  padding: 0 9px;
+  color: var(--text-2);
+}
+
+.kw-mb-bt {
+  overflow: hidden;
   font-size: 12.5px;
+  font-weight: 550;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.kw-mb > .kw-od {
+  align-self: center;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.kw-mb > .kw-cb {
+  align-self: center;
+  height: 3px;
+}
+
+.kw-mb > .kw-cb s {
+  top: -3px;
+  height: 9px;
+  background: var(--text-2);
+}
+
+.kw-mb > .kw-ch {
+  align-self: center;
+  font-size: 12px;
+  font-weight: 550;
   color: var(--muted);
 }
 
-.kw-nm .kw-note {
-  display: block;
-  line-height: 1.3;
+/* ---------- the pooled Kupons: picks hang on their wires, on strings from their stubs ---------- */
+.kw-hangs {
+  margin-top: 12px;
+  grid-template-rows: var(--kw-h1) var(--kw-h2);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
 }
 
-.kw-nm .kw-note b {
-  display: inline;
-  font-size: inherit;
-  font-weight: 600;
-  line-height: inherit;
-  color: var(--text-2);
-  white-space: normal;
+.kw-hz {
+  position: relative;
+  grid-column: 2 / span var(--kw-n);
+  grid-row: 1 / 3;
 }
 
 .kw-tot {
+  position: relative;
+  grid-column: -2;
+  align-self: center;
   line-height: 1.15;
   text-align: right;
 }
@@ -177,398 +478,228 @@
   letter-spacing: -0.01em;
 }
 
-.kw-tot span {
+.kw-tot > span,
+.kw-tot .num + span {
   font-size: 13px;
   font-weight: 600;
   color: var(--text-2);
+  white-space: nowrap;
 }
 
-.kw-row[data-is='lost'] .kw-tot b {
+.kw-tot .kw-t {
+  position: absolute;
+  right: 0;
+  top: -24px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.kw-tot .kw-not {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.kw-tot[data-is='lost'] b {
   font-weight: 500;
   color: var(--faint);
 }
 
-.kw-row[data-is='lost'] .kw-tot span {
+.kw-tot[data-is='lost'] b + span {
   color: var(--bad);
 }
 
-.kw-row[data-is='won'] .kw-tot span {
+.kw-tot[data-is='won'] b + span {
   color: var(--good);
-}
-
-.kw-row[data-is='none'] .kw-nm b {
-  color: var(--text-2);
-}
-
-.kw-row[data-is='none'] .kw-tot span {
-  font-weight: 500;
-  color: var(--muted);
-}
-
-/* the wire */
-.kw-trk {
-  position: relative;
-  height: 100%;
 }
 
 .kw-wr {
   position: absolute;
-  top: 50%;
   height: 0;
-  border-top: 1.6px solid var(--text);
-  transform: translateY(-0.8px);
+  margin-top: -0.75px;
+  border-top: 1.5px solid var(--text);
+  pointer-events: none;
+}
+
+.kw-wr[data-on='safe'] {
+  border-top-color: var(--gold);
 }
 
 .kw-wr[data-kind='ghost'] {
-  border-top: 1.2px solid var(--ghost);
-  opacity: 0.75;
+  border-top-style: dashed;
+  opacity: 0.7;
 }
 
 .kw-wr[data-kind='dead'] {
-  border-top: 1px solid var(--wall-edge);
+  border-top-color: var(--wall-edge);
 }
 
-/* a pick: its mark on the wire, its words over or under it */
-.kw-pk {
+.kw-wr[data-kind='none'] {
+  border-top: 1.4px dashed var(--wall-edge);
+}
+
+.kw-str,
+.kw-hook {
   position: absolute;
-  top: 50%;
   width: 0;
-  height: 0;
+  border-left: 1.5px solid var(--text-2);
+  pointer-events: none;
 }
 
-.kw-node {
-  position: absolute;
-  left: -6.5px;
-  top: -6.5px;
-  display: block;
-  width: 13px;
-  height: 13px;
-  line-height: 0;
+.kw-str {
+  top: 0;
+  margin-left: -0.75px;
 }
 
-.kw-node .pen {
-  display: block;
+.kw-str[data-on='safe'],
+.kw-hook[data-on='safe'],
+.kw-str[data-on='both'] {
+  border-left-color: var(--gold);
 }
 
-.kw-mk {
-  --z: 9px;
-  position: relative;
-  display: block;
-  flex: none;
-  width: var(--z);
-  height: var(--z);
-  border-radius: 50%;
-}
-
-.kw-node .kw-mk {
-  --z: 13px;
-  box-shadow: 0 0 0 4px var(--bg);
-  background: var(--bg);
-}
-
-.kw-mk[data-state='hit'] {
-  background: var(--good);
-}
-
-.kw-mk[data-state='live'] {
-  background: var(--gold);
-}
-
-.kw-mk[data-state='wait'] {
-  box-shadow: inset 0 0 0 1.6px var(--ghost);
-}
-
-.kw-mk[data-state='off'],
-.kw-mk[data-state='sat'] {
-  box-shadow: inset 0 0 0 1.5px var(--wall-edge);
-}
-
-.kw-node .kw-mk[data-state='wait'] {
-  box-shadow:
-    inset 0 0 0 1.7px var(--ghost),
-    0 0 0 4px var(--bg);
-}
-
-.kw-node .kw-mk[data-state='off'],
-.kw-node .kw-mk[data-state='sat'] {
-  box-shadow:
-    inset 0 0 0 1.5px var(--wall-edge),
-    0 0 0 4px var(--bg);
-}
-
-/* a miss is a cross, not a dot */
-.kw-mk[data-state='miss'] {
-  border-radius: 0;
-}
-
-.kw-mk[data-state='miss']::before,
-.kw-mk[data-state='miss']::after {
+.kw-str::before {
   content: '';
   position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 125%;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--bad);
-  transform: translate(-50%, -50%) rotate(45deg);
+  left: -3.75px;
+  top: -3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: inherit;
+  background-color: var(--text-2);
 }
 
-.kw-mk[data-state='miss']::after {
-  transform: translate(-50%, -50%) rotate(-45deg);
+.kw-str[data-on='safe']::before,
+.kw-str[data-on='both']::before {
+  background-color: var(--gold);
 }
 
-.kw-mk.kw-q {
-  --z: 6px;
-}
-
-.kw-lb {
+.kw-hang,
+.kw-leg {
   position: absolute;
-  left: 0;
-  bottom: 13px;
-  transform: translateX(calc(-50% + var(--kw-shift, 0px)));
-  font-size: 13px;
-  font-weight: 550;
-  line-height: 1.3;
+  z-index: 3;
+  padding: 0 4px;
+}
+
+.kw-hang > .kw-pk,
+.kw-leg > .kw-pk,
+.kw-leg > .kw-mb {
+  height: 76px;
+  border-radius: 11px;
+  background: var(--raised);
+  box-shadow: var(--lift);
+}
+
+.kw-leg > .kw-mb {
+  grid-template-rows: 24px 18px 12px;
+  row-gap: 5px;
+}
+
+.kw-leg > .kw-mb .kw-mb-bt {
+  grid-area: 1 / 1 / 2 / 3;
+  align-self: center;
+  font-size: 13.5px;
+  font-weight: 650;
   color: var(--text);
-  text-align: center;
-  white-space: nowrap;
 }
 
-.kw-pk[data-side='down'] .kw-lb {
-  bottom: auto;
-  top: 13px;
+.kw-leg > .kw-mb > .kw-od {
+  grid-area: 2 / 2;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
 }
 
-.kw-lb-1 {
-  display: block;
+.kw-leg > .kw-mb > .kw-cb {
+  grid-area: 3 / 1;
+  height: 4px;
 }
 
-.kw-lb .pin {
-  gap: 5px;
-}
-
-.kw-lb small {
-  display: block;
+.kw-leg > .kw-mb > .kw-ch {
+  grid-area: 3 / 2;
   font-size: 12.5px;
-  font-weight: 500;
-  color: var(--muted);
-}
-
-.kw-pk[data-state='off'] .kw-lb,
-.kw-pk[data-state='off'] .kw-lb button {
-  color: var(--muted);
-}
-
-/* the foot: each game's own picks */
-.kw-gp {
-  height: 62px;
-}
-
-/* its open sheet lies over the Now line and whatever follows the board */
-.kw-gp:has(.kw-cell:hover),
-.kw-gp:focus-within {
-  z-index: 6;
-}
-
-.kw-cells {
-  height: 100%;
-}
-
-.kw-cell {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  min-width: 0;
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: none;
-  font: inherit;
-  font-size: 12.5px;
-  color: var(--muted);
-}
-
-button.kw-cell {
-  cursor: pointer;
-}
-
-button.kw-cell:hover {
-  color: var(--text-2);
-}
-
-/* a game's best quarter value, in ink (never gold) */
-.kw-edge {
   font-weight: 600;
   color: var(--text-2);
 }
 
-.kw[data-tight] .kw-edge {
-  display: none;
+/* ---------- Surprise: torn off the board, its own zigzag, no string reaches it ---------- */
+.kw-wild {
+  margin-top: 26px;
+  padding: 24px 0 16px;
+  border-radius: 0 0 var(--radius) var(--radius);
+  background:
+    repeating-linear-gradient(-58deg, transparent 0 11px, color-mix(in srgb, var(--text) 3.2%, transparent) 11px 12px),
+    var(--surface-2);
+  mask:
+    linear-gradient(#000, #000) 0 12px / 100% calc(100% - 12px) no-repeat,
+    conic-gradient(from 135deg at 50% 0, #000 90deg, #0000 0) 0 0 / 16px 12px repeat-x;
 }
 
-.kw-ms {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  max-width: 100%;
+.kw-wild .kw-rail {
+  padding-left: 14px;
+  background: none;
 }
 
-/* the quarter bets with value keep their own line, so a game's marks never run into the next game's */
-.kw-qs {
-  gap: 5px;
+.kw-wild .kw-tot {
+  padding-right: 14px;
 }
 
-/* A game's picks, spelled out under its marks while you point at them: the market, the bet, and what the
-   game gave it (its odds until then). */
-.kw-sheet {
+.kw-wz {
+  position: relative;
+  grid-column: 2 / span var(--kw-n);
+  height: 96px;
+}
+
+.kw-zz {
   position: absolute;
-  top: calc(100% - 2px);
-  display: grid;
-  grid-template-columns: 9px auto auto minmax(max-content, 1fr);
-  column-gap: 10px;
-  width: max-content;
-  min-width: 250px;
-  padding: 10px 14px 6px;
-  border: 1px solid var(--wall-edge);
-  border-radius: 10px;
-  background: var(--raised);
-  box-shadow: var(--shadow);
-  font-size: 12.5px;
-  font-weight: 500;
-  line-height: 1.3;
-  color: var(--text-2);
-  text-align: left;
-  white-space: nowrap;
-  visibility: hidden;
-  opacity: 0;
-  pointer-events: none;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
 }
 
-.kw-sheet[data-side='left'] {
-  left: 0;
+.kw-zz polyline {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
 }
 
-.kw-sheet[data-side='right'] {
-  right: 0;
+.kw-wild[data-is='none'] .kw-zz polyline {
+  stroke: var(--wall-edge);
+  stroke-dasharray: 3 5;
 }
 
-/* pointing has to rest a moment, so crossing the row with the mouse opens nothing */
-.kw-cell:focus-visible > .kw-sheet {
-  visibility: visible;
-  opacity: 1;
+.kw-leg {
+  width: var(--kw-cw);
 }
 
-@media (hover: hover) {
-  .kw-cell:hover > .kw-sheet {
-    visibility: visible;
-    opacity: 1;
-    transition:
-      opacity 0.12s ease-out 0.09s,
-      visibility 0s linear 0.09s;
-  }
+.kw-leg > .kw-pk,
+.kw-leg > .kw-mb {
+  background: var(--surface);
+  box-shadow: var(--recess), 0 8px 18px -12px rgb(0 0 0 / 0.6);
 }
 
-.kw-sh-h,
-.kw-sh-r {
-  display: grid;
-  grid-column: 1 / -1;
-  grid-template-columns: subgrid;
-  align-items: center;
-}
-
-.kw-sh-h {
-  padding-bottom: 8px;
-}
-
-.kw-sh-h b {
-  grid-column: 1 / 4;
-  font-size: 13px;
-  font-weight: 650;
-  color: var(--text);
-}
-
-.kw-sh-h span {
-  color: var(--muted);
-  text-align: right;
-}
-
-.kw-sh-r {
-  min-height: 28px;
-  border-top: 1px solid var(--border);
-}
-
-.kw-sh-r[data-first] {
-  border-top-color: var(--wall-edge);
-}
-
-.kw-sh-r .kw-mk {
-  justify-self: center;
-}
-
-.kw-sh-k {
-  color: var(--muted);
-}
-
-.kw-sh-r b {
-  font-weight: 650;
-  color: var(--text);
-}
-
-.kw-sh-g {
-  color: var(--text);
-  text-align: right;
-}
-
-.kw-sh-g em {
-  margin-right: 2px;
-  font-family: var(--font-ui);
-  font-size: 12px;
-  font-style: normal;
-  color: var(--muted);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .kw-cell:hover > .kw-sheet {
-    transition: none;
-  }
-}
-
-/* the hairline between two games */
-.kw-rule {
-  position: absolute;
-  top: var(--kw-hh);
-  bottom: 0;
-  left: calc(var(--kw-nm) + var(--kw-cw) * var(--kw-i));
-  width: 1px;
-  background: color-mix(in srgb, var(--text) 5%, transparent);
-  pointer-events: none;
-}
-
-/* Now, between the games that have tipped and the ones to come, with the clock on it */
+/* ---------- Now and the lamp ---------- */
 .kw-now {
   position: absolute;
-  top: calc(var(--kw-hh) - 22px);
+  top: -6px;
   bottom: 0;
   left: calc(var(--kw-nm) + var(--kw-cw) * var(--kw-now));
   width: 1px;
-  z-index: 2;
+  z-index: 5;
   pointer-events: none;
 }
 
 .kw-now b {
   position: absolute;
-  left: 50%;
-  top: -20px;
-  transform: translateX(-50%);
+  right: 8px;
+  top: 0;
   font-size: 12px;
   font-weight: 600;
-  color: var(--gold-text);
+  color: var(--text);
   white-space: nowrap;
 }
 
@@ -576,7 +707,6 @@ button.kw-cell:hover {
   color: var(--text-2);
 }
 
-/* the light on the game on stage: a source over its name, a hard edge where it lands */
 .kw-beam {
   position: absolute;
   top: 0;
@@ -591,38 +721,26 @@ button.kw-cell:hover {
   content: '';
   position: absolute;
   inset: 0;
-  clip-path: polygon(8% 0, 92% 0, 100% 100%, 0 100%);
+  clip-path: polygon(5% 0, 95% 0, 100% 100%, 0 100%);
   background: linear-gradient(
     180deg,
-    rgb(var(--lamp) / calc(0.17 * var(--lamp-a))),
-    rgb(var(--lamp) / calc(0.07 * var(--lamp-a))) 30%,
-    rgb(var(--lamp) / calc(0.045 * var(--lamp-a)))
+    rgb(var(--lamp) / calc(0.11 * var(--lamp-a))),
+    rgb(var(--lamp) / calc(0.045 * var(--lamp-a))) 32%,
+    rgb(var(--lamp) / calc(0.02 * var(--lamp-a)))
   );
-}
-
-.kw-beam::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 2px;
-  border-radius: 1px;
-  background: rgb(var(--lamp) / 0.9);
 }
 
 .kw-beam i {
   position: absolute;
-  left: 8%;
-  right: 8%;
-  top: 0;
+  left: 5%;
+  right: 5%;
+  top: -7px;
   height: 2px;
   border-radius: 2px;
-  background: rgb(var(--lamp) / 0.95);
-  box-shadow: 0 0 10px rgb(var(--lamp) / 0.5);
+  background: rgb(var(--lamp) / 0.9);
+  box-shadow: 0 0 10px rgb(var(--lamp) / 0.45);
 }
 
-:root[data-theme='light'] .kw-beam::after,
 :root[data-theme='light'] .kw-beam i {
   background: var(--text);
   box-shadow: none;
@@ -634,9 +752,21 @@ button.kw-cell:hover {
     animation: arrive-kw-beam 620ms var(--arrive) 240ms both;
   }
 
+  .kw-stub {
+    animation: arrive-kw-rise 500ms var(--arrive) calc(50ms * var(--kw-i)) both;
+  }
+
+  .kw-hang {
+    animation: arrive-kw-pull 700ms var(--land) 650ms both;
+  }
+
+  .kw-str,
+  .kw-hook {
+    animation: arrive-kw-drop 450ms var(--stroke) 560ms both;
+  }
+
   .kw-wr {
-    transform-origin: 0 50%;
-    animation: arrive-kw-run 720ms var(--arrive) 260ms both;
+    animation: arrive-kw-run 720ms var(--arrive) 420ms both;
   }
 }
 
@@ -645,7 +775,30 @@ button.kw-cell:hover {
     clip-path: inset(0 0 100% 0);
   }
   to {
-    clip-path: inset(0 -2px -2px -2px);
+    clip-path: inset(-10px -2px -2px -2px);
+  }
+}
+
+@keyframes arrive-kw-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes arrive-kw-pull {
+  from {
+    opacity: 0;
+    transform: translateY(-26px);
+  }
+}
+
+@keyframes arrive-kw-drop {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 -4px 0 -4px);
   }
 }
 
@@ -658,74 +811,141 @@ button.kw-cell:hover {
   }
 }
 
-/* less room: the names keep theirs, the wires give */
-@media (max-width: 1139px) {
-  .kw {
-    --kw-nm: 190px;
-    --kw-tot: 104px;
+/* ---------- under 1100px: each game's stub on its own, two picks across; the slips come before ---------- */
+@media (max-width: 1099px) {
+  .kw-scroll {
+    overflow: visible;
   }
 
-  .kw-tot b {
-    font-size: 22px;
-  }
-}
-
-/* Under 960px a wire has no room for its words: the row of games stays, as the way to pick one, and the
-   slips below hold the picks by name. A long night scrolls inside the row. */
-@media (max-width: 959px) {
-  .kw,
-  .kw[data-tight] {
-    --kw-nm: 0px;
-    --kw-tot: 0px;
-    --kw-hh: auto;
-    margin-top: 0;
+  .kw-in {
+    width: auto;
   }
 
-  .kw-row,
-  .kw-rule,
-  .kw-t,
-  .kw-head > span:first-child {
+  .kw-hangs,
+  .kw-wild,
+  .kw-beam,
+  .kw-now,
+  .kw-pools > .kw-rail,
+  .kw-pools > span:last-child {
     display: none;
   }
 
-  .kw-head {
-    display: block;
-    height: auto;
-    padding-bottom: 0;
+  .kw-pools {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+    gap: 16px;
+    margin-top: 12px;
   }
 
-  .kw-games {
-    grid-template-columns: none;
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(48px, 1fr);
-    overflow-x: auto;
-    scrollbar-width: none;
+  .kw-stub {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin: 0;
+    border-radius: 16px;
+    overflow: hidden;
+    mask: none;
   }
 
-  .kw-games::-webkit-scrollbar {
-    display: none;
+  .kw-stub[data-lit] {
+    box-shadow: var(--recess), 0 -2px 0 rgb(var(--lamp) / 0.9);
+  }
+
+  :root[data-theme='light'] .kw-stub[data-lit] {
+    box-shadow: var(--recess), 0 -2px 0 var(--text);
   }
 
   .kw-game {
-    min-height: 60px;
-    gap: 1px;
+    grid-column: 1 / -1;
+    flex-direction: row;
+    justify-content: space-between;
+    height: auto;
+    min-height: 56px;
+    padding: 0 16px;
+    border-bottom: 1px solid var(--border);
+    border-radius: 16px 16px 0 0;
   }
 
-  .kw .kw-g {
-    display: flex;
-    flex-direction: column;
-    font-size: 13px;
-    line-height: 1.2;
-  }
-
-  .kw .kw-g em,
-  .kw .kw-sc,
-  .kw-beam,
-  .kw-now {
-    display: none;
+  .kw-g {
+    font-size: 15.5px;
   }
 
   .kw-s {
-    font-size: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-2);
   }
+
+  .kw-pl,
+  .kw-mbs {
+    display: contents;
+  }
+
+  .kw-pl > .kw-pk {
+    height: auto;
+    min-height: 100px;
+    padding: 0 13px;
+    border-top: 0;
+    grid-template-rows: 28px 20px 12px;
+    row-gap: 7px;
+    column-gap: 8px;
+  }
+
+  .kw-pl > .kw-pk:first-child {
+    border-right: 1px solid var(--border);
+  }
+
+  .kw-pk-nm {
+    font-size: 14px;
+  }
+
+  .kw-void {
+    grid-column: 1 / -1;
+    height: auto;
+    min-height: 104px;
+    border-top: 0;
+  }
+
+  .kw-perf {
+    grid-column: 1 / -1;
+    height: 14px;
+  }
+
+  .kw-perf::before {
+    left: 14px;
+    right: 14px;
+  }
+
+  .kw-mbs > .kw-mb {
+    height: auto;
+    min-height: 62px;
+    padding: 0 13px;
+  }
+
+  .kw-mbs > .kw-mb + .kw-mb {
+    border-top: 0;
+    border-left: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+  }
+}
+
+@media (max-width: 400px) {
+  .kw-pl > .kw-pk {
+    padding: 0 11px;
+    column-gap: 7px;
+  }
+
+  .kw-mbs > .kw-mb {
+    padding: 0 11px;
+  }
+}
+
+.kw[data-wide] .kw-hangs > .kw-tot,
+.kw[data-wide] .kw-wild > .kw-tot {
+  position: sticky;
+  right: 0;
+  z-index: 4;
+  padding-left: 10px;
+}
+
+.kw[data-wide] .kw-hangs > .kw-tot {
+  background: var(--bg);
 }
