@@ -222,9 +222,9 @@ describe('Game picks', () => {
     window.history.replaceState(null, '', '/?view=estimates')
     mount(night([first, second]))
     const section = (await screen.findByRole('heading', { level: 2, name: 'Game picks' })).closest('section')!
-    const wires = screen.getByRole('region', { name: "Kupons across the night's games" })
+    const wires = screen.getByRole('region', { name: "Each game's picks and the Kupons built from them" })
     const head = (name: RegExp) => within(wires).getByRole('button', { name })
-    // the wires' foot row carries the night's count too (the section's own head is for narrow screens)
+    // the pools' row carries the night's count too (the section's own head is for narrow screens)
     expect(within(wires).getByRole('group', { name: 'Game picks' }).querySelector('.kw-note')!.textContent).toBe(
       section.querySelector('.ic-gp-sm')!.textContent,
     )
@@ -537,7 +537,7 @@ describe('Our record on the page', () => {
     mount(night([g]))
     const rec = (await screen.findByRole('heading', { level: 2, name: 'Our record' })).closest('section')!
     const list = screen.getByRole('heading', { level: 2, name: /Where we and the book disagree/ }).closest('section')!
-    const wires = screen.getByRole('region', { name: "Kupons across the night's games" })
+    const wires = screen.getByRole('region', { name: "Each game's picks and the Kupons built from them" })
     expect(wires.compareDocumentPosition(rec) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(rec.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect([...rec.querySelectorAll('.ic-rec-l')].map((l) => l.textContent)).toEqual(['bet open', 'Kupons tonight', 'rungs waiting'])
