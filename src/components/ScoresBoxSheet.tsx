@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import type { Game, GameLine } from '../api/client'
 import { BOX_CATS, floorKnown, sortLines, splitFloor, splitStarters, type BoxSort } from '../lib/boxSort'
 import { teamLight } from '../lib/nbaTeams'
@@ -147,6 +147,23 @@ function Row({
   )
 }
 
+/**
+ * On a phone the sheet keeps its wide columns and its rows slide sideways under the pinned names. The column
+ * names stay pinned to the top of the page, so they can't sit in the sliding box: they follow it instead.
+ */
+function useSlide() {
+  const slide = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = slide.current
+    const head = el?.parentElement?.querySelector<HTMLElement>(':scope > .ss-h')
+    if (!el || !head) return
+    const follow = () => head.style.setProperty('--bx-x', `${-el.scrollLeft}px`)
+    el.addEventListener('scroll', follow, { passive: true })
+    return () => el.removeEventListener('scroll', follow)
+  }, [])
+  return slide
+}
+
 /** One club's box score. */
 export function TeamSheet({
   game,
@@ -198,6 +215,7 @@ export function TeamSheet({
   )
   const top = floor?.floor ?? split?.starters
   const rest = floor?.bench ?? split?.bench
+  const slide = useSlide()
   return (
     <section className="bx-team" aria-label={side.name} style={{ '--tl': teamLight(side.abbrev) ?? 'var(--muted)' } as CSSProperties}>
       <StatSheet
@@ -207,25 +225,31 @@ export function TeamSheet({
         className={`bx-sheet${known ? ' bx-oncourt' : ''}`}
       >
         <StatHead
-          lead={<span className="bx-club">{side.name}</span>}
+          lead={
+            <span className="bx-club" data-abbr={side.abbrev}>
+              <span className="bx-club-name">{side.name}</span>
+            </span>
+          }
           own={<span title="The fantasy team in this league that owns him">Owner</span>}
           sort={sheetSort(sort, onSort)}
           linked
         />
-        {top && rest ? (
-          <>
-            <div className="sc-starters" role="rowgroup">
-              {top.map(row)}
-            </div>
-            <div className="sc-bench" role="rowgroup">
-              {bench(rest.length)}
-              {rest.map(row)}
-            </div>
-          </>
-        ) : (
-          <div role="rowgroup">{sortLines(lines, sort).map(row)}</div>
-        )}
-        {lines.length > 0 && <StatRow total who="Team" own={null} line={totals(lines)} />}
+        <div ref={slide} className="bx-slide" role="presentation">
+          {top && rest ? (
+            <>
+              <div className="sc-starters" role="rowgroup">
+                {top.map(row)}
+              </div>
+              <div className="sc-bench" role="rowgroup">
+                {bench(rest.length)}
+                {rest.map(row)}
+              </div>
+            </>
+          ) : (
+            <div role="rowgroup">{sortLines(lines, sort).map(row)}</div>
+          )}
+          {lines.length > 0 && <StatRow total who="Team" own={null} line={totals(lines)} />}
+        </div>
       </StatSheet>
     </section>
   )
