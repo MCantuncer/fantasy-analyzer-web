@@ -160,12 +160,13 @@ export function nightScale(games: Game[], now: number): NightScale | null {
 export const along = (s: NightScale, t: number) => (t - s.from) / (s.to - s.from)
 
 /**
- * How far the light reaches into a pane from the winner's side, as a share of its height: the winner's
- * third is always lit, and every point of margin carries it further, up to twelve. A level quarter is dark.
+ * How far the light reaches into a pane from the winner's side, as a share of its height. The winner always
+ * holds more than half, so the bigger score never sits in the smaller part (Can, 2026-12-01: a 29 looked
+ * smaller than a 27); every point of margin carries it further, up to twelve. A level quarter is dark.
  */
 export function lightDepth(margin: number): number {
   const m = Math.abs(margin)
-  return m ? (21 + (Math.min(m, 12) / 12) * 22) / 64 : 0
+  return m ? (33 + (Math.min(m, 12) / 12) * 10) / 64 : 0
 }
 
 const twelveHour = () => {
