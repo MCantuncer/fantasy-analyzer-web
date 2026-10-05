@@ -32,7 +32,7 @@ import type { Lens } from './ScoresLens'
 import { BoxGhost, BoxSlot, type FrontRowIntent } from './ScoresFrontRow'
 import { reducedMotion } from '../lib/frontRow'
 import { nightScale } from '../lib/nightClock'
-import { GameLane, NightClock, NightHead, type LanePlayer } from './ScoresNight'
+import { GameLane, NightClock, NightFrame, NightHead, type LanePlayer } from './ScoresNight'
 import { useMediaQuery } from '../lib/useMediaQuery'
 import { useEscapeLayer } from '../lib/escapeStack'
 import { CallBand } from './OurCall'
@@ -577,7 +577,7 @@ function GameBoard({
   let n = 0
 
   return (
-    <div className="nc">
+    <NightFrame scale={scale} night={String(day ?? date)}>
       <NightHead scale={scale} calls={anyCall} matchup={rivalId != null} />
       <NightClock scale={scale} live={games.some((g) => g.status === 'live')} />
       {groups.map(({ group, games: list }) => (
@@ -620,7 +620,7 @@ function GameBoard({
           ])}
         </div>
       ))}
-    </div>
+    </NightFrame>
   )
 }
 

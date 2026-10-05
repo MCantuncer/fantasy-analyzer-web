@@ -11,6 +11,9 @@
   /* where the axis starts and how far from the right it ends, for what is drawn across every lane */
   --nc-ax0: calc(var(--nc-c1) + var(--nc-c2) + var(--nc-c3) + 3 * var(--nc-gap));
   --nc-ax1: calc(var(--nc-c5) + var(--nc-gap));
+  /* how wide an hour of the night is drawn: 0 lets the night fit its column; phones give it room and slide */
+  --nc-hour: 0px;
+  --nc-wide: max(100%, calc(var(--nc-span, 0) * var(--nc-hour)));
   position: relative;
   min-width: 0;
 }
@@ -18,7 +21,9 @@
 .nc-head,
 .nc-lane {
   display: grid;
-  grid-template-columns: var(--nc-c1) var(--nc-c2) var(--nc-c3) minmax(0, 1fr) var(--nc-c5);
+  grid-template-columns:
+    var(--nc-c1) var(--nc-c2) var(--nc-c3) minmax(0, 1fr)
+    var(--nc-c5);
   column-gap: var(--nc-gap);
 }
 
@@ -45,6 +50,10 @@
   position: relative;
   height: 18px;
   font-weight: 500;
+}
+.nc-slide {
+  position: absolute;
+  inset: 0;
 }
 .nc-hour {
   position: absolute;
@@ -138,6 +147,7 @@
 }
 .nc .nc-main {
   grid-column: 1 / 5;
+  grid-row: 1;
   display: grid;
   grid-template-columns: subgrid;
   grid-template-rows: 52px 20px;
@@ -341,13 +351,28 @@
 }
 
 /* ---------- The panes ---------- */
+/* Beside the lane's button, over its fourth column: a tap here opens the box like the button does. */
 .nc-axis {
   grid-column: 4;
-  grid-row: 1 / 3;
+  grid-row: 1;
   align-self: start;
   position: relative;
-  display: block;
   height: 64px;
+  margin-top: 12px;
+}
+.nc-axis[data-pick] {
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .nc-lane:has(> .nc-axis[data-pick]:hover) > button.nc-main {
+    background: color-mix(in srgb, var(--text) 3%, transparent);
+  }
+}
+.nc-track {
+  position: relative;
+  display: block;
+  width: var(--nc-wide);
+  height: 100%;
 }
 .nc-pane {
   position: absolute;
@@ -528,8 +553,11 @@
 }
 
 /* ---------- Phones: no names beside the clock; crests with a count stand under the panes ---------- */
+/* The clock is drawn wide enough for a quarter's points and slides sideways under the pinned clubs,
+   score and our call: every lane, the hours and Now move together (NightFrame keeps them in step). */
 @media (max-width: 640px) {
   .nc {
+    --nc-hour: 76px;
     --nc-c1: 84px;
     --nc-c2: 36px;
     --nc-c3: 68px;
@@ -565,11 +593,47 @@
     min-width: 22px;
   }
   .nc-axis {
-    grid-row: 1;
     height: 50px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
   }
-  .nc-pane b {
+  .nc-axis::-webkit-scrollbar {
     display: none;
+  }
+  .nc-hours {
+    overflow: hidden;
+  }
+  .nc-hours .nc-slide,
+  .nc-clock .nc-slide {
+    right: auto;
+    width: var(--nc-wide);
+  }
+  /* The clock stands only behind the sliding column, so no hour runs over the pinned ones. */
+  .nc-clock {
+    inset: 0 0 0 var(--nc-ax0);
+    overflow: hidden;
+  }
+  .nc-clock .nc-slide {
+    --nc-ax0: 0px;
+    --nc-ax1: 0px;
+  }
+  .nc-hr {
+    top: 40px;
+  }
+  .nc-now {
+    top: 0;
+  }
+  /* More of the night beyond an edge: that edge fades. */
+  .nc[data-more='left'] :is(.nc-axis, .nc-hours) {
+    mask-image: linear-gradient(90deg, transparent, #000 20px);
+  }
+  .nc[data-more='right'] :is(.nc-axis, .nc-hours) {
+    mask-image: linear-gradient(90deg, #000 calc(100% - 20px), transparent);
+  }
+  .nc[data-more='left right'] :is(.nc-axis, .nc-hours) {
+    mask-image: linear-gradient(90deg, transparent, #000 20px, #000 calc(100% - 20px), transparent);
   }
   .nc-own {
     grid-column: 4;
@@ -593,16 +657,5 @@
     grid-row: 2;
     justify-self: end;
     margin: -12px -6px;
-  }
-  /* Room for the night's first and last hour, and Now between them. */
-  .nc-hour:not([data-end]),
-  .nc-hour[data-near] {
-    display: none;
-  }
-  .nc-hour[data-end='first'] {
-    transform: none;
-  }
-  .nc-hour[data-end='last'] {
-    transform: translateX(-100%);
   }
 }
