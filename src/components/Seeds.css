@@ -380,6 +380,14 @@
 .sd-dot {
   fill: var(--text);
 }
+/* a dropped idea's own season-by-season results, joined */
+.sd-link {
+  fill: none;
+  stroke: var(--text-2);
+  stroke-width: 1;
+  opacity: 0.45;
+  stroke-linejoin: round;
+}
 .sd-carry {
   stroke: var(--text);
   stroke-width: 1.5;

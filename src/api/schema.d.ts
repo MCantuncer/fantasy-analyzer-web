@@ -8481,6 +8481,26 @@ export interface components {
             nights?: components["schemas"]["SeedNight"][];
             /** Facts */
             facts?: components["schemas"]["SeedFact"][];
+            /**
+             * Points
+             * @description Dropped ideas: the path it took, oldest first
+             */
+            points?: components["schemas"]["SeedPoint"][];
+            /**
+             * Need
+             * @description The line each point had to beat, in point_unit
+             */
+            need?: number | null;
+            /**
+             * Point Unit
+             * @description %, pts, ast
+             */
+            point_unit?: string | null;
+            /**
+             * Point Label
+             * @description What a point measures, in a few words
+             */
+            point_label?: string | null;
         };
         /** SeedFact */
         SeedFact: {
@@ -8558,6 +8578,32 @@ export interface components {
              * @description Pair seeds: of those, how many won
              */
             a_w?: number | null;
+        };
+        /**
+         * SeedPoint
+         * @description One step of a dropped idea's path: a season it was tested on (or a night it ran) and what it got.
+         */
+        SeedPoint: {
+            /**
+             * Label
+             * @description The season ("21-22") or the night (ISO)
+             */
+            label: string;
+            /**
+             * Value
+             * @description What it got, in the seed's point_unit
+             */
+            value: number;
+            /**
+             * Helped
+             * @description It beat the line it needed that season or night
+             */
+            helped: boolean;
+            /**
+             * N
+             * @description Player games behind a night's point
+             */
+            n?: number | null;
         };
         /** Seeds */
         Seeds: {

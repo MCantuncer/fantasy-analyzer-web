@@ -10,20 +10,24 @@ import {
   dayLabel,
   evidence,
   groupsOf,
+  inUnit,
   labelAt,
   needFromHere,
   nextVerdict,
   nightsPlanned,
   nightsSettled,
+  pathOf,
   pct,
   rootsOf,
   seedsOf,
   signed,
+  stepLabel,
   totals,
   type Root,
   type Seed,
   type SeedFact,
   type SeedNight,
+  type SeedPath,
 } from '../lib/seeds'
 import { ProInside } from './ProInside'
 import { Waiting } from './Waiting'
@@ -153,6 +157,8 @@ interface Shown {
   ringed: boolean
   /** the latest dropped seed, which carries the pen's one correction */
   penned: boolean
+  /** a dropped idea's path over the seasons it was tested on */
+  path: SeedPath | null
 }
 
 function Board({
@@ -180,6 +186,7 @@ function Board({
       roots: rootsOf(seed, today),
       ringed: seed.id === firstSprout,
       penned: seed.id === lastDrop,
+      path: seed.state === 'dropped' ? pathOf(seed) : null,
     }))
   }, [seeds, today])
   const onTrial = seeds.filter((s) => s.state === 'trial').length
@@ -198,6 +205,15 @@ function Board({
     back?.focus({ preventScroll: true })
   }
   const nowX = lane ? lane.left + geom(lane.width, 10, win.d0, win.d1).x(0) : null
+  // tonight's line runs through the seeds that live on the calendar, and stops above the dropped paths
+  const board = useRef<HTMLElement>(null)
+  const firstPath = shown.find((s) => s.path)?.seed.id
+  const [nowEnd, setNowEnd] = useState<number | null>(null)
+  useLayoutEffect(() => {
+    const row = firstPath ? rows.current.get(firstPath)?.closest('li') : null
+    const top = row && board.current ? row.getBoundingClientRect().top - board.current.getBoundingClientRect().top : null
+    setNowEnd((was) => (was === top ? was : top))
+  }, [firstPath, lane, phone])
   return (
     <>
       <p className="sd-tally">
@@ -220,6 +236,7 @@ function Board({
         </span>
       </p>
       <section
+        ref={board}
         className={`sd-board${rested ? ' is-rested' : ''}${opened ? ' is-behind' : ''}`}
         aria-label={`Seeds, night of ${dayLabel(today)}`}
         inert={opened ? true : undefined}
@@ -253,6 +270,7 @@ function Board({
                   shown={s}
                   today={today}
                   win={win}
+                  path={s.path}
                   ruler={i === 0}
                   onPlace={
                     i === 0 && !phone
@@ -275,7 +293,13 @@ function Board({
             </li>
           ))}
         </ol>
-        {!phone && nowX != null && <div className="sd-nowline" style={{ left: nowX - 0.5 }} aria-hidden="true" />}
+        {!phone && nowX != null && (
+          <div
+            className="sd-nowline"
+            style={{ left: nowX - 0.5, ...(nowEnd != null ? { bottom: 'auto', height: Math.max(0, nowEnd - 30 - 6) } : {}) }}
+            aria-hidden="true"
+          />
+        )}
       </section>
       {opened && <Sheet shown={opened} today={today} onClose={close} />}
     </>
@@ -523,6 +547,8 @@ interface LaneOpts {
   need?: number | null
   hot?: number | null
   onPlace?: (el: HTMLElement, width: number) => void
+  /** a dropped idea's path: drawn over its seasons (or nights) instead of the calendar */
+  path?: SeedPath | null
 }
 
 /** One seed's lane: its root of light from where it went in to tonight, then the hollow nights ahead. */
@@ -540,7 +566,7 @@ function Lane(props: LaneOpts) {
       aria-label={detail ? spoken(props.shown).replace(' Open details.', '') : undefined}
       aria-hidden={detail ? undefined : true}
     >
-      {w > 0 && h > 0 && <LaneArt {...props} w={w} h={h} />}
+      {w > 0 && h > 0 && (props.path ? <PathArt {...props} path={props.path} w={w} h={h} /> : <LaneArt {...props} w={w} h={h} />)}
     </div>
   )
 }
@@ -871,6 +897,126 @@ function LaneArt({ shown, today, win, ruler, detail, need, hot, w, h }: LaneOpts
   )
 }
 
+/** Where a path's steps sit across its lane, and where it ends (the drop). */
+function pathGeom(w: number, h: number, k: number, scale: number, detail?: boolean) {
+  const padL = detail ? 20 : 14
+  const tail = detail ? 150 : 136
+  const x0 = padL + (detail ? 14 : 10)
+  const x1 = Math.max(x0 + 1, w - tail)
+  const step = k > 1 ? (x1 - x0) / (k - 1) : 0
+  const x = (i: number) => (k > 1 ? x0 + i * step : (x0 + x1) / 2)
+  const top = detail ? 30 : 30
+  const bot = detail ? 30 : 20
+  const mid = top + (h - top - bot) / 2
+  const half = (h - top - bot) / 2
+  const y = (v: number) => mid - Math.max(-1.08, Math.min(1.08, v / scale)) * half
+  return { x, y, mid, step, end: Math.min(w - 92, x(k - 1) + Math.max(26, Math.min(44, step))), x0 }
+}
+
+/**
+ * A dropped idea's whole life in its lane: each season it was tested on (or night it ran) at what it
+ * got, against the dotted line it needed; its root is the running average with the band those steps
+ * allow, and it dies at the cross where it was dropped.
+ */
+function PathArt({ shown, path, detail, hot, w, h }: LaneOpts & { path: SeedPath; w: number; h: number }) {
+  const { seed, penned } = shown
+  const k = path.steps.length
+  const P = pathGeom(w, h, k, path.scale, detail)
+  const light = typeof document !== 'undefined' && document.documentElement.dataset.theme === 'light'
+  const la = light ? 2.4 : 1
+  const id = `sd-${seed.id}-p${detail ? '-d' : ''}`
+  const last = path.steps[k - 1]
+  const xs = path.steps.map((_, i) => P.x(i))
+  const xa = xs[0] - (k > 1 ? 0 : 14)
+  const upper: [number, number][] = [[xa, P.y(path.steps[0].hi)], ...path.steps.map((r, i): [number, number] => [xs[i], P.y(r.hi)])]
+  const lower: [number, number][] = [[xa, P.y(path.steps[0].lo)], ...path.steps.map((r, i): [number, number] => [xs[i], P.y(r.lo)])]
+  const poly = `${upper.map((p) => p.join(',')).join(' ')} ${[...lower]
+    .reverse()
+    .map((p) => p.join(','))
+    .join(' ')}`
+  const span = Math.max(1, xs[k - 1] - xa)
+  const r = detail ? 4 : 3.2
+  const unit = seed.point_unit
+  const endY = P.y(last.run)
+  const labelY = Math.abs(endY - P.mid) < 12 ? (last.run >= 0 ? P.mid - 12 : P.mid + 14) : endY
+  // step names under the lane: first and last, and in a sheet every one there is room for
+  const room = detail ? 48 : 1e9
+  const every = Math.max(1, Math.ceil(room / Math.max(1, P.step)))
+  const ticks = path.steps
+    .map((st, i) => ({ st, i }))
+    .filter(({ i }) => i === 0 || i === k - 1 || (i % every === 0 && (k - 1 - i) * P.step >= room))
+  return (
+    <>
+      <svg viewBox={`0 0 ${w} ${h}`} className="sd-l-base" aria-hidden="true">
+        <line x1={xa} x2={P.end} y1={P.mid} y2={P.mid} className="sd-bar" />
+        {hot != null && hot < k && <line x1={xs[hot]} x2={xs[hot]} y1={22} y2={h - 6} className="sd-hotline" />}
+        {ticks.map(({ st, i }) => (
+          <text key={st.label} x={xs[i]} y={h - 5} className="sd-t" textAnchor={detail || k === 1 ? 'middle' : i === 0 ? 'start' : 'end'} dx={detail || k === 1 ? 0 : i === 0 ? -4 : 4}>
+            {stepLabel(st.label)}
+          </text>
+        ))}
+        {seed.point_label && (
+          <text x={detail ? 14 : 10} y={18} className="sd-t">
+            {seed.point_label}
+          </text>
+        )}
+      </svg>
+      <svg viewBox={`0 0 ${w} ${h}`} className="sd-l-past" style={{ ['--cut' as string]: `${Math.max(0, w - xa)}px` }} aria-hidden="true">
+        <defs>
+          <linearGradient id={`${id}-g`} gradientUnits="userSpaceOnUse" x1={xa} x2={xs[k - 1]} y1={0} y2={0}>
+            <stop offset={0} style={{ stopColor: 'rgb(var(--lamp))', stopOpacity: 0.05 * la }} />
+            {path.steps.map((_, i) => (
+              <stop
+                key={i}
+                offset={Math.max(0, Math.min(1, (xs[i] - xa) / span))}
+                style={{ stopColor: 'rgb(var(--lamp))', stopOpacity: Math.min(0.85, (0.06 + 0.2 * Math.sqrt((i + 1) / Math.max(k, 8))) * la) }}
+              />
+            ))}
+          </linearGradient>
+        </defs>
+        <polygon points={poly} fill={`url(#${id}-g)`} />
+        <polyline points={upper.map((p) => p.join(',')).join(' ')} className="sd-edge" />
+        <polyline points={lower.map((p) => p.join(',')).join(' ')} className="sd-edge" />
+        {k > 1 && <polyline points={path.steps.map((st, i) => `${xs[i]},${P.y(st.gap)}`).join(' ')} className="sd-link" />}
+        <polyline points={path.steps.map((st, i) => `${xs[i]},${P.y(st.run)}`).join(' ')} className="sd-core" />
+        <line x1={xs[k - 1]} x2={P.end} y1={endY} y2={endY} className="sd-carry" />
+        {path.steps.map((st, i) =>
+          st.helped ? (
+            <circle key={st.label} cx={xs[i]} cy={P.y(st.gap)} r={r} className="sd-sprout" />
+          ) : (
+            <path
+              key={st.label}
+              d={`M${xs[i] - r} ${P.y(st.gap) - r}L${xs[i] + r} ${P.y(st.gap) + r}M${xs[i] + r} ${P.y(st.gap) - r}L${xs[i] - r} ${P.y(st.gap) + r}`}
+              className="sd-x is-thin"
+            />
+          ),
+        )}
+      </svg>
+      <svg viewBox={`0 0 ${w} ${h}`} className="sd-l-tip" aria-hidden="true">
+        <circle cx={P.end} cy={P.mid} r={detail ? 5 : 4} className="sd-said" />
+        <path d={`M${P.end - 5} ${endY - 5}L${P.end + 5} ${endY + 5}M${P.end + 5} ${endY - 5}L${P.end - 5} ${endY + 5}`} className="sd-x" />
+        <text x={P.end + 11} y={labelY + 5} className={`sd-gapn ${path.firm ? 'is-firm' : 'is-soft'}`}>
+          {inUnit(last.run + path.need, unit)}
+        </text>
+      </svg>
+      <svg viewBox={`0 0 ${w} ${h}`} className="sd-l-pen" aria-hidden="true">
+        {penned && (
+          <>
+            <path
+              d={`M${P.end - 24} ${endY + 12} C ${P.end - 8} ${endY + 6}, ${P.end + 8} ${endY - 6}, ${P.end + 26} ${endY - 16}`}
+              className="sd-pen"
+              pathLength={1}
+            />
+            <text x={P.end + 30} y={endY - 14} className="sd-penw">
+              dropped
+            </text>
+          </>
+        )}
+      </svg>
+    </>
+  )
+}
+
 /* ---------------- the sheet ---------------- */
 
 function Marks({ marks, small }: { marks: boolean[]; small?: boolean }) {
@@ -947,6 +1093,27 @@ function NightRows({ seed, today, onHot }: { seed: Seed; today: string; onHot: (
           <span className="sd-ct">{seed.verdict ? <>Verdict <b>{dayLabel(seed.verdict)}</b></> : 'Open'}</span>
         </li>
       )}
+    </ol>
+  )
+}
+
+function PathRows({ seed, path, onHot }: { seed: Seed; path: SeedPath; onHot: (i: number | null) => void }) {
+  return (
+    <ol className="sd-core">
+      {path.steps.map((st, i) => (
+        <li key={st.label} onMouseEnter={() => onHot(i)} onMouseLeave={() => onHot(null)}>
+          <span className="sd-dt">{stepLabel(st.label)}</span>
+          <span className="sd-marks">
+            <span className={`sd-g sd-m ${st.helped ? 'sd-g-good' : 'sd-g-bad'}`} aria-label={st.helped ? 'helped' : 'did not help'} />
+          </span>
+          <span className="sd-ct">
+            <span className="sd-ctl">
+              <b>{inUnit(st.gap + path.need, seed.point_unit)}</b>
+            </span>
+            {st.n != null && <span className="sd-x">{st.n} games</span>}
+          </span>
+        </li>
+      ))}
     </ol>
   )
 }
@@ -1066,8 +1233,14 @@ function Sheet({ shown, today, onClose }: { shown: Shown; today: string; onClose
             Since <b>{dayLabel(seed.start)}</b>
           </p>
         </div>
-        <Lane shown={shown} today={today} win={span} ruler detail need={need} hot={hot} />
-        <Calendar win={span} today={today} marks={marks.filter((d) => d !== 0)} padL={44} padR={18} />
+        <Lane shown={shown} today={today} win={span} ruler detail need={need} hot={hot} path={shown.path} />
+        {!shown.path && <Calendar win={span} today={today} marks={marks.filter((d) => d !== 0)} padL={44} padR={18} />}
+        {shown.path && (
+          <>
+            <h3 className="sd-sect">{/^\d{4}-/.test(shown.path.steps[0].label) ? 'Night by night' : 'Season by season'}</h3>
+            <PathRows seed={seed} path={shown.path} onHot={setHot} />
+          </>
+        )}
         {seed.nights.length > 0 && (
           <>
             <h3 className="sd-sect">Night by night</h3>
