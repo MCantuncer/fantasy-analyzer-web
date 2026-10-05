@@ -7,6 +7,8 @@ import {
   nightsPlanned,
   nightsSettled,
   pairRoot,
+  inUnit,
+  pathOf,
   pct,
   rateRoot,
   rootsOf,
@@ -45,6 +47,7 @@ const seed = (over: Partial<Seed>): Seed =>
     state_date: null,
     nights: [],
     facts: [],
+    points: [],
     ...over,
   }) as Seed
 
@@ -157,5 +160,34 @@ describe('numbers', () => {
     expect(signed(-3)).toBe('−3')
     expect(signed(12)).toBe('+12')
     expect(signed(0)).toBe('0')
+  })
+})
+
+describe('pathOf', () => {
+  const pts = (vals: number[]) => vals.map((value, i) => ({ label: `${15 + i}-${16 + i}`, value, helped: value > 0 }))
+
+  it('runs the average against the line it needed, wide on one season and narrower after', () => {
+    const p = pathOf(seed({ kind: 'ghost', state: 'dropped', need: 0, points: pts([-0.3, -0.1, -0.6, -0.1]) }))!
+    expect(p.steps.map((s) => s.run)).toEqual([-0.3, -0.2, expect.closeTo(-1 / 3, 5), -0.275])
+    expect(p.steps[0].hi - p.steps[0].lo).toBeGreaterThan(p.steps[3].hi - p.steps[3].lo)
+    expect(p.firm).toBe(true)
+    expect(p.steps.every((s) => !s.helped)).toBe(true)
+  })
+
+  it('measures from the line a night had to beat', () => {
+    const p = pathOf(seed({ kind: 'ghost', state: 'dropped', need: 0.5, points: [{ label: '2026-11-24', value: 0.1, helped: false, n: 12 }] }))!
+    expect(p.steps[0].gap).toBeCloseTo(-0.4, 5)
+    expect(p.steps[0].n).toBe(12)
+    expect(p.firm).toBe(false)
+  })
+
+  it('has no path without points', () => {
+    expect(pathOf(seed({}))).toBeNull()
+  })
+
+  it('writes a path number in its own unit', () => {
+    expect(inUnit(-0.65, 'pts')).toBe('−0.65 pts')
+    expect(inUnit(0.234, '%')).toBe('+0.23%')
+    expect(inUnit(-0.001, 'ast')).toBe('0.00 ast')
   })
 })
