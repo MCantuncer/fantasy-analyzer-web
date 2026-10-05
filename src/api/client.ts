@@ -409,6 +409,11 @@ export function fetchKuponRecord(nights?: number) {
   return post<components['schemas']['KuponRecord']>('/api/book-compare/kupons/record', nights == null ? {} : { nights })
 }
 
+/** The engine ideas on trial before they touch the picks, each with its record night by night (api #279). */
+export function fetchSeeds(nights?: number) {
+  return post<components['schemas']['Seeds']>('/api/book-compare/seeds', nights == null ? {} : { nights })
+}
+
 /** Admins only: daily visitors, page views and account totals. */
 export function fetchUsage(days: number) {
   return post<UsageReport>('/api/admin/usage', { days })
