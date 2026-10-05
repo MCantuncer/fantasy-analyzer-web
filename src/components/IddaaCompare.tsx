@@ -51,6 +51,7 @@ import { teamLight } from '../lib/nbaTeams'
 import { usePlayerCard } from '../lib/playerCard'
 import { MatchCard } from './MatchCard'
 import { ProInside } from './ProInside'
+import { SeedsDoor } from './SeedsDoor'
 import { upgradeRequired } from '../lib/plans'
 import { useFeature } from '../lib/pro'
 import { PlayerHead, TeamLogo } from './PlayerHead'
@@ -84,6 +85,8 @@ interface Props {
   searchLeague?: SearchLeague | null
   /** Admins: a way over to Site health. */
   onHealth?: () => void
+  /** The way to Seeds: the engine ideas on trial. */
+  onSeeds?: () => void
   /** The door to Crazy 1's World. */
   onCrazy?: () => void
 }
@@ -114,7 +117,7 @@ function usePhone() {
 /** "Seambook": the sportsbook's lines (iddaa, read through nesine) beside ours, night by night, the biggest gaps above the book
  *  first, and once the games are final each side judged against what happened. Comparison only:
  *  the book never feeds our model. */
-export function IddaaCompare({ onBack, onHealth, onCrazy, searchLeague = null }: Props) {
+export function IddaaCompare({ onBack, onHealth, onCrazy, onSeeds, searchLeague = null }: Props) {
   const allowed = useFeature('estimates')
   const qc = useQueryClient()
   const [day, setDay] = useState<number | null>(null)
@@ -169,6 +172,7 @@ export function IddaaCompare({ onBack, onHealth, onCrazy, searchLeague = null }:
                 Health
               </button>
             )}
+            {onSeeds && <SeedsDoor onOpen={onSeeds} />}
             {onCrazy && <CrazyDoor onOpen={onCrazy} />}
           </div>
           {howButton('phone')}

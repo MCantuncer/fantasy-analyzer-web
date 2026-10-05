@@ -1276,6 +1276,83 @@
         }
       }
     },
+    "/api/book-compare/seeds": {
+      "post": {
+        "summary": "Seeds Record",
+        "description": "Anyone signed in (Our Estimates): the engine ideas on trial before they touch the picks, each\nwith its record night by night from the latest saved nights (app/seeds.py: Can 2026-11-30, \"Can\nwe see any progress? Like seeds give some 'roots'\"). Kept SEEDS_TTL seconds. Comparison only.",
+        "operationId": "seeds_record_api_book_compare_seeds_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookRecordRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Seeds"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Payment Required"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/book-compare/steady-gap": {
       "post": {
         "summary": "Steady Gap",
@@ -20819,6 +20896,292 @@
           "mean_rank"
         ],
         "title": "SeasonRow"
+      },
+      "Seed": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "change": {
+            "type": "string",
+            "title": "Change",
+            "description": "What it would change, in a few words"
+          },
+          "change_long": {
+            "type": "string",
+            "title": "Change Long"
+          },
+          "bar": {
+            "type": "string",
+            "title": "Bar",
+            "description": "What it has to clear"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "rate",
+              "groups",
+              "pair",
+              "ghost"
+            ],
+            "title": "Kind"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit",
+            "description": "What a bet is: overs, picks, teams, legs"
+          },
+          "said_label": {
+            "type": "string",
+            "title": "Said Label"
+          },
+          "happened_label": {
+            "type": "string",
+            "title": "Happened Label"
+          },
+          "start": {
+            "type": "string",
+            "title": "Start",
+            "description": "First night of the trial, ISO"
+          },
+          "verdict": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verdict",
+            "description": "When it is judged, ISO; None: open until it holds"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "trial",
+              "sprouted",
+              "dropped"
+            ],
+            "title": "State"
+          },
+          "state_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "State Date",
+            "description": "When it sprouted or was dropped, ISO"
+          },
+          "nights": {
+            "items": {
+              "$ref": "#/components/schemas/SeedNight"
+            },
+            "type": "array",
+            "title": "Nights",
+            "description": "Oldest first; nights with nothing settled left out"
+          },
+          "facts": {
+            "items": {
+              "$ref": "#/components/schemas/SeedFact"
+            },
+            "type": "array",
+            "title": "Facts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "change",
+          "change_long",
+          "bar",
+          "kind",
+          "unit",
+          "said_label",
+          "happened_label",
+          "start",
+          "verdict",
+          "state",
+          "state_date"
+        ],
+        "title": "Seed",
+        "description": "An engine idea on trial before it touches the picks, with its record night by night."
+      },
+      "SeedFact": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "n": {
+            "type": "integer",
+            "title": "N",
+            "description": "How many bets, lines, Kupons or seasons"
+          },
+          "said": {
+            "type": "number",
+            "title": "Said",
+            "description": "What was said (a chance), or for a line seed the shift in its own units"
+          },
+          "happened": {
+            "type": "number",
+            "title": "Happened",
+            "description": "What happened (a share), or for a line seed the miss in its own units"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit",
+            "description": "% (said and happened are shares), seasons (needed and helped, shares of n), or a stat (ast, 3pm, pts: both in its own units)",
+            "default": "%"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "n",
+          "said",
+          "happened"
+        ],
+        "title": "SeedFact"
+      },
+      "SeedNight": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "title": "Date",
+            "description": "The NBA night, ISO"
+          },
+          "group": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Group",
+            "description": "Winners / Totals for a seed judged in groups"
+          },
+          "n": {
+            "type": "integer",
+            "title": "N",
+            "description": "Settled bets (teams, picks, legs) that night"
+          },
+          "w": {
+            "type": "integer",
+            "title": "W",
+            "description": "Of those, how many won (landed, were right)"
+          },
+          "said": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Said",
+            "description": "What we said on average, or what the prices needed (picks / sum of odds)"
+          },
+          "units": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Units",
+            "description": "One unit on each at the book's odds: net units"
+          },
+          "marks": {
+            "items": {
+              "type": "boolean"
+            },
+            "type": "array",
+            "title": "Marks",
+            "description": "Each bet's result in the order taken"
+          },
+          "a_n": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "A N",
+            "description": "Pair seeds: the old way's bets that night"
+          },
+          "a_w": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "A W",
+            "description": "Pair seeds: of those, how many won"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "n",
+          "w"
+        ],
+        "title": "SeedNight",
+        "description": "One settled night of a seed (app/seeds.py): its bets, how many won, the bar they had to clear."
+      },
+      "Seeds": {
+        "properties": {
+          "season": {
+            "type": "integer",
+            "title": "Season"
+          },
+          "today": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Today",
+            "description": "Tonight's NBA date, ISO: the page's Now line"
+          },
+          "seeds": {
+            "items": {
+              "$ref": "#/components/schemas/Seed"
+            },
+            "type": "array",
+            "title": "Seeds"
+          }
+        },
+        "type": "object",
+        "required": [
+          "season",
+          "today",
+          "seeds"
+        ],
+        "title": "Seeds"
       },
       "ShopDeal": {
         "properties": {
