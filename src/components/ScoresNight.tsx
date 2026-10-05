@@ -1,4 +1,4 @@
-import type { CSSProperties, MouseEvent, ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
 import { CaretDown } from '@phosphor-icons/react'
 import type { Game } from '../api/client'
 import { along, gamePanes, hourLabel, lightDepth, type NightScale, type Pane } from '../lib/nightClock'
@@ -37,6 +37,76 @@ const pct = (x: number) => `${(x * 100).toFixed(3)}%`
 /** Where a share of the axis sits across the whole night (the axis is one column of it). */
 const onNight = (x: number) => `calc(var(--nc-ax0) + (100% - var(--nc-ax0) - var(--nc-ax1)) * ${x.toFixed(5)})`
 
+const HOUR = 3_600_000
+
+/** Where the night slides to: every lane's panes, the hours over them and the clock behind them. */
+function slideTo(root: HTMLElement, x: number, from?: HTMLElement) {
+  let max = 0
+  root.querySelectorAll<HTMLElement>('.nc-axis').forEach((el) => {
+    max = Math.max(max, el.scrollWidth - el.clientWidth)
+    if (el !== from && Math.abs(el.scrollLeft - x) > 0.5) el.scrollLeft = x
+  })
+  root.querySelectorAll<HTMLElement>('.nc-slide').forEach((el) => {
+    el.style.transform = x ? `translateX(${-x}px)` : ''
+  })
+  const more = [x > 1 && 'left', x < max - 1 && 'right'].filter(Boolean).join(' ')
+  if (more) root.dataset.more = more
+  else delete root.dataset.more
+}
+
+/**
+ * The night, as one frame. On a phone the clock is wider than the screen, so it slides: the clubs, the
+ * score and our call stay put, and a swipe on any lane's panes takes every lane, the hours and Now with it.
+ * A new night opens on Now, or on its first tip once it is over.
+ */
+export function NightFrame({ scale, night, children }: { scale: NightScale; night: string; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const x = useRef(0)
+  const placed = useRef<string | null>(null)
+
+  useEffect(() => {
+    const root = ref.current
+    if (!root) return
+    const onScroll = (e: Event) => {
+      const el = e.target
+      if (!(el instanceof HTMLElement) || !el.classList.contains('nc-axis')) return
+      if (Math.abs(el.scrollLeft - x.current) < 0.5) return
+      x.current = el.scrollLeft
+      slideTo(root, x.current, el)
+    }
+    const onResize = () => slideTo(root, x.current)
+    root.addEventListener('scroll', onScroll, { capture: true, passive: true })
+    window.addEventListener('resize', onResize)
+    return () => {
+      root.removeEventListener('scroll', onScroll, { capture: true })
+      window.removeEventListener('resize', onResize)
+    }
+  }, [])
+
+  // After every render: a lane that just arrived joins the others where they stand.
+  useLayoutEffect(() => {
+    const root = ref.current
+    const axis = root?.querySelector<HTMLElement>('.nc-axis')
+    if (!root || !axis) return
+    if (placed.current !== night) {
+      placed.current = night
+      const wide = axis.scrollWidth
+      const room = axis.clientWidth
+      x.current =
+        wide > room && scale.now != null
+          ? Math.round(Math.min(wide - room, Math.max(0, along(scale, scale.now) * wide - room * 0.4)))
+          : 0
+    }
+    slideTo(root, x.current)
+  })
+
+  return (
+    <div ref={ref} className="nc" style={{ '--nc-span': ((scale.to - scale.from) / HOUR).toFixed(3) } as CSSProperties}>
+      {children}
+    </div>
+  )
+}
+
 /** The column heads over the lanes, with the night's hours as the axis's own head. */
 export function NightHead({ scale, calls, matchup }: { scale: NightScale; calls: boolean; matchup: boolean }) {
   const now = scale.now == null ? null : along(scale, scale.now)
@@ -53,22 +123,24 @@ export function NightHead({ scale, calls, matchup }: { scale: NightScale; calls:
         )}
       </span>
       <span className="nc-hours num">
-        {scale.hours.map((h, i) => {
-          const x = along(scale, h)
-          const gap = now == null ? 1 : Math.abs(x - now)
-          return (
-            <span
-              key={h}
-              className="nc-hour"
-              data-edge={x < 0.05 ? 'first' : x > 0.95 ? 'last' : undefined}
-              data-end={i === 0 ? 'first' : i === scale.hours.length - 1 ? 'last' : undefined}
-              data-near={gap < 0.07 ? 'now' : gap < 0.3 ? 'by' : undefined}
-              style={{ left: pct(x) }}
-            >
-              {hourLabel(h)}
-            </span>
-          )
-        })}
+        <span className="nc-slide">
+          {scale.hours.map((h, i) => {
+            const x = along(scale, h)
+            const gap = now == null ? 1 : Math.abs(x - now)
+            return (
+              <span
+                key={h}
+                className="nc-hour"
+                data-edge={x < 0.05 ? 'first' : x > 0.95 ? 'last' : undefined}
+                data-end={i === 0 ? 'first' : i === scale.hours.length - 1 ? 'last' : undefined}
+                data-near={gap < 0.07 ? 'now' : gap < 0.3 ? 'by' : undefined}
+                style={{ left: pct(x) }}
+              >
+                {hourLabel(h)}
+              </span>
+            )
+          })}
+        </span>
       </span>
       <span className="nc-h-who">{matchup ? 'In your matchup' : 'Your players'}</span>
     </div>
@@ -79,15 +151,21 @@ export function NightHead({ scale, calls, matchup }: { scale: NightScale; calls:
 export function NightClock({ scale, live }: { scale: NightScale; live: boolean }) {
   return (
     <div className="nc-clock" aria-hidden="true">
-      {scale.hours.map((h) => (
-        <i key={h} className="nc-hr" style={{ left: onNight(along(scale, h)) }} />
-      ))}
-      {scale.now != null && (
-        <span className="nc-now" data-state={live ? 'live' : 'quiet'} style={{ left: onNight(along(scale, scale.now)) }}>
-          <b className="num">{tipOff(new Date(scale.now).toISOString())}</b>
-          <NowLine state={live ? 'live' : 'quiet'} />
-        </span>
-      )}
+      <div className="nc-slide">
+        {scale.hours.map((h) => (
+          <i key={h} className="nc-hr" style={{ left: onNight(along(scale, h)) }} />
+        ))}
+        {scale.now != null && (
+          <span
+            className="nc-now"
+            data-state={live ? 'live' : 'quiet'}
+            style={{ left: onNight(along(scale, scale.now)) }}
+          >
+            <b className="num">{tipOff(new Date(scale.now).toISOString())}</b>
+            <NowLine state={live ? 'live' : 'quiet'} />
+          </span>
+        )}
+      </div>
     </div>
   )
 }
@@ -98,34 +176,45 @@ function CallMark({ game }: { game: Game }) {
   return <i className="nc-mark" data-mark={v ? (v.called ? 'hit' : 'miss') : 'open'} aria-hidden="true" />
 }
 
-function Panes({ panes, scale }: { panes: Pane[]; scale: NightScale }) {
+/** The game on the clock. It sits beside the lane's button, so on a phone it can slide; a tap still opens the box. */
+function Panes({
+  panes,
+  scale,
+  onPick,
+}: {
+  panes: Pane[]
+  scale: NightScale
+  onPick?: (e: MouseEvent<HTMLElement>) => void
+}) {
   const span = scale.to - scale.from
   return (
-    <span className="nc-axis" aria-hidden="true">
-      {panes.map((p, i) => {
-        const m = p.points ? p.points[0] - p.points[1] : 0
-        const x = along(scale, p.from)
-        return (
-          <i
-            key={i}
-            className="nc-pane"
-            data-kind={p.kind}
-            data-current={p.current ? '' : undefined}
-            style={{ left: pct(x), width: `calc(${pct((p.to - p.from) / span)} + 1px)`, '--x': Math.round(x * 100) } as CSSProperties}
-          >
-            {p.points && (
-              <>
-                {m !== 0 && (
-                  <i className="nc-light" data-side={m > 0 ? 'away' : 'home'} style={{ '--m': lightDepth(m).toFixed(3) } as CSSProperties} />
-                )}
-                <b className={`num nc-qa${m > 0 ? ' won' : ''}`}>{p.points[0]}</b>
-                <b className={`num nc-qh${m < 0 ? ' won' : ''}`}>{p.points[1]}</b>
-              </>
-            )}
-          </i>
-        )
-      })}
-    </span>
+    <div className="nc-axis" aria-hidden="true" data-pick={onPick ? '' : undefined} onClick={onPick}>
+      <span className="nc-track">
+        {panes.map((p, i) => {
+          const m = p.points ? p.points[0] - p.points[1] : 0
+          const x = along(scale, p.from)
+          return (
+            <i
+              key={i}
+              className="nc-pane"
+              data-kind={p.kind}
+              data-current={p.current ? '' : undefined}
+              style={{ left: pct(x), width: `calc(${pct((p.to - p.from) / span)} + 1px)`, '--x': Math.round(x * 100) } as CSSProperties}
+            >
+              {p.points && (
+                <>
+                  {m !== 0 && (
+                    <i className="nc-light" data-side={m > 0 ? 'away' : 'home'} style={{ '--m': lightDepth(m).toFixed(3) } as CSSProperties} />
+                  )}
+                  <b className={`num nc-qa${m > 0 ? ' won' : ''}`}>{p.points[0]}</b>
+                  <b className={`num nc-qh${m < 0 ? ' won' : ''}`}>{p.points[1]}</b>
+                </>
+              )}
+            </i>
+          )
+        })}
+      </span>
+    </div>
   )
 }
 
@@ -183,7 +272,7 @@ export function GameLane({
   proCall?: boolean
   /** Its place in the night, for the order the lanes arrive in. */
   index: number
-  onPick: (e: MouseEvent<HTMLButtonElement>) => void
+  onPick: (e: MouseEvent<HTMLElement>) => void
 }) {
   const started = game.status !== 'scheduled'
   const call = game.call ?? null
@@ -274,7 +363,6 @@ export function GameLane({
           </span>
         </>
       )}
-      <Panes panes={gamePanes(game, now)} scale={scale} />
       <OwnerCounts players={players} sides={sides} />
       <CallSentence game={game} />
     </>
@@ -303,6 +391,7 @@ export function GameLane({
           {proCall && <ProCall />}
         </div>
       )}
+      <Panes panes={gamePanes(game, now)} scale={scale} onPick={openable ? onPick : undefined} />
       <span className="nc-players">
         {players.map((p) => (
           <span key={p.player_id} className="nc-player" {...playerKeys(p.player_id)}>

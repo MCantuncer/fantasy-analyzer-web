@@ -1,26 +1,28 @@
-import { Target } from '@phosphor-icons/react'
+import { Prohibit, Target } from '@phosphor-icons/react'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
-import { fmtOdds } from '../lib/coupons'
-import type { Coupon, CouponSlot } from '../lib/coupons'
-import { PICK_KINDS, bestEdge, edgeTag, phaseOf, showGame, useStagedGame } from '../lib/gameStage'
+import { fmtOdds, worthIt } from '../lib/coupons'
+import type { Coupon, CouponKind, CouponSlot, Leg } from '../lib/coupons'
+import { phaseOf, showGame, useStagedGame } from '../lib/gameStage'
 import { clock } from '../lib/iddaaCompare'
 import type { CompareGame, Line } from '../lib/iddaaCompare'
-import { gameDetails, nowColumn, tipOrder, wireBet, wireNote, wireOf } from '../lib/kuponWires'
-import type { PickDetail, PickState, WirePick } from '../lib/kuponWires'
-import { linked, lives } from '../lib/linked'
-import { isEdge } from '../lib/quarterBets'
+import { hangsOf, stubsOf } from '../lib/kuponPools'
+import type { Hang, PoolPick, Stub } from '../lib/kuponPools'
+import { nowColumn, tipOrder, wireBet, wireNote, wireOf } from '../lib/kuponWires'
+import type { PickState } from '../lib/kuponWires'
+import { lives } from '../lib/linked'
 import { KuponIco } from './Kupons'
 import { NowLine } from './NowLine'
 import { PenPage, PenRing, PenUnderline } from './Pen'
 import { PlayerInline } from './PlayerInline'
 import './KuponWires.css'
 
-/** Our Estimates, the wires (Hard Light). The night's games in tip order are the columns and a Kupon is one
- *  wire strung across them through its picks: solid where current has run, hollow ahead of Now, dead after the
- *  pick that lost it. Under them, each game's own picks. A game's name puts it on the Game picks stage, and
- *  the lamp's light falls down its column. Narrow screens keep the row of games alone: the slips below hold
- *  the picks by name. */
+/** Our Estimates, the board ("The Pull", Can 2026-11-30). The night's games in tip order are the columns, and
+ *  each game's stub holds its own pool: its two player picks, a tear line, then its two match bets. Highest
+ *  Confidence and Players Only are built from those pools only: a pick a Kupon took is pulled down out of its
+ *  stub on a string and hangs on that Kupon's wire, which runs to its total odds. Surprise takes any pick, so it
+ *  has a lane of its own under the board, with no strings. A game's name puts it on the Game picks stage and the
+ *  lamp's light falls down its column. Narrow screens stack the stubs; the slips come before them. */
 export function KuponWires({
   games,
   lines,
@@ -30,7 +32,7 @@ export function KuponWires({
   games: CompareGame[]
   lines: Line[]
   slots: CouponSlot[]
-  /** The night over the game picks, said under the foot row's name ("17 bets · 4 no bet"). */
+  /** The night over the game picks, said under the pools' name ("17 bets · 4 no bet"). */
   picksNote?: ReactNode
 }) {
   // the phases are read once a minute, so Now steps on without a reload
@@ -41,16 +43,24 @@ export function KuponWires({
   }, [])
   const order = useMemo(() => tipOrder(games), [games])
   const staged = useStagedGame()
-  // a column too narrow for "PHX @ UTAH" on one line stacks its two clubs
-  const root = useRef<HTMLElement>(null)
-  const [tight, setTight] = useState(false)
+  const stubs = useMemo(() => stubsOf(order, lines, slots), [order, lines, slots])
+  const hangs = useMemo(() => hangsOf(order, slots), [order, slots])
   const n = order.length
+  // a column is never narrower than a pick's card: a long night scrolls inside the board
+  const root = useRef<HTMLElement>(null)
+  const [cw, setCw] = useState(MIN_COL)
+  const [wide, setWide] = useState(false)
   useLayoutEffect(() => {
     const el = root.current
     if (!el || !n) return
     const read = () => {
-      const game = el.querySelector<HTMLElement>('.kw-game')
-      if (game?.offsetWidth) setTight(game.offsetWidth < TIGHT_UNDER)
+      const W = el.clientWidth
+      if (!W) return
+      const s = getComputedStyle(el)
+      const side = parseFloat(s.getPropertyValue('--kw-nm')) + parseFloat(s.getPropertyValue('--kw-tot'))
+      const next = Math.max(MIN_COL, Math.floor((W - (Number.isFinite(side) ? side : 0)) / n))
+      setCw((was) => (was === next ? was : next))
+      setWide(next * n + (Number.isFinite(side) ? side : 0) > W + 1)
     }
     read()
     if (typeof ResizeObserver === 'undefined') return
@@ -58,60 +68,63 @@ export function KuponWires({
     ro.observe(el)
     return () => ro.disconnect()
   }, [n])
-  if (!order.length) return null
+  if (!n) return null
   const sel = order.findIndex((g) => g.game_id === staged)
   const nowAt = nowColumn(order, now)
   const live = order.some((g) => phaseOf(g, now) === 'live')
-  // we called it: the pen rings the pick that landed the first Kupon to come in
+  const slot = (k: CouponKind) => slots.find((s) => s.spec.kind === k) ?? null
+  // we called it: the pen rings the total of the first Kupon to come in
   const called = slots.find((s) => s.coupon?.result === 'won')?.spec.kind ?? null
-  // a game's head stays lit with a pick played in it, and with a Kupon that plays there
-  const holds = new Map<number, string[]>()
-  for (const s of slots)
-    for (const l of s.coupon?.legs ?? [])
-      holds.set(l.gameId, [...new Set([...(holds.get(l.gameId) ?? []), `pick:${l.id}`, `kupon:${s.spec.kind}`])])
-  const vars = { '--kw-n': order.length, '--kw-sel': Math.max(0, sel), '--kw-now': nowAt ?? 0 } as CSSProperties
+  const vars = { '--kw-n': n, '--kw-cw': `${cw}px`, '--kw-sel': Math.max(0, sel), '--kw-now': nowAt ?? 0 } as CSSProperties
   return (
     <PenPage>
-      <section ref={root} className="kw" aria-label="Kupons across the night's games" style={vars} data-tight={tight ? '' : undefined}>
-        {sel >= 0 && (
-          <i className="kw-beam" aria-hidden="true">
-            <i />
-          </i>
-        )}
-        <div className="kw-head">
-          <span />
-          <div className="kw-games">
-            {order.map((g) => (
-              <GameHead key={g.game_id} game={g} now={now} on={g.game_id === staged} holds={holds.get(g.game_id)} />
-            ))}
+      <section ref={root} className="kw" aria-label="Each game's picks and the Kupons built from them" style={vars} data-wide={wide ? '' : undefined}>
+        <div className="kw-scroll">
+          <div className="kw-in">
+            {sel >= 0 && (
+              <i className="kw-beam" aria-hidden="true">
+                <i />
+              </i>
+            )}
+            {nowAt != null && (
+              <div className="kw-now" data-state={live ? 'live' : 'quiet'} aria-hidden="true">
+                <b className="num">{clock(now.toISOString())}</b>
+                <NowLine state={live ? 'live' : 'quiet'} />
+              </div>
+            )}
+            <div className="kw-grid kw-pools" role="group" aria-label="Game picks">
+              <div className="kw-nm kw-rail">
+                <Target className="ic-ku-ico" size={20} aria-hidden="true" />
+                <div>
+                  <b>Game picks</b>
+                  {picksNote && <span className="kw-note">{picksNote}</span>}
+                </div>
+              </div>
+              {stubs.map((s, i) => (
+                <StubCard key={s.game.game_id} stub={s} now={now} on={s.game.game_id === staged} i={i} />
+              ))}
+              <span />
+            </div>
+            <Hangs hangs={hangs} safe={slot('safe')} players={slot('players')} games={order} now={now} cw={cw} called={called} />
+            <SurpriseLane slot={slot('surprise')} games={order} now={now} cw={cw} called={called === 'surprise'} />
           </div>
-          <span className="kw-t">Total odds</span>
         </div>
-        {slots.map((s) => (
-          <WireRow key={s.spec.kind} slot={s} games={order} now={now} ring={s.spec.kind === called} />
-        ))}
-        <PicksRow games={order} lines={lines} now={now} note={picksNote} />
-        {order.slice(1).map((g, i) => (
-          <i key={g.game_id} className="kw-rule" style={{ '--kw-i': i + 1 } as CSSProperties} aria-hidden="true" />
-        ))}
-        {nowAt != null && (
-          <div className="kw-now" data-state={live ? 'live' : 'quiet'} aria-hidden="true">
-            <b className="num">{clock(now.toISOString())}</b>
-            <NowLine state={live ? 'live' : 'quiet'} />
-          </div>
-        )}
       </section>
     </PenPage>
   )
 }
 
-/** A game's column under this many px stacks its two clubs. */
-const TIGHT_UNDER = 104
-/** Under this the wires give way to the row of games alone (KuponWires.css). */
-const NARROW = '(max-width: 959px)'
+/** The narrowest a game's column gets (a pick's card: face, last name, bet, odds and its bar). */
+const MIN_COL = 128
+/** Under this the board stacks: each game's stub on its own, the slips before them (KuponWires.css). */
+const NARROW = '(max-width: 1099px)'
+/** A hanging card's height, and the room around it on its wire's row. */
+const CARD = 76
+const ROW = 96
+const STACK_GAP = 8
 
-/** Puts a game on the Game picks stage. With the wires on screen the stage is right under them; without
- *  them it is further down the page, so it is brought into view. */
+/** Puts a game on the Game picks stage. With the board drawn wide the stage is right under it; stacked, it is
+ *  further down the page, so it is brought into view. */
 function stage(id: number) {
   showGame(id)
   if (!window.matchMedia?.(NARROW).matches) return
@@ -124,44 +137,6 @@ function stage(id: number) {
   })
 }
 
-/** A column's head: the game and where it stands. Pressing it puts the game on the Game picks stage. */
-function GameHead({ game: g, now, on, holds = [] }: { game: CompareGame; now: Date; on: boolean; holds?: string[] }) {
-  const phase = phaseOf(g, now)
-  const name = (
-    <span className="kw-g">
-      <span>{g.away}</span>
-      <em> @ </em>
-      <span>{g.home}</span>
-    </span>
-  )
-  const stands = phase === 'final' ? `final ${g.away_score}-${g.home_score}` : phase === 'live' ? 'live' : `tips ${clock(g.tip)}`
-  return (
-    <button
-      type="button"
-      className="kw-game"
-      aria-pressed={on}
-      aria-label={`${g.away} at ${g.home}, ${stands}`}
-      onClick={() => stage(g.game_id)}
-      {...lives(`game:${g.game_id}`, ...holds)}
-      data-h={`game:${g.game_id}`}
-    >
-      {on ? <PenUnderline seed={g.game_id % 97}>{name}</PenUnderline> : name}
-      {phase === 'final' ? (
-        <span className="kw-s num">
-          Final<span className="kw-sc"> {g.away_score}-{g.home_score}</span>
-        </span>
-      ) : phase === 'live' ? (
-        <span className="kw-s kw-live">
-          <i className="kw-dot" aria-hidden="true" />
-          Live
-        </span>
-      ) : (
-        <span className="kw-s num">{clock(g.tip)}</span>
-      )}
-    </button>
-  )
-}
-
 const STATE_WORD: Record<PickState, string> = {
   hit: 'won',
   miss: 'lost',
@@ -171,233 +146,338 @@ const STATE_WORD: Record<PickState, string> = {
   off: 'still open',
 }
 
-function WireRow({ slot, games, now, ring }: { slot: CouponSlot; games: CompareGame[]; now: Date; ring: boolean }) {
-  const { spec, coupon: c } = slot
-  const wire = useMemo(() => (c ? wireOf(c, games, now) : null), [c, games, now])
-  const is = !c ? 'none' : c.result === 'won' ? 'won' : c.result === 'lost' ? 'lost' : 'alive'
+/** A pick's state on its own (not as part of a Kupon): settled, live, or still to tip. */
+function stateOf(leg: Leg, now: Date): PickState {
+  if (leg.result === 'won') return 'hit'
+  if (leg.result === 'lost') return 'miss'
+  if (leg.result === 'void') return 'sat'
+  return phaseOf(leg.line.game, now) === 'next' ? 'wait' : 'live'
+}
+
+/** A game's stub: its name and where it stands (pressing it stages the game), its player picks, the tear line,
+ *  its match bets. With no player bets yet the top of the stub says so. */
+function StubCard({ stub: s, now, on, i }: { stub: Stub; now: Date; on: boolean; i: number }) {
+  const g = s.game
+  const phase = phaseOf(g, now)
+  const stands = phase === 'final' ? `final ${g.away_score}-${g.home_score}` : phase === 'live' ? 'live' : `tips ${clock(g.tip)}`
+  const name = (
+    <span className="kw-g">
+      <span>{g.away}</span>
+      <em> @ </em>
+      <span>{g.home}</span>
+    </span>
+  )
+  const holds = [...s.players, ...s.matches].flatMap((p) => [`pick:${p.leg.id}`, ...p.kupons.map((k) => `kupon:${k}`)])
   return (
-    <div className="kw-row" data-is={is} role="group" aria-label={spec.title} {...lives(`kupon:${spec.kind}`)}>
-      <div className="kw-nm" data-h={`kupon:${spec.kind}`}>
-        <KuponIco k={spec.kind} />
-        <div>
-          <b>{spec.title}</b>
-          {c && (
-            <span className="num">
-              {c.legs.length} {c.legs.length === 1 ? 'pick' : 'picks'} · {c.legs.map((l) => fmtOdds(l.odd)).join(' × ')}
-            </span>
-          )}
+    <div className="kw-stub" data-lit={on ? '' : undefined} style={{ '--kw-i': i } as CSSProperties} {...lives(`game:${g.game_id}`, ...holds)}>
+      <button
+        type="button"
+        className="kw-game"
+        aria-pressed={on}
+        aria-label={`${g.away} at ${g.home}, ${stands}`}
+        onClick={() => stage(g.game_id)}
+        data-h={`game:${g.game_id}`}
+      >
+        {on ? <PenUnderline seed={g.game_id % 97}>{name}</PenUnderline> : name}
+        {phase === 'final' ? (
+          <span className="kw-s num">
+            Final<span className="kw-sc"> {g.away_score}-{g.home_score}</span>
+          </span>
+        ) : phase === 'live' ? (
+          <span className="kw-s kw-live">
+            <i className="kw-dot" aria-hidden="true" />
+            Live
+          </span>
+        ) : (
+          <span className="kw-s num">{clock(g.tip)}</span>
+        )}
+      </button>
+      {s.players.length ? (
+        <div className="kw-pl">
+          {s.players.map((p) => (
+            <PickCard key={p.leg.id} pick={p} state={stateOf(p.leg, now)} marks />
+          ))}
+          {s.players.length === 1 && <span className="kw-pk kw-pk-gap" aria-hidden="true" />}
         </div>
+      ) : (
+        <div className="kw-void">
+          <Prohibit size={18} aria-hidden="true" />
+          <span>No player bets yet</span>
+        </div>
+      )}
+      <i className="kw-perf" aria-hidden="true" />
+      <div className="kw-mbs">
+        {s.matches.map((p) => (
+          <BetRow key={p.leg.id} pick={p} state={stateOf(p.leg, now)} />
+        ))}
       </div>
-      {wire ? <Track wire={wire.picks} segs={wire.segs} kupon={spec.kind} ring={ring} /> : <div className="kw-trk"><i className="kw-wr" data-kind="ghost" style={{ left: 0, width: '100%' }} /></div>}
-      <div className="kw-tot">{c ? <Total coupon={c} /> : <span>{slot.why === 'waiting' ? 'Waiting for player bets' : 'Not tonight'}</span>}</div>
     </div>
   )
 }
 
-function Total({ coupon: c }: { coupon: Coupon }) {
-  const won = c.result === 'won'
+/** Our chance (the fill) against what the odds need (the tick at 1 / odds). Gold when the odds pay at least
+ *  what our chance says they should. */
+function ChanceBar({ leg, worth }: { leg: Leg; worth: boolean }) {
+  return (
+    <span className="kw-cb" data-worth={worth ? '' : undefined} aria-hidden="true">
+      <i style={{ width: `${Math.round(leg.chance * 100)}%` }} />
+      <s style={{ left: `${Math.min(100, Math.round((100 / leg.odd) * 10) / 10)}%` }} />
+    </span>
+  )
+}
+
+/** What sits under the odds: our chance while open, what the game gave once it is in. */
+const noteOf = (leg: Leg) => wireNote(leg)
+
+/** A player pick: face and name (both open his card), the bet and its odds, our chance against the price. In a
+ *  stub it carries the mark of each Kupon that took it. */
+function PickCard({ pick: p, state, marks = false }: { pick: PoolPick; state: PickState; marks?: boolean }) {
+  const { leg } = p
+  const line = leg.line
+  return (
+    <div
+      className="kw-pk"
+      data-state={state}
+      data-worth={p.worth ? '' : undefined}
+      data-leg={leg.id}
+      {...lives(`pick:${leg.id}`, ...p.kupons.map((k) => `kupon:${k}`))}
+      data-h={`pick:${leg.id}`}
+    >
+      <span className="kw-pk-nm">
+        <PlayerInline player={{ id: line.playerId ?? 0, name: line.name, pro_team: line.team }} size={22}>
+          {shortName(line.name)}
+        </PlayerInline>
+      </span>
+      <span className="kw-pk-bt">{wireBet(leg)}</span>
+      <b className="kw-od num">{fmtOdds(leg.odd)}</b>
+      <span className="kw-pk-cb">
+        {marks && p.kupons.length > 0 && (
+          <span className="kw-pk-mk" aria-hidden="true">
+            {p.kupons.map((k) => (
+              <span key={k} data-kp={k}>
+                <KuponIco k={k} size={12} bold />
+              </span>
+            ))}
+          </span>
+        )}
+        <ChanceBar leg={leg} worth={p.worth} />
+      </span>
+      <small className="kw-ch num">
+        {noteOf(leg)}
+        <span className="sr-only">
+          , {STATE_WORD[state]}
+          {p.kupons.length ? `, on ${p.kupons.map((k) => KUPON_TITLE[k]).join(' and ')}` : ''}
+        </span>
+      </small>
+    </div>
+  )
+}
+
+const KUPON_TITLE: Record<CouponKind, string> = { safe: 'Highest Confidence', players: 'Players Only', matches: 'Matches Only', surprise: 'Surprise' }
+
+/** A match bet in its stub: the bet as the book writes it, its odds, our chance against the price. Lighter than
+ *  a player pick: match bets stay off the Kupons for now (Can 2026-11-30). */
+function BetRow({ pick: p, state }: { pick: PoolPick; state: PickState }) {
+  const { leg } = p
+  return (
+    <div className="kw-mb" data-state={state} data-worth={p.worth ? '' : undefined} {...lives(`pick:${leg.id}`)}>
+      <span className="kw-mb-bt">{leg.bet}</span>
+      <b className="kw-od num">{fmtOdds(leg.odd)}</b>
+      <ChanceBar leg={leg} worth={p.worth} />
+      <small className="kw-ch num">
+        {noteOf(leg)}
+        <span className="sr-only">, {STATE_WORD[state]}</span>
+      </small>
+    </div>
+  )
+}
+
+/** "F. Wagner" would need the first name's room: a card carries the last name ("Wagner", "Jackson Jr."). */
+const shortName = (name: string) => name.split(' ').slice(1).join(' ') || name
+
+/** Where each hanging card sits, in px inside the hang area. */
+interface Seat {
+  hang: Hang
+  top: number
+  /** Which wire it is strung from: one Kupon, or both when both took it. */
+  on: 'safe' | 'players' | 'both'
+}
+
+/** The pooled Kupons' rows: each pick a Kupon took hangs on its wire under its game, on a string from its stub;
+ *  a pick both took hangs between the two wires. */
+function Hangs({
+  hangs,
+  safe,
+  players,
+  games,
+  now,
+  cw,
+  called,
+}: {
+  hangs: Hang[]
+  safe: CouponSlot | null
+  players: CouponSlot | null
+  games: CompareGame[]
+  now: Date
+  cw: number
+  called: CouponKind | null
+}) {
+  // each column's hanging cards by wire: one Kupon's own, or both Kupons' (hung across the two wires)
+  const on = (h: Hang): Seat['on'] => (h.kupons.length > 1 ? 'both' : (h.kupons[0] as 'safe' | 'players'))
+  const group = new Map<string, Hang[]>()
+  for (const h of hangs) group.set(`${on(h)}:${h.col}`, [...(group.get(`${on(h)}:${h.col}`) ?? []), h])
+  const tall = (k: number) => k * CARD + (k - 1) * STACK_GAP
+  const most = (w: Seat['on']) => Math.max(0, ...[...group.entries()].filter(([key]) => key.startsWith(`${w}:`)).map(([, v]) => v.length))
+  // a row is as tall as its deepest column; cards both took reach half into each row
+  const half = tall(most('both')) / 2
+  const h1 = Math.max(ROW, tall(most('safe')) + (ROW - CARD), half * 2 + (ROW - CARD) / 2)
+  const h2 = Math.max(ROW, tall(most('players')) + (ROW - CARD), half * 2 + (ROW - CARD) / 2)
+  const seats: Seat[] = []
+  for (const [key, hs] of group) {
+    const w = key.split(':')[0] as Seat['on']
+    const top0 = w === 'both' ? h1 - tall(hs.length) / 2 : (w === 'safe' ? 0 : h1) + ((w === 'safe' ? h1 : h2) - tall(hs.length)) / 2
+    hs.forEach((hang, i) => seats.push({ hang, top: top0 + i * (CARD + STACK_GAP), on: w }))
+  }
+  const x = (col: number) => col * cw
+  const state = (leg: Leg, c: Coupon | null | undefined) => {
+    const pick = c ? wireOf(c, games, now).picks.find((p) => p.leg.id === leg.id) : null
+    return pick?.state ?? stateOf(leg, now)
+  }
+  const rows: [CouponSlot | null, number, number][] = [
+    [safe, 0, h1],
+    [players, h1, h2],
+  ]
+  return (
+    <div className="kw-grid kw-hangs" style={{ '--kw-h1': `${h1}px`, '--kw-h2': `${h2}px` } as CSSProperties}>
+      {rows.map(([s], i) => (s ? <WireName key={s.spec.kind} slot={s} row={i + 1} /> : null))}
+      <div className="kw-hz" style={{ height: h1 + h2 }}>
+        {rows.map(([s, y0, H]) => (s ? <Wire key={s.spec.kind} slot={s} y={y0 + H / 2} games={games} now={now} cw={cw} /> : null))}
+        {seats.map(({ hang: h, top, on }) => {
+          const mid = x(h.col) + cw / 2
+          const dx = on === 'both' ? 0 : on === 'safe' ? -10 : 10
+          return (
+            <i
+              key={`s-${h.leg.id}`}
+              className="kw-str"
+              data-on={on}
+              style={{ left: mid + dx, height: Math.max(0, top) }}
+              {...lives(`pick:${h.leg.id}`, ...h.kupons.map((k) => `kupon:${k}`))}
+              aria-hidden="true"
+            />
+          )
+        })}
+        {seats
+          .filter((s) => s.on === 'both')
+          .flatMap(({ hang: h, top }) => [
+            <i key={`a-${h.leg.id}`} className="kw-hook" data-on="safe" style={{ left: x(h.col) + 18, top: h1 / 2, height: top - h1 / 2 }} aria-hidden="true" />,
+            <i key={`b-${h.leg.id}`} className="kw-hook" data-on="players" style={{ left: x(h.col) + cw - 18, top: top + CARD, height: h1 + h2 / 2 - top - CARD }} aria-hidden="true" />,
+          ])}
+        {seats.map(({ hang: h, top, on }) => {
+          const c = h.kupons.includes('safe') ? safe?.coupon : players?.coupon
+          return (
+            <div key={h.leg.id} className="kw-hang" data-on={on} style={{ left: x(h.col), top, width: cw }}>
+              <PickCard pick={{ leg: h.leg, kupons: h.kupons, worth: worthIt(h.leg) }} state={state(h.leg, c)} />
+            </div>
+          )
+        })}
+      </div>
+      {rows.map(([s], i) =>
+        s ? (
+          <div key={`t-${s.spec.kind}`} className="kw-tot" style={{ gridRow: i + 1 }} data-is={isOf(s.coupon)}>
+            {i === 0 && <span className="kw-t">Total odds</span>}
+            <TotalOf slot={s} ring={called === s.spec.kind} />
+          </div>
+        ) : null,
+      )}
+    </div>
+  )
+}
+
+const isOf = (c: Coupon | null | undefined) => (!c ? 'none' : c.result === 'won' ? 'won' : c.result === 'lost' ? 'lost' : 'alive')
+
+function WireName({ slot, row }: { slot: CouponSlot; row: number }) {
+  const { spec } = slot
+  return (
+    <div className="kw-nm kw-rail" style={{ gridRow: row }} data-is={isOf(slot.coupon)} {...lives(`kupon:${spec.kind}`)} data-h={`kupon:${spec.kind}`}>
+      <KuponIco k={spec.kind} />
+      <div>
+        <b>{spec.title}</b>
+      </div>
+    </div>
+  )
+}
+
+/** A Kupon's wire across the night, at height y: solid where its picks have landed, hollow ahead of Now, dead
+ *  after the pick that lost it. With no Kupon tonight it is a faint dashed line. */
+function Wire({ slot, y, games, now, cw }: { slot: CouponSlot; y: number; games: CompareGame[]; now: Date; cw: number }) {
+  const c = slot.coupon
+  const W = games.length * cw
+  const segs = c ? wireOf(c, games, now).segs : [{ from: 0, to: 1, kind: 'none' as const }]
   return (
     <>
-      <b className="num">{fmtOdds(won ? c.odds : c.listed)}</b>
+      {segs.map((s) => (
+        <i
+          key={`${s.kind}${s.from}`}
+          className="kw-wr"
+          data-kind={s.kind}
+          data-on={slot.spec.kind}
+          style={{ top: y, left: s.from * W, width: (s.to - s.from) * W }}
+          {...lives(`kupon:${slot.spec.kind}`)}
+          aria-hidden="true"
+        />
+      ))}
+    </>
+  )
+}
+
+function TotalOf({ slot, ring }: { slot: CouponSlot; ring: boolean }) {
+  const c = slot.coupon
+  if (!c) return <span className="kw-not">{slot.why === 'waiting' ? 'Waiting for player bets' : 'Not tonight'}</span>
+  const won = c.result === 'won'
+  const odds = <b className="num">{fmtOdds(won ? c.odds : c.listed)}</b>
+  return (
+    <>
+      {ring ? <PenRing seed={3}>{odds}</PenRing> : odds}
       <span className="num">{won ? 'Won' : c.result === 'lost' ? 'Lost' : `${Math.round(c.chance * 100)}% to land`}</span>
     </>
   )
 }
 
-/** Where a pick's words sit: over or under the wire, and how far they are pushed along it so that two
- *  neighbours never run into each other. */
-interface Seat {
-  side: 'up' | 'down'
-  shift: number
-}
-
-const GAP = 10
-
-/** Seats the labels once they can be measured: over the wire where there is room, else under it, else
- *  pushed along until it clears the one before. Until then (and where nothing is laid out) they alternate. */
-function useSeats(picks: WirePick[]) {
-  const track = useRef<HTMLDivElement>(null)
-  const [seats, setSeats] = useState<Seat[] | null>(null)
-  const key = picks.map((p) => `${p.leg.id}@${p.x.toFixed(4)}`).join(' ')
-  useLayoutEffect(() => {
-    const el = track.current
-    if (!el) return
-    const place = () => {
-      const W = el.clientWidth
-      if (!W) return
-      const right = { up: -Infinity, down: -Infinity }
-      const next: Seat[] = []
-      el.querySelectorAll<HTMLElement>('.kw-lb').forEach((lb, i) => {
-        const w = lb.offsetWidth
-        const cx = (picks[i]?.x ?? 0) * W
-        const ideal = Math.min(Math.max(cx - w / 2, 0), Math.max(0, W - w))
-        const side = ideal >= right.up + GAP ? 'up' : ideal >= right.down + GAP ? 'down' : right.up <= right.down ? 'up' : 'down'
-        const left = Math.max(ideal, right[side] + GAP)
-        right[side] = left + w
-        next.push({ side, shift: Math.round(left - (cx - w / 2)) })
-      })
-      setSeats((was) => (was && was.length === next.length && was.every((s, i) => s.side === next[i].side && s.shift === next[i].shift) ? was : next))
-    }
-    place()
-    if (typeof ResizeObserver === 'undefined') return
-    const ro = new ResizeObserver(place)
-    ro.observe(el)
-    return () => ro.disconnect()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key])
-  const seat = (i: number): Seat => seats?.[i] ?? { side: i % 2 ? 'down' : 'up', shift: 0 }
-  return { track, seat }
-}
-
-function Track({ wire: picks, segs, kupon, ring }: { wire: WirePick[]; segs: ReturnType<typeof wireOf>['segs']; kupon: string; ring: boolean }) {
-  const { track, seat } = useSeats(picks)
-  const last = picks.length - 1
+/** Surprise goes its own way (Can 2026-11-30): it takes any pick, not the pools', so it is torn off the board,
+ *  its own zigzag under its picks and no string to a stub. */
+function SurpriseLane({ slot, games, now, cw, called }: { slot: CouponSlot | null; games: CompareGame[]; now: Date; cw: number; called: boolean }) {
+  if (!slot) return null
+  const c = slot.coupon
+  const picks = c ? wireOf(c, games, now).picks : []
+  const per = new Map<number, number>()
+  const W = games.length * cw
+  const teeth = Math.max(2, Math.round(W / 26))
+  const zig = Array.from({ length: teeth + 1 }, (_, i) => `${((i / teeth) * 100).toFixed(2)},${i % 2 ? 62 : 38}`).join(' ')
   return (
-    <div className="kw-trk" ref={track}>
-      {segs.map((s) => (
-        <i key={`${s.kind}${s.from}`} className="kw-wr" data-kind={s.kind} style={{ left: `${s.from * 100}%`, width: `${(s.to - s.from) * 100}%` }} aria-hidden="true" />
-      ))}
-      {picks.map((p, i) => {
-        const { leg } = p
-        const s = seat(i)
-        const mark = <i className="kw-mk" data-state={p.state} aria-hidden="true" />
-        return (
-          <span
-            key={leg.id}
-            className="kw-pk"
-            data-state={p.state}
-            data-side={s.side}
-            data-leg={leg.id}
-            style={{ left: `${p.x * 100}%`, '--kw-shift': `${s.shift}px` } as CSSProperties}
-            {...lives(`pick:${leg.id}`, `game:${leg.gameId}`, `kupon:${kupon}`)}
-            data-h={`pick:${leg.id}`}
-          >
-            <span className="kw-node">{ring && i === last ? <PenRing seed={3}>{mark}</PenRing> : mark}</span>
-            <span className="kw-lb">
-              <span className="kw-lb-1">
-                {leg.kind === 'player' ? (
-                  <>
-                    <PlayerInline player={{ id: leg.line.playerId ?? 0, name: leg.line.name, pro_team: leg.line.team }} size={18}>
-                      {shortName(leg.line.name)}
-                    </PlayerInline>{' '}
-                    {wireBet(leg)}
-                  </>
-                ) : (
-                  wireBet(leg)
-                )}
-              </span>
-              <small className="num">
-                {wireNote(leg)}
-                <span className="sr-only">, {STATE_WORD[p.state]}</span>
-              </small>
-            </span>
-          </span>
-        )
-      })}
-    </div>
-  )
-}
-
-/** "F. Wagner" would need the first name's room: the wire carries the last name ("Wagner", "Jackson Jr."). */
-const shortName = (name: string) => name.split(' ').slice(1).join(' ') || name
-
-const KIND_WORD = Object.fromEntries(PICK_KINDS)
-
-/** The foot of the board: each game's own picks, one mark a bet, and a small one for a quarter bet with value.
- *  Pointing at a game's marks spells them out (the bet, then what the game gave it); pressing them puts the
- *  game on the stage. */
-function PicksRow({ games, lines, now, note }: { games: CompareGame[]; lines: Line[]; now: Date; note: ReactNode }) {
-  const cells = games.map((g) => {
-    const bets = PICK_KINDS.flatMap(([stat]) => lines.filter((l) => l.kind === 'game' && l.game.game_id === g.game_id && l.stat === stat && l.barem))
-    const picks = gameDetails(g, bets, (g.quarters ?? []).filter(isEdge), KIND_WORD, now)
-    const marks = picks.filter((p) => !p.quarter)
-    const settled = marks.filter((m) => m.state === 'hit' || m.state === 'miss').length
-    // the best quarter value still open (the number the list of matches used to tag a game with)
-    const edge = phaseOf(g, now) === 'final' ? null : bestEdge(g.quarters)
-    return { g, picks, marks, settled, won: marks.filter((m) => m.state === 'hit').length, edge }
-  })
-  if (!note && !cells.some((c) => c.picks.length > 0)) return null
-  return (
-    <div className="kw-row kw-gp" role="group" aria-label="Game picks">
-      <div className="kw-nm">
-        <Target className="ic-ku-ico" size={20} aria-hidden="true" />
-        <div>
-          <b>Game picks</b>
-          {note && <span className="kw-note">{note}</span>}
-        </div>
-      </div>
-      <div className="kw-cells">
-        {cells.map(({ g, picks, marks, settled, won, edge }, i) => {
-          const n = picks.length
-          if (!n) return <span key={g.game_id} className="kw-cell" {...linked(`game:${g.game_id}`)} />
-          const quarters = picks.filter((p) => p.quarter)
+    <div className="kw-grid kw-wild" data-is={isOf(c)} {...lives('kupon:surprise')}>
+      <WireName slot={slot} row={1} />
+      <div className="kw-wz">
+        <svg className="kw-zz" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <polyline points={zig} vectorEffect="non-scaling-stroke" />
+        </svg>
+        {picks.map((p) => {
+          const col = games.findIndex((g) => g.game_id === p.leg.gameId)
+          const idx = per.get(col) ?? 0
+          per.set(col, idx + 1)
           return (
-            <button
-              key={g.game_id}
-              type="button"
-              className="kw-cell"
-              aria-label={`Game picks, ${g.away} @ ${g.home}: ${picks.map(spoken).join('; ')}${edge != null ? `. Best quarter value ${edgeTag(edge)}` : ''}`}
-              onClick={() => stage(g.game_id)}
-              {...linked(`game:${g.game_id}`)}
-            >
-              <span className="kw-ms" aria-hidden="true">
-                {marks.map((m) => (
-                  <i key={m.id} className="kw-mk" data-state={m.state} />
-                ))}
-              </span>
-              {quarters.length > 0 && (
-                <span className="kw-ms kw-qs" aria-hidden="true">
-                  {quarters.map((q) => (
-                    <i key={q.id} className="kw-mk kw-q" data-state={q.state} />
-                  ))}
-                </span>
+            <div key={p.leg.id} className="kw-leg" style={{ left: col * cw + idx * 12, top: ROW / 2 - CARD / 2 + idx * 12 }}>
+              {p.leg.kind === 'player' ? (
+                <PickCard pick={{ leg: p.leg, kupons: [], worth: worthIt(p.leg) }} state={p.state} />
+              ) : (
+                <BetRow pick={{ leg: p.leg, kupons: [], worth: worthIt(p.leg) }} state={p.state} />
               )}
-              <span className="num" aria-hidden="true">
-                {settled > 0 && settled === marks.length ? `${won} of ${settled}` : `${n} ${n === 1 ? 'bet' : 'bets'}`}
-                {edge != null && <b className="kw-edge"> {edgeTag(edge)}</b>}
-              </span>
-              <PickSheet game={g} picks={picks} now={now} side={i < games.length / 2 ? 'left' : 'right'} />
-            </button>
+            </div>
           )
         })}
       </div>
-      <span />
+      <div className="kw-tot" data-is={isOf(c)}>
+        <TotalOf slot={slot} ring={called} />
+      </div>
     </div>
-  )
-}
-
-/** "Handicap MIA −3.5, won, got MIA −5": a pick for a screen reader. */
-const spoken = (p: PickDetail) => `${p.kind} ${p.bet}, ${STATE_WORD[p.state]}${p.got ? `, got ${p.got}` : ''}`
-
-/** A game's picks spelled out under its marks: the bet, and what the game gave it (its odds until then). */
-function PickSheet({ game: g, picks, now, side }: { game: CompareGame; picks: PickDetail[]; now: Date; side: 'left' | 'right' }) {
-  const phase = phaseOf(g, now)
-  return (
-    <span className="kw-sheet" data-side={side} aria-hidden="true">
-      <span className="kw-sh-h">
-        <b>
-          {g.away} @ {g.home}
-        </b>
-        <span className="num">{phase === 'final' ? `Final ${g.away_score}-${g.home_score}` : phase === 'live' ? 'Live' : clock(g.tip)}</span>
-      </span>
-      {picks.map((p, i) => (
-        <span key={p.id} className="kw-sh-r" data-state={p.state} data-first={p.quarter && !picks[i - 1]?.quarter ? '' : undefined}>
-          <i className={p.quarter ? 'kw-mk kw-q' : 'kw-mk'} data-state={p.state} />
-          <span className="kw-sh-k">{p.kind}</span>
-          <b className="num">{p.bet}</b>
-          <span className="kw-sh-g num">
-            {p.got != null ? (
-              <>
-                <em>Got</em> {p.got}
-              </>
-            ) : p.odd != null ? (
-              <>
-                <em>Odds</em> {fmtOdds(p.odd)}
-              </>
-            ) : null}
-          </span>
-        </span>
-      ))}
-    </span>
   )
 }

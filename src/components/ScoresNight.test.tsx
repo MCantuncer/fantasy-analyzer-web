@@ -1,9 +1,9 @@
-import { cleanup, render, screen } from '@testing-library/react'
-import { afterEach, describe, expect, it } from 'vitest'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Game } from '../api/client'
 import { nightScale } from '../lib/nightClock'
 import { game } from '../test/fixtures'
-import { GameLane, NightClock, NightHead, type LaneSides } from './ScoresNight'
+import { GameLane, NightClock, NightFrame, NightHead, type LaneSides } from './ScoresNight'
 
 afterEach(cleanup)
 
@@ -114,5 +114,41 @@ describe('NightHead and NightClock', () => {
     expect(container.querySelector('.nc-now')).toBeNull()
     expect(screen.queryByText('Our call')).toBeNull()
     expect(screen.getByText('Your players')).toBeInTheDocument()
+  })
+})
+
+describe('NightFrame', () => {
+  const QUARTERS = { away: [30, 25, 28, 31], home: [26, 25, 34, 25] }
+
+  it('slides every lane, the hours and the clock together when one lane is swiped', () => {
+    const g = game({ quarters: QUARTERS })
+    const now = TIP + 600 * MIN
+    const scale = nightScale([g], now)!
+    const lane = (i: number) => (
+      <GameLane game={g} scale={scale} now={now} players={[]} sides={SIDES} open={false} index={i} onPick={() => {}} />
+    )
+    const { container } = render(
+      <NightFrame scale={scale} night="d1">
+        <NightHead scale={scale} calls matchup={false} />
+        <NightClock scale={scale} live={false} />
+        {lane(0)}
+        {lane(1)}
+      </NightFrame>,
+    )
+    const frame = container.querySelector<HTMLElement>('.nc')!
+    expect(frame.style.getPropertyValue('--nc-span')).not.toBe('')
+    const [a, b] = [...container.querySelectorAll<HTMLElement>('.nc-axis')]
+    a.scrollLeft = 120
+    fireEvent.scroll(a)
+    expect(b.scrollLeft).toBe(120)
+    for (const el of container.querySelectorAll<HTMLElement>('.nc-slide')) expect(el.style.transform).toBe('translateX(-120px)')
+    expect(frame.dataset.more).toContain('left')
+  })
+
+  it('opens the box from a tap on the panes, as from the lane itself', () => {
+    const onPick = vi.fn()
+    const { container } = lane(game({ quarters: QUARTERS }), TIP + 600 * MIN, { onPick })
+    fireEvent.click(container.querySelector('.nc-axis')!)
+    expect(onPick).toHaveBeenCalledTimes(1)
   })
 })
