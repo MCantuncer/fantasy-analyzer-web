@@ -889,9 +889,9 @@ function BoxScore({
   const [sort, setSort] = useState<BoxSort>(null)
   const onSort = (cat: BoxCat) => setSort((s) => nextSort(s, cat))
 
-  // A wide screen shows both clubs, one under the other. A phone shows one at a time, to keep the box short
-  // (Can, 2026-11-06): it opens on the club with more of your players (the away club on a tie) and keeps
-  // your pick until another game is opened.
+  // One club at a time, with the team switch, on every screen (Can, 2026-11-06 for phones; 2026-12-01 for
+  // wide ones: "I need to scroll for home team is crazy"): it opens on the club with more of your players
+  // (the away club on a tie) and keeps your pick until another game is opened.
   const phone = useMediaQuery('(max-width: 640px)')
   const sides = [game.away, game.home]
   const linesOf = (side: Game['away']) => game.lines.filter((l) => l.pro_team_id === side.pro_team_id)
@@ -899,7 +899,7 @@ function BoxScore({
   const opening = mineOn(game.home) > mineOn(game.away) ? game.home : game.away
   const [picked, setPicked] = useState<{ game: number; team: number } | null>(null)
   const side = sides.find((s) => picked?.game === game.id && s.pro_team_id === picked.team) ?? opening
-  const shown = phone ? [side] : sides
+  const shown = [side]
   const fa = best(game.lines.filter((l) => l.owner_team_id == null))
   // Ringed Five (Can, 2026-11-29): the key is there while a club on show has its five named.
   const known = shown.some((s) => floorKnown(linesOf(s), game.status === 'live'))
@@ -925,7 +925,8 @@ function BoxScore({
       <BoxTitle
         game={game}
         date={date}
-        teamSwitch={phone ? teamSwitch : undefined}
+        // Beside the score and the key the full names don't fit: the clubs go by their nicknames.
+        teamSwitch={() => teamSwitch(true)}
         tools={
           known && (
             <OnCourtKey
