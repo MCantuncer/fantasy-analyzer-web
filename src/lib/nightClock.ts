@@ -30,6 +30,17 @@ export interface Pane {
 
 const tipOf = (g: Game) => new Date(g.start).getTime()
 
+/**
+ * The score at halftime and where the half falls on the clock (Can, 2026-12-01: "let us understand this is
+ * halftime result"): the first two quarters added up, once the third has begun. Null before that (at the
+ * break the score itself is the halftime score), or when the scoreboard gave no points for either.
+ */
+export function halftime(panes: Pane[]): { at: number; points: [number, number] } | null {
+  const [q1, q2] = panes
+  if (!q1?.points || !q2?.points || q2.kind !== 'played' || q2.current || q2.overtime) return null
+  return { at: q2.to, points: [q1.points[0] + q2.points[0], q1.points[1] + q2.points[1]] }
+}
+
 /** Points by quarter as pairs, as far as both sides have them. */
 function quarterPairs(g: Game): [number, number][] {
   const q = g.quarters
