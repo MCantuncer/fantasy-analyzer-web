@@ -90,3 +90,53 @@
     animation: arrive-rise 420ms var(--arrive) calc(120ms + var(--i, 0) * 40ms) backwards;
   }
 }
+
+/* The team switch, as in the box score: one fantasy team at a time, centred over the sheet; the team
+   on show is underlined in its colour. On a phone it runs the full width. */
+.oc-switch-row {
+  display: flex;
+  justify-content: center;
+  padding: 10px 0 14px;
+}
+.oc-switch {
+  display: inline-grid;
+  grid-template-columns: repeat(2, minmax(184px, 1fr));
+  max-width: 100%;
+}
+.oc .oc-switch button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 14px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.oc .oc-switch button[aria-pressed='true'] {
+  box-shadow:
+    inset 0 -2px 0 var(--tl),
+    0 1px 2px rgb(0 0 0 / 0.12);
+}
+.oc .oc-switch button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.oc-switch-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 640px) {
+  .oc-switch {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .oc .oc-switch button {
+    min-height: 44px;
+    padding: 0 10px;
+  }
+}

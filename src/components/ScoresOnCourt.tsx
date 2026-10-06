@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react'
+import { useState, type CSSProperties } from 'react'
 import type { FixtureDay, Game } from '../api/client'
 import { nbaAbbrev } from '../lib/filmRoom'
 import { clubScore, courtRows, playerKeys, statusOf, type CourtRow } from '../lib/onCourt'
@@ -60,16 +60,23 @@ export function ScoresOnCourt({
 }) {
   const rival = sides.rival
   const court = courtRows(games, teamId, rival?.id ?? null, upcoming)
+  // One team at a time, with the box score's team switch (Can, 2026-12-01: "Also here needs 'team toggle'"):
+  // yours first, theirs a tap away. A side with nobody on court yet can't be picked.
+  const [picked, setPicked] = useState<'you' | 'rival' | null>(null)
   if (!court.you.length && !court.rival.length) return null
+  const want = rival ? (picked ?? 'you') : 'you'
+  const shown = want === 'rival' ? (court.rival.length ? 'rival' : 'you') : court.you.length || !rival ? 'you' : 'rival'
   const group = (name: string, colour: string, rows: CourtRow[]) =>
     rows.length > 0 && (
       <div className="oc-group" role="rowgroup" aria-label={name}>
-        <div className="oc-team" role="row">
-          <span role="cell">
-            <TeamCrest name={name} colour={colour} size={20} />
-            {name}
-          </span>
-        </div>
+        {!rival && (
+          <div className="oc-team" role="row">
+            <span role="cell">
+              <TeamCrest name={name} colour={colour} size={20} />
+              {name}
+            </span>
+          </div>
+        )}
         {rows.map((r, i) => {
           const player = { id: r.player_id, name: r.name }
           return (
@@ -107,10 +114,34 @@ export function ScoresOnCourt({
           )}
         </p>
       </header>
+      {rival && (
+        <div className="oc-switch-row">
+          <div className="segmented oc-switch" role="group" aria-label="Team">
+            {(
+              [
+                ['you', sides.you, court.you.length],
+                ['rival', rival, court.rival.length],
+              ] as const
+            ).map(([key, team, count]) => (
+              <button
+                key={key}
+                type="button"
+                aria-pressed={shown === key}
+                disabled={count === 0}
+                onClick={() => setPicked(key)}
+                style={{ '--tl': team.colour } as CSSProperties}
+              >
+                <TeamCrest name={team.name} colour={team.colour} size={20} />
+                <span className="oc-switch-name">{team.name}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       <StatSheet label={rival ? 'Your matchup, on court' : 'Your players, on court'} className="oc-sheet">
         <StatHead linked />
-        {group(sides.you.name, sides.you.colour, court.you)}
-        {rival && group(rival.name, rival.colour, court.rival)}
+        {shown === 'you' && group(sides.you.name, sides.you.colour, court.you)}
+        {rival && shown === 'rival' && group(rival.name, rival.colour, court.rival)}
       </StatSheet>
     </section>
   )
