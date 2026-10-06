@@ -71,13 +71,40 @@ function useSize<T extends HTMLElement>(): [React.RefObject<T | null>, number, n
 
 const readSeed = () => new URLSearchParams(window.location.search).get(SEED_PARAM)
 
-function writeSeed(id: string | null, push: boolean) {
+/** Marks the history entry a seed's sheet was opened into, so closing it can step back off it. */
+const SHEET_KEY = 'seedSheet'
+
+const onSheetEntry = () => {
+  const st = window.history.state as Record<string, unknown> | null
+  return !!st && typeof st === 'object' && st[SHEET_KEY] === true
+}
+
+function seedUrl(id: string | null) {
   const q = new URLSearchParams(window.location.search)
   if (id) q.set(SEED_PARAM, id)
   else q.delete(SEED_PARAM)
-  const url = `${window.location.pathname}?${q}`
-  if (push) window.history.pushState(window.history.state, '', url)
-  else window.history.replaceState(window.history.state, '', url)
+  return `${window.location.pathname}?${q}`
+}
+
+/**
+ * Opening a seed adds one history entry (so the browser's Back closes it); closing it steps back off
+ * that entry instead of adding another, so the page's door ("← Our Estimates", which is Back) never
+ * lands on a sheet that was already closed.
+ */
+function openSeed(id: string) {
+  const st = (window.history.state as Record<string, unknown> | null) ?? {}
+  if (onSheetEntry()) window.history.replaceState(st, '', seedUrl(id))
+  else window.history.pushState({ ...st, [SHEET_KEY]: true }, '', seedUrl(id))
+}
+
+/** True when closing went back a step (the popstate closes the sheet). */
+function closeSeed(): boolean {
+  if (onSheetEntry()) {
+    window.history.back()
+    return true
+  }
+  window.history.replaceState(window.history.state, '', seedUrl(null))
+  return false
 }
 
 /** Seeds: every engine idea on trial, one row each, on one calendar with tonight's gold line. */
@@ -122,11 +149,11 @@ export function Seeds({ onBack }: { onBack: () => void }) {
           today={today}
           open={open}
           onOpen={(id) => {
-            writeSeed(id, true)
+            openSeed(id)
             setOpen(id)
           }}
           onClose={() => {
-            writeSeed(null, true)
+            closeSeed()
             setOpen(null)
           }}
         />
