@@ -108,13 +108,23 @@
   vector-effect: non-scaling-stroke;
 }
 
-/* The title line on a wide screen: the score, the team switch, the box's key, then the games either side
-   and Close at the line's end. */
-.bx .sc-bp-title:has(> .sc-team-switch) {
-  grid-template-columns: auto auto minmax(0, 1fr) auto;
-}
+/* The title line on a wide screen: the score, the box's key, then the games either side and Close at the
+   line's end. */
 .bx .sc-bp-title .sc-tools {
   grid-column: -2;
+}
+
+/* The team switch stands right over the sheet it picks, under the call and the score. */
+.bx .sc-switch-row {
+  padding: 16px 0 20px;
+}
+@media (min-width: 641px) {
+  .bx .sc-switch-row .sc-team-switch {
+    grid-template-columns: repeat(2, minmax(184px, 1fr));
+  }
+  .bx .sc-switch-row .sc-team-switch button {
+    min-height: 48px;
+  }
 }
 
 /* ---------- A club ---------- */

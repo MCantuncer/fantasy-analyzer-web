@@ -897,7 +897,8 @@ function BoxScore({
 
   // One club at a time, with the team switch, on every screen (Can, 2026-11-06 for phones; 2026-12-01 for
   // wide ones: "I need to scroll for home team is crazy"): it opens on the club with more of your players
-  // (the away club on a tie) and keeps your pick until another game is opened.
+  // (the away club on a tie) and keeps your pick until another game is opened. The switch stands right over
+  // the sheet it picks, under the call and the score (Can, 2026-12-01: "It looks like stuck up there").
   const phone = useMediaQuery('(max-width: 640px)')
   const sides = [game.away, game.home]
   const linesOf = (side: Game['away']) => game.lines.filter((l) => l.pro_team_id === side.pro_team_id)
@@ -931,8 +932,6 @@ function BoxScore({
       <BoxTitle
         game={game}
         date={date}
-        // Beside the score and the key the full names don't fit: the clubs go by their nicknames.
-        teamSwitch={() => teamSwitch(true)}
         tools={
           known && (
             <OnCourtKey
@@ -948,6 +947,7 @@ function BoxScore({
       />
       <CallBand game={game} />
       {phone && <BoxQuarters game={game} />}
+      <div className="sc-switch-row">{teamSwitch(true)}</div>
       {shown.map((s) => (
         <TeamSheet
           key={s.pro_team_id}
