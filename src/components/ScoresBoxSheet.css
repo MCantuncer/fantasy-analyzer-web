@@ -114,8 +114,10 @@
   grid-column: -2;
 }
 
-/* The team switch stands right over the sheet it picks, under the call and the score. */
+/* The team switch stands right over the sheet it picks, under the call and the score, centred on the box. */
 .bx .sc-switch-row {
+  display: flex;
+  justify-content: center;
   padding: 16px 0 20px;
 }
 @media (min-width: 641px) {
