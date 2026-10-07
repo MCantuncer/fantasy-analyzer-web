@@ -5,6 +5,7 @@ import { along, gamePanes, halftime, hourLabel, lightDepth, type NightScale, typ
 import { playerKeys, statusOf } from '../lib/onCourt'
 import { percent, pick, verdict } from '../lib/ourCall'
 import { leader, tipOff } from '../lib/scores'
+import { plateOf, plateSpoken } from '../lib/whistle'
 import { teamLight } from '../lib/nbaTeams'
 import { CallSentence } from './OurCall'
 import { NowLine } from './NowLine'
@@ -12,6 +13,7 @@ import { PlayerHead, TeamLogo } from './PlayerHead'
 import { PlayerLink } from './PlayerCard'
 import { ProCall } from './Pro'
 import { TeamCrest } from './TeamCrest'
+import { BonusNews, TeamBug } from './ScoresBug'
 import './ScoresNight.css'
 
 /* Scores, the night (Hard Light): Live, Up next and Final on one wall clock. A game is a lane: its two
@@ -290,6 +292,8 @@ export function GameLane({
   const openable = started || call != null
   const lead = leader(game)
   const status = statusOf(game)
+  const plate = plateOf(game)
+  const spoken = plateSpoken(game)
   const a = game.away.score
   const h = game.home.score
   const total = started && !pending && a != null && h != null ? a + h : null
@@ -320,6 +324,7 @@ export function GameLane({
         <TeamLogo abbrev={t.abbrev} size={20} />
         {t.abbrev}
         {side === 'home' && <span className="sr-only"> (home)</span>}
+        <TeamBug row={plate?.[side]} />
       </span>
     )
   }
@@ -354,6 +359,7 @@ export function GameLane({
         {game.status === 'live' && <i className="nc-dot" />}
         <span aria-hidden={status.spoken ? true : undefined}>{status.text}</span>
         {status.spoken && <span className="sr-only">{status.spoken}</span>}
+        {spoken && <span className="sr-only">{spoken}</span>}
         {half && (
           <span className="sr-only">
             . Halftime {half.points[0]}–{half.points[1]}
@@ -410,6 +416,7 @@ export function GameLane({
         </div>
       )}
       <Panes panes={panes} scale={scale} onPick={openable ? onPick : undefined} />
+      {plate && <BonusNews game={game} />}
       <span className="nc-players">
         {players.map((p) => (
           <span key={p.player_id} className="nc-player" {...playerKeys(p.player_id)}>
