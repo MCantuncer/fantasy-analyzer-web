@@ -505,6 +505,10 @@
   font-size: 14px;
   font-weight: 600;
   color: var(--muted);
+  /* the total's column is 96px: a slip with no total says why on two lines ("Waiting for / player bets"),
+     never cut at the board's edge (Can 2026-12-01, "Waiting for pl") */
+  white-space: normal;
+  text-wrap: balance;
 }
 
 .kw-tot[data-is='lost'] b {
