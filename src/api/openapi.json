@@ -11738,6 +11738,17 @@
             ],
             "description": "Points by quarter once the game has started; None before tip-off, on the games-first answer, or when ESPN's scoreboard gives none"
           },
+          "whistle": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GameWhistle"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Live games only: each team's team fouls and timeouts, from ESPN's play-by-play"
+          },
           "call": {
             "anyOf": [
               {
@@ -12084,6 +12095,22 @@
           "fta"
         ],
         "title": "GameStats"
+      },
+      "GameWhistle": {
+        "properties": {
+          "away": {
+            "$ref": "#/components/schemas/WhistleSide"
+          },
+          "home": {
+            "$ref": "#/components/schemas/WhistleSide"
+          }
+        },
+        "type": "object",
+        "required": [
+          "away",
+          "home"
+        ],
+        "title": "GameWhistle"
       },
       "GiftProRequest": {
         "properties": {
@@ -25729,6 +25756,44 @@
         ],
         "title": "WeekTotals",
         "description": "A player's totals over the week, in the site's stat order."
+      },
+      "WhistleSide": {
+        "properties": {
+          "fouls": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Fouls",
+            "description": "Team fouls in each period so far, the one in progress included (offensive fouls, technicals and double fouls don't count)"
+          },
+          "spent": {
+            "items": {
+              "type": "boolean"
+            },
+            "type": "array",
+            "title": "Spent",
+            "description": "Each period: whether its free fouls were used up (the other team was in the bonus), at its end for a period that is over (the last-two-minutes rule included), now for the one in progress"
+          },
+          "to_give": {
+            "type": "integer",
+            "title": "To Give",
+            "description": "Team fouls it can still make this period before the other team shoots (0 = the other team is in the bonus); at a break, the next period's"
+          },
+          "timeouts": {
+            "type": "integer",
+            "title": "Timeouts",
+            "description": "Timeouts it can still call this period, by the NBA's limits"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fouls",
+          "spent",
+          "to_give",
+          "timeouts"
+        ],
+        "title": "WhistleSide"
       },
       "WinPathOut": {
         "properties": {
