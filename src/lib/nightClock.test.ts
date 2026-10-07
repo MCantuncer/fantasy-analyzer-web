@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { game } from '../test/fixtures'
-import { GAME_MS, along, gamePanes, lightDepth, nightScale, wentToOvertime } from './nightClock'
+import { GAME_MS, along, gamePanes, halftime, lightDepth, nightScale, wentToOvertime } from './nightClock'
 
 const MIN = 60_000
 const TIP = new Date('2026-10-23T23:00:00Z').getTime()
@@ -149,5 +149,22 @@ describe('lightDepth', () => {
     expect(lightDepth(-6)).toBeGreaterThan(lightDepth(1))
     expect(lightDepth(12)).toBe(lightDepth(30))
     expect(lightDepth(30)).toBeLessThan(0.7)
+  })
+})
+
+describe('halftime', () => {
+  it('adds up the first two quarters and stands on the seam after the second', () => {
+    const panes = gamePanes(game({ quarters: QUARTERS }), TIP + 600 * MIN)
+    expect(halftime(panes)).toEqual({ at: panes[1].to, points: [63, 53] })
+  })
+
+  it('shows once the third quarter is on, not before: at the break the score itself is the halftime score', () => {
+    const q3 = game({ status: 'live', clock: 'Q3 6:00', quarters: { away: [30, 33, 10], home: [26, 27, 12] } })
+    expect(halftime(gamePanes(q3, TIP + 80 * MIN))?.points).toEqual([63, 53])
+    const half = game({ status: 'live', clock: 'Half', quarters: { away: [30, 33], home: [26, 27] } })
+    expect(halftime(gamePanes(half, TIP + 70 * MIN))).toBeNull()
+    const q2 = game({ status: 'live', clock: 'Q2 4:00', quarters: { away: [30, 20], home: [26, 18] } })
+    expect(halftime(gamePanes(q2, TIP + 50 * MIN))).toBeNull()
+    expect(halftime(gamePanes(game({}), TIP + 600 * MIN))).toBeNull() // no quarters from the scoreboard
   })
 })

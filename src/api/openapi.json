@@ -13056,6 +13056,7 @@
               {
                 "type": "string",
                 "enum": [
+                  "game",
                   "gone",
                   "odds",
                   "chance",
@@ -13072,7 +13073,7 @@
               }
             ],
             "title": "Left Out",
-            "description": "Why the last pass left it out: a pick off the board, its odds or chance fell, an injury tag, the book reads a player far lower, a Highest Confidence pick no longer worth its price, weaker than its kind's best, a near copy of a saved one, or enough saved"
+            "description": "Why the last pass left it out: two picks from one game (iddaa won't combine them), a pick off the board, its odds or chance fell, an injury tag, the book reads a player far lower, a Highest Confidence pick no longer worth its price, weaker than its kind's best, a near copy of a saved one, or enough saved"
           },
           "now": {
             "anyOf": [

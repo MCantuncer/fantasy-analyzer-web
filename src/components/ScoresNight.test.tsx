@@ -19,7 +19,7 @@ function lane(g: Game, now: number, over: Partial<Parameters<typeof GameLane>[0]
 }
 
 describe('GameLane', () => {
-  it('hangs a scoreboard plate on Now: BONUS on the club that shoots, the count, timeouts as bars', () => {
+  it('marks each club with its fouls this period, timeouts as dots and BONUS on the club that shoots', () => {
     const side = (fouls: number[], to_give: number, timeouts: number) => ({
       fouls,
       spent: fouls.map(() => to_give === 0),
@@ -29,13 +29,11 @@ describe('GameLane', () => {
     const whistle = { away: side([3, 2], 2, 5), home: side([4, 4], 0, 3) }
     const g = game({ status: 'live', clock: 'Q2 3:00', quarters: { away: [30, 20], home: [28, 22] }, whistle })
     const { container, rerender } = lane(g, TIP + 40 * MIN)
-    const rows = [...container.querySelectorAll('.fz-row')]
-    expect(rows[0]).toHaveAttribute('data-bonus')
-    expect(rows[0].textContent).toBe('BONUS')
-    expect(rows[1]).not.toHaveAttribute('data-bonus')
-    expect(rows[1].textContent).toBe('4')
-    expect(rows.map((r) => r.querySelectorAll('.fz-to i').length)).toEqual([5, 3])
-    expect(container.querySelector('.nc-lane')).toHaveClass('fz-on')
+    const [away, home] = [...container.querySelectorAll('.nc-team')]
+    expect(away.querySelector('.fz-bn')!.textContent).toBe('BONUS')
+    expect(home.querySelector('.fz-bn')).toBeNull()
+    expect([away, home].map((t) => t.querySelector('.fz-pf')!.textContent)).toEqual(['2', '4'])
+    expect([away, home].map((t) => t.querySelectorAll('.fz-to i').length)).toEqual([5, 3])
     expect(container.querySelector('.nc-main')!.textContent).toContain(`${g.away.name} in the bonus: 2 team fouls this period`)
     expect(container.querySelector('[aria-live="polite"]')).toBeEmptyDOMElement()
 
@@ -47,11 +45,11 @@ describe('GameLane', () => {
     )
     expect(container.querySelector('[aria-live="polite"]')!.textContent).toBe(`${g.home.name} in the bonus.`)
 
-    // At halftime only the timeouts stay; once it is over, no plate.
+    // At halftime only the timeouts stay; once it is over, nothing.
     const half = lane({ ...g, clock: 'Half' }, TIP + 40 * MIN).container
-    expect(half.querySelector('.fz-plate')).toHaveAttribute('data-break')
-    expect(half.querySelector('.fz-row[data-bonus]')).toBeNull()
-    expect(lane({ ...g, status: 'final' }, TIP + 600 * MIN).container.querySelector('.fz-plate')).toBeNull()
+    expect(half.querySelector('.fz-bn, .fz-pf')).toBeNull()
+    expect(half.querySelectorAll('.fz-to i')).toHaveLength(8)
+    expect(lane({ ...g, status: 'final' }, TIP + 600 * MIN).container.querySelector('.fz-to')).toBeNull()
   })
 
   it('lights each played quarter from the side of the club that won it, and leaves a level one dark', () => {

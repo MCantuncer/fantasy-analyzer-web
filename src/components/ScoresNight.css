@@ -456,6 +456,42 @@
   }
 }
 
+/* The half (Can, 2026-12-01): a small stamp on the seam between the second and third quarters with the
+   score at the break, away first as the lane reads; the side ahead in full ink. */
+.nc-half {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1px var(--wall-edge);
+  color: var(--text-2);
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.nc-half small {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.nc-half b {
+  font-weight: 500;
+}
+.nc-half b.won {
+  color: var(--text);
+  font-weight: 700;
+}
+
 /* ---------- Who is in it ---------- */
 .nc-own {
   display: none;

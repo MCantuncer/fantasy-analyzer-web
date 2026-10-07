@@ -45,7 +45,7 @@ export function useKuponSlips(data: BookCompare, lines: Line[], night: KuponNigh
     }
     return leads.map((l) => {
       const v = l.versions[atOf(l)] ?? null
-      const slot = slotOf(l.kind, v, lines, data.games)
+      const slot = slotOf(l.kind, v, lines, data.games, l.none)
       // a carbon copy only while its original shows the same look; else its picks are printed in full
       if (v && slot.same && shownAt(slot.same) !== v.at) slot.same = null
       return slot

@@ -432,7 +432,12 @@ function Wire({ slot, y, games, now, cw }: { slot: CouponSlot; y: number; games:
 
 function TotalOf({ slot, ring }: { slot: CouponSlot; ring: boolean }) {
   const c = slot.coupon
-  if (!c) return <span className="kw-not">{slot.why === 'waiting' ? 'Waiting for player bets' : 'Not tonight'}</span>
+  if (!c)
+    return (
+      <span className="kw-not">
+        {slot.why === 'waiting' ? 'Waiting for player bets' : slot.why === 'untrusted' ? 'No fair picks' : 'Not tonight'}
+      </span>
+    )
   const won = c.result === 'won'
   const odds = <b className="num">{fmtOdds(won ? c.odds : c.listed)}</b>
   return (

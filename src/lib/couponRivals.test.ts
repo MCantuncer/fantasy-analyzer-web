@@ -130,7 +130,7 @@ describe('rivals for a Kupon slot', () => {
         (x) => x.leg.line.name === 'Stephen Curry',
       )!.why
     expect(curryWhy(1)).toBe('full') // one pick a game: Booker has GSW @ PHX
-    expect(curryWhy(2)).not.toBe('full') // two: a different player in that game fits
+    expect(curryWhy(2)).toBe('full') // two picks a game are for match bets: never two players of one game
   })
 
   it('flags a rival that would have done better than a hand-made Kupon', () => {
@@ -167,8 +167,8 @@ describe('rivals for a Kupon slot', () => {
 
   it("sorts tonight's bets into why they never had the slot, adding up to all of them", () => {
     const f = rivalsOf(LINES, safe(), jokic()).field
-    expect(f).toEqual({ all: 12, short: 2, far: 0, none: 0, beaten: 0, searched: 10 })
-    // with one pick a game the search keeps each game's best: Booker beats Curry and Durant (Morant pays more)
+    // players of one game share a group (only one goes on a slip): Booker beats Curry and Durant (Morant pays more)
+    expect(f).toEqual({ all: 12, short: 2, far: 0, none: 0, beaten: 2, searched: 8 })
     const one = couponOf({ ...COUPONS[0], perGame: 1 }, safe().legs)
     const g = rivalsOf(LINES, one, jokic()).field
     expect(g).toEqual({ all: 12, short: 2, far: 0, none: 0, beaten: 2, searched: 8 })
