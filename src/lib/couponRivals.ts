@@ -3,7 +3,7 @@
 // our chance), and the one reason the engine kept this bet. The same rules as the engine (coupons.ts):
 // it keeps the set with the highest combined chance in the odds range, ties to the total nearer the
 // target. Never value: the engine doesn't rank by it.
-import { BALANCE, GAME_LEGS, bookFar, candidates, fits, frontier, subject } from './coupons'
+import { BALANCE, GAME_LEGS, bookFar, candidates, fits, frontier, groupOf, subject } from './coupons'
 import type { Coupon, Leg } from './coupons'
 import { MIN_ODD } from './iddaaCompare'
 import type { Line } from './iddaaCompare'
@@ -100,7 +100,7 @@ export function rivalsOf(lines: Line[], coupon: Coupon, slot: Leg, games = GAME_
 }
 
 /** Where tonight's bets went before the search: too short, the book far from us, no chance of ours,
- *  beaten in their own game (or, when a game may give two picks, by another rung of the same player),
+ *  beaten in their own game (or, when a game may give two match bets, by the other bet on that subject),
  *  or searched. The groups are the engine's own (coupons.ts likeliest). */
 export function fieldOf(
   lines: Line[],
@@ -130,9 +130,8 @@ export function fieldOf(
       if (l.barem.odd <= MIN_ODD) short++
     }
   }
-  const groupOf = (c: Leg) => (perGame > 1 ? `${c.gameId}:${subject(c)}` : String(c.gameId))
   const groups = new Map<string, Leg[]>()
-  for (const c of pool) groups.set(groupOf(c), [...(groups.get(groupOf(c)) ?? []), c])
+  for (const c of pool) groups.set(groupOf(c, perGame), [...(groups.get(groupOf(c, perGame)) ?? []), c])
   let searched = 0
   for (const cs of groups.values()) searched += frontier(cs).length
   return { all, short, far: farN, none, beaten: pool.length - searched, searched }

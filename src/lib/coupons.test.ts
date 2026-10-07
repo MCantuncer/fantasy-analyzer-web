@@ -189,10 +189,12 @@ describe('ready-made coupons', () => {
     expect(bestSet(pool, spec)!.map((l) => l.id).sort()).toEqual(['1', '2'])
   })
 
-  it('Players Only: a short night takes more likely rungs, two players from a game if need be', () => {
+  it('never puts two players of one game on a Kupon, even where a game may give two picks', () => {
+    // Can 2026-12-01: iddaa won't combine two players of one match. Nov 30 Players Only was Coulibaly and
+    // James, both of WSH @ CHA.
     const leg = (id: string, game: number, name: string, odd: number, chance: number) =>
       ({ id, gameId: game, odd, chance, kind: 'player', line: { name } }) as Leg
-    // two games: each has a long rung and a pair of likelier ones
+    // two games: each has a long rung and a pair of likelier ones from two players
     const pool = [
       leg('c10', 1, 'Cade Cunningham', 1.93, 0.45), leg('c8', 1, 'Cade Cunningham', 1.45, 0.72),
       leg('d20', 1, 'Jalen Duren', 1.5, 0.7),
@@ -200,14 +202,15 @@ describe('ready-made coupons', () => {
       leg('m6', 2, 'Jamal Murray', 1.45, 0.71),
     ]
     const players = COUPONS.find((c) => c.kind === 'players')!
-    const one = bestSet(pool, { ...players, perGame: 1 })!
-    const two = bestSet(pool, players)!
-    const p = (s: Leg[]) => s.reduce((a, l) => a * l.chance, 1)
-    expect(one.map((l) => l.id).sort()).toEqual(['c10', 'j14']) // the old rule: two long rungs, ~16%
-    expect(two.length).toBeGreaterThanOrEqual(3)
-    expect(p(two)).toBeGreaterThan(p(one) * 1.4)
-    expect(new Set(two.map((l) => l.line.name)).size).toBe(two.length) // never the same player twice
-    expect(Math.max(...[1, 2].map((g) => two.filter((l) => l.gameId === g).length))).toBeLessThanOrEqual(2)
+    const safe = COUPONS.find((c) => c.kind === 'safe')!
+    for (const spec of [players, { ...safe, min: 2 }]) {
+      const set = bestSet(pool, spec)!
+      expect(set.map((l) => l.id).sort()).toEqual(['c10', 'j14'])
+    }
+    // a third game makes room for three likelier picks, one a game
+    const three = bestSet([...pool, leg('b8', 3, 'Devin Booker', 1.9, 0.6)], players)!
+    expect(three).toHaveLength(3)
+    expect(new Set(three.map((l) => l.gameId)).size).toBe(3)
   })
 
   it('Surprise: 15+ at 10%+, unless a 12-15 is clearly likelier (12 at 13% beats 15 at 10%)', () => {
