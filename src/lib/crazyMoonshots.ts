@@ -96,13 +96,6 @@ export function topMoons(rows: CrazyMoonshot[], stat: MoonStat | null = null, n 
     .sort((a, b) => b.day - a.day || a.chance - b.chance)
 }
 
-/** The list with a moonshot picked from the grid dropped in on top, still n long. */
-export function withPicked(list: CrazyMoonshot[], picked: CrazyMoonshot | null, n = LIST_SIZE): CrazyMoonshot[] {
-  if (!picked) return list
-  const key = moonKey(picked)
-  return [picked, ...list.filter((m) => moonKey(m) !== key)].slice(0, n)
-}
-
 /** The same player's next least likely moonshot that night, if he had two. */
 export function alsoOf(m: CrazyMoonshot, rows: CrazyMoonshot[]): CrazyMoonshot | null {
   return (
@@ -293,4 +286,43 @@ export function triedIn(record: Pick<CrazyBoomRecord, 'by_night'> | null | undef
   const count = nights.reduce((sum, n) => sum + n.picks.length, 0)
   const from = nights.length ? Math.min(...nights.map((n) => n.day)) : null
   return { count, from }
+}
+
+export type PopSide = 'right' | 'left' | 'above' | 'below'
+const POP_EDGE = 12
+/** room the site header and the World's sticky bar can cover at the top of the screen */
+const POP_TOP = 64
+/** narrower than this (phones), a card beside the dot would cover the whole row: it goes above or below */
+const POP_WIDE = 640
+
+/** Where a dot's card goes. The grid is read down a night's column, so the card sits beside the dot
+ *  (right, else left) and leaves that column in view. On phones, or with no room beside it, it sits
+ *  above the dot, else below, centred on it and kept on screen. */
+export function popPlace(
+  a: { x: number; y: number; r: number },
+  card: { w: number; h: number },
+  view: { w: number; h: number },
+): { side: PopSide; left: number; top: number; tip: number } {
+  const gap = a.r + 12
+  const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v))
+  const beside: PopSide | null =
+    view.w < POP_WIDE
+      ? null
+      : a.x + gap + card.w + POP_EDGE <= view.w
+        ? 'right'
+        : a.x - gap - card.w >= POP_EDGE
+          ? 'left'
+          : null
+  if (beside) {
+    const top = clamp(a.y - card.h / 2, Math.min(POP_TOP, view.h - card.h - POP_EDGE), view.h - card.h - POP_EDGE)
+    return {
+      side: beside,
+      left: beside === 'right' ? a.x + gap : a.x - gap - card.w,
+      top,
+      tip: clamp(a.y - top, 18, card.h - 18),
+    }
+  }
+  const left = clamp(a.x - card.w / 2, POP_EDGE, view.w - card.w - POP_EDGE)
+  const side: PopSide = a.y - gap - card.h >= POP_TOP ? 'above' : 'below'
+  return { side, left, top: side === 'above' ? a.y - gap - card.h : a.y + gap, tip: clamp(a.x - left, 18, card.w - 18) }
 }

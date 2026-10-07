@@ -99,6 +99,7 @@ import {
   moonKey,
   moonWindow,
   nearestDot,
+  popPlace,
   rangeText,
   shortDate,
   signedInt,
@@ -109,7 +110,6 @@ import {
   watchRecord,
   watchRings,
   watchScale,
-  withPicked,
 } from '../lib/crazyMoonshots'
 import type { MoonStat } from '../lib/crazyMoonshots'
 import { useEscapeLayer } from '../lib/escapeStack'
@@ -2118,13 +2118,13 @@ function MoonLedger({ data, record }: { data: CrazyMoonshots; record?: CrazyBoom
   const dateOf = useMemo(() => new Map(win.days.map((d, i) => [d, win.dates[i] ?? ''])), [win])
   const [stat, setStat] = useState<MoonStat | null>(null)
   const [sel, setSel] = useState<string | null>(null)
-  const [fresh, setFresh] = useState<{ m: CrazyMoonshot; n: number } | null>(null)
+  // a dot tapped in the grid opens its card at the dot; nothing lower on the page moves
+  const [pop, setPop] = useState<string | null>(null)
   const [hov, setHov] = useState<string | null>(null)
   const [size, setSize] = useState({ width: 0, rowH: 48 })
   const [seen, setSeen] = useState(false)
   const ledger = useRef<HTMLDivElement>(null)
   const map = useRef<HTMLDivElement>(null)
-  const list = useRef<HTMLOListElement>(null)
 
   useLayoutEffect(() => {
     const el = map.current
@@ -2157,14 +2157,6 @@ function MoonLedger({ data, record }: { data: CrazyMoonshots; record?: CrazyBoom
     io.observe(el)
     return () => io.disconnect()
   }, [])
-  // a dot picked in the grid drops its row in on top of the list: bring it into view when it isn't
-  useEffect(() => {
-    const li = fresh && list.current?.firstElementChild
-    if (!li) return
-    const r = li.getBoundingClientRect()
-    if (r.top < 0 || r.bottom > window.innerHeight) li.scrollIntoView?.({ behavior: smooth(), block: 'nearest' })
-  }, [fresh])
-
   const watch = useMemo(() => data.watch ?? [], [data])
   const tonight = data.watch_day != null && watch.length > 0
   const grid = useMemo(
@@ -2172,28 +2164,24 @@ function MoonLedger({ data, record }: { data: CrazyMoonshots; record?: CrazyBoom
     [win, size, tonight],
   )
   const rings = grid ? watchRings(watch, grid, size.rowH) : []
-  const shown = withPicked(topMoons(win.rows, stat), fresh?.m ?? null)
+  const shown = topMoons(win.rows, stat)
   const dotOf = (key: string | null) => (key && grid ? (grid.dots.find((d) => d.key === key) ?? null) : null)
-  const picked = dotOf(sel)
-  const hovered = hov !== sel ? dotOf(hov) : null
+  const popped = dotOf(pop)
+  const picked = popped ?? dotOf(sel)
+  const hovered = hov !== picked?.key ? dotOf(hov) : null
   const range = rangeText(win.dates)
 
   const pickStat = (s: MoonStat) => {
     setStat(stat === s ? null : s)
     setSel(null)
-    setFresh(null)
-  }
-  const fromGrid = (m: CrazyMoonshot) => {
-    if (stat && m.stat !== stat) setStat(null)
-    setSel(moonKey(m))
-    setFresh((f) => ({ m, n: (f?.n ?? 0) + 1 }))
-    setHov(null)
+    setPop(null)
   }
   const tapGrid = (e: ReactMouseEvent<HTMLDivElement>) => {
     if (!grid || !map.current) return
     const b = map.current.getBoundingClientRect()
     const d = nearestDot(grid, e.clientX - b.left, e.clientY - b.top, size.rowH)
-    if (d) fromGrid(d.m)
+    setPop((p) => (d && d.key !== p ? d.key : null))
+    setHov(null)
   }
   const cls = (s: MoonStat, i: number) =>
     HIS_STATS.has(s)
@@ -2308,7 +2296,7 @@ function MoonLedger({ data, record }: { data: CrazyMoonshots; record?: CrazyBoom
                     .map((d) => (
                       <circle
                         key={d.key}
-                        className={`cz-bs-dot${d.key === sel ? ' is-sel' : ''}`}
+                        className={`cz-bs-dot${d.key === picked?.key ? ' is-sel' : ''}`}
                         cx={d.x.toFixed(1)}
                         cy={d.y.toFixed(1)}
                         r={d.r.toFixed(2)}
@@ -2410,6 +2398,20 @@ function MoonLedger({ data, record }: { data: CrazyMoonshots; record?: CrazyBoom
         </div>
       </div>
 
+      {popped && map.current && (
+        <MoonPop
+          key={popped.key}
+          m={popped.m}
+          also={alsoOf(popped.m, win.rows)}
+          date={shortDate(dateOf.get(popped.m.day))}
+          field={map.current}
+          x={popped.x}
+          y={popped.y}
+          r={popped.r}
+          onClose={() => setPop(null)}
+        />
+      )}
+
       {(tonight || (data.watch_record?.length ?? 0) > 0) && (
         <WatchTonight watch={tonight ? watch : []} record={data.watch_record ?? []} date={shortDate(data.watch_date)} />
       )}
@@ -2424,21 +2426,22 @@ function MoonLedger({ data, record }: { data: CrazyMoonshots; record?: CrazyBoom
             <span>Our chance</span>
             <span />
           </div>
-          <ol className="cz-gw-list" ref={list}>
+          <ol className="cz-gw-list">
             {shown.map((m, k) => {
               const key = moonKey(m)
-              const isNew = fresh != null && k === 0 && moonKey(fresh.m) === key
               return (
                 <MoonRow
-                  key={isNew ? `${key}#${fresh.n}` : key}
+                  key={key}
                   m={m}
                   also={alsoOf(m, win.rows)}
                   date={shortDate(dateOf.get(m.day))}
                   order={k}
-                  isNew={isNew}
                   current={sel === key}
                   hovered={hov === key}
-                  onPick={() => setSel(sel === key ? null : key)}
+                  onPick={() => {
+                    setSel(sel === key ? null : key)
+                    setPop(null)
+                  }}
                   onHover={(on) => setHov((h) => (on ? key : h === key ? null : h))}
                 />
               )
@@ -2562,7 +2565,6 @@ function MoonRow({
   also,
   date,
   order,
-  isNew,
   current,
   hovered,
   onPick,
@@ -2572,7 +2574,6 @@ function MoonRow({
   also: CrazyMoonshot | null
   date: string
   order: number
-  isNew: boolean
   current: boolean
   hovered: boolean
   onPick: () => void
@@ -2580,13 +2581,12 @@ function MoonRow({
 }) {
   const who = { id: m.player, name: m.name }
   const st = MOON_LABEL[m.stat]
-  const split = minutesRate(m)
-  const delay = isNew ? 0 : order * 30
+  const delay = order * 30
   return (
     <li
-      className={`cz-gw-row${m.called ? ' is-cz' : ''}${isNew ? ' is-new' : ''}${hovered ? ' is-hov' : ''}`}
+      className={`cz-gw-row${m.called ? ' is-cz' : ''}${hovered ? ' is-hov' : ''}`}
       aria-current={current || undefined}
-      style={{ animationDelay: `${delay}ms`, ['--bd' as string]: `${isNew ? 160 : delay}ms` }}
+      style={{ animationDelay: `${delay}ms`, ['--bd' as string]: `${delay}ms` }}
       onPointerEnter={() => onHover(true)}
       onPointerLeave={() => onHover(false)}
     >
@@ -2606,67 +2606,185 @@ function MoonRow({
       </span>
       <div className="cz-gw-who">
         <PlayerLink player={who} />
-        <p>
-          {m.team} v {m.opponent}
-          {date && (
-            <>
-              {' · '}
-              <span className="num">{date}</span>
-            </>
-          )}
-        </p>
+        <MoonWhere m={m} date={date} />
       </div>
-      <div className="cz-gw-num">
-        <div className="cz-gw-line">
-          <span className="cz-gw-st">{st}</span>
-          <span className="num cz-gw-ol">{m.line.toFixed(1)}</span>
-          <span aria-hidden="true">→</span>
-          <span className="sr-only">, got</span>
-          <span className="num cz-gw-got">
-            {Math.round(m.got)}
-            {m.called && <NumberRing seed={moonKey(m)} />}
-          </span>
-        </div>
-        {also && (
-          <span className="cz-gw-also">
-            {MOON_LABEL[also.stat]} <span className="num">{also.line.toFixed(1)}</span>
-            <span aria-hidden="true"> → </span>
-            <span className="sr-only">, got </span>
-            <span className="num">{Math.round(also.got)}</span>
-          </span>
-        )}
-      </div>
-      <div className="cz-gw-why">
-        <div
-          className="cz-gw-bar"
-          style={{
-            ['--mn' as string]: `${(split.mn * 100).toFixed(1)}%`,
-            ['--rt' as string]: `${(split.rt * 100).toFixed(1)}%`,
-          }}
-          aria-hidden="true"
-        >
-          <i className="cz-gw-mn" />
-          <i className="cz-gw-rt" />
-        </div>
-        <div className="cz-gw-key">
-          <span>
-            <i className="cz-gw-k cz-gw-mn" aria-hidden="true" />
-            <span className="num">
-              {split.from} → {split.to}
-            </span>{' '}
-            min <b className="num">{signedInt(split.delta)}</b>
-          </span>
-          <span>
-            <i className="cz-gw-k cz-gw-rt" aria-hidden="true" />
-            per min <b className="num">×{split.rateFactor.toFixed(1)}</b>
-          </span>
-        </div>
-      </div>
+      <MoonNums m={m} also={also} />
+      <MoonWhy m={m} />
       <div className="cz-gw-chance num">
         <span className="sr-only">Our chance </span>
         {chanceText(m.chance)}
       </div>
       <div className="cz-gw-call">{m.called ? 'I called it' : <span className="sr-only">Not called</span>}</div>
     </li>
+  )
+}
+
+function MoonWhere({ m, date }: { m: CrazyMoonshot; date: string }) {
+  return (
+    <p>
+      {m.team} v {m.opponent}
+      {date && (
+        <>
+          {' · '}
+          <span className="num">{date}</span>
+        </>
+      )}
+    </p>
+  )
+}
+
+/** Our line → what he got (ringed when I called it), and his other big stat that night under it. */
+function MoonNums({ m, also }: { m: CrazyMoonshot; also: CrazyMoonshot | null }) {
+  return (
+    <div className="cz-gw-num">
+      <div className="cz-gw-line">
+        <span className="cz-gw-st">{MOON_LABEL[m.stat]}</span>
+        <span className="num cz-gw-ol">{m.line.toFixed(1)}</span>
+        <span aria-hidden="true">→</span>
+        <span className="sr-only">, got</span>
+        <span className="num cz-gw-got">
+          {Math.round(m.got)}
+          {m.called && <NumberRing seed={moonKey(m)} />}
+        </span>
+      </div>
+      {also && (
+        <span className="cz-gw-also">
+          {MOON_LABEL[also.stat]} <span className="num">{also.line.toFixed(1)}</span>
+          <span aria-hidden="true"> → </span>
+          <span className="sr-only">, got </span>
+          <span className="num">{Math.round(also.got)}</span>
+        </span>
+      )}
+    </div>
+  )
+}
+
+/** Minutes × rate per minute: the hollow part is the extra minutes, the solid part the rate. */
+function MoonWhy({ m }: { m: CrazyMoonshot }) {
+  const split = minutesRate(m)
+  return (
+    <div className="cz-gw-why">
+      <div
+        className="cz-gw-bar"
+        style={{
+          ['--mn' as string]: `${(split.mn * 100).toFixed(1)}%`,
+          ['--rt' as string]: `${(split.rt * 100).toFixed(1)}%`,
+        }}
+        aria-hidden="true"
+      >
+        <i className="cz-gw-mn" />
+        <i className="cz-gw-rt" />
+      </div>
+      <div className="cz-gw-key">
+        <span>
+          <i className="cz-gw-k cz-gw-mn" aria-hidden="true" />
+          <span className="num">
+            {split.from} → {split.to}
+          </span>{' '}
+          min <b className="num">{signedInt(split.delta)}</b>
+        </span>
+        <span>
+          <i className="cz-gw-k cz-gw-rt" aria-hidden="true" />
+          per min <b className="num">×{split.rateFactor.toFixed(1)}</b>
+        </span>
+      </div>
+    </div>
+  )
+}
+
+/** A moonshot's card, opened at its dot in the grid: who, the line he blew past, and why (minutes × rate). */
+function MoonPop({
+  m,
+  also,
+  date,
+  field,
+  x,
+  y,
+  r,
+  onClose,
+}: {
+  m: CrazyMoonshot
+  also: CrazyMoonshot | null
+  date: string
+  field: HTMLElement
+  x: number
+  y: number
+  r: number
+  onClose: () => void
+}) {
+  const ref = useRef<HTMLDivElement>(null)
+  const [pos, setPos] = useState<ReturnType<typeof popPlace> | null>(null)
+  const who = { id: m.player, name: m.name }
+  useEscapeLayer(true, onClose)
+  useLayoutEffect(() => {
+    const place = () => {
+      const card = ref.current
+      if (!card) return
+      const box = field.getBoundingClientRect()
+      const next = popPlace(
+        { x: box.left + x, y: box.top + y, r },
+        { w: card.offsetWidth, h: card.offsetHeight },
+        { w: document.documentElement.clientWidth, h: window.innerHeight },
+      )
+      setPos((p) =>
+        p && p.side === next.side && Math.abs(p.left - next.left) < 0.5 && Math.abs(p.top - next.top) < 0.5 ? p : next,
+      )
+    }
+    place()
+    window.addEventListener('scroll', place, true)
+    window.addEventListener('resize', place)
+    return () => {
+      window.removeEventListener('scroll', place, true)
+      window.removeEventListener('resize', place)
+    }
+  }, [field, x, y, r])
+  // a tap anywhere else closes it (a tap in the grid picks another dot there; a card opened from it stays)
+  useEffect(() => {
+    const down = (e: PointerEvent) => {
+      const t = e.target as Element | null
+      if (!t || ref.current?.contains(t) || field.contains(t)) return
+      if (t.closest?.('[role="dialog"]')) return
+      onClose()
+    }
+    document.addEventListener('pointerdown', down, true)
+    return () => document.removeEventListener('pointerdown', down, true)
+  }, [field, onClose])
+  return createPortal(
+    <div
+      ref={ref}
+      className={`cz-mp${m.called ? ' is-cz' : ''}${pos ? ` is-${pos.side}` : ''}`}
+      role="dialog"
+      aria-label={`${m.name}, ${MOON_LABEL[m.stat]} ${Math.round(m.got)}`}
+      style={{
+        left: pos?.left ?? -9999,
+        top: pos?.top ?? 0,
+        visibility: pos ? 'visible' : 'hidden',
+        ['--tip' as string]: `${pos?.tip ?? 0}px`,
+      }}
+    >
+      <span className="cz-mp-tip" aria-hidden="true" />
+      <header className="cz-mp-h">
+        <PlayerLink player={who} decorative>
+          <PlayerHead player={who} size={36} team={m.team} />
+        </PlayerLink>
+        <div className="cz-mp-who">
+          <PlayerLink player={who} />
+          <MoonWhere m={m} date={date} />
+        </div>
+        <button type="button" className="cz-mp-x" aria-label="Close" onClick={onClose}>
+          <X size={16} weight="bold" aria-hidden="true" />
+        </button>
+      </header>
+      <div className="cz-mp-mid">
+        <MoonNums m={m} also={also} />
+        <div className="cz-mp-chance">
+          <b className="num">{chanceText(m.chance)}</b>
+          <span>Our chance</span>
+        </div>
+      </div>
+      <MoonWhy m={m} />
+      {m.called && <p className="cz-mp-call">I called it</p>}
+    </div>,
+    document.body,
   )
 }
