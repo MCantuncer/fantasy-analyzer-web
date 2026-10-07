@@ -1,10 +1,10 @@
 // Ready-made iddaa coupons for a night (Can 2026-11-22): a few picks whose odds multiply, built from
 // iddaa's own priced player rungs and our chance for each (game bets are out for now: GAME_LEGS). Comparison only: nothing here feeds the model.
 //
-// Rules: only the book's own lines with odds over MIN_ODD; at most two picks per game, and only ones
-// that barely move together (spec.perGame; Surprise keeps one), so their chances can be multiplied;
-// the coupon's chance is our chances
-// multiplied. Among the sets whose total odds land in the coupon's range, the engine keeps the one with
+// Rules: only the book's own lines with odds over MIN_ODD; one player pick per game (iddaa won't take two
+// players of one match on a slip, Can 2026-12-01); a second pick from a game only as a match bet beside a
+// match bet (the total beside the winner, spec.perGame; Surprise keeps one), so their chances can be
+// multiplied; the coupon's chance is our chances multiplied. Among the sets whose total odds land in the coupon's range, the engine keeps the one with
 // the highest combined chance.
 import { MIN_ODD, STAT_UNIT } from './iddaaCompare'
 import type { Line, Stat } from './iddaaCompare'
@@ -26,9 +26,11 @@ export interface CouponSpec {
    *  when our chance times its odds is higher, so a 12 has to be clearly likelier than a 15. */
   aimFrom?: number
   /** Picks allowed from one game (default 1). Can 2026-11-22: "add a 3rd, 4th or 5th bet if needed" on
-   *  every Kupon but Surprise. A second pick from a game is only one that barely moves with the first,
-   *  so multiplying the chances stays honest: two different players, or the total beside a winner or
-   *  handicap pick. Never a game line with a player from that game, never winner with handicap. */
+   *  every Kupon but Surprise. A second pick from a game is only the total beside a winner or handicap
+   *  pick (iddaa takes "CHA wins and Over 221.5" as one bet). Never two players of one game (Can
+   *  2026-12-01: iddaa won't combine them, and on Nov 30 Players Only was two players of WSH @ CHA,
+   *  "kupons made by only 1 match is sad"), never a game line with a player from that game, never winner
+   *  with handicap. */
   perGame?: number
   /** Only legs whose price is worth it by our chance: chance x odds of at least 1 (Can 2026-11-29, "never
    *  fill Highest Confidence if not trusted enough"). Nov 22-28: iddaa's short player bets (odds 1.80 or
@@ -41,7 +43,7 @@ export interface CouponSpec {
 /** Safest to boldest, the order the page shows them in. */
 export const COUPONS: CouponSpec[] = [
   { kind: 'safe', title: 'Highest Confidence', target: 4.5, lo: 4, hi: 5.5, min: 3, max: 5, only: null, perGame: 2, trusted: true },
-  { kind: 'players', title: 'Players Only', target: 4.5, lo: 4, hi: 5.5, min: 2, max: 5, only: 'player', perGame: 2 },
+  { kind: 'players', title: 'Players Only', target: 4.5, lo: 4, hi: 5.5, min: 2, max: 5, only: 'player' },
   { kind: 'matches', title: 'Matches Only', target: 4.5, lo: 4, hi: 5.5, min: 2, max: 5, only: 'game', perGame: 2 },
   // Surprise: 15+ at 10%+ when it can, a likelier 12-15 when that is the better bet (Can 2026-11-22)
   { kind: 'surprise', title: 'Surprise', target: 15, lo: 12, hi: 20, min: 3, max: 7, only: null, minChance: 0.1, aimFrom: 15 },
@@ -200,15 +202,20 @@ const floored = (set: Leg[] | null, spec: CouponSpec) =>
 /** What a pick is about inside its game: a player, the side (winner and handicap), or the total. */
 export const subject = (c: Leg) => (c.kind === 'player' ? `p:${c.line.name}` : c.stat === 'TOT' ? 'total' : 'side')
 
-/** A second pick from a game only when it barely moves with the first (see perGame). */
-export const fits = (c: Leg, taken: Leg[]) => taken.every((t) => t.kind === c.kind && subject(t) !== subject(c))
+/** A second pick from a game only as a match bet beside a match bet on another subject (see perGame):
+ *  never two players of one game. */
+export const fits = (c: Leg, taken: Leg[]) =>
+  taken.every((t) => t.kind === 'game' && c.kind === 'game' && subject(t) !== subject(c))
+
+/** The search's group for a pick: its game, or for a match bet its game and subject when a game may give
+ *  more than one pick (players of one game share a group: only one of them can go on a slip). */
+export const groupOf = (c: Leg, perGame = 1) =>
+  perGame > 1 && c.kind === 'game' ? `${c.gameId}:${subject(c)}` : String(c.gameId)
 
 function likeliest(pool: Leg[], spec: CouponSpec, avoid?: (set: Leg[]) => boolean): Leg[] | null {
   const perGame = spec.perGame ?? 1
-  // one group per game, or per subject when a game may give more than one pick
-  const groupOf = (c: Leg) => (perGame > 1 ? `${c.gameId}:${subject(c)}` : String(c.gameId))
   const byGroup = new Map<string, Leg[]>()
-  for (const c of pool) byGroup.set(groupOf(c), [...(byGroup.get(groupOf(c)) ?? []), c])
+  for (const c of pool) byGroup.set(groupOf(c, perGame), [...(byGroup.get(groupOf(c, perGame)) ?? []), c])
   // with sets to avoid, a beaten pick may be the one that makes a new set, so every pick stays in
   const keep = avoid ? (cs: Leg[]) => [...cs].sort((a, b) => b.chance - a.chance || b.odd - a.odd) : frontier
   const groups = [...byGroup.values()].map(keep).sort((a, b) => b[0].chance - a[0].chance)
