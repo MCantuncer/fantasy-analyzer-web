@@ -216,7 +216,7 @@ describe('CrazyOne', () => {
     try {
       fetchMock.mockResolvedValue(data())
       show()
-      await screen.findByText('Two players I see going off tonight.')
+      await screen.findByText(/^Three long shots I’m taking tonight\./)
       const face = document.querySelector('.cz-face')!
       const moon = face.querySelector('g')!
       expect(moon.getAttribute('transform')).toBe('rotate(-42.00 66 66)')
@@ -230,7 +230,7 @@ describe('CrazyOne', () => {
   it('opens on tonight’s sky with the likeliest boom in the card, in its own voice', async () => {
     fetchMock.mockResolvedValue(data())
     show()
-    expect(await screen.findByText('Two players I see going off tonight.')).toBeTruthy()
+    expect(await screen.findByText(/^Three long shots I’m taking tonight\./)).toBeTruthy()
     expect(screen.getByText('Crazy 1’s call, not Our call')).toBeTruthy()
     const card = screen.getByRole('complementary', { name: 'Moonshot: Anthony Edwards' })
     expect(card.textContent).toContain('Goes off 40+')

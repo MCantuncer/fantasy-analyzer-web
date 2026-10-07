@@ -156,8 +156,13 @@ export function boomVoice(
     const hit = settled.filter((b) => b.boom).length
     return hit === 0 ? 'None of my moonshots went off this night.' : `${hit} of my ${booms.length} moonshots went off.`
   }
-  const players = new Set(booms.map((b) => b.player)).size
-  return `${players === 1 ? 'One player' : `${words(players)} players`} I see going off tonight.`
+  // Can 2026-12-01 "not even close": each call is a long shot (about 4-5% when the watch is right), so the
+  // line says how often one lands instead of promising ten players going off.
+  const shots = booms.length
+  const lands = booms.reduce((s, b) => s + b.crazy, 0)
+  const head = `${shots === 1 ? 'One long shot' : `${words(shots)} long shots`} I’m taking tonight.`
+  if (lands >= 0.75) return `${head} About ${words(Math.round(lands)).toLowerCase()} should land.`
+  return `${head} One lands about every ${Math.max(2, Math.round(1 / Math.max(lands, 0.01)))} nights.`
 }
 
 function words(n: number): string {

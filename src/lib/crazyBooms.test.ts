@@ -73,7 +73,10 @@ describe('boom calls', () => {
     const b = call({ player: 2, crazy: 0.2, stat: 'reb' })
     expect(shown([a, b], 'all').map((x) => x.player)).toEqual([2, 1])
     expect(shown([a, b], 'pts').map((x) => x.player)).toEqual([1])
-    expect(boomVoice([a, b])).toBe('Two players I see going off tonight.')
+    expect(boomVoice([a, b])).toBe('Two long shots I’m taking tonight. One lands about every 3 nights.')
+    const ten = Array.from({ length: 10 }, (_, i) => call({ player: i + 1, crazy: 0.045 }))
+    expect(boomVoice(ten)).toBe('Ten long shots I’m taking tonight. One lands about every 2 nights.')
+    expect(boomVoice(ten.map((c) => ({ ...c, crazy: 0.2 })))).toBe('Ten long shots I’m taking tonight. About two should land.')
     expect(
       boomVoice([
         { ...a, boom: true, got: 30 },
