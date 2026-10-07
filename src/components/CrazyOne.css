@@ -3375,6 +3375,167 @@ body.cz-sheet-open {
   outline-offset: 2px;
 }
 
+/* A moonshot's card, opened at its dot in the grid. Beside the dot on wide screens so the night's column
+   stays in view; above (else below) it on phones. The tip points at the dot. */
+.cz-mp {
+  position: fixed;
+  z-index: 90;
+  box-sizing: border-box;
+  width: 320px;
+  max-width: calc(100vw - 24px);
+  padding: 12px 14px 14px;
+  border: 1px solid var(--cz-edge);
+  border-radius: var(--radius-tile);
+  background: var(--cz-wall-2);
+  box-shadow: var(--lift);
+  color: var(--text);
+}
+.cz-mp-tip {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  background: var(--cz-wall-2);
+  border: 0 solid var(--cz-edge);
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+.cz-mp.is-right .cz-mp-tip {
+  left: -7px;
+  top: calc(var(--tip) - 6px);
+  border-width: 0 0 1px 1px;
+}
+.cz-mp.is-left .cz-mp-tip {
+  right: -7px;
+  top: calc(var(--tip) - 6px);
+  border-width: 1px 1px 0 0;
+}
+.cz-mp.is-above .cz-mp-tip {
+  bottom: -7px;
+  left: calc(var(--tip) - 6px);
+  border-width: 0 1px 1px 0;
+}
+.cz-mp.is-below .cz-mp-tip {
+  top: -7px;
+  left: calc(var(--tip) - 6px);
+  border-width: 1px 0 0 1px;
+}
+.cz-mp-h {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) 36px;
+  align-items: center;
+  gap: 10px;
+}
+.cz-mp-who {
+  min-width: 0;
+}
+.cz-mp-who .pc-link {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  padding: 2px 0;
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cz-mp-who p {
+  margin: 1px 0 0;
+  font-size: 12.5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.cz-mp-x {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin: -4px -6px 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  align-self: start;
+}
+/* 44px to a thumb without a bigger box */
+.cz-mp-x::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+}
+.cz-mp-x:hover {
+  background: var(--cz-wall);
+  color: var(--text);
+}
+.cz-mp-x:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+.cz-mp-mid {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 12px 0 12px 46px;
+}
+.cz-mp-chance {
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+  white-space: nowrap;
+}
+.cz-mp-chance b {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+}
+.cz-mp-chance span {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.cz-mp .cz-gw-also {
+  margin-top: 2px;
+}
+.cz-mp.is-cz .cz-gw-got {
+  color: var(--cz-ink-strong);
+}
+.cz-mp .cz-gw-why {
+  margin-left: 46px;
+}
+.cz-mp-call {
+  margin: 10px 0 0 46px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--cz-ink-strong);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cz-mp {
+    animation: cz-mp-in 180ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .cz-mp.is-right {
+    transform-origin: 0 var(--tip);
+  }
+  .cz-mp.is-left {
+    transform-origin: 100% var(--tip);
+  }
+  .cz-mp.is-above {
+    transform-origin: var(--tip) 100%;
+  }
+  .cz-mp.is-below {
+    transform-origin: var(--tip) 0;
+  }
+}
+@keyframes cz-mp-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .cz-bs-dot {
     transition: transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -3403,9 +3564,6 @@ body.cz-sheet-open {
   }
   .cz-gw-row {
     animation: cz-gw-in 300ms ease both;
-  }
-  .cz-gw-row.is-new {
-    animation: cz-gw-drop 380ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
   }
   .cz-gw-bar i {
     animation: cz-gw-bar 420ms var(--bd, 0ms) cubic-bezier(0.2, 0.8, 0.2, 1) both;
@@ -3442,17 +3600,6 @@ body.cz-sheet-open {
     transform: none;
   }
 }
-@keyframes cz-gw-drop {
-  from {
-    opacity: 0;
-    transform: translateY(-14px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
 @media (max-width: 1023px) {
   .cz-gw-cols {
     display: none;
