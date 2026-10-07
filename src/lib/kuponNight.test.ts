@@ -120,6 +120,23 @@ describe('leadsOf: which Kupon a slip leads with', () => {
     expect(l[0].pick).toBe(1)
   })
 
+  it('after the pass with none saved of a kind: why from its last version at the cut, never waiting', () => {
+    // Nov 30: Highest Confidence was untrusted all evening and Surprise short, yet both read "Waiting for player bets"
+    const hc = ver(-6, 'safe', [], { why: 'untrusted' })
+    const po = ver(-6, 'players', [leg('A', 6), leg('B', 8)], { left_out: 'odds' })
+    const su = ver(-6, 'surprise', [], { why: 'short' })
+    const l = leadsOf(night([hc, po, su, a]), Date.parse(T(-0.5)))
+    expect(l.map((x) => [x.kind, x.versions.length, x.none])).toEqual([
+      ['safe', 1, undefined],
+      ['players', 0, 'short'],
+      ['surprise', 0, 'short'],
+    ])
+    const untrusted = leadsOf(night([hc, { ...po, saved: true }]), Date.parse(T(-0.5)))
+    expect(untrusted[0].none).toBe('untrusted')
+    expect(slotOf('safe', null, [], [], untrusted[0].none).why).toBe('untrusted')
+    expect(slotOf('safe', null, [], []).why).toBe('waiting')
+  })
+
   it('between the cut and the pass: what the slip showed at the cut, not fixed yet', () => {
     const pending = night([a, b, c, late].map((v) => ({ ...v, saved: false, left_out: null })))
     expect(passRan(pending)).toBe(false)
