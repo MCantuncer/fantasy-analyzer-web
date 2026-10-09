@@ -2905,7 +2905,7 @@ export interface components {
             book_rung_closer: number;
             /**
              * Value Picks
-             * @description Settled rungs with value over 0 by our chance
+             * @description Value picks settled: one per player ladder (its value rung with the highest Kelly growth)
              * @default 0
              */
             value_picks: number;
@@ -8094,7 +8094,7 @@ export interface components {
             settled: boolean;
             /**
              * Picks
-             * @description Settled rungs with value over 0 by our chance
+             * @description Value picks settled: one per player ladder (its value rung with the highest Kelly growth)
              */
             picks: number;
             /** Hits */
@@ -8141,7 +8141,7 @@ export interface components {
             odds_to: number | null;
             /**
              * Picks
-             * @description Settled rungs with value over 0 by our chance
+             * @description Value picks settled: one per player ladder (its value rung with the highest Kelly growth)
              */
             picks: number;
             /**
@@ -8517,6 +8517,16 @@ export interface components {
              * @description What a point measures, in a few words
              */
             point_label?: string | null;
+            /**
+             * Stop
+             * @description Rate seeds on trial: the early-stop rule, in words
+             */
+            stop?: string | null;
+            /**
+             * Stop Chance
+             * @description Chance of a record this low had the seed met its bar (at its drop, or now); under 0.01 drops it
+             */
+            stop_chance?: number | null;
         };
         /** SeedFact */
         SeedFact: {
