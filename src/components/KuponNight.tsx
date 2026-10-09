@@ -10,6 +10,7 @@ import {
   gridOf,
   savedBand,
   savedOf,
+  isMatchLeg,
   pickKey,
   statOf,
   stripOf,
@@ -757,12 +758,19 @@ function PickItem({ p, seed }: { p: CellPick; seed: string }) {
   return (
     <li className={`kn-p is-${p.state}`} data-pick={key}>
       <span className="pk">
-        <PlayerInline player={{ id: l.player_id ?? 0, name: l.name, pro_team: l.team }} size={20}>
-          {lastName(l.name)}
-        </PlayerInline>{' '}
-        <span className="num bet">
-          {l.n}+ {stat}
-        </span>
+        {isMatchLeg(l) ? (
+          // a match bet (Highest Confidence): the bet in words, "PHI to win", "BOS +4.5"
+          <span className="num bet">{l.name}</span>
+        ) : (
+          <>
+            <PlayerInline player={{ id: l.player_id ?? 0, name: l.name, pro_team: l.team }} size={20}>
+              {lastName(l.name)}
+            </PlayerInline>{' '}
+            <span className="num bet">
+              {l.n}+ {stat}
+            </span>
+          </>
+        )}
         {p.state === 'new' && <PenUnder seed={seed} />}
         {dropped && <PenStrike seed={seed} />}
       </span>

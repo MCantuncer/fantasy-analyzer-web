@@ -3,10 +3,10 @@
 // our chance), and the one reason the engine kept this bet. The same rules as the engine (coupons.ts):
 // it keeps the set with the highest combined chance in the odds range, ties to the total nearer the
 // target. Never value: the engine doesn't rank by it.
-import { BALANCE, GAME_LEGS, bookFar, candidates, fits, frontier, groupOf, subject } from './coupons'
+import { BALANCE, GAME_LEGS, bookFar, candidates, fits, frontier, groupOf, subject, takes } from './coupons'
 import type { Coupon, Leg } from './coupons'
 import { MIN_ODD } from './iddaaCompare'
-import type { Line } from './iddaaCompare'
+import type { Line, Stat } from './iddaaCompare'
 
 /** Why a rival isn't in the slot:
  *  - worse: the Kupon's chance would drop
@@ -52,7 +52,7 @@ const product = (xs: number[]) => xs.reduce((a, x) => a * x, 1)
 /** The rivals for `slot` (one of the Kupon's legs) among tonight's lines. */
 export function rivalsOf(lines: Line[], coupon: Coupon, slot: Leg, games = GAME_LEGS): Rivals {
   const spec = coupon.spec
-  const pool = candidates(lines, games).filter((c) => !spec.only || c.kind === spec.only)
+  const pool = candidates(lines, true).filter((c) => takes(spec, c, games))
   const others = coupon.legs.filter((l) => l.id !== slot.id)
   const base = { odds: product(others.map((l) => l.odd)), chance: product(others.map((l) => l.chance)) }
   const missOf = (total: number) => Math.abs(Math.log(total) - Math.log(spec.target))
@@ -96,7 +96,8 @@ export function rivalsOf(lines: Line[], coupon: Coupon, slot: Leg, games = GAME_
     const d = open(a) ? ahead(b.chance, b.total, b.miss, a.chance, a.total, a.miss) : b.chance - a.chance
     return Math.abs(d) > EPS ? d : a.leg.id.localeCompare(b.leg.id)
   })
-  return { rivals, field: fieldOf(lines, pool, spec.only, perGame, games), total, chance, miss }
+  const stats = games ? null : (spec.games ?? [])
+  return { rivals, field: fieldOf(lines, pool, spec.only, perGame, games || stats!.length > 0, stats), total, chance, miss }
 }
 
 /** Where tonight's bets went before the search: too short, the book far from us, no chance of ours,
@@ -108,6 +109,8 @@ export function fieldOf(
   only: 'player' | 'game' | null,
   perGame = 1,
   games = GAME_LEGS,
+  /** The match bets counted when only some are taken (spec.games); null: every one. */
+  stats: Stat[] | null = null,
 ): Field {
   const far = bookFar(lines)
   let all = 0
@@ -125,7 +128,7 @@ export function fieldOf(
         else if (far.has(l.playerId ? `id:${l.playerId}` : `n:${l.name}`)) farN++
         else if (r.ours == null || r.ours <= 0 || r.ours >= 1) none++
       }
-    } else if (games && only !== 'player' && l.barem?.odd != null) {
+    } else if (games && only !== 'player' && l.barem?.odd != null && (!stats || stats.includes(l.stat))) {
       all++
       if (l.barem.odd <= MIN_ODD) short++
     }

@@ -158,6 +158,21 @@ describe('slotOf: a version in the slips shape', () => {
     expect(s.coupon?.legs.map((l) => l.stat)).toEqual(['AST', '3PM'])
     expect(s.coupon?.legs[0].line.name).toBe('A B')
   })
+  it("reads Highest Confidence's match bets back as game legs, in the bet's own words", () => {
+    const v = ver(-4, 'safe', [
+      leg('PHI to win', 0, { player_id: null, team: 'PHI', stat: 'winner', odd: 1.55, ours: 0.74, result: 'won', actual: 6 }),
+      leg('BOS +4.5', 4.5, { game_id: 2, player_id: null, team: 'BOS', stat: 'margin', odd: 1.8, ours: 0.6 }),
+      leg('A B', 6),
+    ])
+    const s = slotOf('safe', v, [], [])
+    const by = (stat: string) => s.coupon!.legs.find((l) => l.stat === stat)!
+    const [win, mar, p] = [by('WIN'), by('MAR'), by('AST')]
+    expect([win.kind, win.stat, win.bet, win.result]).toEqual(['game', 'WIN', 'PHI to win', 'won'])
+    expect([mar.kind, mar.stat, mar.bet, mar.odd, mar.chance]).toEqual(['game', 'MAR', 'BOS +4.5', 1.8, 0.6])
+    expect([p.kind, p.bet]).toEqual(['player', '6+'])
+    expect(statOf('winner')).toBe('WIN')
+    expect(statOf('margin')).toBe('MAR')
+  })
   it('an empty version is a quiet slip with its reason', () => {
     expect(slotOf('surprise', ver(-4, 'surprise', [], { why: 'short' }), [], []).why).toBe('short')
     expect(statOf('pts')).toBe('PTS')
