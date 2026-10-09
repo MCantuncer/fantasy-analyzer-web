@@ -4425,23 +4425,29 @@ export interface components {
         KuponLeg: {
             /** Game Id */
             game_id: number;
-            /** Player Id */
+            /**
+             * Player Id
+             * @description None for a match bet
+             */
             player_id: number | null;
-            /** Name */
+            /**
+             * Name
+             * @description The player, or a match bet in words ("PHI to win", "BOS +4.5")
+             */
             name: string;
             /**
              * Team
-             * @description NBA team abbreviation
+             * @description NBA team abbreviation: his team, or the team a match bet names
              */
             team: string;
             /**
              * Stat
-             * @description pts, reb, ast, stl, blk or three_pm
+             * @description pts, reb, ast, stl, blk or three_pm; winner or margin for Highest Confidence's match bets
              */
             stat: string;
             /**
              * N
-             * @description The rung: n or more
+             * @description The rung: n or more; a match bet: the points its team gets (0 to win, -4.5 giving them)
              */
             n: number;
             /**
@@ -4458,10 +4464,13 @@ export interface components {
             tip: string;
             /**
              * Result
-             * @description void: he sat out (iddaa counts 1.00)
+             * @description void: he sat out, or a match bet landed exactly on its line (iddaa counts 1.00)
              */
             result: ("won" | "lost" | "void") | null;
-            /** Actual */
+            /**
+             * Actual
+             * @description What he got; a match bet: its team's final margin
+             */
             actual: number | null;
         };
         /** KuponNight */

@@ -71,7 +71,19 @@ export function leadsOf(night: KuponNight, now: number): Lead[] {
   })
 }
 
-const STATS: Record<string, Stat> = { three_pm: '3PM', reb: 'REB', ast: 'AST', stl: 'STL', blk: 'BLK', pts: 'PTS' }
+const STATS: Record<string, Stat> = {
+  three_pm: '3PM',
+  reb: 'REB',
+  ast: 'AST',
+  stl: 'STL',
+  blk: 'BLK',
+  pts: 'PTS',
+  winner: 'WIN',
+  margin: 'MAR',
+}
+/** A saved match bet (Highest Confidence's winner or handicap): name is the bet in words ("PHI to win",
+ *  "BOS +4.5"), team the team it names, n the points that team gets (0 to win, −4.5 giving them). */
+export const isMatchLeg = (l: Pick<KuponVersionLeg, 'stat'>) => l.stat === 'winner' || l.stat === 'margin'
 /** The page's stat for a leg's ('pts' or 'PTS'). */
 export const statOf = (s: string): Stat => STATS[s.toLowerCase()] ?? (s.toUpperCase() as Stat)
 
@@ -138,8 +150,46 @@ function lineOf(l: KuponVersionLeg, lines: Line[], games: CompareGame[]): Line {
   }
 }
 
+/** The page's game line for a saved match bet: the game's winner or handicap row when it still exists, else
+ *  one of its own on the game (the bet's words stay as saved). */
+function gameLineOf(l: KuponVersionLeg, lines: Line[], games: CompareGame[]): Line {
+  const stat = statOf(l.stat)
+  const hit = lines.find((x) => x.kind === 'game' && x.game.game_id === l.game_id && x.stat === stat)
+  const base = lineOf({ ...l, stat: 'pts' }, [], games)
+  const game = hit?.game ?? base.game
+  return (
+    hit ?? {
+      ...base,
+      id: `${l.game_id}-${l.stat}-${l.team}`,
+      kind: 'game',
+      stat,
+      name: `${game.away} @ ${game.home}`,
+      initials: '',
+      playerId: null,
+      gameLabel: `${game.away} @ ${game.home}`,
+      actual: null,
+      played: null,
+    }
+  )
+}
+
 export function legsOf(v: KuponVersion, lines: Line[], games: CompareGame[]): Leg[] {
   return v.legs.map((l) => {
+    if (isMatchLeg(l)) {
+      const line = gameLineOf(l, lines, games)
+      return {
+        id: line.id,
+        line,
+        kind: 'game',
+        stat: line.stat,
+        gameId: l.game_id,
+        bet: l.name,
+        at: line.barem?.at ?? 0,
+        odd: l.odd,
+        chance: l.ours,
+        result: l.result ?? null,
+      }
+    }
     const line = lineOf(l, lines, games)
     return {
       id: `${line.id}-${l.n}`,

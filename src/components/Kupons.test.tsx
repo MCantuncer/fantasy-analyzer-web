@@ -120,18 +120,20 @@ describe("Tonight's Kupons", () => {
     expect(screen.queryByText(/How we build them/)).toBeNull()
   })
 
-  it('as it ships: player bets only, three slips, and nothing before player bets come in', () => {
+  it('as it ships: three slips, match bets only on Highest Confidence, which fills before player bets come in', () => {
     gameBets.on = false
     const { container, unmount } = show(night(true))
     const rail = container.querySelector('.ic-ku-rail') as HTMLElement
     expect(rail).toHaveClass('three')
     expect([...rail.children].map((li) => li.id)).toEqual(['ic-ku-safe', 'ic-ku-players', 'ic-ku-surprise'])
     expect(screen.queryByText('Matches Only')).toBeNull()
-    expect(screen.queryByRole('button', { name: /Match result/ })).toBeNull()
     const players = container.querySelector('#ic-ku-players') as HTMLElement
     expect(within(players).getAllByRole('listitem')).toHaveLength(2) // Ann Shooter 20+ and Bo Scorer 20+
     unmount()
-    expect(show(night()).container.innerHTML).toBe('')
+    // no player bets yet: Highest Confidence from the winner bets, the others wait
+    const early = show(night()).container
+    expect(within(early.querySelector('#ic-ku-safe') as HTMLElement).getByText('NY to win')).toBeTruthy()
+    expect(early.querySelector('#ic-ku-players')).toHaveClass('quiet')
   })
 
   it('leaves Highest Confidence empty when too few bets are worth their price, the others still fill', () => {
@@ -141,7 +143,11 @@ describe("Tonight's Kupons", () => {
       ...scorer(name, id, team),
       rungs: [{ n: 12, odd: 1.6, book: 0.55, ours: 0.55, value: null, hit: null }], // 0.88: under its price
     })
-    data.games = data.games.map((g, i) => (i > 0 ? { ...g, players: [cheap(`P${i}`, 80 + i, g.home)] } : g))
+    data.games = data.games.map((g, i) => ({
+      ...g,
+      markets: g.markets.map((m) => ({ ...m, ours: 0.55 })), // the winner bets under their price too
+      players: i > 0 ? [cheap(`P${i}`, 80 + i, g.home)] : g.players,
+    }))
     const { container } = show(data)
     const safe = container.querySelector('#ic-ku-safe') as HTMLElement
     expect(safe).toHaveClass('quiet')
@@ -252,8 +258,11 @@ describe("Tonight's Kupons", () => {
     const done = render(<Kupons data={data} lines={linesOf(data, NOW)} figures={spot} />)
     expect(figures()).toEqual(['1 Kupon lost'])
     done.unmount()
+    // as it ships, with no player bets and no winner bet worth its price: no Kupon
     gameBets.on = false
-    render(<Kupons data={night()} lines={linesOf(night(), NOW)} figures={spot} />)
+    const cheap = night()
+    cheap.games = cheap.games.map((g) => ({ ...g, markets: g.markets.map((m) => ({ ...m, ours: 0.55 })) }))
+    render(<Kupons data={cheap} lines={linesOf(cheap, NOW)} figures={spot} />)
     expect(spot.innerHTML).toBe('')
     spot.remove()
   })
