@@ -1992,6 +1992,9 @@ function GamePicks({ data, lines, onCard }: { data: BookCompare; lines: Line[]; 
     retry: false,
     staleTime: 5 * 60_000,
   })
+  // a seed dropped from trial comes off the page (api app/seeds.py ON_ESTIMATES): quarter bets, game by game
+  const quartersOff = record?.seeds_off?.includes('quarter') ?? false
+  const games = useMemo(() => (quartersOff ? shown.map((g) => ({ ...g, quarters: [] })) : shown), [shown, quartersOff])
   if (!shown.length) return null
   return (
     <section className="ic-gp" aria-labelledby="ic-h-picks">
@@ -2005,8 +2008,8 @@ function GamePicks({ data, lines, onCard }: { data: BookCompare; lines: Line[]; 
           <PicksNote games={shown} lines={lines} />
         </span>
       </div>
-      <GameSlate games={shown} lines={lines} of={of} kupons={kupons} onCard={onCard} />
-      <QuarterTrial rec={record?.quarters} />
+      <GameSlate games={games} lines={lines} of={of} kupons={kupons} onCard={onCard} />
+      {!quartersOff && <QuarterTrial rec={record?.quarters} />}
     </section>
   )
 }
