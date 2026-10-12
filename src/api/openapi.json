@@ -6894,6 +6894,14 @@
             "type": "array",
             "title": "Pickups"
           },
+          "risers": {
+            "items": {
+              "$ref": "#/components/schemas/Riser"
+            },
+            "type": "array",
+            "title": "Risers",
+            "description": "Ahead of the wire: free agents whose minutes just jumped, with the why"
+          },
           "season": {
             "items": {
               "$ref": "#/components/schemas/SeasonRow"
@@ -20495,6 +20503,355 @@
           "id"
         ],
         "title": "ResolveErrorRequest"
+      },
+      "Riser": {
+        "properties": {
+          "player": {
+            "$ref": "#/components/schemas/PlayerRef"
+          },
+          "availability": {
+            "type": "string",
+            "title": "Availability",
+            "description": "FREEAGENT or WAIVERS"
+          },
+          "waiver_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Waiver Ms",
+            "description": "When a claim on him processes, epoch ms"
+          },
+          "usual_minutes": {
+            "type": "number",
+            "title": "Usual Minutes",
+            "description": "His minutes before the rise: the projection blend, a game"
+          },
+          "season_minutes": {
+            "type": "number",
+            "title": "Season Minutes",
+            "description": "The season line's minutes, which lean on his recent ones"
+          },
+          "last_two": {
+            "type": "number",
+            "title": "Last Two",
+            "description": "Minutes a game over his team's last two games"
+          },
+          "jump": {
+            "type": "number",
+            "title": "Jump",
+            "description": "last_two over usual_minutes"
+          },
+          "games": {
+            "items": {
+              "$ref": "#/components/schemas/RiserGame"
+            },
+            "type": "array",
+            "title": "Games",
+            "description": "His team's last games, oldest first"
+          },
+          "mates": {
+            "items": {
+              "$ref": "#/components/schemas/RiserMate"
+            },
+            "type": "array",
+            "title": "Mates",
+            "description": "Teammates whose absence or return lines up with the rise"
+          },
+          "coach_dnps": {
+            "type": "integer",
+            "title": "Coach Dnps",
+            "description": "Games he sat by coach's decision among the shown games before the rise"
+          },
+          "wins": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wins"
+          },
+          "losses": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Losses"
+          },
+          "history": {
+            "$ref": "#/components/schemas/RiserHistory"
+          },
+          "drop": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlayerRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Your player he'd best replace; none when no one can be released"
+          },
+          "gain_now": {
+            "type": "number",
+            "title": "Gain Now",
+            "description": "Expected categories a week the swap adds at his season line"
+          },
+          "gain_held": {
+            "type": "number",
+            "title": "Gain Held",
+            "description": "The same if he keeps the minutes of the rise"
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "try",
+              "watch"
+            ],
+            "title": "Verdict",
+            "description": "try: he helps your team if the minutes hold. watch: the rise is real, but at those minutes he still doesn't beat your drop"
+          },
+          "cats": {
+            "items": {
+              "$ref": "#/components/schemas/RiserCat"
+            },
+            "type": "array",
+            "title": "Cats",
+            "description": "His line at the minutes of the rise against the drop's"
+          },
+          "next_tip": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Tip",
+            "description": "His team's next tip-off, epoch ms"
+          },
+          "next_opponent": {
+            "type": "string",
+            "title": "Next Opponent",
+            "default": ""
+          },
+          "next_home": {
+            "type": "boolean",
+            "title": "Next Home",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "player",
+          "availability",
+          "usual_minutes",
+          "season_minutes",
+          "last_two",
+          "jump",
+          "games",
+          "mates",
+          "coach_dnps",
+          "history",
+          "drop",
+          "gain_now",
+          "gain_held",
+          "verdict",
+          "cats"
+        ],
+        "title": "Riser",
+        "description": "A free agent whose minutes just jumped (analysis/risers.py)."
+      },
+      "RiserCat": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "his": {
+            "type": "number",
+            "title": "His",
+            "description": "His per-game value at the minutes of the rise (a share for percentages)"
+          },
+          "drop": {
+            "type": "number",
+            "title": "Drop",
+            "description": "The suggested drop's per-game value"
+          },
+          "reverse": {
+            "type": "boolean",
+            "title": "Reverse",
+            "description": "Lower is better (turnovers)",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "his",
+          "drop"
+        ],
+        "title": "RiserCat"
+      },
+      "RiserGame": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "title": "Date",
+            "description": "ISO date of one of his team's last games, oldest first"
+          },
+          "minutes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minutes",
+            "description": "His minutes; none: he didn't play"
+          },
+          "sat": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "coach"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sat",
+            "description": "coach: a game he didn't play by coach's decision; none: played, or not known"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "minutes"
+        ],
+        "title": "RiserGame"
+      },
+      "RiserHistory": {
+        "properties": {
+          "bucket": {
+            "type": "string",
+            "enum": [
+              "coach",
+              "mate_out",
+              "none"
+            ],
+            "title": "Bucket",
+            "description": "Rises like his: off coach's-decision games sat, while a regular teammate was out, or neither"
+          },
+          "line": {
+            "type": "number",
+            "title": "Line",
+            "description": "Their season minutes as the app builds them, a game"
+          },
+          "played": {
+            "type": "number",
+            "title": "Played",
+            "description": "What they played over their next 10 team games, a game"
+          },
+          "players": {
+            "type": "integer",
+            "title": "Players",
+            "description": "Players in it, 2015-16 to 2025-26"
+          }
+        },
+        "type": "object",
+        "required": [
+          "bucket",
+          "line",
+          "played",
+          "players"
+        ],
+        "title": "RiserHistory"
+      },
+      "RiserMate": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "out",
+              "day_to_day",
+              "back"
+            ],
+            "title": "Status",
+            "description": "out: listed out. day_to_day: listed day-to-day. back: played the team's last game after missing the one before"
+          },
+          "minutes": {
+            "type": "number",
+            "title": "Minutes",
+            "description": "His usual minutes a game (a regular: 20+)"
+          },
+          "report": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Report",
+            "description": "The news headline his expected return rests on"
+          },
+          "games_out": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Games Out",
+            "description": "Team games he is still expected to miss"
+          },
+          "back_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Back Date",
+            "description": "ISO date of his team's first game he is expected back"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "status",
+          "minutes"
+        ],
+        "title": "RiserMate"
       },
       "SampleIndex": {
         "properties": {
