@@ -5,6 +5,7 @@ import type { Coupon, CouponKind, CouponSlot, Leg } from '../lib/coupons'
 import { setStagedGame, useShownGame } from '../lib/gameStage'
 import type { CompareGame, Line } from '../lib/iddaaCompare'
 import { setPlayerCardHost } from '../lib/playerCard'
+import { fitSteps, shortName } from '../lib/kuponWires'
 import { KuponWires } from './KuponWires'
 
 const game = (id: number, away: string, home: string, tip: string, status: CompareGame['status'] = 'scheduled'): CompareGame => ({
@@ -244,5 +245,14 @@ describe('KuponWires', () => {
     unmount()
     const { container } = render(<KuponWires games={[]} lines={[]} slots={[]} />)
     expect(container.innerHTML).toBe('')
+  })
+})
+
+describe('a pick card name (Can 2026-12-01: "Couldn\'t fit Kentavious Caldwell-Pope")', () => {
+  it('carries the last name and steps down until it fits; only a hyphenated name may take two lines', () => {
+    expect(shortName('Kentavious Caldwell-Pope')).toBe('Caldwell-Pope')
+    expect(shortName('Jaren Jackson Jr.')).toBe('Jackson Jr.')
+    expect(fitSteps('Caldwell-Pope')).toEqual(['', 'sm', 'xs', 'two'])
+    expect(fitSteps('Antetokounmpo')).toEqual(['', 'sm', 'xs'])
   })
 })

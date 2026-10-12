@@ -8,7 +8,7 @@ import { clock } from '../lib/iddaaCompare'
 import type { CompareGame, Line } from '../lib/iddaaCompare'
 import { hangsOf, stubsOf } from '../lib/kuponPools'
 import type { Hang, PoolPick, Stub } from '../lib/kuponPools'
-import { nowColumn, tipOrder, wireBet, wireNote, wireOf } from '../lib/kuponWires'
+import { fitSteps, nowColumn, shortName, tipOrder, wireBet, wireNote, wireOf } from '../lib/kuponWires'
 import type { PickState } from '../lib/kuponWires'
 import { lives } from '../lib/linked'
 import { KuponIco } from './Kupons'
@@ -246,7 +246,7 @@ function PickCard({ pick: p, state, marks = false }: { pick: PoolPick; state: Pi
       <span className="kw-pk-nm">
         {leg.kind === 'player' ? (
           <PlayerInline player={{ id: line.playerId ?? 0, name: line.name, pro_team: line.team }} size={22}>
-            {shortName(line.name)}
+            <FitName name={shortName(line.name)} />
           </PlayerInline>
         ) : (
           // a match bet on a wire (Highest Confidence's winner or handicap): its game where a face would be
@@ -323,8 +323,28 @@ function BetRow({ pick: p, state }: { pick: PoolPick; state: PickState }) {
   )
 }
 
-/** "F. Wagner" would need the first name's room: a card carries the last name ("Wagner", "Jackson Jr."). */
-const shortName = (name: string) => name.split(' ').slice(1).join(' ') || name
+function FitName({ name }: { name: string }) {
+  const ref = useRef<HTMLSpanElement>(null)
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const fit = () => {
+      for (const step of fitSteps(name)) {
+        if (step) el.dataset.fit = step
+        else delete el.dataset.fit
+        if (el.scrollWidth <= el.clientWidth + 0.5) return
+      }
+    }
+    fit()
+    // the face font may land after the first layout
+    document.fonts?.ready.then(fit).catch(() => {})
+  }, [name])
+  return (
+    <span ref={ref} className="kw-pk-who">
+      {name}
+    </span>
+  )
+}
 
 /** Where each hanging card sits, in px inside the hang area. */
 interface Seat {
