@@ -9,7 +9,7 @@
   --sd-gap: 28px;
   font-variant-numeric: tabular-nums;
 }
-:root[data-theme="light"] .sd {
+:root[data-theme='light'] .sd {
   --sd-edge: rgb(79 71 62 / 0.6);
   --sd-scrim: rgb(26 23 20 / 0.45);
 }
@@ -53,18 +53,8 @@
   height: 9px;
   border-radius: 0;
   background:
-    linear-gradient(
-      45deg,
-      transparent 42%,
-      var(--bad) 42% 58%,
-      transparent 58%
-    ),
-    linear-gradient(
-      -45deg,
-      transparent 42%,
-      var(--bad) 42% 58%,
-      transparent 58%
-    );
+    linear-gradient(45deg, transparent 42%, var(--bad) 42% 58%, transparent 58%),
+    linear-gradient(-45deg, transparent 42%, var(--bad) 42% 58%, transparent 58%);
 }
 
 /* ---------- board ---------- */
@@ -103,7 +93,7 @@
   margin-top: 30px;
 }
 .sd-rows li.is-done-first::before {
-  content: "";
+  content: '';
   display: block;
   border-top: 1px solid var(--border);
 }
@@ -248,7 +238,7 @@
     display: grid;
     grid-template-columns: var(--sd-who) minmax(0, 1fr) var(--sd-figs);
     column-gap: var(--sd-gap);
-    grid-template-areas: "who lane figs";
+    grid-template-areas: 'who lane figs';
   }
 }
 @media (min-width: 821px) and (max-width: 1080px) {
@@ -277,7 +267,7 @@
   .sd-seed {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: "who who" "figs figs" "lane lane";
+    grid-template-areas: 'who who' 'figs figs' 'lane lane';
     padding: 22px 0 26px;
     row-gap: 12px;
   }
@@ -607,11 +597,7 @@
   border-bottom: 1px solid var(--border);
 }
 .sd-core li:hover {
-  background: linear-gradient(
-    90deg,
-    rgb(var(--lamp) / calc(0.05 * var(--lamp-a))),
-    transparent
-  );
+  background: linear-gradient(90deg, rgb(var(--lamp) / calc(0.05 * var(--lamp-a))), transparent);
 }
 .sd-dt {
   font-size: 15px;
