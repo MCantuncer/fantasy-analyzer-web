@@ -129,6 +129,23 @@ describe('NightHistory: shut a strip, open a grid', () => {
     expect(screen.queryByRole('table')).toBeNull()
   })
 
+  it("shows a match bet with its team's logo and the bet in words, never as a player", () => {
+    const match = ver(-4.5, 'safe', ['LaMelo Ball'], { saved: true })
+    const bets = [
+      { name: 'MIA to win', team: 'MIA', stat: 'winner', n: 0 },
+      { name: 'ATL +3.5', team: 'ATL', stat: 'margin', n: 3.5 },
+    ].map((b, i) => ({ ...match.legs[0], ...b, game_id: 10 + i, player_id: null }))
+    const withMatch: KuponNight = { ...night, versions: [{ ...match, legs: [...bets, match.legs[0]] }] }
+    render(<NightHistory night={withMatch} now={Date.parse(T(-1))} live phone={false} />)
+    fireEvent.click(screen.getByRole('button', { name: /Kupons? built/ }))
+    const picks = [...screen.getByRole('table').querySelectorAll('li.kn-p')]
+    const text = picks.map((li) => li.querySelector('.pk')!.textContent!.replace(/\s+/g, ' ').trim())
+    expect(text).toEqual(['MIA to win', 'ATL +3.5', 'Ball 8+ AST'])
+    // a logo where the face would be, and no "0+ WINNER" or "3.5+ MARGIN"
+    expect(picks.slice(0, 2).every((li) => li.querySelector('.match-bet img.team-logo'))).toBe(true)
+    expect(screen.getByRole('table').textContent).not.toMatch(/WINNER|MARGIN/)
+  })
+
   it('phones: one kind at a time, picked from tabs', () => {
     render(<NightHistory night={night} now={Date.parse(T(-1))} live phone />)
     fireEvent.click(screen.getByRole('button', { name: /4 Kupons built/ }))
