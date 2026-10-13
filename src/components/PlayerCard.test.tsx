@@ -26,6 +26,7 @@ import {
   usePlayerCard,
 } from '../lib/playerCard'
 import type { CardBet } from '../lib/playerCard'
+import { closeTeamCard, setTeamCardHost, teamStack } from '../lib/teamCard'
 import { DealChips, PlayerCardHost, PlayerChips, PlayerLink } from './PlayerCard'
 import weeks from '../lib/cardWeek.fixture.json'
 
@@ -322,6 +323,25 @@ describe('PlayerCard schedule this week', () => {
         : new Response(JSON.stringify({ ...card, news: [], week }), { status: 200 }),
     )
 
+  it("his team's name and his next opponent open their team cards in place of his, with a way back to him", async () => {
+    serve(weeks.monday)
+    setTeamCardHost({ prefetch: vi.fn() })
+    try {
+      renderHost(<PlayerLink player={{ id: 7, name: 'Jaden McDaniels' }} />)
+      fireEvent.click(screen.getByRole('button', { name: 'Jaden McDaniels' }))
+      const dialog = await screen.findByRole('dialog', { name: 'Jaden McDaniels' })
+      const next = await within(dialog).findByRole('region', { name: 'Next game' })
+      fireEvent.click(within(next).getByRole('button', { name: 'Philadelphia 76ers, team card' }))
+      expect(screen.queryByRole('dialog', { name: 'Jaden McDaniels' })).toBeNull()
+      expect(teamStack().map(({ abbrev, from }) => ({ abbrev, from }))).toEqual([
+        { abbrev: 'PHI', from: { id: 7, name: 'Jaden McDaniels' } },
+      ])
+    } finally {
+      closeTeamCard()
+      setTeamCardHost(null)
+    }
+  })
+
   it('stands his games on the week above Next game, which now says who and when, and opens one on a tap', async () => {
     serve(weeks.monday)
     renderHost(<PlayerLink player={{ id: 7, name: 'Jaden McDaniels' }} />)
@@ -330,7 +350,7 @@ describe('PlayerCard schedule this week', () => {
     const week = await within(dialog).findByRole('region', { name: 'Schedule this week' })
     const next = await within(dialog).findByRole('region', { name: 'Next game' })
     expect(week.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    expect(within(next).getByText('Tue @ PHI')).toBeInTheDocument()
+    expect(next.querySelector('.pc-aside')?.textContent).toBe('Tue @ PHI')
     const games = within(week).getAllByRole('button')
     expect(games).toHaveLength(3)
     expect(games[1]).toHaveAccessibleName(/back-to-back/)

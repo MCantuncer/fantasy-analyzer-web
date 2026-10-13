@@ -1163,6 +1163,13 @@ table.pc-table {
   object-fit: contain;
 }
 
+/* The opponent in the game log opens its team card. */
+.pc-opp-link .ntl-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
 .pc-opp-at {
   font: 600 11px var(--font-num);
   font-stretch: var(--num-stretch);
