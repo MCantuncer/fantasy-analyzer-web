@@ -1,0 +1,19 @@
+.match-bet {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  min-width: 0;
+}
+.match-bet-lg {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+}
+.match-bet-lg .team-logo {
+  display: block;
+}
+.match-bet-tm {
+  font-weight: 600;
+  color: var(--text);
+}

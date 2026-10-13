@@ -23,6 +23,7 @@ import { useKuponSlips } from '../lib/useKuponSlips'
 import type { KuponSlips } from '../lib/useKuponSlips'
 import { RivalsTab } from './RivalsTab'
 import { WhyPanel, WorldLine } from './WhyWorlds'
+import { MatchBet } from './MatchBet'
 import { PlayerInline, PlayerList } from './PlayerInline'
 import { PlayerHead, TeamLogo } from './PlayerHead'
 import './Kupons.css'
@@ -230,7 +231,7 @@ const faceOf = (l: Leg) => ({ ...whoOf(l), pro_team: l.line.team })
 
 /** "Brunson 22+", "BOS −8.5", "Under 231.5": a leg named short. A player's face and name open his card. */
 function ShortOf({ leg: l }: { leg: Leg }) {
-  if (l.kind !== 'player') return <>{l.bet}</>
+  if (l.kind !== 'player') return <MatchBet bet={l.bet} size={22} betClass="" />
   return (
     <>
       <PlayerInline player={faceOf(l)} size={22}>
