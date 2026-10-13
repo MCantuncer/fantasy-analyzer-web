@@ -538,4 +538,52 @@ describe('CrazyOne', () => {
     fireEvent.click(before)
     await waitFor(() => expect(fetchMock).toHaveBeenLastCalledWith(36))
   })
+  it('switches between his First Hunch and his Last Word, each with its own calls and record', async () => {
+    const hunch = { ...booked, picks: 18, caught: 1, expected: 0.8 }
+    const word = { ...booked, picks: 20, caught: 3, expected: 0.9 }
+    fetchMock.mockResolvedValue(
+      data({
+        session: 'actual',
+        sessions: [
+          { name: 'early', opens: '2026-11-25T19:30:00Z', taken: '2026-11-25T19:31:00Z', booms: [rudy], boom_record: hunch },
+          { name: 'actual', opens: '2026-11-26T00:00:00Z', taken: '2026-11-26T00:02:00Z', booms: [rudy, ant], boom_record: word },
+        ],
+      }),
+    )
+    show()
+    expect(await screen.findByText(/^Two long shots I’m taking tonight\./)).toBeTruthy()
+    const looks = screen.getByRole('group', { name: 'Which of my picks' })
+    const last = within(looks).getByRole('button', { name: /^Last Word/ })
+    expect(last.getAttribute('aria-pressed')).toBe('true')
+    const duel = screen.getByRole('group', { name: 'My record by look' })
+    expect(within(duel).getByRole('button', { name: /^First Hunch: 1 of 18 went off, Our chance expected 0.8/ })).toBeTruthy()
+    fireEvent.click(within(looks).getByRole('button', { name: /^First Hunch/ }))
+    expect(await screen.findByText(/^One long shot I’m taking tonight\./)).toBeTruthy()
+    expect(within(duel).getByRole('button', { name: /^First Hunch/ }).getAttribute('aria-pressed')).toBe('true')
+  })
+
+  it('shows when the Last Word lands while only the First Hunch is in', async () => {
+    const none = { ...booked, nights: 0, picks: 0, caught: 0, expected: 0, by_night: [] }
+    fetchMock.mockResolvedValue(
+      data({
+        session: 'early',
+        sessions: [
+          { name: 'early', opens: '2026-11-25T19:30:00Z', taken: '2026-11-25T19:31:00Z', booms: [rudy], boom_record: none },
+          { name: 'actual', opens: '2099-11-26T00:00:00Z', calls_from: '2099-11-26T00:00:00Z', booms: [], boom_record: none },
+        ],
+      }),
+    )
+    show()
+    const last = await screen.findByRole('button', { name: /^Last Word: .*, lands at / })
+    expect(last.className).toContain('is-soon')
+    fireEvent.click(last)
+    expect(await screen.findByText(/^Not yet\. My eye opens at /)).toBeTruthy()
+  })
+
+  it('an older night without sessions shows no switch', async () => {
+    fetchMock.mockResolvedValue(data())
+    show()
+    await screen.findByText(/^Three long shots I’m taking tonight\./)
+    expect(screen.queryByRole('group', { name: 'Which of my picks' })).toBeNull()
+  })
 })
