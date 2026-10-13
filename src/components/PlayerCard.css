@@ -217,7 +217,8 @@ button.pc-chip:focus-visible {
 .pc-eyebrow {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 0;
+  min-width: 0;
   font-size: 13px;
   font-weight: 600;
   color: rgb(255 255 255 / 0.8);
@@ -237,6 +238,35 @@ button.pc-chip:focus-visible {
 
 .pc-eyebrow-logo:empty {
   display: none;
+}
+
+/* The team's name opens its card: the logo keeps its white disc, the name comes to full white. */
+.pc-eyebrow-team.ntl,
+.pc-eyebrow-team.ntl-plain {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.pc-eyebrow-team .ntl-logo,
+.pc-eyebrow-team.ntl-plain > :first-child {
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.25);
+}
+
+.pc-eyebrow-team.ntl:hover,
+.pc-eyebrow-team.ntl:focus-visible {
+  color: #fff;
+}
+
+.pc-eyebrow-team .ntl-name::after {
+  background: rgb(255 255 255 / 0.9);
 }
 
 .pc-name {
@@ -823,9 +853,7 @@ table.pc-table {
 .pc-table tr.pc-gt > td {
   padding-top: 5px;
   padding-bottom: 6px;
-  background:
-    linear-gradient(to bottom, var(--pc-deck-shade), transparent 7px),
-    var(--pc-deck);
+  background: linear-gradient(to bottom, var(--pc-deck-shade), transparent 7px), var(--pc-deck);
   color: var(--muted);
   font-size: 13px;
   font-weight: 600;
@@ -1021,9 +1049,7 @@ table.pc-table {
   gap: 2px;
   padding: 10px 10px 9px;
   border-radius: 10px 10px 4px 4px;
-  background:
-    linear-gradient(to bottom, var(--pc-deck-shade), transparent 6px),
-    var(--pc-deck);
+  background: linear-gradient(to bottom, var(--pc-deck-shade), transparent 6px), var(--pc-deck);
 }
 
 /* One floor, three treads: each step's top sits lower than the last. */
@@ -1098,9 +1124,7 @@ table.pc-table {
   padding: 8px 14px;
   border: 0;
   border-radius: 10px;
-  background:
-    linear-gradient(to bottom, var(--pc-deck-shade), transparent 6px),
-    var(--pc-deck);
+  background: linear-gradient(to bottom, var(--pc-deck-shade), transparent 6px), var(--pc-deck);
   color: var(--text-2);
   font: 500 13px/1.35 var(--font-ui);
   text-align: left;
@@ -1590,8 +1614,6 @@ a.pc-source:focus-visible {
 .pc-table tbody .pc-game-scored {
   align-items: center;
 }
-
-
 
 /* A Kupon bet's card (Back of the Slip): a calm header that repeats the leg, no team gradient. The
    club's light sits only in the corner. */
