@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import type { Game, LiveQuarters as Quarters } from "../api/client";
 import { gameCell, quarterCells, quarterSentence } from "../lib/liveline";
 import { teamLight } from "../lib/nbaTeams";
-import { TeamLogo } from "./PlayerHead";
+import { NbaTeamLink } from "./NbaTeamLink";
 import "./LiveQuarters.css";
 
 const HEADS = ["1st", "2nd", "3rd", "4th"];
@@ -63,8 +63,9 @@ export function LiveQuarters({
                 }
               >
                 <th scope="row">
-                  <TeamLogo abbrev={team.abbrev} size={20} />
-                  <span>{team.abbrev}</span>
+                  <NbaTeamLink abbrev={team.abbrev} logo={20} className="lqt-team" label={`${team.abbrev}, team card`}>
+                    {team.abbrev}
+                  </NbaTeamLink>
                   {q.bonus && <small className="lqt-bonus">Bonus</small>}
                 </th>
                 {quarterCells(q, period).map((c, i) => (

@@ -143,3 +143,8 @@
     font-size: 10px;
   }
 }
+
+/* The team opens its card; the link keeps its own spacing between logo and letters. */
+.lqt-table tbody th .lqt-team span {
+  margin-left: 0;
+}

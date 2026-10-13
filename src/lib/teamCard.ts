@@ -65,6 +65,11 @@ function subscribe(l: () => void) {
   }
 }
 
+/** The team cards open now, bottom first (outside React). */
+export function teamStack(): readonly TeamEntry[] {
+  return stack
+}
+
 /** The team cards open, bottom first. */
 export function useTeamStack(): readonly TeamEntry[] {
   return useSyncExternalStore(
