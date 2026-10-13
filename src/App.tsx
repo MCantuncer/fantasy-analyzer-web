@@ -300,8 +300,9 @@ export default function App() {
     return { ...o, my_team_id: pickedTeamId, teams: o.teams.map((t) => ({ ...t, mine: t.id === pickedTeamId })) }
   }, [overview.data, pickedTeamId])
   const ref = overview.data ? { leagueId: overview.data.league_id, season: overview.data.season } : null
-  // Our Estimates and Crazy 1 sit outside a league, but a player's card is league-scoped (who has
-  // him, moves): it opens in the league this account manages a team in, else the first one saved.
+  // Our Estimates and Crazy 1 sit outside a league, but a player's card (who has him, moves) and an
+  // NBA team's card (who has each of its players) are league-scoped: they open in the league this
+  // account manages a team in, else the first one saved.
   const cardHome =
     signedIn && !selection && (admin === 'estimates' || admin === 'crazy')
       ? (me.data?.leagues.find((l) => l.team_id != null) ?? me.data?.leagues[0] ?? null)
@@ -1133,11 +1134,13 @@ export default function App() {
           </RoundValuesContext.Provider>
         )}
       </main>
+      {/* The team card goes where the player card goes: Our Estimates and Crazy 1 open both in the
+          league this account manages a team in, so a team's name there is a link too. */}
       <TeamCardHost
-        leagueRef={verifying ? null : ref}
+        leagueRef={verifying ? null : cardRef}
         creds={creds}
-        teams={seatOverview?.teams ?? []}
-        myTeamId={myTeamId}
+        teams={cardTeams}
+        myTeamId={cardTeamId}
       />
       <ManagerCardHost
         leagueRef={verifying ? null : ref}
