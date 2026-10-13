@@ -88,6 +88,11 @@ export type PlayChance = Omit<components['schemas']['PlayChance'], 'tag'> & {
   tag: 'Probable' | 'Questionable' | 'Doubtful' | 'Available' | 'Out' | 'Day-to-day'
 }
 export type LineupSpot = Omit<components['schemas']['LineupSpot'], 'play'> & { play?: PlayChance | null }
+export type TonightGame = components['schemas']['TonightGame']
+export type FiveSpot = components['schemas']['FiveSpot']
+export type TeamFive = components['schemas']['TeamFive']
+export type TonightPlayer = Omit<components['schemas']['TonightPlayer'], 'play'> & { play: PlayChance | null }
+export type NbaTeamTonight = Omit<components['schemas']['NbaTeamTonight'], 'players'> & { players: TonightPlayer[] }
 export type DayLineup = Omit<components['schemas']['DayLineup'], 'spots'> & { spots: LineupSpot[] }
 export type SeasonAverage = components['schemas']['SeasonAverage']
 export type NextGame = components['schemas']['NextGame']
@@ -1137,6 +1142,16 @@ export interface NbaTeamInfo {
 export function fetchNbaTeam(ref: LeagueRef, abbrev: string, creds: Credentials | null) {
   return post<NbaTeamInfo>(
     '/api/nba-team',
+    { league_id: ref.leagueId, season: ref.season, team: abbrev },
+    creds,
+    SCORES_TIMEOUT_MS,
+  )
+}
+
+/** Who plays an NBA team's game tonight (or next): its five and every player's chance to play. */
+export function fetchNbaTeamTonight(ref: LeagueRef, abbrev: string, creds: Credentials | null) {
+  return post<NbaTeamTonight>(
+    '/api/nba-team/tonight',
     { league_id: ref.leagueId, season: ref.season, team: abbrev },
     creds,
     SCORES_TIMEOUT_MS,

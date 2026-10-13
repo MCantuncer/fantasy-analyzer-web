@@ -60,7 +60,7 @@ import type { CardBet, CardPlayer, Deal, PlayerCardApi } from '../lib/playerCard
 import { teamLogoUrl } from '../lib/league'
 import { nextGameAside, viewerZone, weekView, zoneCity } from '../lib/cardWeek'
 import { CardWeek } from './CardWeek'
-import { teamQuery, useTeamCardOpen } from '../lib/teamCard'
+import { openTeamCard, teamQuery, useTeamCardOpen } from '../lib/teamCard'
 import { useManagerCardOpen } from '../lib/managerCard'
 import { teamByAbbrev } from '../lib/teamSearch'
 import { NextGameLine, NextGameLocked } from './NextGameLine'
@@ -68,6 +68,7 @@ import { useFeature } from '../lib/pro'
 import { PlayerHead, TeamLogo } from './PlayerHead'
 import { ShotSplit } from './ShotSplit'
 import { WaitingPart } from './Waiting'
+import { NbaTeamLink } from './NbaTeamLink'
 import { ratioPct } from '../lib/shooting'
 import { HotStory } from './HotRun'
 import './PlayerCard.css'
@@ -396,11 +397,21 @@ function PlayerSheet({
               {card && (
                 <span className="pc-eyebrow">
                   {card.pro_team && (
-                    <span className="pc-eyebrow-logo">
-                      <TeamLogo abbrev={card.pro_team} size={18} />
-                    </span>
+                    <NbaTeamLink
+                      abbrev={card.pro_team}
+                      logo={18}
+                      className="pc-eyebrow-team"
+                      onOpen={(team) => {
+                        // The team card under this one: closing this card is the way there.
+                        onClose()
+                        if (onTeam !== team) openTeamCard(team, { from: player })
+                      }}
+                    >
+                      {teamName(card.pro_team)}
+                    </NbaTeamLink>
                   )}
-                  {[teamName(card.pro_team || null), card.position].filter(Boolean).join(' · ')}
+                  {card.pro_team && card.position && <span aria-hidden="true">&nbsp;·&nbsp;</span>}
+                  {card.position}
                 </span>
               )}
               <h2 id={titleId} className="pc-name" data-part-lamp="">

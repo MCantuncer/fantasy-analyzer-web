@@ -1,6 +1,6 @@
-/* Phones: the team card is a full-height sheet with a grab bar; the hero folds into a 56px bar on
-   scroll, and a dock at the bottom holds the way back to the results and the roster filters, under
-   the thumb. A player card on top rises a little lower, so the team's bar peeks above it. */
+/* Phones: the team card is a full-height bottom sheet with a grab bar. The five doors stay five
+   across (narrower, short tags), the bench rows stack minutes over rostered, and a player card on
+   top rises a little lower, so the team's bar peeks above it. */
 @media (max-width: 640px) {
   .tc-layer {
     align-items: flex-end;
@@ -8,164 +8,247 @@
   }
 
   .tc-sheet {
+    --pad: 16px;
     width: 100%;
     height: calc(100dvh - 10px - env(safe-area-inset-top));
     max-height: none;
     border-width: 1px 0 0;
     border-radius: 18px 18px 0 0;
+    transform-origin: 50% 100%;
+  }
+
+  .tc-arr {
     animation-name: tc-sheet-up;
+    animation-duration: 520ms;
   }
 
   .tc-sheet.tc-under {
     transform: scale(0.94);
   }
 
-  .tc-hero {
-    flex-wrap: wrap;
-    align-items: center;
-    column-gap: 14px;
-    row-gap: 10px;
-    padding: 26px 56px 16px 16px;
+  .tc-grab {
+    display: block;
+    position: absolute;
+    z-index: 7;
+    top: 8px;
+    left: 50%;
+    width: 40px;
+    height: 4px;
+    margin-left: -20px;
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--text) 45%, transparent);
   }
 
-  .tc-logo {
-    width: 52px;
-    height: 52px;
-  }
-
-  .tc-logo .team-logo {
-    width: 38px;
-    height: 38px;
+  .tc-bar {
+    gap: 12px;
+    padding: 22px 12px 12px var(--pad);
   }
 
   .tc-name {
-    font-size: 24px;
+    font-size: 21px;
   }
 
-  .tc-record {
-    flex-basis: 100%;
-    flex-direction: row;
-    align-items: center;
-    gap: 12px;
-    padding-left: 66px;
-  }
-
-  .tc-wl {
-    font-size: 30px;
-  }
-
-  .tc-section {
-    padding: 16px 12px 4px;
-  }
-
-  .tc-plates {
-    gap: 6px;
-  }
-
-  .tc-plate {
-    padding: 7px 2px 8px;
-  }
-
-  .tc-opp {
-    font-size: 10.5px;
-    gap: 3px;
-  }
-
-  .tc-opp .team-logo {
-    width: 14px;
-    height: 14px;
-  }
-
-  .tc-day {
-    display: none;
-  }
-
-  .tc-plate-wait {
-    height: 76px;
-  }
-
-  .tc-comment {
-    font-size: 14px;
-  }
-
-  .tc-roster-head {
-    margin: 0 -12px 4px;
-    padding: 6px 12px;
-  }
-
-  .tc-roster-head .tc-segs,
-  .tc-cols {
-    display: none;
-  }
-
-  /* Rows: the owner moves under the name, so names never truncate at 360. */
-  .tc-sheet button.tc-row {
-    grid-template-columns: 40px minmax(0, 1fr) auto;
-    grid-template-areas: 'face name ros' 'face meta ros';
-    column-gap: 12px;
-    min-height: 56px;
-    padding: 7px 8px;
-  }
-
-  .tc-own,
-  .tc-go {
-    display: none;
-  }
-
-  .tc-meta-own {
-    display: flex;
-  }
-
-  .tc-meta .ps-own {
-    gap: 6px;
+  .tc-form {
     font-size: 12.5px;
   }
 
-  .tc-meta .ps-own .crest {
-    width: 14px !important;
-    height: 14px !important;
+  .tc-tonight {
+    padding: 4px var(--pad) 16px;
   }
 
-  .tc-roster {
-    padding-bottom: 12px;
+  .tc-opp-link {
+    font-size: 15px;
   }
 
-  .tc-dock {
-    flex: none;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
-    border-top: 1px solid var(--divider);
-    background: var(--surface);
+  .tc-opp-rec {
+    font-size: 12.5px;
   }
 
-  .tc-sheet button.tc-back {
-    display: grid;
-    place-items: center;
-    flex: none;
+  .tc-t {
+    font-size: 21px;
+  }
+
+  .tc-stagehead {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+
+  .tc-stages,
+  .tc-checked {
+    font-size: 12.5px;
+  }
+
+  .tc-tunnel {
+    --H: 272px;
+    --gap: 4px;
+    --foot: 28px;
+    --fs: 40px;
+    --edge-l: 23px;
+  }
+
+  .tc-vtxt {
+    left: 4px;
+    font-size: 15px;
+  }
+
+  .tc-dfoot {
+    left: 4px;
+    right: 4px;
+  }
+
+  .tc-dpos {
+    font-size: 12px;
+  }
+
+  .tc-dmin {
+    font-size: 12.5px;
+  }
+
+  .tc-dmin small {
+    display: none;
+  }
+
+  .tc-sheet button.tc-dedge {
+    right: 0;
+    min-width: 40px;
+    padding: 0 3px 4px;
+  }
+
+  .tc-sheet button.tc-dedge.tc-below {
+    padding: 4px 3px 0;
+  }
+
+  .tc-et {
+    display: block;
+  }
+
+  .tc-etl {
+    display: none;
+  }
+
+  .tc-ep {
+    font-size: 15px;
+  }
+
+  .tc-dbasis {
+    font-size: 15px;
+  }
+
+  /* Rows: minutes over rostered on the right, so the name keeps its room. */
+  .tc-group,
+  .tc-deep-rows {
+    --cm: 76px;
+  }
+
+  .tc-group:has(.tc-pin) {
+    --cp: 52px;
+  }
+
+  .tc-bhead,
+  .tc-group:not(:has(.tc-pin)) .tc-bhead {
+    grid-template-columns: minmax(0, 1fr) var(--cm);
+    grid-template-rows: auto auto;
+    gap: 0 8px;
+  }
+
+  .tc-group:has(.tc-pin) .tc-bhead {
+    grid-template-columns: minmax(0, 1fr) var(--cm) var(--cp);
+  }
+
+  .tc-bhead .tc-sec {
+    grid-row: 1 / span 2;
+    align-self: end;
+  }
+
+  .tc-ch-h > span {
+    grid-column: 2;
+    text-align: right;
+  }
+
+  .tc-ch-h > span:first-child {
+    grid-row: 1;
+    text-align: right;
+  }
+
+  .tc-ch-h > span:last-child {
+    grid-row: 2;
+  }
+
+  .tc-row {
+    gap: 0 8px;
+  }
+
+  .tc-sheet button.tc-hit {
+    grid-template-columns: 44px minmax(0, 1fr) var(--cm);
+    grid-template-rows: auto auto;
+    gap: 0 10px;
+  }
+
+  .tc-face {
+    grid-row: 1 / span 2;
+  }
+
+  .tc-txt {
+    grid-row: 1 / span 2;
+  }
+
+  .tc-mrow {
+    grid-column: 3;
+    grid-row: 1;
+    align-self: end;
+    justify-content: flex-end;
+  }
+
+  .tc-r {
+    grid-column: 3;
+    grid-row: 2;
+    align-self: start;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+
+  .tc-strip {
+    width: calc(var(--m) * 34px);
+  }
+
+  .tc-sheet button.tc-pin {
+    font-size: 15px;
+  }
+
+  .tc-pin::before {
     width: 44px;
-    min-height: 44px;
-    padding: 0;
-    border: 1px solid var(--border);
-    border-radius: 50%;
-    background: var(--raised);
-    color: var(--text);
   }
 
-  .tc-dock .tc-segs {
-    flex: 1;
-    min-width: 0;
+  .tc-row > .tc-basis {
+    padding-left: 0;
   }
 
-  .tc-dock .tc-sheet button.tc-seg,
-  .tc-sheet .tc-dock button.tc-seg {
+  .tc-filter {
+    width: auto;
+  }
+
+  .tc-sheet .tc-filter button {
     flex: 1 1 auto;
     justify-content: center;
-    min-height: 40px;
-    padding: 0 6px;
-    gap: 6px;
-    font-size: 13px;
+    padding: 0 8px;
+  }
+
+  .tc-gl {
+    font-size: 12.5px;
+  }
+
+  .tc-gl .ntl-logo {
+    display: none;
+  }
+
+  .tc-res {
+    flex-direction: column;
+    gap: 4px;
+    font-size: 12.5px;
+  }
+
+  .tc-gd {
+    font-size: 12px;
   }
 
   /* The player card on a team card: a little lower, so the team's bar shows above it. */
@@ -181,13 +264,6 @@
 
 @keyframes tc-sheet-up {
   from {
-    transform: translateY(48px);
-    opacity: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .tc-sheet {
-    animation: none;
+    transform: translateY(100%);
   }
 }
