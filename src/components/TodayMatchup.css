@@ -151,10 +151,27 @@
 .lu-gr {
   margin-left: auto;
   padding-left: 8px;
+  /* A fixed box with the letter at its left edge, so a bare F lines up under a B− and the sign trails. */
+  box-sizing: content-box;
+  min-width: 1.5em;
   font-size: 15px;
   font-style: normal;
   font-weight: 700;
+  text-align: left;
   white-space: nowrap;
+}
+
+/* Wide sheet: the letters and the Grade head share one box, both read from its left edge. */
+@container ss (min-width: 641px) {
+  .lu-gl,
+  .lu-gr {
+    box-sizing: border-box;
+    width: 40px;
+    min-width: 0;
+    padding: 0;
+    text-align: left;
+    white-space: nowrap;
+  }
 }
 
 .lu-tot.ss-r {

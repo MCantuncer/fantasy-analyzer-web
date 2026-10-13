@@ -252,11 +252,28 @@ button.pc-link.tm-pick:focus-visible {
   flex: none;
   margin-left: auto;
   padding: 0 10px 0 8px;
+  /* A fixed box with the letter at its left edge, so a bare F lines up under a B− and the sign trails. */
+  box-sizing: content-box;
+  min-width: 1.5em;
   font-size: 15px;
   font-style: normal;
   font-weight: 700;
+  text-align: left;
   white-space: nowrap;
   color: var(--text-2);
+}
+
+/* Wide sheet: the letters and the Grade head share one box, both read from its left edge. */
+@container ss (min-width: 641px) {
+  .tm-gl,
+  .tm-grade {
+    box-sizing: content-box;
+    width: 40px;
+    min-width: 0;
+    padding-left: 0;
+    text-align: left;
+    white-space: nowrap;
+  }
 }
 
 .tm-grade.top {
