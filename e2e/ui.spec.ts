@@ -2,14 +2,10 @@
 // (e2e/fixtures/api.json, no server and no ESPN cookies), and fails on what a person would call broken:
 // text covered by another box, text drawn over text, text cut off, text past the screen's edge, a page wider
 // than the phone, and errors in the console. A failure attaches a screenshot with each problem boxed in red.
-import { test as base, expect, type Page, type Route } from '@playwright/test'
-import { readFileSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { test as base, expect, type Page } from '@playwright/test'
+import { writeFileSync } from 'node:fs'
 import { auditPage, type Issue } from './audit'
-
-const here = dirname(fileURLToPath(import.meta.url))
-const load = <T,>(file: string): T => JSON.parse(readFileSync(join(here, file), 'utf8')) as T
+import { load, mockServer, recordedAt, settle, TOKEN } from './mock'
 
 interface PageSpec {
   name: string
@@ -27,64 +23,7 @@ interface Known {
 }
 const pages = load<PageSpec[]>('pages.json')
 const known = load<Known[]>('known-issues.json')
-const { recordedAt, responses } = load<{ recordedAt: string; responses: Record<string, { status: number; body: unknown }> }>(
-  'fixtures/api.json',
-)
-
-// A session token the recorded answers belong to; the mocked server takes any token.
-const TOKEN = 'e2e-session'
-
-const sortKeys = (v: unknown): unknown =>
-  Array.isArray(v)
-    ? v.map(sortKeys)
-    : v && typeof v === 'object'
-      ? Object.fromEntries(
-          Object.keys(v)
-            .sort()
-            .map((k) => [k, sortKeys((v as Record<string, unknown>)[k])]),
-        )
-      : v
-const keyOf = (method: string, path: string, body: string | null) => {
-  let b = ''
-  if (body) {
-    try {
-      b = JSON.stringify(sortKeys(JSON.parse(body)))
-    } catch {
-      b = body
-    }
-  }
-  return `${method} ${path}${b ? ` ${b}` : ''}`
-}
-// When the exact question was never recorded, the latest answer for the same address stands in.
-const byPath = new Map<string, { status: number; body: unknown }>()
-for (const [k, v] of Object.entries(responses)) byPath.set(k.split(' ').slice(0, 2).join(' '), v)
-
-// a plain grey square for every ESPN headshot and logo
-const PICTURE = '<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><rect width="8" height="8" fill="#8a847c"/></svg>'
-
 const test = base.extend<{ theme: 'light' | 'dark' }>({ theme: ['dark', { option: true }] })
-
-async function mockServer(page: Page, missing: Set<string>) {
-  await page.route(/^https?:\/\/[^/]*(espncdn\.com|espn\.com)\//, (r) => r.fulfill({ status: 200, contentType: 'image/svg+xml', body: PICTURE }))
-  await page.route(/accounts\.google\.com|paddle\.com/, (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: '' }))
-  await page.route('**/api/**', (route: Route) => {
-    const req = route.request()
-    const url = new URL(req.url())
-    const hit = responses[keyOf(req.method(), url.pathname, req.postData())] ?? byPath.get(`${req.method()} ${url.pathname}`)
-    if (!hit) {
-      missing.add(`${req.method()} ${url.pathname}`)
-      return route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ detail: 'not recorded' }) })
-    }
-    return route.fulfill({ status: hit.status, contentType: 'application/json', body: JSON.stringify(hit.body) })
-  })
-}
-
-/** Waits for the page to settle: data in, fonts in, no loading screen. */
-async function settle(page: Page) {
-  await page.waitForLoadState('networkidle')
-  await page.evaluate(() => document.fonts.ready)
-  await page.waitForTimeout(400)
-}
 
 /** Checks the whole page, scrolling it through one screen at a time. */
 async function auditWholePage(page: Page): Promise<Issue[]> {

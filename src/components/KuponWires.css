@@ -1043,12 +1043,58 @@
   background: var(--surface-2);
 }
 
+/* A long night shows whole games only (KuponWires.tsx sizes the columns to fit) and scrolling stops on a game's
+   edge, so no game is ever left half under a pin. */
+.kw[data-wide] .kw-scroll {
+  scroll-snap-type: x mandatory;
+  scroll-padding-left: var(--kw-nm);
+}
+
+.kw[data-wide] .kw-pools > .kw-stub {
+  scroll-snap-align: start;
+  scroll-margin-left: 4px;
+}
+
 /* A long night scrolls under the pinned name and total. Each pin stands the full height of its row, so a card
    slides under it whole instead of peeking out above and below a short box. */
 .kw[data-wide] .kw-pools > .kw-rail,
 .kw[data-wide] .kw-hangs > .kw-rail,
 .kw[data-wide] .kw-wild > .kw-rail {
   align-self: stretch;
+}
+
+/* the total's column runs the board's full height: over the game stubs it is an empty pinned ground, so the board
+   ends on one straight edge instead of a stub cut in half by the scroller */
+.kw[data-wide] .kw-pools > span:last-child {
+  position: sticky;
+  right: 0;
+  z-index: 4;
+  align-self: stretch;
+  background: var(--bg);
+}
+
+/* a string's pin sits on the board's top line, half above it: the pinned total reaches over that half too, and
+   draws the line again on top */
+.kw[data-wide] .kw-hangs > .kw-rail[data-row='1']::after,
+.kw[data-wide] .kw-hangs > .kw-tot[data-row='1']::after {
+  content: '';
+  position: absolute;
+  top: -4px;
+  right: 0;
+  left: 0;
+  height: 4px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+}
+
+/* the Game picks name sits level with the picks, under the stubs' heads; pinned, its ground still reaches the row's
+   top, so a stub's head can't show above it */
+.kw[data-wide] .kw-pools > .kw-rail {
+  /* up over the lit game's lamp and down over the gap to the wires, so neither shows beside the pin */
+  margin-top: -8px;
+  margin-bottom: -12px;
+  padding-top: calc(var(--kw-stub-head) + 18px);
+  align-items: flex-start;
 }
 
 .kw[data-wide] .kw-hangs > .kw-tot,
