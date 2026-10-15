@@ -434,19 +434,49 @@ describe('CrazyOne', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Behaved' }))
     expect(screen.getAllByRole('button', { name: /: (told you|he behaved)$/ })).toHaveLength(2)
     fireEvent.click(screen.getByRole('button', { name: 'All', pressed: false }))
-    // the newest call is open from the start; a tap opens another, drawn on one scale with both chances
-    expect(screen.getByRole('button', { name: 'Coby White PTS: told you' }).getAttribute('aria-pressed')).toBe('true')
-    const first = screen.getByRole('region', { name: 'Coby White, PTS' })
+    // nothing is open until a mark is tapped: its card opens at the mark (the dot card), drawn on one scale with
+    // both chances; another tap moves it, the same mark or × closes it
+    expect(screen.queryByRole('dialog')).toBeNull()
+    const coby = screen.getByRole('button', { name: 'Coby White PTS: told you' })
+    fireEvent.click(coby)
+    expect(coby.getAttribute('aria-pressed')).toBe('true')
+    const first = screen.getByRole('dialog', { name: 'Coby White, PTS: told you' })
     expect(within(first).getByRole('img', { name: 'PTS: Our line 19.4, goes off 30+, he got 33' })).toBeTruthy()
     expect(within(first).getByText('Told you')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Jalen Duren REB: he behaved' }))
-    const read = screen.getByRole('region', { name: 'Jalen Duren, REB' })
+    expect(screen.queryByRole('dialog', { name: 'Coby White, PTS: told you' })).toBeNull()
+    const read = screen.getByRole('dialog', { name: 'Jalen Duren, REB: he behaved' })
     expect(within(read).getByRole('img', { name: 'REB: Our line 11.2, goes off 18+, he got 12' })).toBeTruthy()
     expect(within(read).getByText('He behaved')).toBeTruthy()
     expect(within(read).getByText('DET @ IND · Night')).toBeTruthy()
     expect(within(read).getByText('8%')).toBeTruthy()
     expect(within(read).getByText('9%')).toBeTruthy()
+    fireEvent.click(within(read).getByRole('button', { name: 'Close' }))
+    expect(screen.queryByRole('dialog')).toBeNull()
     expect(screen.getByText(/Too early: the range still crosses zero, so what went off/)).toBeTruthy()
+  })
+
+  it('on phones a tapped star opens its card at the star, and the page stays put', async () => {
+    const mm = window.matchMedia
+    window.matchMedia = ((q: string) => ({ matches: q.includes('max-width: 1023px'), media: q })) as typeof window.matchMedia
+    const scroll = vi.fn()
+    const was = Element.prototype.scrollIntoView
+    Element.prototype.scrollIntoView = scroll
+    try {
+      fetchMock.mockResolvedValue(data())
+      show()
+      const sky = await screen.findByRole('region', { name: 'Tonight’s sky of moonshots' })
+      fireEvent.click(within(sky).getByRole('button', { name: /^Rudy Gobert, REB 18\+/ }))
+      const pop = screen.getByRole('dialog', { name: 'Moonshot: Rudy Gobert, REB 18+' })
+      expect(pop.textContent).toContain('Goes off 18+')
+      expect(pop.textContent).toContain('NYK vs BOS')
+      expect(scroll).not.toHaveBeenCalled()
+      fireEvent.keyDown(document, { key: 'Escape' })
+      expect(screen.queryByRole('dialog')).toBeNull()
+    } finally {
+      window.matchMedia = mm
+      Element.prototype.scrollIntoView = was
+    }
   })
 
   it('waits on his own court instead of grey boxes, then gives way to the World', async () => {
