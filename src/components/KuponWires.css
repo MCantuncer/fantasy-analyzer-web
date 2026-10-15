@@ -1042,3 +1042,26 @@
 .kw[data-wide] .kw-wild > .kw-tot {
   background: var(--surface-2);
 }
+
+/* A long night scrolls under the pinned name and total. Each pin stands the full height of its row, so a card
+   slides under it whole instead of peeking out above and below a short box. */
+.kw[data-wide] .kw-pools > .kw-rail,
+.kw[data-wide] .kw-hangs > .kw-rail,
+.kw[data-wide] .kw-wild > .kw-rail {
+  align-self: stretch;
+}
+
+.kw[data-wide] .kw-hangs > .kw-tot,
+.kw[data-wide] .kw-wild > .kw-tot {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-end;
+}
+
+/* standing full height, the pin keeps its "Total odds" head inside it, over the total */
+.kw[data-wide] .kw-hangs > .kw-tot .kw-t {
+  position: static;
+  margin-bottom: 6px;
+}
