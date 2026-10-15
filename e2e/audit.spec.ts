@@ -19,7 +19,13 @@ test('catches each kind of break', async ({ page }) => {
        </div>
        <div style="position:relative;height:40px"><b>Alpha</b><b style="position:absolute;left:8px;top:0">Beta</b></div>
        <div style="width:60px;overflow:hidden;white-space:nowrap">Antetokounmpo scores</div>
-       <p style="margin-left:1200px;white-space:nowrap">past the edge of the screen</p>`,
+       <p style="margin-left:1200px;white-space:nowrap">past the edge of the screen</p>
+       <div style="overflow-x:auto;width:300px"><div style="display:grid;grid-template-columns:150px 150px 150px 80px;width:530px">
+         <div style="height:70px;background:#333;color:#fff">first</div>
+         <div style="height:70px;background:#333;color:#fff;text-align:right">Half card</div>
+         <div style="height:70px;background:#333;color:#fff">third</div>
+         <div style="position:sticky;right:0;align-self:stretch;background:#000;color:#fff">9.99</div>
+       </div></div>`,
       page,
     ),
   ).toEqual(
@@ -29,6 +35,7 @@ test('catches each kind of break', async ({ page }) => {
       'clipped:Antetokounmpo scores',
       'off-screen:past the edge of the screen',
       expect.stringMatching(/^too-wide:page is \d+px on a 1280px screen$/),
+      'covered:Half card',
     ]),
   )
 })
@@ -39,7 +46,7 @@ test('leaves the patterns we mean alone', async ({ page }) => {
       `<header style="position:sticky;top:0;height:40px;background:#111;color:#fff">Top bar</header>
        <div style="width:60px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">Antetokounmpo</div>
        <div style="position:relative;height:40px"><span>Row label</span><button style="position:absolute;inset:0;background:none;border:0"></button></div>
-       <div style="overflow-x:auto;width:300px"><div style="display:grid;grid-template-columns:200px 200px 80px;width:480px">
+       <div style="overflow-x:auto;width:300px"><div style="display:grid;grid-template-columns:220px 200px 80px;width:500px">
          <div style="height:70px;background:#333;color:#fff">first</div>
          <div style="height:70px;background:#333;color:#fff">Morant card</div>
          <div style="position:sticky;right:0;align-self:stretch;background:#000;color:#fff">4.01</div>
