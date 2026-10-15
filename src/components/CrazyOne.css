@@ -4302,3 +4302,49 @@ body.cz-sheet-open {
     margin: -4px 0;
   }
 }
+
+/* A star's card at the star (phones and tablets, where his full card sits under the sky). */
+.cz-mp.cz-sp {
+  display: grid;
+  gap: 12px;
+}
+.cz-sp .cz-bc-line {
+  margin: 0;
+}
+.cz-sp-say {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 650;
+  color: var(--text);
+}
+.cz-sp-say b {
+  color: var(--cz-ink-strong);
+}
+
+/* A record mark's card at the mark: the mark detail's ruler and chances, in the small card. */
+.cz-mp.cz-mp-md {
+  width: 360px;
+  padding: 14px 14px 16px;
+}
+.cz-mp-md > .cz-mp-x {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  margin: 0;
+  z-index: 1;
+}
+.cz-mp-md .cz-md {
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  background: none;
+}
+.cz-mp-md .cz-md::before {
+  display: none;
+}
+.cz-mp-md .cz-md-who {
+  padding-right: 36px;
+}
