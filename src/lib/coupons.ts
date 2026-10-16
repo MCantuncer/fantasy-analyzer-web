@@ -351,17 +351,32 @@ export interface CouponSlot {
  *  likelier one on a tie), then the best POOL.players players of the game by that. Tested on the settled
  *  nights of Nov 22-27 (5 nights) against the whole board: Players Only landed 3 of 5 both ways (slips said 23% vs
  *  25%), Highest Confidence the same one slip. Ranking by our chance alone landed 0 of 5, a 2.65 cap 2 of
- *  5. Match bets: the side (winner or handicap, whichever pays more for our chance) and the total. */
-export const POOL = { players: 2, hi: 2.15 }
+ *  5. Match bets: the side (winner or handicap, whichever pays more for our chance) and the total.
+ *  Floor (Can 2026-12-03: "eliminate weak ones and filter through", then "we can go with 60%"; he had believed
+ *  a 59% stub, Queta 7+ rebounds, as a candidate): a pick enters a pool only when our own chance is POOL.floor
+ *  or more, player or match bet. A player's pick is his best such rung; a game with none shows none. Nov 22 to
+ *  Dec 2, every player rung iddaa priced: ours 50-60% said 54% and landed 54% (783, a coin flip the board
+ *  showed as a pick), 60%+ said 64% and landed 56% (151), 70%+ 7 of 9. On the five settled nights of Nov 22-27
+ *  the pools went from 80 picks (said 59%, landed 53%) to 57 (said 63%, landed 58%); Players Only landed 2 of
+ *  4 both ways. Surprise goes its own path and keeps its longer picks. */
+export const POOL = { players: 2, hi: 2.15, floor: 0.6 }
 
 const value = (c: Pick<Leg, 'chance' | 'odd'>) => c.chance * c.odd
 const better = (a: Leg, b: Leg) => value(a) - value(b) || a.chance - b.chance
 
-/** The player picks of every game's pool, from the engine's candidates (game legs pass through). */
+/** A pick we call likely enough for a pool (POOL.floor). */
+export const strong = (c: Pick<Leg, 'chance'>) => c.chance >= POOL.floor - 1e-9
+
+/** A Kupon built from the games' pools: every kind but Surprise, which goes its own path. */
+export const pooled = (spec: Pick<CouponSpec, 'kind'>) => spec.kind !== 'surprise'
+
+/** The player picks of every game's pool, from the engine's candidates (game legs pass through); only picks
+ *  at POOL.floor or likelier. */
 export function poolOf(cs: Leg[]): Leg[] {
   const byGame = new Map<number, Map<string, Leg>>()
   const out: Leg[] = []
   for (const c of cs) {
+    if (!strong(c)) continue
     if (c.kind !== 'player') {
       out.push(c)
       continue
@@ -407,10 +422,10 @@ export function gamePools(lines: Line[]): Map<number, GamePool> {
  *  bets (spec.games: Highest Confidence's winners and handicaps) and Matches Only is not built. */
 export function couponsOf(lines: Line[], games = GAME_LEGS): CouponSlot[] {
   const every = candidates(lines, true)
-  const pooled = poolOf(every)
+  const inPools = poolOf(every)
   const players = every.some((c) => c.kind === 'player')
   const out: CouponSlot[] = COUPONS.filter((spec) => games || spec.only !== 'game').map((spec) => {
-    const pool = spec.kind === 'surprise' ? every : pooled
+    const pool = pooled(spec) ? inPools : every
     const kind = pool.filter((c) => takes(spec, c, games))
     const mixed = kind.some((c) => c.kind === 'game')
     // a Kupon of player bets waits for them; one that takes match bets too is built from those alone until
