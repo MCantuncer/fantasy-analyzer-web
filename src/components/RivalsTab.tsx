@@ -1,7 +1,7 @@
 import { useId, useMemo, useState } from 'react'
 import type { CSSProperties } from 'react'
 import type { Coupon, Leg } from '../lib/coupons'
-import { fmtOdds } from '../lib/coupons'
+import { POOL, fmtOdds } from '../lib/coupons'
 import { rivalsOf } from '../lib/couponRivals'
 import type { Rival, RivalWhy } from '../lib/couponRivals'
 import { MIN_ODD, STAT_UNIT } from '../lib/iddaaCompare'
@@ -393,6 +393,7 @@ function Field({
     { k: 'short', t: 'Too Short', n: f.short, c: `odds ${MIN_ODD.toFixed(2)} or under` },
     { k: 'far', t: 'Book Far Off', n: f.far, c: 'the book reads him very differently' },
     { k: 'none', t: 'No Chance Of Ours', n: f.none, c: 'no number of ours for the rung' },
+    { k: 'weak', t: `Under ${Math.round(POOL.floor * 100)}%`, n: f.weak, c: 'we call it less likely than that' },
     { k: 'beaten', t: 'Beaten In Its Game', n: f.beaten, c: 'a bet there is likelier and pays more' },
   ].filter((b) => b.n > 0)
   return (

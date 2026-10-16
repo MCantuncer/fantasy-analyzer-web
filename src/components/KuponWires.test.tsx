@@ -64,15 +64,15 @@ const LINES = [
   // ORL @ WSH, final: three players, two make the pool. Bane's 15+ is his best value under 2.15; his 25+ at 3.1 is
   // a Surprise rung, never the pool's
   player(11, 'Desmond Bane', 1, [[15, 1.74, 0.7], [25, 3.1, 0.4]], 22),
-  player(13, 'Anthony Black', 1, [[10, 1.9, 0.5]], 8),
-  player(14, 'Jonathan Isaac', 1, [[6, 1.6, 0.5]], 9),
+  player(13, 'Anthony Black', 1, [[10, 1.6, 0.61]], 8),
+  player(14, 'Jonathan Isaac', 1, [[6, 1.5, 0.6]], 9),
   match(1, 'WIN', 'ORL to win', 1.45, 0.72),
   match(1, 'MAR', 'ORL −4.5', 1.85, 0.6),
-  match(1, 'TOT', 'Over 219.5', 1.9, 0.51),
+  match(1, 'TOT', 'Over 219.5', 1.9, 0.61),
   // BKN @ CHA, live: one player
   player(12, 'Coby White', 2, [[20, 1.8, 0.62]]),
   // POR @ PHX: the book has no player bets yet, only its total
-  match(3, 'TOT', 'Under 231.5', 1.88, 0.56),
+  match(3, 'TOT', 'Under 231.5', 1.88, 0.62),
 ]
 
 const POOLS = gamePools(LINES)
@@ -150,7 +150,7 @@ describe('KuponWires', () => {
   it("holds each game's own pool: its two best player picks, then its side bet and its total", () => {
     render(<KuponWires games={GAMES} lines={LINES} slots={SLOTS} />)
     const [orl, bkn, por] = stubs()
-    // Isaac (1.60 x 50%) is third in ORL @ WSH, under Bane (1.74 x 70%) and Black (1.90 x 50%)
+    // Isaac (1.50 x 60%) is third in ORL @ WSH, under Bane (1.74 x 70%) and Black (1.60 x 61%)
     expect(names(orl.querySelector('.kw-pl')!)).toEqual(['Bane', 'Black'])
     expect([...orl.querySelectorAll('.kw-pk-bt')].map((b) => b.textContent)).toEqual(['15+ pts', '10+ pts'])
     // the side bet with the better value of winner and handicap, then the total
@@ -162,6 +162,20 @@ describe('KuponWires', () => {
     expect([...por.querySelectorAll('.kw-mb-bt')].map((b) => b.textContent)).toEqual(['Under 231.5'])
   })
 
+  it('shows no pick we call under 60%: the stub says none is strong enough, and a weak match bet is left out', () => {
+    // Coby White's 20+ at 55% and the POR @ PHX total at 56% (Can 2026-12-03: "eliminate weak ones", "we can go with 60%")
+    const lines = LINES.map((l) =>
+      l.id === 'p12' ? player(12, 'Coby White', 2, [[20, 1.8, 0.55]]) : l.id === 'g3TOT' ? match(3, 'TOT', 'Under 231.5', 1.88, 0.56) : l,
+    )
+    render(<KuponWires games={GAMES} lines={lines} slots={[slot('players', [BANE, BLACK])]} />)
+    const [, bkn, por] = stubs()
+    expect(names(bkn)).toEqual([])
+    // the book does price him: not "No player bets yet"
+    expect(within(bkn).getByText('None at 60%+')).toBeTruthy()
+    expect(within(por).getByText('No player bets yet')).toBeTruthy()
+    expect(por.querySelectorAll('.kw-mb')).toHaveLength(0)
+  })
+
   it('draws our chance against the price, gold only when the odds pay what our chance says they should', () => {
     render(<KuponWires games={GAMES} lines={LINES} slots={SLOTS} />)
     const bane = stubs()[0].querySelector('.kw-pk')!
@@ -170,7 +184,7 @@ describe('KuponWires', () => {
     // the tick sits at what 1.74 needs: 57.5%
     expect((bar.querySelector('s') as HTMLElement).style.left).toBe('57.5%')
     expect(bar.hasAttribute('data-worth')).toBe(true)
-    // Isaac-like value under 1: Black 1.90 x 50% = 0.95 is no gold
+    // value under 1: Black 1.60 x 61% = 0.98 is no gold
     expect(stubs()[0].querySelectorAll('.kw-pk')[1].querySelector('.kw-cb')!.hasAttribute('data-worth')).toBe(false)
   })
 
