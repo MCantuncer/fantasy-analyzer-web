@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   betFace,
   gameCall,
+  gameNoBet,
   gameStory,
   implied,
   linesOf,
@@ -172,6 +173,11 @@ describe('our game picks', () => {
     ])
     data.games[0].markets[0].odds = odds2(1.3, 3.4)
     expect(linesOf(data, new Date())[0].barem).toBeNull() // our side at 1.33 or less: no bet
+    expect(gameNoBet(linesOf(data, new Date())[0])).toBe('PHI odds 1.33 or less')
+    data.games[0].markets[2].odds = [{ side: 'under', odd: 3.1 }, { side: 'over', odd: 1.25 }]
+    expect(gameNoBet(linesOf(data, new Date())[2])).toBe('Odds 1.33 or less') // a real short over, outside the hold
+    data.games[0].markets[1] = { ...data.games[0].markets[1], ours: 4.5, gap: 0 }
+    expect(gameNoBet(linesOf(data, new Date())[1])).toBe('Ours matches the book')
   })
 
   it('holds overs on totals and team points for the week from Nov 30, and keeps unders and other lines', () => {
@@ -186,6 +192,8 @@ describe('our game picks', () => {
     expect(tot.barem).toBeNull() // over: held
     expect(phi.barem?.label).toBe('PHI under 115.5') // under: still a bet
     expect(mil.barem).toBeNull()
+    // the card says the hold, not a short price: the over here is 1.90 (CLE @ CHI, Dec 3: over 1.60 read "1.33 or less")
+    expect([gameNoBet(tot), gameNoBet(mil)]).toEqual(['Overs on hold to Dec 8', 'Overs on hold to Dec 8'])
     data.games[0].tip = '2026-12-08T13:00:00Z' // after the week: overs come back
     expect(linesOf(data, new Date('2026-12-08T12:00:00Z'))[0].barem?.label).toBe('Over 226.5')
   })
