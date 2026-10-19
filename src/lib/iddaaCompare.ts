@@ -541,6 +541,24 @@ export function linesOf(data: BookCompare, now: Date): Line[] {
   return out
 }
 
+/** Why a game line shows no bet, said as it is. Until Dec 3 every game line without a bet read "Odds
+ *  1.33 or less", so the held over on CLE @ CHI (iddaa 1.60) looked like a price problem (Can
+ *  2026-12-03: "We sure that this over bet is lower than 1.33?"). */
+export function gameNoBet(l: Line): string {
+  if (l.ours == null) return 'No line yet'
+  if (l.stat !== 'WIN') {
+    if (l.book == null) return 'No book line'
+    const lean = l.ours - l.book
+    if (Math.abs(lean) < 0.05) return 'Ours matches the book'
+    if (lean > 0 && overHeld(l.stat, l.game.tip)) return `Overs on hold to ${heldUntil()}`
+  }
+  const short = `odds ${MIN_ODD.toFixed(2)} or less`
+  return l.stat === 'WIN' && l.team ? `${l.team} ${short}` : `${short[0].toUpperCase()}${short.slice(1)}`
+}
+
+/** "Dec 8": the last day of the overs hold, in the reader's own time. */
+const heldUntil = () => new Date(HOLD_OVERS.to).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+
 /** The one bet a row takes, and the line it is settled on (Can 2026-11-22: "select a barem with its
  *  oran... a battle, win or lose, no tie"; "we can give minimum X points, rebs, assists"; "target 1
  *  bet for each estimation with confidence score" and "bahsin kendi oranı", the bet's own odds). A
