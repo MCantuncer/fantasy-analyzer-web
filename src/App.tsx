@@ -339,13 +339,23 @@ export default function App() {
 
   const analysis = useMutation({
     // ``quiet`` runs refresh a saved report that is already on screen.
-    mutationFn: (args: { teamId: number; keep: number[]; quiet?: boolean }) => {
+    // ``fresh``: the Refresh button, which reads the league from ESPN again (a move just made there shows).
+    mutationFn: (args: { teamId: number; keep: number[]; quiet?: boolean; fresh?: boolean }) => {
       // A newer run (another league, new keepers) replaces the one in flight.
       running.current?.abort()
       const controller = new AbortController()
       running.current = controller
       setJob({ progress: 0, stage: 'Starting' })
-      return fetchAnalysis(selection!.leagueId, args.teamId, season, args.keep, creds, setJob, controller.signal)
+      return fetchAnalysis(
+        selection!.leagueId,
+        args.teamId,
+        season,
+        args.keep,
+        creds,
+        setJob,
+        controller.signal,
+        args.fresh,
+      )
     },
     onSuccess: (data, args) => {
       setReport(data)
@@ -763,7 +773,7 @@ export default function App() {
                 aria-label="Refresh analysis"
                 title="Refresh"
                 disabled={analysis.isPending}
-                onClick={() => analysis.mutate({ teamId: myTeamId, keep })}
+                onClick={() => analysis.mutate({ teamId: myTeamId, keep, fresh: true })}
               >
                 <svg
                   className={analysis.isPending ? 'spinner' : undefined}
