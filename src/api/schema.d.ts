@@ -1836,6 +1836,12 @@ export interface components {
              * @description Other teams' players their owners won't move: never targeted in trades
              */
             not_for_sale_player_ids?: number[];
+            /**
+             * Fresh
+             * @description The manager pressed Refresh: read the league from ESPN again instead of answering from a report or league read cached in the last few minutes (a move just made on ESPN shows). Send it on the first call of a run only, not on its polls
+             * @default false
+             */
+            fresh: boolean;
         };
         /** Assumptions */
         Assumptions: {
@@ -6526,6 +6532,12 @@ export interface components {
              */
             not_for_sale_player_ids?: number[];
             /**
+             * Fresh
+             * @description The manager pressed Refresh: read the league from ESPN again instead of answering from a report or league read cached in the last few minutes (a move just made on ESPN shows). Send it on the first call of a run only, not on its polls
+             * @default false
+             */
+            fresh: boolean;
+            /**
              * Partner Team Id
              * @description The other team in the trade
              */
@@ -9164,6 +9176,12 @@ export interface components {
              */
             not_for_sale_player_ids?: number[];
             /**
+             * Fresh
+             * @description The manager pressed Refresh: read the league from ESPN again instead of answering from a report or league read cached in the last few minutes (a move just made on ESPN shows). Send it on the first call of a run only, not on its polls
+             * @default false
+             */
+            fresh: boolean;
+            /**
              * Offer Player Ids
              * @description Your players to shop. Each deal sends one or more of them.
              */
@@ -9711,6 +9729,12 @@ export interface components {
              * @description Other teams' players their owners won't move: never targeted in trades
              */
             not_for_sale_player_ids?: number[];
+            /**
+             * Fresh
+             * @description The manager pressed Refresh: read the league from ESPN again instead of answering from a report or league read cached in the last few minutes (a move just made on ESPN shows). Send it on the first call of a run only, not on its polls
+             * @default false
+             */
+            fresh: boolean;
             /**
              * Player Id
              * @description The rostered player you want to trade for
