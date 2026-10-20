@@ -262,6 +262,8 @@ export function Report({
                 <BestMove report={report} foot={<SeasonBand report={report} />} />
               )}
             </div>
+            {/* Free agents whose minutes just jumped: right under the lead, before they hit the wire. */}
+            {report.risers && <AheadOfWire risers={report.risers} leagueId={report.league.id} />}
             <CategoryTiles categories={report.categories} />
             {/* Two lists: Trades | FA Targets side by side from 1100px; below that FA Targets come first. */}
             <div className="mv-lists">
@@ -299,8 +301,6 @@ export function Report({
                 />
               </div>
             </div>
-            {/* Free agents whose minutes just jumped: after your lists, before the rest of the league. */}
-            {report.risers && <AheadOfWire risers={report.risers} leagueId={report.league.id} />}
             {/* Around the league, not your move: after your lists on every width. */}
             <TradeOfTheDay
               leagueId={report.league.id}
