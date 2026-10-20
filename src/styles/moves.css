@@ -8,6 +8,11 @@
   min-width: 0;
 }
 
+/* Ahead of the wire sits right under the lead: the page gap spaces it, not its own margin. */
+.mv-page > .aw {
+  margin: 0;
+}
+
 /* Two lists. Side by side from 1100px (Trades | FA Targets); below that one column with FA Targets
    first, because two to five adds read faster than a list of trades that start closed. */
 .mv-lists {
