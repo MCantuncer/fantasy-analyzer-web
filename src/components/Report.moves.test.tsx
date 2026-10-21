@@ -14,6 +14,7 @@ vi.mock('./CategoryTiles', () => ({
 }))
 vi.mock('./Trades', () => ({ Trades: () => <section data-part="trades" /> }))
 vi.mock('./Pickups', () => ({ Pickups: () => <section data-part="fa" /> }))
+vi.mock('./AheadOfWire', () => ({ AheadOfWire: () => <section data-part="wire" /> }))
 vi.mock('./TradeOfTheDay', () => ({
   TradeOfTheDay: () => <div data-part="totd" />,
 }))
@@ -41,6 +42,7 @@ function renderMoves() {
       notes: [],
     },
     elapsed_ms: 1000,
+    risers: [],
   } as typeof base
   return render(
     <Report
@@ -59,10 +61,10 @@ function renderMoves() {
 }
 
 describe('Moves page order', () => {
-  it('reads the lead with its season band, categories, the two lists, then Trade of the day', () => {
+  it('reads the lead with its season band, Ahead of the wire, categories, the two lists, then Trade of the day', () => {
     const { container } = renderMoves()
     const parts = [...container.querySelectorAll('[data-part]')].map((el) => el.getAttribute('data-part'))
-    expect(parts).toEqual(['best', 'season', 'categories', 'trades', 'fa', 'totd'])
+    expect(parts).toEqual(['best', 'season', 'wire', 'categories', 'trades', 'fa', 'totd'])
   })
 
   it('folds the season outlook into the lead, with no card of its own', () => {
