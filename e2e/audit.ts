@@ -260,7 +260,10 @@ export function auditPage(): Issue[] {
   const pinnedBar = (hit: Element, text: Element) => {
     for (let e: Element | null = hit; e; e = e.parentElement) {
       if (e.contains(text)) return false
-      if (style(e).position !== 'sticky') continue
+      const s = style(e)
+      if (s.position !== 'sticky') continue
+      // pinned up or down only; a column pinned sideways is cleanPin's to judge
+      if ((s.top === 'auto' && s.bottom === 'auto') || s.left !== 'auto' || s.right !== 'auto') return false
       let scroller: Element | null = e.parentElement
       while (scroller && !/(auto|scroll)/.test(style(scroller).overflowY)) scroller = scroller.parentElement
       return !!scroller && scroller !== document.documentElement && scroller.contains(text)
