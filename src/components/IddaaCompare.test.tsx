@@ -167,7 +167,7 @@ describe('Game picks', () => {
     const section = (await screen.findByRole('heading', { level: 2, name: 'Game picks' })).closest('section')!
     expect(section.querySelector('.ic-gp-sm')!.textContent).toBe('2 bets · 1 no bet')
     const card = within(section).getByRole('article', { name: 'IND at NY' })
-    const lanes = [...card.querySelectorAll('.ic-gs-lanes > .ic-gs-lane')]
+    const lanes = [...card.querySelectorAll('.ic-gs-lanes .ic-gs-lane')]
     expect(lanes.map((r) => r.querySelector('.ml')!.textContent)).toEqual(['Handicap', 'Total points', 'Match result'])
     expect(lanes[0].querySelector('.bt')!.textContent).toBe('IND +4.5')
     expect(lanes[0]).toHaveTextContent('Book NY −4.5 · Ours NY −2')
@@ -182,6 +182,31 @@ describe('Game picks', () => {
     // the score call is a duel bar, said in words for screen readers
     expect(card.querySelector('.ic-gs-duel .ic-gs-track .fill')).not.toBeNull()
     expect(card.querySelector('.ic-gs-duel')!.textContent).toContain('Our score: IND')
+  })
+
+  it('opens a bet in place on a wide screen: the price it needs, what 100 like it bring back, and closes again', async () => {
+    const g = game(1, 'scheduled', '2099-11-22T22:00:00Z')
+    g.markets = [
+      mk('margin', 'NY', 2, 4.5, odds2(1.87, 1.93)),
+      mk('total', '', 230, 226.5, [
+        { side: 'under', odd: 1.9 },
+        { side: 'over', odd: 1.9 },
+      ]),
+    ]
+    mount(night([g]))
+    const section = (await screen.findByRole('heading', { level: 2, name: 'Game picks' })).closest('section')!
+    const lane = within(section).getByRole('button', { name: /Handicap/ })
+    expect(lane).toHaveAttribute('aria-expanded', 'false')
+    fireEvent.click(lane)
+    expect(lane).toHaveAttribute('aria-expanded', 'true')
+    const place = section.querySelector('.ic-gs-place')!
+    expect(place).toHaveTextContent('Needs 52%') // 1 / 1.93
+    expect(place).toHaveTextContent('100 like this at 1.93')
+    // a box of the wrong shape (here the night itself) leaves the parts that need it out, without breaking
+    expect(place.querySelector('.bd-out')).toBeNull()
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(section.querySelector('.ic-gs-place')).toBeNull()
+    expect(lane).toHaveAttribute('aria-expanded', 'false')
   })
 
   it('lists the matches on a slate and shows one at a time, with Game N of M, ‹ › and the arrow keys', async () => {

@@ -415,6 +415,18 @@ export function fetchKuponRecord(nights?: number) {
   return post<components['schemas']['KuponRecord']>('/api/book-compare/kupons/record', nights == null ? {} : { nights })
 }
 
+/** A game on Our Estimates piece by piece (the pre-game box, read through the line log's league): a bet's
+ *  details. 409 while the night's box is being built. */
+export function fetchEstimatesPregame(gameId: number, day: number | null) {
+  return post<PregameBox>('/api/book-compare/pregame', day == null ? { game_id: gameId } : { game_id: gameId, day }, null, SCORES_TIMEOUT_MS)
+}
+
+/** The settled bets of the latest saved nights and why the lost ones lost; `game_bets` per night is each
+ *  settled game bet as [our chance, the book's, won 1/0]. */
+export function fetchLostLog(nights?: number) {
+  return post<components['schemas']['LostLog']>('/api/book-compare/lost', nights == null ? {} : { nights })
+}
+
 /** The engine ideas on trial before they touch the picks, each with its record night by night (api #279). */
 export function fetchSeeds(nights?: number) {
   return post<components['schemas']['Seeds']>('/api/book-compare/seeds', nights == null ? {} : { nights })

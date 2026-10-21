@@ -1,0 +1,665 @@
+/* A game bet's details (bd-): "A Hundred Like This". Phones: a bottom sheet; from 720px the lane opens in
+   place inside the card, in two columns. Charts are drawn to their box (BetDetails.tsx). */
+
+.bd {
+  --bd-bg: var(--surface);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.bd.place {
+  --bd-bg: var(--surface-2);
+}
+
+/* ---- the title line (the sheet's) ---- */
+.bd-title {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto 44px;
+  align-items: center;
+  gap: 12px;
+  padding: 2px 8px 12px 16px;
+}
+.bd-title .ml {
+  display: block;
+  overflow: hidden;
+  font-size: 12.5px;
+  line-height: 17px;
+  color: var(--muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.bd-title .bt {
+  display: block;
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.bd.held .bd-title .bt {
+  color: var(--text-2);
+}
+.bd-od {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+.bd-od b {
+  font-size: 17px;
+  line-height: 22px;
+  font-weight: 600;
+}
+.bd-od span {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--muted);
+}
+.bd-x {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  color: var(--text-2);
+  cursor: pointer;
+}
+.bd-x:hover {
+  color: var(--text);
+}
+
+/* the chance ring: the card's own; struck in pen while held */
+.bd-ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  flex: none;
+}
+.bd-ring svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.bd-ring .t {
+  stroke: var(--gs-track);
+}
+.bd-ring .a {
+  stroke: var(--text);
+}
+.bd-ring b {
+  font-size: 15px;
+  line-height: 1;
+  font-weight: 640;
+}
+.bd-ring b small {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.bd-ring.struck b {
+  color: var(--muted);
+}
+.bd-ring.struck .a {
+  stroke: var(--ghost);
+}
+
+/* the house pen: small accents only */
+.bd-pen {
+  fill: none;
+  stroke: var(--pen);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---- the overs hold: its days, today ringed ---- */
+.bd-hold {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 16px 14px;
+}
+.bd-hold .w {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+.bd-cal {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--n, 9), minmax(0, 32px));
+  gap: 2px;
+  margin-top: 10px;
+}
+.bd-cal span {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 30px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+.bd-cal span b {
+  font-weight: 500;
+}
+.bd-cal span.past {
+  color: var(--faint);
+}
+.bd-cal span small {
+  position: absolute;
+  top: -13px;
+  left: 2px;
+  font-size: 10.5px;
+  line-height: 12px;
+  color: var(--muted);
+}
+.bd-cal::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  bottom: -2px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--ghost);
+}
+.bd-cal .today b {
+  position: relative;
+  z-index: 1;
+  color: var(--text);
+  font-weight: 650;
+}
+.bd-cal .today svg {
+  position: absolute;
+  inset: -4px;
+  width: calc(100% + 8px);
+  height: calc(100% + 8px);
+  overflow: visible;
+}
+
+/* ---- sections ---- */
+.bd-body,
+.bd-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.bd-sec {
+  padding: 14px 16px;
+  border-top: 1px solid var(--divider);
+}
+.bd.held .bd-sec {
+  opacity: 0.55;
+  filter: grayscale(1);
+}
+.bd-h {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 8px;
+  font-size: 13.5px;
+  line-height: 18px;
+  font-weight: 650;
+}
+.bd-h small {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+  text-align: right;
+}
+.bd-fact {
+  margin: 2px 0 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--muted);
+}
+.bd-fact b {
+  color: var(--text);
+  font-weight: 640;
+}
+.bd-fact .ar {
+  margin: 0 4px;
+}
+
+/* ---- drawn charts ---- */
+.bd-chart {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+.bd-chart svg {
+  display: block;
+  overflow: visible;
+}
+.bd-chart text {
+  font-family: var(--font-ui);
+  font-size: 12px;
+  fill: var(--muted);
+  paint-order: stroke;
+  stroke: var(--bd-bg);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+.bd-chart text.num,
+.bd-chart tspan.num {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+}
+.bd-chart .v {
+  fill: var(--text);
+  font-weight: 600;
+}
+.bd-chart .v2 {
+  fill: var(--text-2);
+  font-weight: 600;
+}
+.bd-chart text.big {
+  font-size: 24px;
+  font-weight: 640;
+  fill: var(--text);
+}
+.bd-chart text.big.h {
+  fill: var(--text-2);
+  font-weight: 500;
+}
+.bd-chart text.rl {
+  font-size: 12.5px;
+  fill: var(--text-2);
+}
+.bd-ic {
+  color: var(--muted);
+}
+.bd-dots .hollow {
+  stroke: color-mix(in srgb, var(--dc, var(--text-2)) 72%, var(--text));
+}
+
+/* ---- who's out: struck faces, one row per team ---- */
+.bd-out {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.bd-orow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  min-height: 32px;
+}
+.bd-team {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: 52px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.bd-team i {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--tc);
+}
+.bd-pl {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.bd-face {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+}
+.bd-strike {
+  position: absolute;
+  left: -4px;
+  top: -4px;
+  width: 34px;
+  height: 34px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* ---- bar rows: what swings it, what sinks it ---- */
+.bd-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bd-row {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 112px) minmax(0, 1fr) 62px;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  font-size: 13px;
+}
+.bd-row .bd-ico {
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+.bd-row .nm {
+  overflow: hidden;
+  color: var(--text-2);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.bd-row .v {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
+}
+.bd-bar {
+  position: relative;
+  height: 10px;
+  border-radius: 5px;
+  background: var(--track);
+}
+.bd-bar i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-radius: 5px;
+  background: var(--text);
+}
+.bd-bar i.hi {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--text) 55%, transparent), transparent);
+}
+.bd-bar.g i {
+  background: var(--ghost);
+}
+.bd-bar.f i {
+  background: color-mix(in srgb, var(--text) 55%, transparent);
+}
+
+/* ---- the record: said (hollow) -> happened (solid), one row per chance band ---- */
+.bd-rec {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr) 64px 34px;
+  align-items: center;
+  column-gap: 10px;
+  font-size: 13px;
+}
+.bd-rrow {
+  display: contents;
+}
+.bd-rec .hd {
+  padding-bottom: 2px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.bd-rec .hd.r {
+  text-align: right;
+}
+.bd-rec .hd.wide {
+  grid-column: 2 / 4;
+}
+.bd-rec .b {
+  font-family: var(--font-num);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.bd-rec .bd-said {
+  font-family: var(--font-num);
+  color: var(--muted);
+  text-align: right;
+  white-space: nowrap;
+}
+.bd-rec .bd-said b {
+  color: var(--text-2);
+  font-weight: 600;
+}
+.bd-rec .c {
+  font-family: var(--font-num);
+  color: var(--faint);
+  text-align: right;
+}
+.bd-rec .db {
+  position: relative;
+  height: 32px;
+}
+.bd-rec .db .ax {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 15px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--track);
+}
+.bd-rec .db .ax::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -4px;
+  width: 1px;
+  height: 10px;
+  background: var(--gs-track);
+}
+.bd-rec .db .ln {
+  position: absolute;
+  top: 14px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--ghost);
+}
+.bd-rec .db .bd-sdot,
+.bd-rec .db .hp {
+  position: absolute;
+  top: 10px;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  border-radius: 50%;
+}
+.bd-rec .db .bd-sdot {
+  background: var(--bd-bg);
+  box-shadow: inset 0 0 0 2px var(--ghost);
+}
+.bd-rec .db .hp {
+  background: var(--ghost);
+}
+.bd-rec .on.b {
+  color: var(--text);
+  font-weight: 600;
+}
+.bd-rec .on.bd-said b {
+  color: var(--text);
+}
+.bd-rec .on.c {
+  color: var(--text-2);
+}
+.bd-rec .on .ln {
+  background: var(--text);
+}
+.bd-rec .on .bd-sdot {
+  box-shadow: inset 0 0 0 2px var(--text);
+}
+.bd-rec .on .hp {
+  background: var(--text);
+}
+.bd-rec .on .pr {
+  position: absolute;
+  top: -1px;
+  width: 34px;
+  height: 34px;
+  margin-left: -17px;
+  overflow: visible;
+}
+
+/* ---- phones: the sheet ---- */
+.bd-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: var(--scrim);
+  animation: bd-fade 180ms ease-out;
+}
+.bd-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1001;
+  display: flex;
+  flex-direction: column;
+  height: 88vh;
+  height: 88dvh;
+  border-radius: 18px 18px 0 0;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 -12px 40px -12px rgb(0 0 0 / 0.5);
+  animation: bd-up 240ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.bd-sheet:focus {
+  outline: none;
+}
+.bd-sheet .grab {
+  display: block;
+  flex: none;
+  width: 36px;
+  height: 4px;
+  margin: 8px auto 6px;
+  border-radius: 2px;
+  background: var(--border);
+}
+.bd-sheet .scroll {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: max(16px, env(safe-area-inset-bottom));
+}
+@keyframes bd-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes bd-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+/* ---- from 720px: in place under its lane; two columns where the lanes are wide enough ---- */
+.bd-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0 0 14px;
+  padding: 4px 8px 8px;
+  border-radius: var(--radius-row);
+  background: var(--surface-2);
+  box-shadow: var(--recess);
+}
+.bd-col > .bd-sec:first-child {
+  border-top: 0;
+}
+.bd-col + .bd-col > .bd-sec:first-child {
+  border-top: 1px solid var(--divider);
+}
+.bd.place.held .bd-hold {
+  padding: 0 4px 12px;
+}
+@container (min-width: 760px) {
+  .bd-cols {
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+    gap: 0 32px;
+  }
+  .bd-col + .bd-col > .bd-sec:first-child {
+    border-top: 0;
+  }
+}
+
+/* ---- motion: the first open per session only, 600ms at most; numbers are final from the first frame ---- */
+.bd.play .mv-a {
+  animation: bd-grow 160ms var(--stroke) both;
+  animation-delay: calc(var(--i, 0) * 45ms);
+  transform-box: view-box;
+}
+.bd.play .mv-k {
+  animation: bd-land 260ms var(--land) 180ms both;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.bd.play .mv-d {
+  animation: bd-drop 150ms var(--arrive) both;
+  animation-delay: calc(300ms + var(--c, 0) * 4ms);
+}
+@keyframes bd-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes bd-land {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+}
+@keyframes bd-drop {
+  from {
+    transform: translateY(-10px);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bd *,
+  .bd-sheet,
+  .bd-scrim {
+    animation: none !important;
+  }
+}
+
+/* ---- narrow phones ---- */
+@media (max-width: 380px) {
+  .bd-title {
+    gap: 8px;
+    padding-left: 14px;
+  }
+  .bd-title .bt {
+    font-size: 20px;
+  }
+  .bd-sec {
+    padding: 12px 14px;
+  }
+  .bd-row {
+    grid-template-columns: 20px minmax(0, 96px) minmax(0, 1fr) 58px;
+  }
+  .bd-orow {
+    gap: 4px 10px;
+  }
+  .bd-team {
+    width: 44px;
+  }
+  .bd-rec {
+    grid-template-columns: 66px minmax(0, 1fr) 60px 30px;
+    column-gap: 8px;
+  }
+}
+
+/* a piece's push sits on the sheet's own colour, so the book's post passes behind it, not through it */
+.bd-chart text.halo {
+  paint-order: stroke;
+  stroke: var(--bd-bg);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}

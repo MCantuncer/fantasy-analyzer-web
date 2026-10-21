@@ -1314,3 +1314,77 @@
     white-space: nowrap;
   }
 }
+
+/* ---- a lane with details is a button (BetDetails, Can 2026-12-03): the whole lane opens them, its caret
+   is the cue (the quiet caret of a Kupon leg), turned down while they are open ---- */
+.ic-gs-lanes {
+  container-type: inline-size;
+}
+.ic-gs-item,
+.ic-gs-place {
+  display: block;
+  min-width: 0;
+}
+.ic-gs-lane.tap {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--divider);
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  grid-template-columns: 172px minmax(0, 1fr) 58px 56px 16px;
+  transition: background-color 120ms;
+}
+.ic-gs-lane.tap:hover {
+  background: color-mix(in srgb, var(--text) 3%, transparent);
+}
+.ic-gs-lane.tap:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+  border-radius: 10px;
+}
+.ic-gs-cue {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+  transition:
+    transform 180ms var(--arrive),
+    color 120ms;
+}
+.ic-gs-lane.tap:hover .ic-gs-cue,
+.ic-gs-lane.tap:focus-visible .ic-gs-cue,
+.ic-gs-lane.tap[aria-expanded='true'] .ic-gs-cue {
+  color: var(--text);
+}
+.ic-gs-lane.tap[aria-expanded='true'] .ic-gs-cue {
+  transform: rotate(90deg);
+}
+@media (max-width: 1023px) {
+  .ic-gs-lane.tap {
+    grid-template-columns: minmax(0, 1fr) auto auto 14px;
+  }
+  .ic-gs-lane.tap > .ic-gs-cue {
+    grid-column: 4;
+    grid-row: 1;
+    width: 14px;
+  }
+}
+@media (min-width: 1024px) {
+  .ic-gs-card:has(> .ic-gq) .ic-gs-lane.tap {
+    grid-template-columns: 148px minmax(0, 1fr) 48px 56px 16px;
+  }
+  .ic-gs-card:has(> .ic-gq) .ic-gs-lane.none.tap {
+    grid-template-columns: 148px minmax(0, 1fr) auto auto 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ic-gs-cue {
+    transition: none;
+  }
+}

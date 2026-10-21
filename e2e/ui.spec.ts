@@ -40,6 +40,26 @@ async function auditWholePage(page: Page): Promise<Issue[]> {
     if (y + page.viewportSize()!.height >= height) break
   }
   await page.evaluate(() => window.scrollTo(0, 0))
+  // an open sheet scrolls on its own: check it through, one screen at a time, too
+  const box = '[aria-modal="true"] [data-e2e-scroller]'
+  const tall = await page.evaluate(() => {
+    const dialog = document.querySelector('[aria-modal="true"]')
+    if (!dialog) return 0
+    const s = [dialog, ...dialog.querySelectorAll('*')].find(
+      (e) => e.scrollHeight > e.clientHeight + 4 && /(auto|scroll)/.test(getComputedStyle(e).overflowY),
+    )
+    if (!s) return 0
+    s.setAttribute('data-e2e-scroller', '')
+    return s.scrollHeight
+  })
+  for (let y = 0; tall && y < tall; y += step) {
+    await page.locator(box).evaluate((e, top) => (e.scrollTop = top), y)
+    await page.waitForTimeout(120)
+    for (const issue of await page.evaluate(auditPage)) {
+      const key = `${issue.kind}|${issue.where}|${issue.text}`
+      if (!seen.has(key)) seen.set(key, issue)
+    }
+  }
   return [...seen.values()]
 }
 
