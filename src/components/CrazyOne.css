@@ -4556,3 +4556,136 @@ body.cz-sheet-open {
     padding: 10px 12px;
   }
 }
+
+/* Two bars on every call (lib/crazyBars): the near bar is the number he goes off at; the moon bar sits further
+   out wherever the near one is drawn, under his arc onto the moon. */
+.cz-moonline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-2);
+}
+.cz-moonline-at {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.cz-moonline-at b {
+  font-size: 15px;
+  color: var(--text);
+}
+.cz-moonline-ch {
+  display: inline-flex;
+  gap: 12px;
+  font-size: 12.5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.cz-moonline-ch b {
+  font-weight: 650;
+  color: var(--text-2);
+}
+.cz-moonline-ch .is-cz,
+.cz-moonline-ch .is-cz b {
+  color: var(--cz-ink-strong);
+}
+.cz-moonline.is-rec {
+  margin-top: 14px;
+}
+.cz-row-moon {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.cz-row-moon .cz-arc {
+  margin-bottom: 2px;
+}
+/* the run after the final: the near bar's tick, then the moon's, dashed, with his arc over it */
+.cz-res-run .bar.is-moon {
+  left: calc(var(--moon) * 100%);
+  background: none;
+  border-left: 2px dotted var(--cz-ink);
+  width: 0;
+}
+.cz-res.is-big .cz-res-run .bar.is-moon .num {
+  color: var(--cz-ink-strong);
+}
+.cz-res-run .bar.is-moon .cz-arc {
+  position: absolute;
+  bottom: 30px;
+  left: 50%;
+  margin: 0;
+  transform: translateX(-50%);
+}
+/* the record: the moon's own count beside what went off */
+.cz-tally .is-moon .num {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 4px;
+}
+.cz-tally .is-moon .cz-arc {
+  margin: 4px 0 0;
+}
+.cz-duel-r:has(.cz-duel-m) {
+  grid-template-areas: 'n n' 'v x' 'm m';
+}
+.cz-duel-m {
+  grid-area: m;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.cz-duel-m b {
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--text-2);
+}
+.cz-duel-m .cz-arc {
+  margin-bottom: 2px;
+}
+/* a mark that went all the way: a small moon at its shoulder */
+.cz-mark {
+  position: relative;
+}
+.cz-mark.is-moon::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  right: 3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--cz-ink);
+  box-shadow: 0 0 0 2px var(--cz-wall);
+}
+/* the ruler: the moon's ground opens inside his, further out */
+.cz-md-moon {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 6px 0 0 6px;
+  border-left: 2px dotted var(--cz-ink);
+  border-radius: 0 12px 12px 0;
+}
+.cz-md-moon.is-hit {
+  background: var(--cz-ink-soft);
+}
+.cz-md-moon b {
+  font-size: 15px;
+  font-weight: 750;
+  color: var(--cz-ink-strong);
+}
+.cz-md-moon .cz-arc {
+  margin: 2px 0 0;
+}

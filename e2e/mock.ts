@@ -43,13 +43,20 @@ for (const [k, v] of Object.entries(responses)) byPath.set(k.split(' ').slice(0,
 const PICTURE = '<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><rect width="8" height="8" fill="#8a847c"/></svg>'
 
 
-export async function mockServer(page: Page, missing: Set<string> = new Set()) {
+/** `answers`: a fixtures file whose answers stand in for the recorded ones on this page (a night the recording
+ *  doesn't hold, like Crazy 1's settled calls), keyed like the recording or by method and address alone. */
+export async function mockServer(page: Page, missing: Set<string> = new Set(), answers?: string) {
+  const own = answers ? load<{ responses: Record<string, { status: number; body: unknown }> }>(answers).responses : {}
   await page.route(/^https?:\/\/[^/]*(espncdn\.com|espn\.com)\//, (r) => r.fulfill({ status: 200, contentType: 'image/svg+xml', body: PICTURE }))
   await page.route(/accounts\.google\.com|paddle\.com/, (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: '' }))
   await page.route('**/api/**', (route: Route) => {
     const req = route.request()
     const url = new URL(req.url())
-    const hit = responses[keyOf(req.method(), url.pathname, req.postData())] ?? byPath.get(`${req.method()} ${url.pathname}`)
+    const hit =
+      own[keyOf(req.method(), url.pathname, req.postData())] ??
+      own[`${req.method()} ${url.pathname}`] ??
+      responses[keyOf(req.method(), url.pathname, req.postData())] ??
+      byPath.get(`${req.method()} ${url.pathname}`)
     if (!hit) {
       missing.add(`${req.method()} ${url.pathname}`)
       return route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ detail: 'not recorded' }) })

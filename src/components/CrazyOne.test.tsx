@@ -92,6 +92,7 @@ const booked: CrazyBoomRecord = {
       day: 36,
       caught: 1,
       expected: 0.2,
+      near_caught: 0,
       picks: [
         {
           player: 1,
@@ -129,6 +130,7 @@ const booked: CrazyBoomRecord = {
       day: 35,
       caught: 0,
       expected: 0.1,
+      near_caught: 0,
       picks: [
         {
           player: 3,
@@ -424,6 +426,55 @@ describe('CrazyOne', () => {
     expect(within(games).getByText('Coach vs coach')).toBeTruthy()
     fireEvent.click(within(games).getByRole('button', { name: 'Close' }))
     expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('leads a two-bar call with his big night and keeps the moon number beside it, on the call and the record', async () => {
+    // Klay on a 13.3 line (api app/booms.py near): 17+ is the call, 28+ the moon; he got 18
+    const klay: CrazyBoom = {
+      ...ant,
+      player: 6475,
+      name: 'Klay Thompson',
+      line: 13.3,
+      bar: 28,
+      ours: 0.0242,
+      crazy: 0.03,
+      beliefs: [{ belief: 'watch', value: 0.03, push: 0.006 }],
+      got: 18,
+      boom: false,
+      near: { bar: 17, ours: 0.293, crazy: 0.313, hit: true },
+    }
+    const night = booked.by_night[0]
+    const settled = { ...night.picks[0], ...klay, got: 18, boom: false }
+    const moonshot = { ...settled, player: 1, name: 'Cam Thomas', got: 30, boom: true }
+    fetchMock.mockResolvedValue(
+      data({
+        booms: [klay],
+        boom_record: {
+          ...booked,
+          nights: 1,
+          picks: 2,
+          caught: 1,
+          expected: 0.05,
+          near: { nights: 1, picks: 2, caught: 2, expected: 0.59, said: 0.63, edge: null, edge_low: null, edge_high: null, leading: false },
+          by_night: [{ ...night, caught: 1, near_caught: 2, picks: [settled, moonshot] }],
+        },
+      }),
+    )
+    show()
+    const card = await screen.findByRole('complementary', { name: 'Moonshot: Klay Thompson' })
+    expect(card.textContent).toContain('Goes off 17+')
+    expect(card.textContent).toContain('Moon 28+')
+    expect(card.textContent).toContain('Told you · 18 PTS')
+    expect(within(card).getByText('31%')).toBeTruthy()
+    expect(screen.getByText('1 of my 1 calls went off.')).toBeTruthy()
+    expect(screen.getByRole('button', { name: /^Klay Thompson, PTS 17\+.*moon 28\+, told you$/ })).toBeTruthy()
+    // the record counts the big nights, and the moon on its own
+    const tally = document.querySelector('.cz-tally')!
+    expect(tally.textContent).toBe('2went off2shots1to the moon')
+    fireEvent.click(screen.getByRole('button', { name: 'Cam Thomas PTS: to the moon' }))
+    const read = screen.getByRole('dialog', { name: 'Cam Thomas, PTS: to the moon' })
+    expect(within(read).getByRole('img', { name: 'PTS: Our line 13.3, goes off 17+, moon 28+, he got 30' })).toBeTruthy()
+    expect(within(read).getByText('To the moon')).toBeTruthy()
   })
 
   it('counts moonshots that went off, filters the marks and reads one, and says it is too early', async () => {
