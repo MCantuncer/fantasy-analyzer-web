@@ -1276,6 +1276,83 @@
         }
       }
     },
+    "/api/book-compare/shown": {
+      "post": {
+        "summary": "Shown Picks",
+        "description": "Anyone signed in (Our Estimates): every pick the page showed before tip-off, saved look by look with its\nodds, our chance, the book's and its reasons (app/shownlog.py, Can 2026-12-04), so a pick the book pulled\nbefore tip-off still counts. A night's picks, and over the latest nights: said and happened by kind,\nplace and chance, the picks gone before tip-off, and each reason scored on the shown player picks by\nthe reason ledger's rule (recorded only: the ledger's mutes still come from the whole board).",
+        "operationId": "shown_picks_api_book_compare_shown_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShownRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShownPicks"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Payment Required"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/book-compare/seeds": {
       "post": {
         "summary": "Seeds Record",
@@ -5038,6 +5115,103 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/PregameRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PregameBox"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Payment Required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/book-compare/pregame": {
+      "post": {
+        "summary": "Estimates Pregame",
+        "description": "Our call piece by piece for a game on Our Estimates (a bet's details, Can 2026-12-03: \"shows\nWHYs instead of only saying 60%\"): the pre-game box as the line log's own public league sees it,\nso the page needs no league and no ESPN cookies.",
+        "operationId": "estimates_pregame_api_book_compare_pregame_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EstimatesPregameRequest"
               }
             }
           }
@@ -9747,6 +9921,17 @@
               }
             ],
             "title": "Boom"
+          },
+          "near": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CrazyNear"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The call's near bar; None on a call of his beliefs"
           }
         },
         "type": "object",
@@ -9816,6 +10001,12 @@
             "type": "number",
             "title": "Expected",
             "description": "Booms Our chance expected of the same calls"
+          },
+          "near_caught": {
+            "type": "integer",
+            "title": "Near Caught",
+            "description": "Calls that got their near bar",
+            "default": 0
           },
           "picks": {
             "items": {
@@ -9903,6 +10094,17 @@
           "boom": {
             "type": "boolean",
             "title": "Boom"
+          },
+          "near": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CrazyNear"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The call's near bar; None on a call of his beliefs"
           }
         },
         "type": "object",
@@ -9983,6 +10185,17 @@
             "type": "boolean",
             "title": "Leading",
             "description": "True only when the whole range is above zero"
+          },
+          "near": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CrazyNearRecord"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The same calls at their near bars"
           },
           "by_night": {
             "items": {
@@ -10356,6 +10569,123 @@
         },
         "type": "object",
         "title": "CrazyMoonshotsRequest"
+      },
+      "CrazyNear": {
+        "properties": {
+          "bar": {
+            "type": "integer",
+            "title": "Bar"
+          },
+          "ours": {
+            "type": "number",
+            "title": "Ours",
+            "description": "Our chance he gets to the near bar"
+          },
+          "crazy": {
+            "type": "number",
+            "title": "Crazy",
+            "description": "Crazy One's chance: Our chance with part of the watch's shift"
+          },
+          "hit": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hit",
+            "description": "He got it; None until settled or if he didn't play"
+          }
+        },
+        "type": "object",
+        "required": [
+          "bar",
+          "ours",
+          "crazy"
+        ],
+        "title": "CrazyNear",
+        "description": "A call's near bar, his big night (app/booms.py NEAR): the smallest number Our chance gives 30% or less."
+      },
+      "CrazyNearRecord": {
+        "properties": {
+          "nights": {
+            "type": "integer",
+            "title": "Nights"
+          },
+          "picks": {
+            "type": "integer",
+            "title": "Picks",
+            "description": "Settled calls with a near bar"
+          },
+          "caught": {
+            "type": "integer",
+            "title": "Caught",
+            "description": "Calls that got their near bar"
+          },
+          "expected": {
+            "type": "number",
+            "title": "Expected",
+            "description": "Near bars Our chance expected of the same calls"
+          },
+          "said": {
+            "type": "number",
+            "title": "Said",
+            "description": "Near bars Crazy One's chance expected"
+          },
+          "edge": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edge",
+            "description": "Near bars landed over expected, a night"
+          },
+          "edge_low": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edge Low",
+            "description": "95% range, low end"
+          },
+          "edge_high": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edge High"
+          },
+          "leading": {
+            "type": "boolean",
+            "title": "Leading",
+            "description": "True only when the whole range is above zero"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nights",
+          "picks",
+          "caught",
+          "expected",
+          "said",
+          "leading"
+        ],
+        "title": "CrazyNearRecord",
+        "description": "The near bars of the record's calls: landed against what both chances said."
       },
       "CrazyOne": {
         "properties": {
@@ -11268,6 +11598,47 @@
           "reports"
         ],
         "title": "ErrorReports"
+      },
+      "EstimatesPregameRequest": {
+        "properties": {
+          "game_id": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Game Id",
+            "description": "The game's id, as /api/book-compare lists it"
+          },
+          "day": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 250.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Day",
+            "description": "Its day, when known (saves a search)"
+          },
+          "season": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Season",
+            "description": "ESPN season year; the current one when unset"
+          }
+        },
+        "type": "object",
+        "required": [
+          "game_id"
+        ],
+        "title": "EstimatesPregameRequest"
       },
       "FeedBid": {
         "properties": {
@@ -22550,6 +22921,458 @@
           "deals_found"
         ],
         "title": "ShopTeam"
+      },
+      "ShownGone": {
+        "properties": {
+          "picks": {
+            "type": "integer",
+            "title": "Picks",
+            "description": "Shown picks gone from the page before tip-off, settled or not"
+          },
+          "bets": {
+            "type": "integer",
+            "title": "Bets"
+          },
+          "won": {
+            "type": "integer",
+            "title": "Won"
+          },
+          "said": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Said"
+          },
+          "happened": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Happened"
+          }
+        },
+        "type": "object",
+        "required": [
+          "picks",
+          "bets",
+          "won",
+          "said",
+          "happened"
+        ],
+        "title": "ShownGone"
+      },
+      "ShownGroup": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "player",
+              "game"
+            ],
+            "title": "Kind"
+          },
+          "where": {
+            "type": "string",
+            "enum": [
+              "row",
+              "pool"
+            ],
+            "title": "Where"
+          },
+          "band": {
+            "type": "string",
+            "title": "Band",
+            "description": "Our chance: 70%+, 60-70%, 50-60% or under 50%"
+          },
+          "bets": {
+            "type": "integer",
+            "title": "Bets",
+            "description": "Settled picks (won or lost)"
+          },
+          "won": {
+            "type": "integer",
+            "title": "Won"
+          },
+          "said": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Said",
+            "description": "Our average chance on them"
+          },
+          "happened": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Happened",
+            "description": "How often they landed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "where",
+          "band",
+          "bets",
+          "won",
+          "said",
+          "happened"
+        ],
+        "title": "ShownGroup"
+      },
+      "ShownPick": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "game_id": {
+            "type": "integer",
+            "title": "Game Id"
+          },
+          "tip": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tip"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "player",
+              "game"
+            ],
+            "title": "Kind"
+          },
+          "where": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "row",
+                "pool",
+                "held"
+              ]
+            },
+            "type": "array",
+            "title": "Where",
+            "description": "row: the bet its row took; pool: one of its game's stub picks; held: an over the page held back"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "The player, or a match bet in words (PHI to win, BOS +4.5, Over 227.5)"
+          },
+          "team": {
+            "type": "string",
+            "title": "Team",
+            "description": "NBA team abbreviation: his team, or the team a match bet names; empty for a total"
+          },
+          "stat": {
+            "type": "string",
+            "title": "Stat",
+            "description": "pts, reb, ast, stl, blk or three_pm; winner, margin, total or team_pts"
+          },
+          "n": {
+            "type": "number",
+            "title": "N",
+            "description": "The rung (n+); a winner 0, a handicap the points its team gets, a total its line"
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "over",
+              "under"
+            ],
+            "title": "Side"
+          },
+          "odd": {
+            "type": "number",
+            "title": "Odd",
+            "description": "iddaa's odds at the last look that showed it"
+          },
+          "ours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ours",
+            "description": "Our chance as the page showed it"
+          },
+          "book": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Book",
+            "description": "iddaa's chance, its cut taken out"
+          },
+          "line": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line",
+            "description": "Our number: his line, or our call's margin, total or team points"
+          },
+          "open_odd": {
+            "type": "number",
+            "title": "Open Odd",
+            "description": "The odds when it first showed"
+          },
+          "open_ours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Open Ours",
+            "description": "Our chance when it first showed"
+          },
+          "first": {
+            "type": "string",
+            "title": "First",
+            "description": "First look that showed it, ISO"
+          },
+          "last": {
+            "type": "string",
+            "title": "Last",
+            "description": "Last look before tip-off that showed it, ISO"
+          },
+          "looks": {
+            "type": "integer",
+            "title": "Looks"
+          },
+          "gone": {
+            "type": "boolean",
+            "title": "Gone",
+            "description": "Not on the page at its game's last look before tip-off (pulled, shorter or moved)"
+          },
+          "reasons": {
+            "items": {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ]
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Reasons",
+            "description": "[kind, change] of each reason that moved his line"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "won",
+                  "lost",
+                  "void"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result",
+            "description": "void: he sat out, or it landed on its line"
+          },
+          "actual": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actual",
+            "description": "What he got; a match bet: the margin, the total or the team's points"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "game_id",
+          "tip",
+          "kind",
+          "where",
+          "name",
+          "team",
+          "stat",
+          "n",
+          "side",
+          "odd",
+          "ours",
+          "book",
+          "line",
+          "open_odd",
+          "open_ours",
+          "first",
+          "last",
+          "looks",
+          "gone",
+          "reasons",
+          "result",
+          "actual"
+        ],
+        "title": "ShownPick",
+        "description": "One pick Our Estimates showed before tip-off, as it stood at the last look that had it (app/shownlog.py)."
+      },
+      "ShownPicks": {
+        "properties": {
+          "season": {
+            "type": "integer",
+            "title": "Season"
+          },
+          "day": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Day"
+          },
+          "days": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Days",
+            "description": "Every night with saved shown picks"
+          },
+          "nights": {
+            "type": "integer",
+            "title": "Nights",
+            "description": "Nights the record reads"
+          },
+          "picks": {
+            "items": {
+              "$ref": "#/components/schemas/ShownPick"
+            },
+            "type": "array",
+            "title": "Picks",
+            "description": "The day's picks, tip order then our chance"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/ShownGroup"
+            },
+            "type": "array",
+            "title": "Groups",
+            "description": "Said and happened on the nights read, by kind, place and chance"
+          },
+          "gone": {
+            "$ref": "#/components/schemas/ShownGone",
+            "description": "Picks a review rebuilt from the last look would have missed"
+          },
+          "reasons": {
+            "items": {
+              "$ref": "#/components/schemas/LedgerReason"
+            },
+            "type": "array",
+            "title": "Reasons",
+            "description": "Each reason scored on the shown player picks by the ledger's rule (app/ledger.py); recorded only, it mutes nothing"
+          }
+        },
+        "type": "object",
+        "required": [
+          "season",
+          "day",
+          "days",
+          "nights",
+          "picks",
+          "groups",
+          "gone",
+          "reasons"
+        ],
+        "title": "ShownPicks"
+      },
+      "ShownRequest": {
+        "properties": {
+          "season": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Season",
+            "description": "ESPN season (the year it ends); the current one when unset"
+          },
+          "day": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Day",
+            "description": "NBA day whose picks are listed; the latest when unset"
+          },
+          "nights": {
+            "type": "integer",
+            "maximum": 120.0,
+            "minimum": 1.0,
+            "title": "Nights",
+            "description": "How many of the latest saved nights the record reads",
+            "default": 30
+          }
+        },
+        "type": "object",
+        "title": "ShownRequest"
       },
       "SignUpRequest": {
         "properties": {

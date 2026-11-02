@@ -1,4 +1,5 @@
-import type { CrazyBoom, CrazyBoomRecord, CrazyGame } from '../api/client'
+import type { CrazyGame } from '../api/client'
+import type { Call, CallRecord } from './crazyBars'
 import { movesWinner } from './crazyOne'
 import { clock } from './iddaaCompare'
 
@@ -7,7 +8,7 @@ import { clock } from './iddaaCompare'
    calls. Everything here turns POST /api/crazy-one's `booms` and `boom_record` into words, places and
    marks. */
 
-export type BoomStat = CrazyBoom['stat']
+export type BoomStat = Call['stat']
 export type BoomBeliefKey = 'watch' | 'hot' | 'swings' | 'minutes' | 'done_it'
 export type Filter = 'all' | BoomStat
 
@@ -89,7 +90,7 @@ export const STAT_WORD: Record<BoomStat, string> = { pts: 'PTS', reb: 'REB' }
 const STAT_LONG: Record<BoomStat, string> = { pts: 'points', reb: 'rebounds' }
 
 /** One id per call: a player can be called for points and rebounds the same night. */
-export function callId(b: Pick<CrazyBoom, 'game_id' | 'player' | 'stat'>): string {
+export function callId(b: Pick<Call, 'game_id' | 'player' | 'stat'>): string {
   return `${b.game_id}-${b.player}-${b.stat}`
 }
 
@@ -103,14 +104,14 @@ export function shortName(name: string): string {
 }
 
 /** How much more chance of the boom he sees than Our call, in percentage points. */
-export function gapOf(b: Pick<CrazyBoom, 'ours' | 'crazy'>): number {
+export function gapOf(b: Pick<Call, 'ours' | 'crazy'>): number {
   return (b.crazy - b.ours) * 100
 }
 
 /** One belief behind a call, in plain words from what the player did. */
 export function whyWords(
   belief: { belief: string; value: number },
-  call: Pick<CrazyBoom, 'line' | 'stat'>,
+  call: Pick<Call, 'line' | 'stat'>,
 ): string {
   const v = belief.value
   switch (belief.belief) {
@@ -130,12 +131,12 @@ export function whyWords(
 }
 
 /** Whether the night's calls came from the moonshot watch. */
-export function watchNight(booms: Pick<CrazyBoom, 'beliefs'>[]): boolean {
+export function watchNight(booms: Pick<Call, 'beliefs'>[]): boolean {
   return booms.some((b) => b.beliefs.some((x) => x.belief === WATCH))
 }
 
 /** The calls the filter keeps, most likely boom first. */
-export function shown(booms: CrazyBoom[], filter: Filter): CrazyBoom[] {
+export function shown(booms: Call[], filter: Filter): Call[] {
   return booms
     .filter((b) => filter === 'all' || b.stat === filter)
     .sort((a, b) => b.crazy - a.crazy || a.player - b.player)
@@ -143,7 +144,7 @@ export function shown(booms: CrazyBoom[], filter: Filter): CrazyBoom[] {
 
 /** The first-person line at the top of his world. */
 export function boomVoice(
-  booms: CrazyBoom[],
+  booms: Call[],
   night?: { slate?: { tip: string }[]; calls_from?: string | null },
 ): string {
   if (!booms.length) {
@@ -152,13 +153,31 @@ export function boomVoice(
     return 'No moonshots for this night.'
   }
   const settled = booms.filter((b) => b.boom != null)
-  if (settled.length === booms.length) {
+  const shots = booms.length
+  // two bars a call (lib/crazyBars): the near one is what "goes off", the moon is the far one
+  if (booms.some((b) => b.moon)) {
+    if (settled.length === shots) {
+      const off = settled.filter((b) => b.boom).length
+      const moon = settled.filter((b) => b.moon?.hit).length
+      if (off === 0) return 'None of my calls went off this night.'
+      const far = moon === 0 ? '' : moon === off ? (off === 1 ? ', all the way to the moon' : ', all to the moon') : `, ${moon} to the moon`
+      return `${off} of my ${shots} calls went off${far}.`
+    }
+    const off = booms.reduce((s, b) => s + b.crazy, 0)
+    const far = booms.reduce((s, b) => s + (b.moon?.crazy ?? 0), 0)
+    const head = `${shots === 1 ? 'One call' : `${words(shots)} calls`} tonight.`
+    const near =
+      off >= 0.75
+        ? `About ${words(Math.round(off)).toLowerCase()} should go off`
+        : `One goes off about every ${Math.max(2, Math.round(1 / Math.max(off, 0.01)))} nights`
+    return `${head} ${near}; one reaches the moon about every ${Math.max(2, Math.round(1 / Math.max(far, 0.01)))} nights.`
+  }
+  if (settled.length === shots) {
     const hit = settled.filter((b) => b.boom).length
     return hit === 0 ? 'None of my moonshots went off this night.' : `${hit} of my ${booms.length} moonshots went off.`
   }
   // Can 2026-12-01 "not even close": each call is a long shot (about 4-5% when the watch is right), so the
   // line says how often one lands instead of promising ten players going off.
-  const shots = booms.length
   const lands = booms.reduce((s, b) => s + b.crazy, 0)
   const head = `${shots === 1 ? 'One long shot' : `${words(shots)} long shots`} I’m taking tonight.`
   if (lands >= 0.75) return `${head} About ${words(Math.round(lands)).toLowerCase()} should land.`
@@ -171,7 +190,7 @@ function words(n: number): string {
 }
 
 /** Where a game sits on the sky's horizon: games in tip order (then id), as 0-1 across. */
-export function horizon(games: Pick<CrazyGame, 'game_id' | 'tip'>[], booms: Pick<CrazyBoom, 'game_id' | 'tip'>[]) {
+export function horizon(games: Pick<CrazyGame, 'game_id' | 'tip'>[], booms: Pick<Call, 'game_id' | 'tip'>[]) {
   const seen = new Map<number, string>()
   for (const g of [...games, ...booms]) if (!seen.has(g.game_id)) seen.set(g.game_id, g.tip)
   const order = [...seen].sort((a, b) => a[1].localeCompare(b[1]) || a[0] - b[0]).map(([id]) => id)
@@ -180,14 +199,14 @@ export function horizon(games: Pick<CrazyGame, 'game_id' | 'tip'>[], booms: Pick
 }
 
 /** The sky's top, in chance: the biggest chance shown, rounded up to the next 5%, at least 10%. */
-export function skyTop(booms: Pick<CrazyBoom, 'ours' | 'crazy'>[]): number {
+export function skyTop(booms: Pick<Call, 'ours' | 'crazy'>[]): number {
   const top = Math.max(0.1, ...booms.flatMap((b) => [b.crazy, b.ours]))
   return Math.ceil(top * 20 - 1e-9) / 20
 }
 
 /** The sky's floor, in chance: 2 points under the smallest chance shown, rounded down to 5%, never under 0,
  *  so the stars use the whole sky instead of crowding its top. */
-export function skyFloor(booms: Pick<CrazyBoom, 'ours' | 'crazy'>[]): number {
+export function skyFloor(booms: Pick<Call, 'ours' | 'crazy'>[]): number {
   if (!booms.length) return 0
   const low = Math.min(...booms.flatMap((b) => [b.crazy, b.ours]))
   return Math.max(0, Math.floor((low - 0.02) * 20 + 1e-9) / 20)
@@ -195,7 +214,7 @@ export function skyFloor(booms: Pick<CrazyBoom, 'ours' | 'crazy'>[]): number {
 
 export interface Star {
   id: string
-  call: CrazyBoom
+  call: Call
   /** 0-1 across (the game's place, spread when a game has more than one call). */
   x: number
   /** 0-1 up, Crazy 1's chance and Our chance, from the sky's floor to its top. */
@@ -206,12 +225,12 @@ export interface Star {
 }
 
 /** Each call's place in the sky: above its game, spread across the game's slot when it has several. */
-export function stars(booms: CrazyBoom[], games: Pick<CrazyGame, 'game_id' | 'tip'>[]): Star[] {
+export function stars(booms: Call[], games: Pick<CrazyGame, 'game_id' | 'tip'>[]): Star[] {
   const { at, slot } = horizon(games, booms)
   const top = skyTop(booms)
   const floor = skyFloor(booms)
   const up = (p: number) => (p - floor) / (top - floor)
-  const byGame = new Map<number, CrazyBoom[]>()
+  const byGame = new Map<number, Call[]>()
   for (const b of [...booms].sort((a, c) => c.crazy - a.crazy)) {
     byGame.set(b.game_id, [...(byGame.get(b.game_id) ?? []), b])
   }
@@ -227,7 +246,7 @@ export function stars(booms: CrazyBoom[], games: Pick<CrazyGame, 'game_id' | 'ti
 }
 
 /** A belief's touches tonight: the boom calls it pushed and the games it moved. */
-export function touches(key: string, booms: CrazyBoom[], games: CrazyGame[]) {
+export function touches(key: string, booms: Call[], games: CrazyGame[]) {
   return {
     calls: booms.filter((b) => b.beliefs.some((x) => x.belief === key)).map(callId),
     games: games.filter((g) => g.beliefs.some((x) => x.belief === key)).map((g) => g.game_id),
@@ -255,7 +274,7 @@ export type BoomState = 'empty' | 'early' | 'leading' | 'behind'
 
 /** Where his booms record stands: nothing settled, too early (the range crosses zero), a lead (the
  *  whole range above zero) or behind (the whole range below). */
-export function boomState(r: CrazyBoomRecord | null | undefined): BoomState {
+export function boomState(r: CallRecord | null | undefined): BoomState {
   if (!r || r.nights === 0) return 'empty'
   if (r.leading) return 'leading'
   if (r.edge_high != null && r.edge_high < 0) return 'behind'
@@ -270,7 +289,7 @@ export const BOOM_WORDS: Record<BoomState, string> = {
 }
 
 /** Every settled call as a tally mark, newest night first. */
-export function marks(r: CrazyBoomRecord | null | undefined) {
+export function marks(r: CallRecord | null | undefined) {
   return (r?.by_night ?? []).flatMap((n) =>
     n.picks.map((p, i) => ({
       key: `${n.day}-${p.player}-${p.stat}-${i}`,

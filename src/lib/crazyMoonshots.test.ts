@@ -16,6 +16,7 @@ import {
   signedInt,
   tallies,
   topMoons,
+  landedIn,
   triedIn,
   topWatch,
   watchRecord,
@@ -368,5 +369,12 @@ describe('his calls on the grid', () => {
     const record = { by_night: [night(26, 10), night(36, 10), night(37, 9)] }
     expect(triedIn(record as never, [35, 36, 37])).toEqual({ count: 19, from: 36 })
     expect(triedIn(null, [35])).toEqual({ count: 0, from: null })
+  })
+
+  it('counts what landed over the same nights it counts what he called', () => {
+    // a call that landed before his record starts keeps its ring, and stays out of "landed"
+    const rows = [moon({ day: 39, called: true }), moon({ day: 43, called: true }), moon({ day: 44 })]
+    expect(landedIn(rows, 43)).toBe(1)
+    expect(landedIn(rows, null)).toBe(2)
   })
 })

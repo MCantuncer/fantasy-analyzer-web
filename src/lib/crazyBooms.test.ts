@@ -138,6 +138,7 @@ describe('boom calls', () => {
           day: 9,
           caught: 1,
           expected: 0.2,
+          near_caught: 0,
           picks: [
             {
               player: 1,
