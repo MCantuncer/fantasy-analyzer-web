@@ -256,6 +256,38 @@ export interface BookRecord {
   /** Seeds dropped from trial whose part of Our Estimates is hidden ('quarter': each game's quarter bets and
    *  the trial strip; api app/seeds.py ON_ESTIMATES). Optional: older servers send none. */
   seeds_off?: string[]
+  /** What the book keeps (api #201): each kind of bet's usual payback and every player rung by odds band.
+   *  Optional: older servers send none. */
+  cut?: BookCut
+}
+
+/** The book's cut on the saved nights: game markets by kind, player rungs by odds band. */
+export interface BookCut {
+  markets: CutMarket[]
+  bands: CutBand[]
+}
+
+/** One kind of game bet: how many were offered and their middle overround and payback (1 / overround). */
+export interface CutMarket {
+  /** two_way, three_way, combo, margin_bands, half_full, top_quarter, total_ranges, many. */
+  family: string
+  markets: number
+  overround: number
+  payback: number
+}
+
+/** Every settled player rung in one odds band, one unit on each at the book's odds. */
+export interface CutBand {
+  odds_from: number
+  /** null: and up. */
+  odds_to: number | null
+  rungs: number
+  hits: number
+  /** Our average chance on those rungs. */
+  ours: number | null
+  /** The chance the odds read as, the cut left in. */
+  implied: number | null
+  net: number
 }
 
 /** Value picks (settled rungs with value over 0 by our chance) for one stat and odds band. */
