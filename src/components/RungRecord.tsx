@@ -18,6 +18,7 @@ import {
 } from '../lib/rungRecord'
 import type { CalRow, LedgerNight, RecordBand, RecordTotals } from '../lib/rungRecord'
 import { Ledger } from './LedgerReveal'
+import { PaysBack } from './PaysBack'
 import './RungRecord.css'
 
 type Known = BookCompare['nights']
@@ -174,6 +175,7 @@ export function RunningRecord({ r, day = null }: { r: Read; day?: number | null 
         {series && <Ledger ledger={ledger} day={day} />}
         <Bands bands={bands} />
         <Calibration rec={rec} wide={series} counted={r.counted} early={early} />
+        {rec.cut && <PaysBack cut={rec.cut} />}
       </div>
     </div>
   )
