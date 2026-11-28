@@ -213,6 +213,19 @@
 .cz-face .eye {
   fill: var(--cz-room);
 }
+/* silent: the eye shut, the moon a little dimmer, the dotted orbit still */
+.cz-face .lid {
+  fill: none;
+  stroke: var(--cz-room);
+  stroke-width: 2.25;
+  stroke-linecap: round;
+}
+.cz-face.is-asleep .moon {
+  opacity: 0.72;
+}
+.cz-face.is-asleep .o2 {
+  animation: none;
+}
 /* hover lights it like the door: the outer ring takes the ink, the disc goes dark as the room */
 .cz-face:hover .o1 {
   stroke: var(--cz-ink);

@@ -170,7 +170,7 @@ describe('Game picks', () => {
     expect(lanes[0].querySelector('.ic-gs-line .bk')).not.toBeNull()
     expect(lanes[0].querySelector('.ic-gs-line .ou')).not.toBeNull()
     expect(lanes[0].querySelector('.ic-gs-line .side')).not.toBeNull()
-    expect(lanes[1].querySelector('.ic-gs-ring')!.textContent).toBe('Our chance 51%') // 9 parts the book's even 1.90s, 1 part our 58%
+    expect(lanes[1].querySelector('.ic-gs-ring')!.textContent).toBe('Our chance 58%') // the engine's own: Normal(3.5 / 17.5)
     expect(lanes[2]).toHaveClass('none')
     expect(lanes[2].querySelector('.nb')!.textContent).toBe('No bet·NY odds 1.33 or less')
     expect(lanes[2].querySelector('.nb .dot')).toHaveAttribute('aria-hidden', 'true')

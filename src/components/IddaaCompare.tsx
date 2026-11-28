@@ -56,7 +56,7 @@ import { HowToRead } from './HowToRead'
 import { Chance, KuponTag, useKuponPicks } from './EstimateBits'
 import { kuponKey } from '../lib/coupons'
 import { unitsSigned } from '../lib/ourRecord'
-import { QuarterRecordStrip } from './QuarterBets'
+import { QuarterTrial } from './QuarterTrial'
 import { GameSlate } from './GameStage'
 import { PICK_KINDS, phaseOf, showGame } from '../lib/gameStage'
 import type { Spot } from '../lib/nightFile'
@@ -1843,7 +1843,7 @@ function GamePicks({ data, lines, onCard }: { data: BookCompare; lines: Line[]; 
           )}
         </span>
       </div>
-      <QuarterRecordStrip rec={record?.quarters} />
+      <QuarterTrial rec={record?.quarters} />
       <GameSlate games={shown} lines={lines} of={of} kupons={kupons} onCard={onCard} />
     </section>
   )
