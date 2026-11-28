@@ -240,6 +240,13 @@ export function nightOf(games: Pick<CrazyGame, 'tip'>[]): string {
   })
 }
 
+/** A New York date (ISO) as the night picker writes it: "Sat 28 Nov". */
+export function dateWords(date: string | null | undefined): string {
+  const d = date ? new Date(`${date}T12:00:00Z`) : null
+  if (!d || Number.isNaN(d.getTime())) return ''
+  return d.toLocaleDateString('en-GB', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' })
+}
+
 /** Its edge over Our call, per 100 games of log loss: "+0.4". */
 export function edge100(x: number | null | undefined): string {
   return x == null ? '–' : signed(x * 100)
