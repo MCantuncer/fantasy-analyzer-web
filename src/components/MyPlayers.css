@@ -451,56 +451,91 @@
 
 }
 
-/* ---------- ESPN's word behind a row's tap: a quote with a hanging mark and its credit ---------- */
+/* ---------- ESPN's word behind a row's tap: a news line, its source's mark and its age ----------
+   The quote reads as a story, not a footnote: ink at body size, the injury in weight, the reporter's
+   credit a step quieter. The source is a mark you recognise at a glance, not a grey word. */
 .mp-quote {
-  margin: 4px 0 0;
-  max-width: 60ch;
+  margin: 6px 0 2px;
+  max-width: 62ch;
 }
 
 .tm-why p + .mp-quote {
-  margin-top: 8px;
+  margin-top: 10px;
 }
 
 .mp-quote blockquote {
   position: relative;
   margin: 0;
-  font-size: 13.5px;
-  line-height: 19px;
+  font-size: 14.5px;
+  line-height: 21px;
+  font-weight: 450;
+  letter-spacing: -0.003em;
   color: var(--text);
   text-wrap: pretty;
 }
 
 .mp-quote blockquote b {
-  font-weight: 650;
+  font-weight: 700;
 }
 
-/* the mark hangs in the gutter beside the face, so the words keep the name's edge */
+/* the reporter's credit: the same sentence, a step back; his name keeps a little weight */
+.mp-quote-per {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.mp-quote-per b {
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+/* a typeset opening mark, hung in the gutter beside the face so the words keep the name's edge */
 .mp-quote-mark {
   position: absolute;
   right: 100%;
-  top: -3px;
-  margin-right: 3px;
-  font-size: 24px;
-  line-height: 26px;
+  top: -7px;
+  margin-right: 4px;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 34px;
+  line-height: 34px;
   font-weight: 700;
-  color: var(--faint);
+  color: var(--accent-text);
+  opacity: 0.85;
 }
 
 .mp-quote figcaption {
-  margin-top: 4px;
-  font-size: 11.5px;
-  line-height: 15px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 16px;
   color: var(--muted);
 }
 
-.mp-quote figcaption b {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
+/* ESPN's name as its mark: heavy italic caps, white on its red, a small tile */
+.mp-src {
+  display: inline-flex;
+  align-items: center;
+  height: 16px;
+  padding: 0 5px 0 4px;
+  border-radius: 3px;
+  background: #d00;
+  color: #fff;
+  font-size: 10.5px;
+  line-height: 1;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 0.01em;
+  transform: skewX(-4deg);
 }
 
-.mp-quote figcaption em {
-  font-style: normal;
+.mp-quote-age {
+  font-variant-numeric: tabular-nums;
 }
 
 /* ---------- Notes above the lineup: the swap and the game-time call. Bare text, one action. ---------- */

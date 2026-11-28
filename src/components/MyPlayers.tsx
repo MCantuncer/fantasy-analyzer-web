@@ -741,12 +741,11 @@ function WhyBox({ play, now, name }: { play: PlayChance; now: number; name: stri
             <span className="mp-quote-mark" aria-hidden="true">
               “
             </span>
-            <Injury text={play.news} name={name} />
+            <Quote text={play.news} name={name} />
           </blockquote>
           <figcaption>
-            <b>ESPN</b>
-            <em> · </em>
-            {newsAge(play, now).replace('news ', '')}
+            <SourceMark />
+            <span className="mp-quote-age">{newsAge(play, now).replace('news ', '')}</span>
           </figcaption>
         </figure>
       ) : (
@@ -756,12 +755,41 @@ function WhyBox({ play, now, name }: { play: PlayChance; now: number; name: stri
   )
 }
 
+/** Where the word comes from: ESPN's name set as a small red mark, as a news app credits its source. */
+function SourceMark() {
+  return (
+    <span className="mp-src" role="img" aria-label="ESPN">
+      ESPN
+    </span>
+  )
+}
+
 const escapeRe = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
 /**
- * ESPN's words verbatim, with the injury in ink when it follows his name: "Mara (**leg**) is out…".
- * Any other bracket is left alone.
+ * ESPN's words verbatim, set like a news line: the injury in ink when it follows his name ("Mara
+ * (**leg**) is out…") and the reporter's credit ("per Clemente Almanza of USA Today.") a step quieter,
+ * his name in weight. Anything else is left as written.
  */
+function Quote({ text, name }: { text: string; name: string }) {
+  const per = /^(.*?),?\s+(per|according to)\s+([^,]+?)(?:\s+of\s+(.+?))?(\.?)$/i.exec(text)
+  const head = per ? per[1] : text
+  const credit = per ? text.slice(per[1].length) : ''
+  return (
+    <>
+      <Injury text={head} name={name} />
+      {per && (
+        <span className="mp-quote-per">
+          {/* the credit opens its own line: the comma that led into it is left out with it */}
+          {credit.slice(0, credit.indexOf(per[3])).replace(/^,?\s+/, '')}
+          <b>{per[3]}</b>
+          {credit.slice(credit.indexOf(per[3]) + per[3].length)}
+        </span>
+      )}
+    </>
+  )
+}
+
 function Injury({ text, name }: { text: string; name: string }) {
   const who = [name, lastName(name)].map(escapeRe).join('|')
   const m = new RegExp(`^(?:${who})\\s*\\(([^)]{2,30})\\)`).exec(text)
