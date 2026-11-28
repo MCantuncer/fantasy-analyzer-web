@@ -13,6 +13,7 @@ export interface BetAnswer {
   sd: number // the spread the curve is drawn with: its share past the rung is our chance
   recent: number[] // his last games of the stat, oldest first (as drawn, left to right)
   hits: number // of those, the games he reached the rung
+  minutes: (number | null)[] // his minutes in each, oldest first (null when not saved)
 }
 
 /** Inverse of the standard normal's distribution (Acklam), close enough to draw with. */
@@ -72,6 +73,8 @@ export function answerOf(leg: Leg): BetAnswer | null {
   if (leg.kind !== 'player' || l.ours == null) return null
   const rung = leg.at
   const recent = (l.build?.recent ?? []).slice(0, 10).reverse()
+  const mins = l.build?.recent_minutes ?? []
+  const minutes = recent.map((_, i) => mins[recent.length - 1 - i] ?? null)
   return {
     rung,
     ours: l.ours,
@@ -81,6 +84,7 @@ export function answerOf(leg: Leg): BetAnswer | null {
     sd: spreadOf(l.stat, l.ours, rung, leg.chance),
     recent,
     hits: recent.filter((v) => v >= rung).length,
+    minutes,
   }
 }
 
