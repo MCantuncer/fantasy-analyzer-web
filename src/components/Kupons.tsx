@@ -10,7 +10,7 @@ import { teamLight } from '../lib/nbaTeams'
 import { usePlayerCard } from '../lib/playerCard'
 import { useMediaQuery } from '../lib/useMediaQuery'
 import { Chance } from './EstimateBits'
-import { KuponStack, SameMark } from './KuponStack'
+import { KuponStack } from './KuponStack'
 import { PlayerInline, PlayerList } from './PlayerInline'
 import { PlayerHead, TeamLogo } from './PlayerHead'
 import './Kupons.css'
@@ -107,10 +107,11 @@ export function Kupons({ data, lines, onMatch }: { data: BookCompare; lines: Lin
 }
 
 /** The slip's mark: Phosphor regular at 20px; Matches Only keeps its two circles. */
-function Ico({ k, size = 20 }: { k: CouponKind; size?: number }) {
-  if (k === 'safe') return <ShieldCheck className="ic-ku-ico" size={size} aria-hidden="true" />
-  if (k === 'players') return <User className="ic-ku-ico" size={size} aria-hidden="true" />
-  if (k === 'surprise') return <Lightning className="ic-ku-ico" size={size} aria-hidden="true" />
+function Ico({ k, size = 20, bold = false }: { k: CouponKind; size?: number; bold?: boolean }) {
+  const weight = bold ? 'bold' : 'regular'
+  if (k === 'safe') return <ShieldCheck className="ic-ku-ico" size={size} weight={weight} aria-hidden="true" />
+  if (k === 'players') return <User className="ic-ku-ico" size={size} weight={weight} aria-hidden="true" />
+  if (k === 'surprise') return <Lightning className="ic-ku-ico" size={size} weight={weight} aria-hidden="true" />
   return (
     <svg className="ic-ku-ico ic-ku-two" viewBox="0 0 20 20" width={size} height={size} aria-hidden="true">
       <circle cx="7.4" cy="10" r="4.6" />
@@ -347,9 +348,9 @@ function KuponSlip({
   )
 }
 
-/** The seal on a copy's seam (Can 2026-11-28: the mark alone, bigger, pointing out): the original's mark
- *  in a worn-ink seal whose tip points out through the die-cut notch toward the original. A button that
- *  brings it into view. While player bets are still to come, 19:00 sits beside it. */
+/** The seal on a copy's seam (Can 2026-11-28: the mark alone, bigger, pointing out, no lines): one solid
+ *  drop of ink with the original's mark cut out of it, its tip pointing out through the die-cut notch
+ *  toward the original. A button that brings it into view. While player bets are still to come, 19:00 sits beside it. */
 function SameStamp({
   kind,
   title,
@@ -365,10 +366,7 @@ function SameStamp({
     <>
       <button type="button" className="cc-stamp" aria-label={`Show ${title}`} title={title} onClick={() => onGo?.(kind)}>
         <span className="cc-seal">
-          <Ico k={kind} size={26} />
-        </span>
-        <span className="cc-eq">
-          <SameMark size={9} />
+          <Ico k={kind} size={22} bold />
         </span>
       </button>
       {waiting && (
