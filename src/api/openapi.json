@@ -6767,7 +6767,7 @@
               }
             ],
             "title": "Blend",
-            "description": "Log loss on the blend the page uses (BOOK_WEIGHT)"
+            "description": "Log loss on the 90/10 book blend the page showed until 2026-11-28: the yardstick (BOOK_WEIGHT)"
           },
           "best_weight": {
             "anyOf": [
@@ -12258,7 +12258,7 @@
               }
             ],
             "title": "Alone",
-            "description": "Game bets: our call's chance on its own, before the book blend"
+            "description": "Game bets: our call's chance on its own (the same as chance)"
           },
           "fair": {
             "anyOf": [

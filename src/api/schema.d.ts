@@ -1803,7 +1803,7 @@ export interface components {
             book: number | null;
             /**
              * Blend
-             * @description Log loss on the blend the page uses (BOOK_WEIGHT)
+             * @description Log loss on the 90/10 book blend the page showed until 2026-11-28: the yardstick (BOOK_WEIGHT)
              */
             blend: number | null;
             /**
@@ -4258,7 +4258,7 @@ export interface components {
             text: string;
             /**
              * Alone
-             * @description Game bets: our call's chance on its own, before the book blend
+             * @description Game bets: our call's chance on its own (the same as chance)
              */
             alone?: number | null;
             /**
