@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Leg } from './coupons'
-import { answerOf, curve, spreadOf, zOf } from './kuponWhy'
+import type { BetBuild } from './iddaaCompare'
+import { MAX_REASONS, answerOf, buildChartOf, curve, rateOf, spreadOf, zOf } from './kuponWhy'
 
 const leg = (over: Partial<Leg> = {}, line: Record<string, unknown> = {}): Leg =>
   ({
@@ -84,5 +85,63 @@ describe('curve', () => {
     expect(c.x(c.hi)).toBeCloseTo(440, 6)
     expect(c.y(a.ours)).toBeCloseTo(30, 6)
     expect(c.pts).toHaveLength(81)
+  })
+})
+
+const built = (over: Partial<BetBuild> = {}): BetBuild => ({
+  line: 9.6,
+  usual: 8.7,
+  usual_minutes: 34,
+  minutes: 35.5,
+  reasons: [
+    { kind: 'teammates_out', text: 'Ivey out', minutes: 1.4, change: 0.5 },
+    { kind: 'opponent', text: 'Against MIL', minutes: 0, change: 0.4 },
+    { kind: 'back_to_back', text: 'Second night of a back-to-back', minutes: -0.6, change: -0.2 },
+  ],
+  trees: 0.1,
+  rest: 0.1,
+  recent: [10, 8, 9],
+  recent_minutes: [36, 32, 0],
+  ...over,
+})
+
+describe('buildChartOf', () => {
+  it('stacks each block where the last one ended, from his usual night to ours', () => {
+    const c = buildChartOf(built())!
+    expect(c.start).toBe(8.7)
+    expect(c.end).toBe(9.6)
+    expect(c.steps.map((s) => s.kind)).toEqual(['teammates_out', 'opponent', 'back_to_back', 'fit', 'trees'])
+    c.steps.forEach((s, i) => expect(s.from).toBeCloseTo(i ? c.steps[i - 1].to : 8.7, 9))
+    expect(c.steps.at(-1)!.to).toBeCloseTo(9.6, 9)
+  })
+
+  it('folds the reasons past the first few into one block, and leaves out blocks too small to see', () => {
+    const reasons = Array.from({ length: MAX_REASONS + 2 }, (_, i) => ({
+      kind: `k${i}`,
+      text: `Reason ${i}`,
+      minutes: 0.5,
+      change: 0.3,
+    }))
+    const c = buildChartOf(built({ reasons, rest: 0.01, trees: -0.02, line: 8.7 + 0.3 * reasons.length }))!
+    expect(c.steps).toHaveLength(MAX_REASONS + 1)
+    const more = c.steps.at(-1)!
+    expect(more.kind).toBe('more')
+    expect(more.v).toBeCloseTo(0.6, 9)
+    expect(more.minutes).toBeCloseTo(1, 9)
+    expect(more.text).toBe(`Reason ${MAX_REASONS}, Reason ${MAX_REASONS + 1}`)
+  })
+
+  it('has no chart without his usual night', () => {
+    expect(buildChartOf(built({ usual: null }))).toBeNull()
+    expect(buildChartOf(null)).toBeNull()
+  })
+})
+
+describe('rateOf', () => {
+  it('gives his stat a minute, oldest first, skipping games without minutes', () => {
+    const r = rateOf(built())
+    expect(r.rates).toEqual([8 / 32, 10 / 36])
+    expect(r.usual).toBeCloseTo(8.7 / 34, 9)
+    expect(rateOf(null)).toEqual({ rates: [], usual: null })
   })
 })
