@@ -631,8 +631,9 @@ button.ic-ku-leg:focus-visible {
   fill: none;
   stroke: none;
 }
-/* the dots: small at the seal, swelling toward the mark, landing on one solid dot. They come in one
-   after another along the path (~0.45s), then a soft swell keeps travelling toward the original. */
+/* the dots: small at the seal, swelling a little toward the mark, where the same dots draw the
+   arrowhead. They come in one after another along the path (~0.45s), then a soft swell keeps
+   travelling toward the original. */
 .cc-dot {
   fill: var(--text);
   opacity: var(--o);
@@ -641,18 +642,6 @@ button.ic-ku-leg:focus-visible {
   animation:
     cc-dot-in 180ms ease-out calc(var(--t) * 420ms) backwards,
     cc-wave 1.6s ease-in-out calc(520ms + var(--t) * 1.6s) infinite;
-}
-.cc-head {
-  fill: var(--text);
-  transform-box: fill-box;
-  transform-origin: right center;
-  animation: cc-head-in 220ms cubic-bezier(0.3, 1.5, 0.5, 1) 420ms backwards;
-}
-@keyframes cc-head-in {
-  from {
-    opacity: 0;
-    transform: scale(0.3);
-  }
 }
 @keyframes cc-dot-in {
   from {
@@ -901,7 +890,6 @@ button.ic-ku-leg:focus-visible {
     transition: none;
   }
   .cc-dot,
-  .cc-head,
   .ic-ku-slip.aimed .ic-ku-sh h3 .ic-ku-ico {
     animation: none !important;
   }
