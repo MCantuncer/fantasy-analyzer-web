@@ -149,3 +149,27 @@
     transition: background-color 120ms ease;
   }
 }
+
+/* a carbon copy in front (Kupons.css): its original's edge wears the seal's "=" on its mark; no pin
+   in the stack */
+.ic-ks .cc-pin {
+  display: none;
+}
+.ic-ks-edge .ico {
+  position: relative;
+}
+.ic-ks-edge .cc-eq-b {
+  position: absolute;
+  right: -5px;
+  bottom: -4px;
+  width: 14px;
+  height: 14px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--text-2);
+  box-shadow: 0 0 0 2px var(--ic-edge-1);
+}
+.ic-ks-edge .cc-eq-b svg {
+  color: var(--ic-edge-1);
+}
