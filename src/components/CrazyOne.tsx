@@ -714,18 +714,32 @@ function Fills({ ours, crazy, grow = false }: { ours: number; crazy: number; gro
   )
 }
 
-/** His verdict, in the sky's own shape. Told you: the star flared, a lit four-point spark in his ink. He behaved:
-    the same star gone out, only its outline left. */
+/** His verdict, drawn in one hand. Told you: he rings the ball, like a ticket that came in. He behaved: a little
+    angel, the ball that did nothing crazy with his halo floating over it. One encloses, one hovers. */
 function Verdict({ hit, size = 16 }: { hit: boolean; size?: number }) {
   return (
     <svg
-      className={`cz-vd ${hit ? 'is-lit' : 'is-out'}`}
+      className={`cz-vd ${hit ? 'is-told' : 'is-angel'}`}
       viewBox="0 0 20 20"
       width={size}
       height={size}
       aria-hidden="true"
     >
-      <path d="M10 1.6C10.8 7.1 12.9 9.2 18.4 10 12.9 10.8 10.8 12.9 10 18.4 9.2 12.9 7.1 10.8 1.6 10 7.1 9.2 9.2 7.1 10 1.6Z" />
+      {hit ? (
+        <>
+          <circle className="a" cx="10" cy="10.4" r="3.1" />
+          <path
+            className="r"
+            d="M14.6 3.9C11.7 2.4 5.6 3 3.7 7.6 2 11.9 5.1 16.4 10.2 16.4 15 16.4 17.6 12.7 16.6 8.7 16.1 6.6 14.3 5 12 4.5"
+            pathLength={1}
+          />
+        </>
+      ) : (
+        <>
+          <ellipse className="h" cx="10" cy="5.2" rx="5.6" ry="1.9" transform="rotate(-7 10 5.2)" pathLength={1} />
+          <circle className="a" cx="10" cy="13.2" r="3.4" />
+        </>
+      )}
     </svg>
   )
 }
