@@ -13,6 +13,7 @@ import { happenedOf, worldOf } from '../lib/kuponWorlds'
 import { useMediaQuery } from '../lib/useMediaQuery'
 import { Chance } from './EstimateBits'
 import { KuponStack } from './KuponStack'
+import { RivalsTab } from './RivalsTab'
 import { WhyPanel, WorldLine } from './WhyWorlds'
 import { PlayerInline, PlayerList } from './PlayerInline'
 import { PlayerHead, TeamLogo } from './PlayerHead'
@@ -75,6 +76,7 @@ export function Kupons({ data, lines, onMatch }: { data: BookCompare; lines: Lin
         key={s.spec.kind}
         slot={s}
         coupon={s.coupon}
+        lines={lines}
         waiting={waiting}
         also={s.spec.kind === 'safe' && twin ? twin.spec : null}
         sameAs={orig}
@@ -172,6 +174,7 @@ const oddOf = (l: Leg) => (l.result === 'void' ? 1 : l.odd)
 function KuponSlip({
   slot,
   coupon: c,
+  lines,
   waiting,
   also = null,
   sameAs,
@@ -188,6 +191,8 @@ function KuponSlip({
 }: {
   slot: CouponSlot
   coupon: Coupon
+  /** Tonight's lines, for the Rivals tab: every bet that could have taken each pick's place. */
+  lines: Line[]
   waiting: boolean
   /** A second Kupon with exactly these picks, shown in the same slip (Matches Only while the same). */
   also?: CouponSpec | null
@@ -239,7 +244,7 @@ function KuponSlip({
           data-leg={l.line.id}
           data-ku={l.id}
         >
-          <KuponLeg leg={l} onMatch={onMatch} kupon={c} />
+          <KuponLeg leg={l} onMatch={onMatch} kupon={c} lines={lines} />
         </li>
       ))}
     </ol>
@@ -604,8 +609,9 @@ function Disc({ team, size }: { team: string; size: number }) {
 }
 
 /** A player leg's card (Back of the Slip, Can 2026-11-28): the leg itself in the header, under the name
- *  the Kupon that carries it (none on a Why not slip), and the card opens on Why. */
-function betOf(l: Leg, kupon: Coupon | null): CardBet {
+ *  the Kupon that carries it (none on a Why not slip), and the card opens on Why. A Kupon's leg also
+ *  gets Rivals: why the engine took this bet and not any other tonight. */
+function betOf(l: Leg, kupon: Coupon | null, lines: Line[] | null): CardBet {
   const g = l.line.game
   return {
     meta: [STAT_NAME[l.stat], `${g.away} @ ${g.home}`, clock(g.tip)].join(' · '),
@@ -634,13 +640,26 @@ function betOf(l: Leg, kupon: Coupon | null): CardBet {
         label: 'Why',
         panel: <WhyPanel leg={l} />,
       },
+      ...(kupon && lines
+        ? [{ id: 'rivals', label: 'Rivals', panel: <RivalsTab lines={lines} coupon={kupon} slot={l} /> }]
+        : []),
     ],
   }
 }
 
 /** One leg: a single 64px button. A player's leg opens his card on its whys (the caret says the leg
  *  has a back), a game's leg the match card. */
-function KuponLeg({ leg: l, onMatch, kupon = null }: { leg: Leg; onMatch?: OpenMatch; kupon?: Coupon | null }) {
+function KuponLeg({
+  leg: l,
+  onMatch,
+  kupon = null,
+  lines = null,
+}: {
+  leg: Leg
+  onMatch?: OpenMatch
+  kupon?: Coupon | null
+  lines?: Line[] | null
+}) {
   const card = usePlayerCard()
   const g = l.line.game
   const player = l.kind === 'player'
@@ -653,7 +672,7 @@ function KuponLeg({ leg: l, onMatch, kupon = null }: { leg: Leg; onMatch?: OpenM
   const who = whoOf(l)
   const open = player
     ? card && who.id > 0
-      ? () => card.open(who, { bet: betOf(l, kupon) })
+      ? () => card.open(who, { bet: betOf(l, kupon, lines) })
       : null
     : onMatch
       ? () => onMatch(g.game_id, sideOf)
