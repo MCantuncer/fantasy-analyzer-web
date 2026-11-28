@@ -626,39 +626,32 @@ button.ic-ku-leg:focus-visible {
   overflow: visible;
   pointer-events: none;
 }
-/* the path itself is never drawn: the dots are the line */
-.cc-route {
+/* one pen line with an open head in the same stroke: it draws itself in (~0.5s), then the head
+   lands on the mark */
+.cc-stroke,
+.cc-head {
   fill: none;
-  stroke: none;
+  stroke: var(--text);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
-/* the dots: small at the seal, swelling a little toward the mark, where the same dots draw the
-   arrowhead. They come in one after another along the path (~0.45s), then a soft swell keeps
-   travelling toward the original. */
-.cc-dot {
-  fill: var(--text);
-  opacity: var(--o);
-  transform-box: fill-box;
-  transform-origin: center;
-  animation:
-    cc-dot-in 180ms ease-out calc(var(--t) * 420ms) backwards,
-    cc-wave 1.6s ease-in-out calc(520ms + var(--t) * 1.6s) infinite;
+.cc-stroke {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: cc-draw 480ms cubic-bezier(0.3, 0, 0.2, 1) backwards;
 }
-@keyframes cc-dot-in {
+.cc-head {
+  animation: cc-head-in 160ms ease-out 440ms backwards;
+}
+@keyframes cc-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes cc-head-in {
   from {
     opacity: 0;
-    transform: scale(0);
-  }
-}
-@keyframes cc-wave {
-  0%,
-  30%,
-  100% {
-    opacity: var(--o);
-    transform: none;
-  }
-  15% {
-    opacity: 1;
-    transform: scale(1.35);
   }
 }
 .ic-ku-slip.aimed .ic-ku-sh h3 .ic-ku-ico {
@@ -889,7 +882,8 @@ button.ic-ku-leg:focus-visible {
   .cc-stamp {
     transition: none;
   }
-  .cc-dot,
+  .cc-stroke,
+  .cc-head,
   .ic-ku-slip.aimed .ic-ku-sh h3 .ic-ku-ico {
     animation: none !important;
   }

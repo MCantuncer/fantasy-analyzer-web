@@ -416,25 +416,22 @@ function SameStamp({
 }
 
 /** The dotted line from a copy's seal to its original's mark (Can 2026-11-28: dotted, not direct, a few
- *  turns, a proper pointer in the same dots). It keeps clear of every number and label: it dips off the
+ *  turns, a proper pointer). It keeps clear of every number and label: it dips off the
  *  seal along the copy's empty seam row, rises up the gap beside the copy, rounds over the top of the slips, runs along the
- *  empty strip above them and drops straight down onto the mark, ending in an arrowhead drawn in the
- *  same dots. The mark answers with a small pop (Kupons.css .aimed), and a soft swell keeps travelling
- *  along the dots toward the original. */
+ *  empty strip above them and drops straight down onto the mark: one pen line (Can: a line, not dots)
+ *  ending in an open arrowhead in the same stroke. It draws itself in, and the mark answers with a
+ *  small pop as it lands (Kupons.css .aimed). */
 function PointLine({ from, to }: { from: CouponKind; to: CouponKind }) {
   const ref = useRef<SVGSVGElement>(null)
-  const [line, setLine] = useState<{ d: string; dots: { x: number; y: number; r: number; t: number }[] } | null>(
-    null,
-  )
+  const [line, setLine] = useState<{ d: string; head: string } | null>(null)
   useLayoutEffect(() => {
-    const svg = ref.current
-    const box = svg?.parentElement
+    const box = ref.current?.parentElement
     const seal = document.querySelector(`#ic-ku-${from} .cc-stamp`)
     const copy = document.getElementById(`ic-ku-${from}`)
     const mark = document.querySelector(`#ic-ku-${to} .ic-ku-sh h3 .ic-ku-ico`)
     const name = document.querySelector(`#ic-ku-${to} .ic-ku-sh h3`)
     const prev = copy?.previousElementSibling
-    if (!svg || !box || !seal || !copy || !mark || !name || !prev) return setLine(null)
+    if (!box || !seal || !copy || !mark || !name || !prev) return setLine(null)
     const o = box.getBoundingClientRect()
     const at = (r: DOMRect) => ({ l: r.left - o.left, r: r.right - o.left, t: r.top - o.top, b: r.bottom - o.top })
     const sl = at(seal.getBoundingClientRect())
@@ -465,48 +462,18 @@ function PointLine({ from, to }: { from: CouponKind; to: CouponKind }) {
       `Q ${f(ex, lane)} ${f(ex, lane + r)}`,
       `L ${f(tip.x, tip.y)}`,
     ].join(' ')
-    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path')
-    path.setAttribute('d', d)
-    svg.appendChild(path)
-    const len = typeof path.getTotalLength === 'function' ? path.getTotalLength() : 0
-    const dots: { x: number; y: number; r: number; t: number }[] = []
-    if (len > 40) {
-      const HEAD = 10 // the arrowhead's reach back along the line; the line's dots stop short of it
-      const step = 9
-      const n = Math.floor((len - HEAD - 4) / step)
-      for (let i = 0; i <= n; i++) {
-        const t = n ? i / n : 1
-        const p = path.getPointAtLength(i * step)
-        dots.push({ x: p.x, y: p.y, r: 1.35 + 0.65 * t, t })
-      }
-      // The head is drawn in the same dots: one at the tip and two down each arm, laid along the
-      // curve's last stretch, so the line simply ends in a point.
-      const back = path.getPointAtLength(len - HEAD)
-      const a = Math.atan2(tip.y - back.y, tip.x - back.x)
-      const DOT = 2
-      dots.push({ x: tip.x, y: tip.y, r: DOT, t: 1 })
-      for (const side of [-1, 1])
-        for (const k of [1, 2]) {
-          const b = a + Math.PI - side * 0.7
-          dots.push({ x: tip.x + Math.cos(b) * 6.2 * k, y: tip.y + Math.sin(b) * 6.2 * k, r: DOT, t: 1 })
-        }
-    }
-    path.remove()
-    setLine({ d, dots })
+    // The head is drawn with the same pen as the line: an open point on the last, straight drop.
+    const arm = (side: number) => f(tip.x + side * 8.5 * Math.sin(0.6), tip.y - 8.5 * Math.cos(0.6))
+    setLine({ d, head: `M ${arm(-1)} L ${f(tip.x, tip.y)} L ${arm(1)}` })
   }, [from, to])
   return (
     <svg ref={ref} className="cc-line" aria-hidden="true">
-      {line?.dots.map((p, i) => (
-        <circle
-          key={i}
-          className="cc-dot"
-          cx={p.x}
-          cy={p.y}
-          r={p.r}
-          style={{ '--t': p.t, '--o': 0.55 + 0.4 * p.t } as CSSProperties}
-        />
-      ))}
-      {line && <path className="cc-route" d={line.d} />}
+      {line && (
+        <>
+          <path className="cc-stroke" d={line.d} pathLength={1} />
+          <path className="cc-head" d={line.head} />
+        </>
+      )}
     </svg>
   )
 }
