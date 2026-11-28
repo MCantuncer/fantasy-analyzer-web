@@ -893,3 +893,29 @@ button.ic-ku-leg:focus-visible {
     animation: none !important;
   }
 }
+
+/* Each leg opens its whys (Back of the Slip, Can 2026-11-28 picked the quiet caret): a muted caret at
+   the leg's top right that slides 2px and turns gold on hover and focus. */
+.ic-ku-in > .cv {
+  position: absolute;
+  top: 14px;
+  right: 6px;
+  color: var(--muted);
+  pointer-events: none;
+}
+button.ic-ku-leg .ic-ku-in:has(> .cv) > .who {
+  padding-right: 16px;
+}
+button.ic-ku-leg:hover .cv,
+button.ic-ku-leg:focus-visible .cv,
+button.ic-ku-leg[aria-expanded='true'] .cv {
+  color: var(--gold-text);
+  transform: translateX(2px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ic-ku-in > .cv {
+    transition:
+      transform 160ms ease,
+      color 160ms ease;
+  }
+}
