@@ -915,18 +915,12 @@ function PlayerFileView({
 }) {
   const p = f.player
   const g = p.game
-  const card = usePlayerCard()
   const opp = p.team === g.home ? g.away : g.home
   const tl = clubLight(p.team, teamLight(p.team))
-  const openCard = card && p.id > 0 ? () => card.open({ id: p.id, name: p.name }) : null
+  const who = { id: p.id, name: p.name }
   const picks = inGamePicks(g, lines)
   const settled = phaseOf(g) === 'final'
   const won = p.lines.filter((l) => l.barem && l.oursHit === true).length
-  const cardBtn = openCard && (
-    <button type="button" className="ic-sr-btn pri" aria-haspopup="dialog" onClick={openCard}>
-      Player card
-    </button>
-  )
   const gameBtn = picks && (
     <button type="button" className="ic-sr-btn" onClick={() => onJump({ where: 'game', gameId: g.game_id })}>
       <Target size={18} aria-hidden="true" />
@@ -943,19 +937,17 @@ function PlayerFileView({
       }
       tl={tl}
       onClose={onClose}
-      dock={
-        cardBtn || gameBtn ? (
-          <>
-            {cardBtn}
-            {gameBtn}
-          </>
-        ) : null
-      }
+      dock={gameBtn || null}
     >
       <div className="ic-sr-top">
-        <Face id={p.id} name={p.name} team={p.team} size={72} />
+        {/* His name opens the card (underlines on hover); the face beside it is the hint and opens it too. */}
+        <PlayerLink player={who} decorative>
+          <Face id={p.id} name={p.name} team={p.team} size={72} />
+        </PlayerLink>
         <div className="id">
-          <h2 className="ic-sr-name">{p.id > 0 ? <PlayerLink player={{ id: p.id, name: p.name }} /> : p.name}</h2>
+          <h2 className="ic-sr-name">
+            <PlayerLink player={who} />
+          </h2>
           <p className="ic-sr-meta">
             <span>{nbaTeamName(p.team)}</span>
             <span>
@@ -970,12 +962,7 @@ function PlayerFileView({
           </p>
         </div>
       </div>
-      {(cardBtn || gameBtn) && (
-        <div className="ic-sr-acts">
-          {cardBtn}
-          {gameBtn}
-        </div>
-      )}
+      {gameBtn && <div className="ic-sr-acts">{gameBtn}</div>}
       {p.lines.length > 0 && (
         <p className="ic-sr-count">
           <span>
