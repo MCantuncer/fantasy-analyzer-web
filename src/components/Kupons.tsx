@@ -13,6 +13,7 @@ import { useMediaQuery } from '../lib/useMediaQuery'
 import { Chance } from './EstimateBits'
 import { KuponStack } from './KuponStack'
 import { WhyAnswer } from './KuponWhy'
+import { WhyBuild } from './WhyBuild'
 import { PlayerInline, PlayerList } from './PlayerInline'
 import { PlayerHead, TeamLogo } from './PlayerHead'
 import './Kupons.css'
@@ -585,7 +586,18 @@ function betOf(l: Leg, kupon: Coupon | null): CardBet {
         <Chance value={l.chance} />
       </span>
     ),
-    tabs: [{ id: 'why', label: 'Why', panel: <WhyAnswer leg={l} /> }],
+    tabs: [
+      {
+        id: 'why',
+        label: 'Why',
+        panel: (
+          <>
+            <WhyAnswer leg={l} />
+            <WhyBuild leg={l} />
+          </>
+        ),
+      },
+    ],
   }
 }
 
