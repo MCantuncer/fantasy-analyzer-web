@@ -1,5 +1,5 @@
 import { Check, Clock, Lightning, LinkSimple, ShieldCheck, Ticket, User, X } from '@phosphor-icons/react'
-import { useMemo, useState } from 'react'
+import { useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties, FocusEvent, PointerEvent, ReactNode } from 'react'
 import { WHY_NOT, couponsOf, fmtOdds, legWhy, whyNot } from '../lib/coupons'
 import type { Coupon, CouponKind, CouponSlot, CouponSpec, Leg } from '../lib/coupons'
@@ -28,6 +28,8 @@ const STACK = '(max-width: 899px)'
 export function Kupons({ data, lines, onMatch }: { data: BookCompare; lines: Line[]; onMatch?: OpenMatch }) {
   const phone = useMediaQuery(STACK)
   const [lit, setLit] = useState<{ group: CouponKind; leg: string | null } | null>(null)
+  // The copy whose seal is pointed at or focused: a dotted line runs from it to its original's mark.
+  const [point, setPoint] = useState<{ from: CouponKind; to: CouponKind } | null>(null)
   const slots = useMemo(() => couponsOf(lines), [lines])
   const shots = useMemo(() => whyNot(lines), [lines])
   // Three slips while game bets are out (lib/coupons GAME_LEGS). With them back there are four, and
@@ -79,6 +81,14 @@ export function Kupons({ data, lines, onMatch }: { data: BookCompare; lines: Lin
         lit={group != null && lit?.group === group}
         litLeg={group != null && lit?.group === group ? lit.leg : null}
         onLink={group ? (leg) => (leg === false ? unlink(group) : link(group, leg)) : undefined}
+        onPoint={
+          orig && !phone
+            ? (on) =>
+                setPoint((was) =>
+                  on ? { from: s.spec.kind, to: orig.kind } : was?.from === s.spec.kind ? null : was,
+                )
+            : undefined
+        }
         onMatch={onMatch}
         hidden={hidden}
       />
@@ -100,7 +110,10 @@ export function Kupons({ data, lines, onMatch }: { data: BookCompare; lines: Lin
       {phone ? (
         <KuponStack slots={shown} twin={twin} slip={slip} icon={(k) => <Ico k={k} />} />
       ) : (
-        <ol className={`ic-ku-rail${shown.length === 3 ? ' three' : ''}`}>{shown.map((s) => slip(s, false))}</ol>
+        <div className="ic-ku-railbox">
+          <ol className={`ic-ku-rail${shown.length === 3 ? ' three' : ''}`}>{shown.map((s) => slip(s, false))}</ol>
+          {point && <PointLine from={point.from} to={point.to} />}
+        </div>
       )}
       {shots.length > 0 && <WhyNot legs={shots} onMatch={onMatch} />}
     </section>
@@ -164,6 +177,7 @@ function KuponSlip({
   lit = false,
   litLeg = null,
   onLink,
+  onPoint,
   onMatch,
   hidden = false,
 }: {
@@ -185,6 +199,8 @@ function KuponSlip({
   /** Set while this slip has a twin: lights the group, with the pick under the pointer (or null);
    *  false puts it out. */
   onLink?: (leg: string | null | false) => void
+  /** The seal is pointed at or focused (true) or left (false): the rail draws the line to the original. */
+  onPoint?: (on: boolean) => void
   onMatch?: OpenMatch
   /** Tucked behind the front slip in the phone stack. */
   hidden?: boolean
@@ -322,7 +338,7 @@ function KuponSlip({
         <div className="ic-ku-picks copy">
           <div className="cc-seam">
             {pinned && <span className="cc-pin" aria-hidden="true" />}
-            <SameStamp kind={sameAs.kind} title={sameAs.title} waiting={waiting && !done} onGo={onGo} />
+            <SameStamp kind={sameAs.kind} title={sameAs.title} waiting={waiting && !done} onGo={onGo} onPoint={onPoint} />
           </div>
           {next && (
             <a className="cc-skip" href={`#ic-ku-${next.kind}`}>
@@ -349,23 +365,35 @@ function KuponSlip({
   )
 }
 
-/** The seal on a copy's seam (Can 2026-11-28: the mark alone, bigger, pointing out, no lines): one solid
- *  drop of ink with the original's mark cut out of it, its tip pointing out through the die-cut notch
- *  toward the original. A button that brings it into view. While player bets are still to come, 19:00 sits beside it. */
+/** The seal on a copy's seam (Can 2026-11-28): the original's mark cut out of a clean round seal,
+ *  centred on the tear line. Pointing at it (or focusing it) draws a dotted line, bending its way to
+ *  the original's mark (PointLine); a click brings the original into view. While player bets are still
+ *  to come, 19:00 sits beside it. */
 function SameStamp({
   kind,
   title,
   waiting,
   onGo,
+  onPoint,
 }: {
   kind: CouponKind
   title: string
   waiting: boolean
   onGo?: (kind: CouponKind) => void
+  onPoint?: (on: boolean) => void
 }) {
   return (
     <>
-      <button type="button" className="cc-stamp" aria-label={`Show ${title}`} title={title} onClick={() => onGo?.(kind)}>
+      <button
+        type="button"
+        className="cc-stamp"
+        aria-label={`Show ${title}`}
+        onClick={() => onGo?.(kind)}
+        onPointerEnter={(e) => e.pointerType !== 'touch' && onPoint?.(true)}
+        onPointerLeave={(e) => e.pointerType !== 'touch' && onPoint?.(false)}
+        onFocus={() => onPoint?.(true)}
+        onBlur={() => onPoint?.(false)}
+      >
         <span className="cc-seal">
           <Ico k={kind} size={22} bold />
         </span>
@@ -377,6 +405,64 @@ function SameStamp({
         </span>
       )}
     </>
+  )
+}
+
+/** The dotted line from a copy's seal to its original's mark. It doesn't cut across the slips: it
+ *  leaves the seal under the tear line, turns up the gap beside the copy, runs along the calm band
+ *  under the slips' names and hooks up into the mark, every turn rounded. Drawn in over ~0.45s. */
+function PointLine({ from, to }: { from: CouponKind; to: CouponKind }) {
+  const ref = useRef<SVGSVGElement>(null)
+  const [line, setLine] = useState<{ d: string; x: number; y: number } | null>(null)
+  const id = useId()
+  useLayoutEffect(() => {
+    const box = ref.current?.parentElement
+    const seal = document.querySelector(`#ic-ku-${from} .cc-stamp`)
+    const copy = document.getElementById(`ic-ku-${from}`)
+    const mark = document.querySelector(`#ic-ku-${to} .ic-ku-sh h3 .ic-ku-ico`)
+    const name = document.querySelector(`#ic-ku-${to} .ic-ku-sh h3`)
+    const prev = copy?.previousElementSibling
+    if (!box || !seal || !copy || !mark || !name || !prev) return setLine(null)
+    const o = box.getBoundingClientRect()
+    const at = (r: DOMRect) => ({ l: r.left - o.left, r: r.right - o.left, t: r.top - o.top, b: r.bottom - o.top })
+    const sl = at(seal.getBoundingClientRect())
+    const mk = at(mark.getBoundingClientRect())
+    const nm = at(name.getBoundingClientRect())
+    const gx = (at(prev.getBoundingClientRect()).r + at(copy.getBoundingClientRect()).l) / 2
+    const sx = (sl.l + sl.r) / 2
+    const sy = (sl.t + sl.b) / 2
+    const y1 = sl.b - 4 // under the tear line, in the copy's empty seam row
+    const band = nm.b + 8 // between the slips' names and their totals
+    const ex = (mk.l + mk.r) / 2
+    const r = 18
+    const end = { x: ex + 3, y: mk.b + 5 }
+    setLine({
+      x: end.x,
+      y: end.y,
+      d: [
+        `M ${sx - 16} ${sy + 12}`,
+        `Q ${sx - 22} ${y1} ${sx - 22 - r} ${y1}`,
+        `L ${gx + r} ${y1}`,
+        `Q ${gx} ${y1} ${gx} ${y1 - r}`,
+        `L ${gx} ${band + r}`,
+        `Q ${gx} ${band} ${gx - r} ${band}`,
+        `L ${ex + r + 6} ${band}`,
+        `Q ${ex + 6} ${band} ${end.x} ${end.y}`,
+      ].join(' '),
+    })
+  }, [from, to])
+  return (
+    <svg ref={ref} className="cc-line" aria-hidden="true">
+      {line && (
+        <>
+          <mask id={`${id}m`} maskUnits="userSpaceOnUse">
+            <path className="cc-draw" d={line.d} pathLength={1} />
+          </mask>
+          <path className="cc-dots" d={line.d} mask={`url(#${id}m)`} />
+          <circle className="cc-end" r={3.5} cx={line.x} cy={line.y} />
+        </>
+      )}
+    </svg>
   )
 }
 

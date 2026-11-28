@@ -269,6 +269,18 @@ describe('a Kupon with the same picks as an earlier one', () => {
     expect(orig.classList.contains('lit')).toBe(false)
   })
 
+  it('pointing at the seal draws a dotted line to the original, leaving takes it away', () => {
+    const { container } = show(twinNight())
+    const seal = screen.getByRole('button', { name: 'Show Highest Confidence' })
+    expect(container.querySelector('.cc-line')).toBeNull()
+    fireEvent.pointerEnter(seal, { pointerType: 'mouse' })
+    const line = container.querySelector('.ic-ku-railbox > svg.cc-line')!
+    expect(line.getAttribute('aria-hidden')).toBe('true')
+    expect(line.querySelector('.cc-dots')?.getAttribute('d')).toMatch(/^M /)
+    fireEvent.pointerLeave(seal, { pointerType: 'mouse' })
+    expect(container.querySelector('.cc-line')).toBeNull()
+  })
+
   it('the seal brings the original into view and focus', () => {
     const { container } = show(twinNight())
     fireEvent.click(screen.getByRole('button', { name: 'Show Highest Confidence' }))
