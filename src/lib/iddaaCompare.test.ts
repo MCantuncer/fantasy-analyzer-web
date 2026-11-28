@@ -16,6 +16,9 @@ import {
   plain,
   playerPrice,
   ranked,
+  sortLines,
+  nextSort,
+  GAP_SORT,
   signed,
   slipReturn,
   sureOf,
@@ -293,5 +296,37 @@ describe("the book's own chance for a game bet", () => {
   it("reads the book's two prices with its cut taken out, or its usual cut when one is missing", () => {
     expect(fairChance(1.63, 1.61)).toBeCloseTo(0.4969, 3) // the Nov 22 Over 223.5: about a coin flip
     expect(fairChance(1.63, null)).toBeCloseTo(1 / 1.63 / 1.235, 6)
+  })
+})
+
+describe('the disagree list in a column\'s order', () => {
+  const L = (name: string, score: number, gap: number, barem: { at: number; odd: number | null; sure: number | null } | null) =>
+    ({ name, stat: 'PTS', score, gap, barem: barem && { label: '', side: 'over', ...barem } }) as unknown as Parameters<typeof sortLines>[0][number]
+  const lines = [
+    L('Bo', 1.2, 2.4, { at: 7.5, odd: 1.5, sure: 0.6 }),
+    L('Al', 0.9, 4.5, { at: 24.5, odd: 2.1, sure: null }),
+    L('Cy', 0.4, 0.8, { at: 3.5, odd: 1.4, sure: 0.7 }),
+    L('Di', 1.5, 3, null),
+  ]
+  const names = (ls: typeof lines) => ls.map((l) => l.name)
+
+  it('keeps bets ahead, sinks a missing number either way, and breaks ties by the ranked order', () => {
+    expect(names(sortLines(lines, { key: 'chance', desc: true }, true))).toEqual(['Cy', 'Bo', 'Al', 'Di'])
+    expect(names(sortLines(lines, { key: 'chance', desc: false }, true))).toEqual(['Bo', 'Cy', 'Al', 'Di'])
+    expect(names(sortLines(lines, { key: 'odds', desc: true }, true))).toEqual(['Al', 'Bo', 'Cy', 'Di'])
+    expect(names(sortLines(lines, { key: 'player', desc: false }, true))).toEqual(['Al', 'Bo', 'Cy', 'Di'])
+  })
+
+  it('sorts the gap by its size: in bands on All, the raw gap on one stat', () => {
+    expect(names(sortLines(lines, GAP_SORT, true))).toEqual(['Bo', 'Al', 'Cy', 'Di'])
+    expect(names(sortLines(lines, GAP_SORT, false))).toEqual(['Al', 'Bo', 'Cy', 'Di'])
+    const below = [L('Lo', -0.3, -1, null), L('Hi', -1.4, -3, null)]
+    expect(names(sortLines(below, GAP_SORT, true))).toEqual(['Hi', 'Lo'])
+  })
+
+  it('a first click: names A to Z, numbers biggest first; a second turns it round', () => {
+    expect(nextSort(GAP_SORT, 'chance')).toEqual({ key: 'chance', desc: true })
+    expect(nextSort(GAP_SORT, 'player')).toEqual({ key: 'player', desc: false })
+    expect(nextSort({ key: 'chance', desc: true }, 'chance')).toEqual({ key: 'chance', desc: false })
   })
 })
