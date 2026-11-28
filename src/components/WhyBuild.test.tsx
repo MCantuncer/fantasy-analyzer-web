@@ -55,6 +55,33 @@ describe('WhyBuild', () => {
     expect(screen.getByText('Back-to-back')).toBeInTheDocument()
   })
 
+  it('draws a teammate who may sit as a block with a dashed rest: what his sitting would add in full', () => {
+    const stewart = {
+      player_id: 7,
+      name: 'Isaiah Stewart',
+      sits: 0.44,
+      if_plays: 9.2,
+      if_sits: 10.1,
+      minutes: 2.5,
+      played: null,
+    }
+    const doubtful = {
+      ...build,
+      reasons: [
+        { kind: 'teammate_doubt', text: 'Stewart may sit', minutes: 1.1, change: 0.4 },
+        ...build.reasons.slice(1),
+      ],
+      rest: 0.3,
+    }
+    const { container, rerender } = render(<WhyBuild leg={leg(doubtful)} doubt={stewart} />)
+    expect(container.querySelectorAll('.ic-kw-wf .maybe')).toHaveLength(1)
+    expect(screen.getByText('44%')).toBeInTheDocument() // the key: Stewart 44% out
+    expect(container.querySelector('.ic-kw-keys')).toHaveTextContent('Stewart 44% out')
+    // In one of his worlds (no doubt passed) the same reason is a plain block.
+    rerender(<WhyBuild leg={leg(doubtful)} />)
+    expect(container.querySelector('.ic-kw-wf .maybe')).toBeNull()
+  })
+
   it('sets his minutes and our chance beside the book in the tiles', () => {
     render(<WhyBuild leg={leg(build)} />)
     expect(screen.getByText('Expected minutes 35.5, his usual 34.0.')).toBeInTheDocument()
