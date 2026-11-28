@@ -1803,7 +1803,7 @@ export interface components {
             book: number | null;
             /**
              * Blend
-             * @description Log loss on the blend the page uses (BOOK_WEIGHT)
+             * @description Log loss on the 90/10 book blend the page showed until 2026-11-28: the yardstick (BOOK_WEIGHT)
              */
             blend: number | null;
             /**
@@ -4258,7 +4258,7 @@ export interface components {
             text: string;
             /**
              * Alone
-             * @description Game bets: our call's chance on its own, before the book blend
+             * @description Game bets: our call's chance on its own (the same as chance)
              */
             alone?: number | null;
             /**
@@ -6448,6 +6448,32 @@ export interface components {
              */
             hit: boolean | null;
         };
+        /** QuarterNight */
+        QuarterNight: {
+            /**
+             * Date
+             * @description US game date, ISO
+             */
+            date: string;
+            /** Bets */
+            bets: number;
+            /** Won */
+            won: number;
+            /**
+             * Returned
+             * @description Units back less units staked, every settled pick that night
+             */
+            returned: number;
+            /** Edge Bets */
+            edge_bets: number;
+            /** Edge Won */
+            edge_won: number;
+            /**
+             * Edge Returned
+             * @description The same for the value picks alone
+             */
+            edge_returned: number;
+        };
         /** QuarterRecord */
         QuarterRecord: {
             /** @description Every settled quarter and first-half pick */
@@ -6458,6 +6484,15 @@ export interface components {
             by_market?: {
                 [key: string]: components["schemas"]["QuarterRecordPart"];
             };
+            /**
+             * By Odds
+             * @description The same by the picked side's price: under 1.50, 1.50-1.79, 1.80-2.19, 2.20+
+             */
+            by_odds?: {
+                [key: string]: components["schemas"]["QuarterRecordPart"];
+            };
+            /** @description The Kupons trial: its dates and the record night by night */
+            trial?: components["schemas"]["QuarterTrial"] | null;
         };
         /** QuarterRecordPart */
         QuarterRecordPart: {
@@ -6485,6 +6520,11 @@ export interface components {
              * @description Units back less units staked, one unit a pick at the book's price
              */
             returned: number;
+            /**
+             * Need
+             * @description How often they had to win to break even at their odds: picks over the sum of odds
+             */
+            need?: number | null;
         };
         /** QuarterSide */
         QuarterSide: {
@@ -6513,6 +6553,24 @@ export interface components {
              * @description Our chance x the price, less 1: over 0 is an edge
              */
             value: number;
+        };
+        /** QuarterTrial */
+        QuarterTrial: {
+            /**
+             * Start
+             * @description The trial's first day, ISO
+             */
+            start: string;
+            /**
+             * Review
+             * @description When the record is judged for Kupons, ISO
+             */
+            review: string;
+            /**
+             * Series
+             * @description One line per night with settled picks
+             */
+            series?: components["schemas"]["QuarterNight"][];
         };
         /** ReactRequest */
         ReactRequest: {
@@ -10820,7 +10878,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorBody"];
                 };
             };
-            /** @description Unprocessable Content */
+            /** @description Unprocessable Entity */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -11257,7 +11315,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorBody"];
                 };
             };
-            /** @description Unprocessable Content */
+            /** @description Unprocessable Entity */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -11523,7 +11581,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorBody"];
                 };
             };
-            /** @description Unprocessable Content */
+            /** @description Unprocessable Entity */
             422: {
                 headers: {
                     [name: string]: unknown;

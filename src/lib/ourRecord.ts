@@ -27,6 +27,8 @@ export interface KuponCount {
   picksOpen: number
   /** What each won Kupon paid on (void legs at 1.00), in the page's order. */
   paid: number[]
+  /** No Kupon yet because iddaa has not posted the player bets they are built from. */
+  waiting: boolean
 }
 
 export interface RungTally {
@@ -69,6 +71,7 @@ export function recordCounts(games: CompareGame[], lines: Line[], slots: CouponS
     won: built.filter((c) => c.result === 'won').length,
     picksOpen: legsOpen.size,
     paid: built.filter((c) => c.result === 'won').map((c) => c.odds),
+    waiting: built.length === 0 && slots.some((x) => x.why === 'waiting'),
   }
 
   const players = lines.filter((l) => l.kind === 'player')

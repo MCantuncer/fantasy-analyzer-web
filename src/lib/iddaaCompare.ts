@@ -117,6 +117,26 @@ export interface QuarterRecordSums {
   book: number | null
   /** units back less units staked, one unit a pick */
   returned: number
+  /** how often they had to win to break even at their odds */
+  need?: number | null
+}
+
+/** One night of the quarter trial: every settled pick, and the value picks alone. */
+export interface QuarterNight {
+  date: string
+  bets: number
+  won: number
+  returned: number
+  edge_bets: number
+  edge_won: number
+  edge_returned: number
+}
+
+/** The Kupons trial: quarter picks stay out of Kupons until the value picks beat the price. */
+export interface QuarterTrial {
+  start: string
+  review: string
+  series: QuarterNight[]
 }
 
 /** The settled quarter picks across the record's nights: all of them, and the ones with value. */
@@ -124,6 +144,9 @@ export interface QuarterRecord {
   all: QuarterRecordSums
   edge: QuarterRecordSums
   by_market: Record<string, { all: QuarterRecordSums; edge: QuarterRecordSums }>
+  /** the same by the picked side's price: "under 1.50", "1.50-1.79", "1.80-2.19", "2.20+" */
+  by_odds?: Record<string, { all: QuarterRecordSums; edge: QuarterRecordSums }>
+  trial?: QuarterTrial | null
 }
 
 /** Our line for a player before the book posts a bet on him (its player bets mostly come after 19:00
@@ -399,13 +422,6 @@ export function marketPrice(m: CompareMarket, other = ''): Price | null {
   return { label, odd: o.odd, top: false, fair: fairChance(o.odd, all.find((x) => x.side === facing)?.odd ?? null) }
 }
 
-/** How much a game pick's chance leans on the book's own price (Can 2026-11-23, "Blend: 90% book,
- *  10% us"). Book moneylines of 2021-22..2023-24 (3,346 games) against our win chance: when the two
- *  disagree the result lands on the book's number (a 5-10 point gap: we said 60%, the book 53%, the
- *  side won 50%), and a blend fitted with each season left out puts 0.86-1.00 on the book and beats
- *  ours every season. Totals and handicaps have no book history to fit, and the 13 live totals point
- *  the same way (leaning 3+ points off iddaa: 1 of 6). Players keep their own rung chances. */
-export const BOOK_WEIGHT = 0.9
 /** iddaa's usual cut on a two-way game line (1.63 / 1.61: 1/1.63 + 1/1.61 = 1.235), for a side whose
  *  other price is missing. */
 export const BOOK_CUT = 1.235
@@ -415,18 +431,6 @@ export const BOOK_CUT = 1.235
 export function fairChance(odd: number, against: number | null): number {
   const p = 1 / odd
   return against != null && against > 1 ? p / (p + 1 / against) : Math.min(p / BOOK_CUT, 0.99)
-}
-
-const logit = (p: number) => {
-  const q = Math.min(Math.max(p, 0.001), 0.999)
-  return Math.log(q / (1 - q))
-}
-
-/** A game pick's chance: our chance blended with the book's own (in log-odds, BOOK_WEIGHT on the
- *  book's). Ours alone when the book has no price for it. */
-export function blendChance(ours: number, fair: number | null | undefined): number {
-  if (fair == null) return ours
-  return 1 / (1 + Math.exp(-((1 - BOOK_WEIGHT) * logit(ours) + BOOK_WEIGHT * logit(fair))))
 }
 
 /** How far a game's result lands from our call, one standard deviation, for the chance a game bet
@@ -499,8 +503,10 @@ export interface Barem {
   side: 'over' | 'under'
   at: number // the line itself: 11.5 for a 12+ rung
   odd: number | null // the book's own odds for this bet
-  sure: number | null // our chance the bet wins (game lines: blended with the book's, blendChance)
-  alone?: number | null // game lines: our call's chance on its own, before the blend
+  /** Our chance the bet wins. Always the engine's own: the book's price is what a bet is judged
+   *  against, never a part of the chance (Can 2026-11-28). Until then a game line's chance was
+   *  blended 90% with the book's. */
+  sure: number | null
   fair?: number | null // game lines: the book's own chance for this bet, its cut taken out
 }
 
@@ -517,7 +523,7 @@ export function baremOf(
     // our pick to win, at the book's odds for him (whatever its chance reads); settled by the
     // server's pick-won mark
     if (j.ours == null || !price) return null
-    return { label: `${team} to win`, side: 'over', at: 0, odd: price.odd, sure: blendChance(j.ours, price.fair), alone: j.ours, fair: price.fair ?? null }
+    return { label: `${team} to win`, side: 'over', at: 0, odd: price.odd, sure: j.ours, fair: price.fair ?? null }
   }
   if (j.ours == null || j.book == null) return null
   if (player) {
@@ -542,8 +548,8 @@ export function baremOf(
         : `${word} ${num(j.book)}`
   const spread = GAME_SPREAD[stat]
   const up = spread ? normal(lean / spread) : null
-  const alone = up == null ? null : side === 'over' ? up : 1 - up
-  return { label, side, at: j.book, odd: price.odd, sure: alone == null ? null : blendChance(alone, price.fair), alone, fair: price.fair ?? null }
+  const sure = up == null ? null : side === 'over' ? up : 1 - up
+  return { label, side, at: j.book, odd: price.odd, sure, fair: price.fair ?? null }
 }
 
 /** "64%": our confidence in a bet. */

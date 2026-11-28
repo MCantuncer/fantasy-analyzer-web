@@ -28,7 +28,8 @@ export function Kupons({ data, lines, onMatch }: { data: BookCompare; lines: Lin
   const phone = useMediaQuery(STACK)
   const slots = useMemo(() => couponsOf(lines), [lines])
   const shots = useMemo(() => whyNot(lines), [lines])
-  // While Matches Only has the same picks as Highest Confidence, one slip holds both (Can 2026-11-22),
+  // Three slips while game bets are out (lib/coupons GAME_LEGS). With them back there are four, and
+  // while Matches Only has the same picks as Highest Confidence one slip holds both (Can 2026-11-22),
   // so the rail drops to three and Surprise still ends it.
   const twin = slots.find((s) => s.spec.kind === 'matches' && s.same === 'safe') ?? null
   const shown = twin ? slots.filter((s) => s !== twin) : slots
@@ -69,7 +70,7 @@ export function Kupons({ data, lines, onMatch }: { data: BookCompare; lines: Lin
       {phone ? (
         <KuponStack slots={shown} twin={twin} slip={slip} icon={(k) => <Ico k={k} />} />
       ) : (
-        <ol className={`ic-ku-rail${twin ? ' three' : ''}`}>{shown.map((s) => slip(s, false))}</ol>
+        <ol className={`ic-ku-rail${shown.length === 3 ? ' three' : ''}`}>{shown.map((s) => slip(s, false))}</ol>
       )}
       {shots.length > 0 && <WhyNot legs={shots} onMatch={onMatch} />}
     </section>

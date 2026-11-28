@@ -1,9 +1,18 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { linesOf } from '../lib/iddaaCompare'
-import type { BookCompare, CompareGame, CompareMarket, ComparePlayer } from '../lib/iddaaCompare'
+import type { BookCompare, CompareGame, CompareMarket, ComparePlayer, Line } from '../lib/iddaaCompare'
 import { FRONT_KEY } from './KuponStack'
 import { Kupons } from './Kupons'
+
+// These fixtures were built with game bets on the slips. Game bets are out of the Kupons for now
+// (lib/coupons GAME_LEGS); the stack still
+// carries them (Matches Only riding on Highest Confidence), so these tests turn them on.
+const gameBets = vi.hoisted(() => ({ on: true }))
+vi.mock('../lib/coupons', async (original) => {
+  const m = await original<typeof import('../lib/coupons')>()
+  return { ...m, couponsOf: (lines: Line[]) => m.couponsOf(lines, gameBets.on) }
+})
 
 // The phone stack under 900px: the front slip whole, the other Kupons as edges to tap.
 
