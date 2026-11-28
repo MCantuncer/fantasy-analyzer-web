@@ -336,24 +336,34 @@ function nameOf(key: string): string {
 
 /** Its portrait: a disc with an off-centre moon and a slow dotted orbit. */
 function Face({ asleep = false, dark = false }: { asleep?: boolean; dark?: boolean }) {
-  // the same moon as the door, bigger: it orbits inside the disc and turns to look at a hovering pointer
+  // the same moon as the door, bigger: it orbits inside the disc and turns to look at a hovering pointer.
+  // No games: the moon has set to the bottom of the disc, dark side out, and nothing stirs it.
   const { moon, onPointerEnter, start } = useMoonLook(66)
   return (
     <svg
       className={`cz-face${asleep ? ' is-asleep' : ''}${dark ? ' is-new' : ''}`}
       viewBox="0 0 132 132"
       aria-hidden="true"
-      onPointerEnter={onPointerEnter}
+      onPointerEnter={dark ? undefined : onPointerEnter}
     >
       <circle className="o1" cx="66" cy="66" r="62" />
       <circle className="o2" cx="66" cy="66" r="54" />
       <circle className="disc" cx="66" cy="66" r="42" />
-      <g ref={moon} transform={start}>
-        <circle className="moon" cx="87" cy="66" r="16" />
-        {dark && <circle className="shade" cx="83" cy="66" r="15.5" />}
-        {asleep && !dark && <path className="lid" d="M90.5 65.5q4.5 4 9 0" />}
-        {!asleep && <circle className="eye" cx="95" cy="66" r="4" />}
-      </g>
+      {dark ? (
+        <g transform="rotate(90 66 66)">
+          <circle className="moon" cx="87" cy="66" r="16" />
+          <circle className="shade" cx="83" cy="66" r="15.5" />
+        </g>
+      ) : (
+        <g ref={moon} transform={start}>
+          <circle className="moon" cx="87" cy="66" r="16" />
+          {asleep ? (
+            <path className="lid" d="M90.5 65.5q4.5 4 9 0" />
+          ) : (
+            <circle className="eye" cx="95" cy="66" r="4" />
+          )}
+        </g>
+      )}
     </svg>
   )
 }
@@ -598,15 +608,14 @@ function Hush({ data }: { data: CrazyData }) {
       </div>
       <ol className="cz-hush-slate" aria-label="Tonight’s games by tip">
         {groups.map((gr) => (
-          <li key={gr.tip}>
-            <span className="t num">{gr.tip}</span>
-            <span className="gs">
+          <li key={gr.tip} aria-label={`${gr.tip}: ${gr.games.map((g) => `${g.away} at ${g.home}`).join(', ')}`}>
+            <span className="gs" aria-hidden="true">
               {gr.games.map((g) => (
-                <span key={g.game_id} className="g">
-                  <i aria-hidden="true" />
-                  {g.away} <small>@</small> {g.home}
-                </span>
+                <i key={g.game_id} title={`${g.away} @ ${g.home}`} />
               ))}
+            </span>
+            <span className="t num" aria-hidden="true">
+              {gr.tip}
             </span>
           </li>
         ))}

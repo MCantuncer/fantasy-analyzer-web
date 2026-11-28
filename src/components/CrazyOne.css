@@ -239,10 +239,10 @@
   opacity: 0.35;
 }
 /* hover lights it like the door: the outer ring takes the ink, the disc goes dark as the room */
-.cz-face:hover .o1 {
+.cz-face:not(.is-new):hover .o1 {
   stroke: var(--cz-ink);
 }
-.cz-face:hover .disc {
+.cz-face:not(.is-new):hover .disc {
   fill: var(--cz-room);
 }
 .cz-role {
@@ -1049,49 +1049,38 @@
   white-space: nowrap;
 }
 /* the ground: tonight's games by tip, each with the star it may get */
+/* the ground: tonight's tips along the horizon, left to right like the path above; one unlit star per game */
 .cz-hush-slate {
   list-style: none;
   display: flex;
-  flex-wrap: wrap;
-  gap: 10px 26px;
+  justify-content: space-between;
+  align-items: end;
+  gap: 8px;
   margin: 0;
-  padding: 16px 20px 18px;
+  padding: 14px clamp(16px, 4vw, 40px) 16px;
   background: color-mix(in srgb, var(--cz-room) 55%, var(--cz-wall));
 }
 .cz-hush-slate li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 12px;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  min-width: 0;
 }
 .cz-hush-slate .gs {
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px 14px;
+  flex-direction: column-reverse;
+  gap: 4px;
 }
-.cz-hush-slate .t {
-  color: var(--cz-ink);
-  font-size: 12.5px;
-  font-weight: 650;
-}
-.cz-hush-slate .g {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--text-2);
-  font-size: 13px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-.cz-hush-slate .g small {
-  color: var(--muted);
-  font-size: 11px;
-}
-.cz-hush-slate .g i {
+.cz-hush-slate .gs i {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  box-shadow: inset 0 0 0 1.5px var(--muted);
+  box-shadow: inset 0 0 0 1.5px var(--cz-ink);
+}
+.cz-hush-slate .t {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
 }
 
 /* Not today: no sky to wait for. One big moon turned to its dark side, a thin rim of his ink left, and the
@@ -2260,16 +2249,8 @@ body.cz-sheet-open {
     margin-left: -54px;
     bottom: calc(-108px + var(--rise, 0.5) * 140px);
   }
-  .cz-hush-slate {
-    display: grid;
-    padding: 14px 16px 16px;
-    gap: 10px;
-  }
-  .cz-hush-slate li {
-    display: grid;
-    grid-template-columns: 44px minmax(0, 1fr);
-    align-items: baseline;
-    gap: 0 8px;
+  .cz-hush-slate .t {
+    font-size: 11px;
   }
 
   .cz-new-moon {
