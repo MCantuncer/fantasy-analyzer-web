@@ -642,9 +642,17 @@ button.ic-ku-leg:focus-visible {
     cc-dot-in 180ms ease-out calc(var(--t) * 420ms) backwards,
     cc-wave 1.6s ease-in-out calc(520ms + var(--t) * 1.6s) infinite;
 }
-.cc-dot.land {
-  opacity: 1;
-  animation: cc-dot-in 220ms cubic-bezier(0.3, 1.6, 0.5, 1) 420ms backwards;
+.cc-head {
+  fill: var(--text);
+  transform-box: fill-box;
+  transform-origin: right center;
+  animation: cc-head-in 220ms cubic-bezier(0.3, 1.5, 0.5, 1) 420ms backwards;
+}
+@keyframes cc-head-in {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
 }
 @keyframes cc-dot-in {
   from {
@@ -893,6 +901,7 @@ button.ic-ku-leg:focus-visible {
     transition: none;
   }
   .cc-dot,
+  .cc-head,
   .ic-ku-slip.aimed .ic-ku-sh h3 .ic-ku-ico {
     animation: none !important;
   }

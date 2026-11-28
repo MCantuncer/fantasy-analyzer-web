@@ -415,14 +415,18 @@ function SameStamp({
   )
 }
 
-/** The dotted line from a copy's seal to its original's mark (Can 2026-11-28: dotted, not direct, bent).
- *  Two long arcs, no corners: it dips off the seal's side, rises up the gap beside the copy, and
- *  sweeps along the calm band under the slips' names into the mark from below. No arrowhead: the mark
- *  itself answers (it comes up to full ink and gives a small pop as the line lands). The dots keep
- *  drifting toward the original. */
+/** The dotted line from a copy's seal to its original's mark (Can 2026-11-28: dotted, not direct, bent,
+ *  with a proper pointer). It dips off the seal's side, rises up the gap beside the copy, rounds onto
+ *  the calm band under the slips' names and runs along it into the mark, ending in one solid arrowhead
+ *  that lies along the curve and points into the mark's corner. The mark answers with a small pop
+ *  (Kupons.css .aimed), and the dots keep a soft swell travelling toward the original. */
 function PointLine({ from, to }: { from: CouponKind; to: CouponKind }) {
   const ref = useRef<SVGSVGElement>(null)
-  const [line, setLine] = useState<{ d: string; dots: { x: number; y: number; r: number; t: number }[] } | null>(null)
+  const [line, setLine] = useState<{
+    d: string
+    dots: { x: number; y: number; r: number; t: number }[]
+    head: string | null
+  } | null>(null)
   useLayoutEffect(() => {
     const svg = ref.current
     const box = svg?.parentElement
@@ -442,46 +446,58 @@ function PointLine({ from, to }: { from: CouponKind; to: CouponKind }) {
     const start = { x: sl.l - 7, y: sy + 3 } // just off the seal's side
     const band = nm.b + 9 // between the slips' names and their totals
     const mid = { x: gx, y: (sy + band) / 2 } // halfway up the gap
-    const end = { x: (mk.l + mk.r) / 2 + 2, y: mk.b + 8 } // just under the mark
+    const tip = { x: mk.r + 2, y: mk.b + 2 } // the arrow's point, at the mark's lower right corner
     const f = (x: number, y: number) => `${Math.round(x * 10) / 10} ${Math.round(y * 10) / 10}`
     const d = [
       `M ${f(start.x, start.y)}`,
       // dip a little under the tear line, then rise into the gap
       `C ${f(start.x - (start.x - gx) * 0.55, sy + 30)} ${f(gx, mid.y + (sy - mid.y) * 0.9)} ${f(mid.x, mid.y)}`,
-      // keep rising, lean over onto the band and run into the mark from its lower right
+      // keep rising in the gap and round tightly onto the band (clear of the slips' labels)
       `C ${f(gx, band + 9)} ${f(gx - 7, band)} ${f(gx - 16, band)}`,
-      // and run along the band, bowing a touch, into the mark
-      `C ${f(gx - 16 - (gx - end.x) * 0.4, band + 1)} ${f(end.x + 34, end.y + 2)} ${f(end.x, end.y)}`,
+      // run along the band, bowing a touch, and lift into the mark's corner
+      `C ${f(gx - 16 - (gx - tip.x) * 0.45, band + 1)} ${f(tip.x + 28, tip.y + 8)} ${f(tip.x, tip.y)}`,
     ].join(' ')
-    // The pointer is the line itself: its dots swell as they near the mark and land on one solid dot.
     const path = document.createElementNS('http://www.w3.org/2000/svg', 'path')
     path.setAttribute('d', d)
     svg.appendChild(path)
     const len = typeof path.getTotalLength === 'function' ? path.getTotalLength() : 0
     const dots: { x: number; y: number; r: number; t: number }[] = []
-    const step = 9
-    const n = Math.floor((len - 10) / step)
-    for (let i = 0; i <= n; i++) {
-      const t = n ? i / n : 1
-      const p = path.getPointAtLength(i * step)
-      dots.push({ x: p.x, y: p.y, r: 1.1 + 1.5 * t ** 1.6, t })
+    let head: string | null = null
+    if (len > 40) {
+      const HEAD = 13 // the arrowhead's length; the dots stop short of its base
+      const step = 9
+      const n = Math.floor((len - HEAD - 1) / step)
+      for (let i = 0; i <= n; i++) {
+        const t = n ? i / n : 1
+        const p = path.getPointAtLength(i * step)
+        dots.push({ x: p.x, y: p.y, r: 1.35 + 0.6 * t, t })
+      }
+      // the head lies along the curve's last few pixels
+      const back = path.getPointAtLength(len - HEAD)
+      const deg = (Math.atan2(tip.y - back.y, tip.x - back.x) * 180) / Math.PI
+      head = `translate(${f(tip.x, tip.y)}) rotate(${Math.round(deg * 10) / 10})`
     }
-    if (len) dots.push({ x: end.x, y: end.y, r: 4, t: 1 })
     path.remove()
-    setLine({ d, dots })
+    setLine({ d, dots, head })
   }, [from, to])
   return (
     <svg ref={ref} className="cc-line" aria-hidden="true">
       {line?.dots.map((p, i) => (
         <circle
           key={i}
-          className={i === line.dots.length - 1 ? 'cc-dot land' : 'cc-dot'}
+          className="cc-dot"
           cx={p.x}
           cy={p.y}
           r={p.r}
-          style={{ '--t': p.t, '--o': 0.45 + 0.5 * p.t } as CSSProperties}
+          style={{ '--t': p.t, '--o': 0.55 + 0.4 * p.t } as CSSProperties}
         />
       ))}
+      {line?.head && (
+        <g transform={line.head}>
+          {/* a solid head, its back drawn in a little so it reads as a point, not a triangle */}
+          <path className="cc-head" d="M 0 0 L -13 -6.5 Q -8.5 0 -13 6.5 Z" />
+        </g>
+      )}
       {line && <path className="cc-route" d={line.d} />}
     </svg>
   )
