@@ -1,6 +1,8 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
+  ArrowDown,
   ArrowLeft,
+  ArrowsDownUp,
   BookOpenText,
   CaretDown,
   Check,
@@ -31,13 +33,17 @@ import {
   plain,
   ranked,
   signed,
+  sortLines,
+  nextSort,
+  isGapSort,
+  GAP_SORT,
   picksNight,
   sureOf,
   tallyOf,
   lostWhy,
   MIN_ODD,
 } from '../lib/iddaaCompare'
-import type { BookCompare, CompareGame, Line, Stat } from '../lib/iddaaCompare'
+import type { BookCompare, CompareGame, Line, ListSort, SortKey, Stat } from '../lib/iddaaCompare'
 import { useEscapeLayer } from '../lib/escapeStack'
 import { useSwipeToClose } from '../lib/swipeToClose'
 import { teamLight } from '../lib/nbaTeams'
@@ -198,6 +204,7 @@ function Night({
   const [stat, setStat] = useState<Stat | 'ALL'>('ALL')
   const [game, setGame] = useState<number | null>(null)
   const [pages, setPages] = useState(1)
+  const [sort, setSort] = useState<ListSort>(GAP_SORT)
   const [fold, setFold] = useState(false)
   const [open, setOpen] = useState<string | null>(null)
   const [flash, setFlash] = useState<string | null>(null)
@@ -218,6 +225,7 @@ function Night({
     const pool = lines.filter((x) => x.kind === l.kind && x.game.game_id === l.game.game_id && x.gap != null)
     const at = ranked(pool, true).above.findIndex((x) => x.id === l.id)
     setStat('ALL')
+    setSort(GAP_SORT)
     setGame(l.game.game_id)
     setOpen(null)
     if (at < 0) setFold(true)
@@ -232,6 +240,7 @@ function Night({
       const pool = lines.filter((x) => x.kind === 'player' && x.gap != null)
       const at = ranked(pool, true).above.findIndex((x) => x.id === l.id)
       setStat('ALL')
+      setSort(GAP_SORT)
       // a team's "Only this game" stays on while you walk its own game's rows
       if (game !== l.game.game_id) setGame(null)
       setOpen(null)
@@ -298,6 +307,8 @@ function Night({
             stat={stat}
             game={game}
             pages={pages}
+            sort={sort}
+            onSort={setSort}
             fold={fold}
             open={open}
             flash={flash}
@@ -462,6 +473,9 @@ interface ListProps {
   game: number | null
   /** The list comes 12 rows at a time (8 on phones); this many pages of it are out. */
   pages: number
+  /** The column the list is in order of; the biggest gap first by default. */
+  sort: ListSort
+  onSort: (s: ListSort) => void
   fold: boolean
   open: string | null
   flash: string | null
@@ -523,10 +537,17 @@ function GapList(p: ListProps) {
   const inGame = (l: Line) => game == null || l.game.game_id === game
   const pool = lines.filter((l) => l.kind === 'player' && inGame(l) && l.gap != null)
   const shown = pool.filter((l) => stat === 'ALL' || l.stat === stat)
-  const { above, rest } = ranked(shown, stat === 'ALL')
+  const byBands = stat === 'ALL'
+  const { above, rest } = ranked(shown, byBands)
+  // a row keeps its gap rank in any order, so the number still matches the field's marks
+  const rankOf = new Map(above.map((l, i) => [l.id, i + 1]))
+  const byGap = isGapSort(p.sort)
+  const order = byGap ? above : sortLines(above, p.sort, byBands)
+  const restOrder = byGap ? rest : sortLines(rest, p.sort, byBands)
   const page = phone ? PAGE_PHONE : PAGE
   const limit = p.pages * page
-  const rows = above.slice(0, limit)
+  const rows = order.slice(0, limit)
+  const flip = useFlip(p.sort)
   const more = Math.min(page, above.length - rows.length)
   const noBet = above.filter((l) => !l.barem)
   const firstNoBet = rows.find((l) => !l.barem)?.id
@@ -541,7 +562,7 @@ function GapList(p: ListProps) {
       key={l.id}
       line={l}
       rank={rank}
-      top={rank > 0 && rank <= 3}
+      top={byGap && rank > 0 && rank <= 3}
       settled={settled}
       open={p.open === l.id}
       flash={p.flash === l.id}
@@ -550,7 +571,7 @@ function GapList(p: ListProps) {
     />
   )
   return (
-    <section className="ic-gl" aria-labelledby="ic-h-list">
+    <section className="ic-gl" aria-labelledby="ic-h-list" ref={flip.ref}>
       <div className="ic-gl-head">
         <h2 id="ic-h-list">
           <Scales size={22} aria-hidden="true" />
@@ -627,14 +648,13 @@ function GapList(p: ListProps) {
           )
         : (
             <>
-              <div className="ic-gl-colh" aria-hidden="true">
-                <span />
-                <span>Player</span>
-                <span>Gap · Book · Ours</span>
-                <span>Bet</span>
-                <span>Odds</span>
-                <span>Our chance</span>
-              </div>
+              <SortBar
+                sort={p.sort}
+                onSort={(k) => {
+                  flip.mark()
+                  p.onSort(nextSort(p.sort, k))
+                }}
+              />
               <ol className="ic-gl-rows">
                 {rows.map((l, i) => (
                   <Fragment key={l.id}>
@@ -651,7 +671,7 @@ function GapList(p: ListProps) {
                         </span>
                       </li>
                     )}
-                    {row(l, i + 1)}
+                    {row(l, rankOf.get(l.id) ?? i + 1)}
                   </Fragment>
                 ))}
               </ol>
@@ -683,13 +703,83 @@ function GapList(p: ListProps) {
           </button>
           {p.fold && (
             <ol className="ic-gl-rows" id="ic-gl-rest">
-              {rest.map((l) => row(l, 0))}
+              {restOrder.map((l) => row(l, 0))}
             </ol>
           )}
         </>
       )}
     </section>
   )
+}
+
+const SORTS: { key: SortKey; label: string; short?: string; end?: boolean }[] = [
+  { key: 'player', label: 'Player' },
+  { key: 'gap', label: 'Gap · Book · Ours', short: 'Gap' },
+  { key: 'bet', label: 'Bet', end: true },
+  { key: 'odds', label: 'Odds', end: true },
+  { key: 'chance', label: 'Our chance', end: true },
+]
+
+/** The column heads, each one a sort: a second click turns it round. The column in use is in ink with
+ *  its arrow; the rest show a faint one on hover. On phones the heads fold into one row of the same
+ *  buttons under a sort mark, since the columns themselves stack. */
+function SortBar({ sort, onSort }: { sort: ListSort; onSort: (k: SortKey) => void }) {
+  return (
+    <div className="ic-gl-colh" role="group" aria-label="Sort by">
+      <ArrowsDownUp className="ic-gl-sorticon" size={16} aria-hidden="true" />
+      {SORTS.map((c) => {
+        const on = sort.key === c.key
+        const way = c.key === 'player' ? (sort.desc ? 'Z to A' : 'A to Z') : sort.desc ? 'highest first' : 'lowest first'
+        return (
+          <button
+            key={c.key}
+            type="button"
+            className={`ic-gl-sort${c.end ? ' end' : ''}${on ? ' on' : ''}${on && !sort.desc ? ' up' : ''}`}
+            aria-pressed={on}
+            onClick={() => onSort(c.key)}
+          >
+            <ArrowDown className="ar" size={12} weight="bold" aria-hidden="true" />
+            <span className={c.short ? 'lg wide' : 'lg'}>{c.label}</span>
+            {c.short && (
+              <span className="sh" aria-hidden="true">
+                {c.short}
+              </span>
+            )}
+            {on && <span className="sr-only">{`, ${way}`}</span>}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+/** Rows glide to their new places when the order changes (FLIP): mark() notes where each row stands,
+ *  and once the new order is laid out every row starts from its old spot and slides home. Rows that
+ *  were not on the list fade in. Still for anyone who asks for less motion. */
+function useFlip(order: ListSort) {
+  const ref = useRef<HTMLElement>(null)
+  const was = useRef<Map<string, number> | null>(null)
+  const rowsOf = () => [...(ref.current?.querySelectorAll<HTMLElement>('.ic-gl-row[data-line]') ?? [])]
+  const mark = () => {
+    was.current = new Map(rowsOf().map((el) => [el.dataset.line!, el.getBoundingClientRect().top]))
+  }
+  useLayoutEffect(() => {
+    const before = was.current
+    was.current = null
+    if (!before || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+    for (const el of rowsOf()) {
+      if (typeof el.animate !== 'function') return
+      const from = before.get(el.dataset.line!)
+      const dy = from == null ? null : from - el.getBoundingClientRect().top
+      if (dy == null) el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' })
+      else if (Math.abs(dy) > 1)
+        el.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], {
+          duration: 360,
+          easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)',
+        })
+    }
+  }, [order])
+  return { ref, mark }
 }
 
 /** A gap on a short track: the book's tick at 28%, our dot a band's worth of gap further on (a full band
