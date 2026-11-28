@@ -724,10 +724,35 @@
   }
 }
 
-/* The part of Moves a news row took you to: a short focus ring once it is in view. */
+/* The part of Moves a news row took you to: a short focus ring once it is in view.
+   The sections are bare (their controls run to the edge), so the ring stands well clear of them,
+   holds, then fades. Phones keep it inside the 16px page gutter. */
 .ns-flash {
-  scroll-margin-top: 124px;
+  scroll-margin-top: 136px;
   outline: 2px solid var(--focus);
-  outline-offset: 4px;
+  outline-offset: 14px;
   border-radius: var(--radius);
+  animation: ns-flash 1.2s ease-out forwards;
+}
+
+@keyframes ns-flash {
+  0%,
+  65% {
+    outline-color: var(--focus);
+  }
+  100% {
+    outline-color: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ns-flash {
+    animation: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .ns-flash {
+    outline-offset: 9px;
+  }
 }

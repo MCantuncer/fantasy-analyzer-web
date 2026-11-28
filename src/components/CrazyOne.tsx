@@ -822,7 +822,9 @@ function Fills({ ours, crazy, grow = false }: { ours: number; crazy: number; gro
 }
 
 /** His verdict, drawn in one hand. Told you: he rings the ball, like a ticket that came in. He behaved: a soft red
-    x with his halo floating over it, the player who did nothing crazy. One encloses, one hovers. */
+    x with his halo floating over it, the player who did nothing crazy. One encloses, one hovers. The two are
+    drawn to the same footprint and ink, so neither looks bigger: open strokes read lighter than a filled ball,
+    so the halo and x are larger and a touch heavier than the ring to match it. */
 /** His pen never draws the same ring twice: a few loop shapes, each turned its own way, picked from the call so a
     call keeps its ring. */
 const RINGS = [
@@ -856,8 +858,8 @@ function Verdict({ hit, size = 16, seed = '' }: { hit: boolean; size?: number; s
         </>
       ) : (
         <>
-          <ellipse className="h" cx="10" cy="7" rx="4.2" ry="1.45" transform="rotate(-7 10 7)" pathLength={1} />
-          <path className="x" d="M8.6 11.4 11.4 14.2M11.4 11.4 8.6 14.2" />
+          <ellipse className="h" cx="10" cy="5.9" rx="6.4" ry="2.2" transform="rotate(-7 10 5.9)" pathLength={1} />
+          <path className="x" d="M7.4 11 12.6 16.2M12.6 11 7.4 16.2" />
         </>
       )}
     </svg>

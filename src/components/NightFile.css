@@ -1364,6 +1364,12 @@ button.ic-sr-only {
     font-size: 23px;
     line-height: 29px;
   }
+  /* his name opens the card: a 44px tap target without moving the line */
+  .ic-sr-name .pc-link {
+    display: inline-block;
+    padding: 8px 0;
+    margin: -8px 0;
+  }
   .ic-sr-acts {
     display: none;
   }
