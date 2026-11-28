@@ -626,23 +626,28 @@ button.ic-ku-leg:focus-visible {
   overflow: visible;
   pointer-events: none;
 }
-/* one pen line with an open head in the same stroke: it draws itself in (~0.5s), then the head
-   lands on the mark */
-.cc-stroke,
+/* one nib-pen line (filled shape, hairline to full and back) revealed by a wide stroke in its mask that draws
+   itself in (~0.5s); then the open head lands on the mark */
+.cc-ink {
+  fill: var(--text);
+}
+.cc-draw {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 10;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: cc-draw 520ms cubic-bezier(0.35, 0, 0.2, 1) backwards;
+}
 .cc-head {
   fill: none;
   stroke: var(--text);
-  stroke-width: 1.75;
+  stroke-width: 1.6;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-.cc-stroke {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 0;
-  animation: cc-draw 480ms cubic-bezier(0.3, 0, 0.2, 1) backwards;
-}
-.cc-head {
-  animation: cc-head-in 160ms ease-out 440ms backwards;
+  animation: cc-head-in 160ms ease-out 480ms backwards;
 }
 @keyframes cc-draw {
   from {
@@ -882,7 +887,7 @@ button.ic-ku-leg:focus-visible {
   .cc-stamp {
     transition: none;
   }
-  .cc-stroke,
+  .cc-draw,
   .cc-head,
   .ic-ku-slip.aimed .ic-ku-sh h3 .ic-ku-ico {
     animation: none !important;

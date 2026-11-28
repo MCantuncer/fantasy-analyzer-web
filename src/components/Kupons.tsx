@@ -1,5 +1,5 @@
 import { CaretRight, Check, Clock, Lightning, LinkSimple, ShieldCheck, Ticket, User, X } from '@phosphor-icons/react'
-import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties, FocusEvent, PointerEvent, ReactNode } from 'react'
 import { WHY_NOT, couponsOf, fmtOdds, legWhy, whyNot } from '../lib/coupons'
 import type { Coupon, CouponKind, CouponSlot, CouponSpec, Leg } from '../lib/coupons'
@@ -415,15 +415,36 @@ function SameStamp({
   )
 }
 
-/** The dotted line from a copy's seal to its original's mark (Can 2026-11-28: dotted, not direct, a few
- *  turns, a proper pointer). It keeps clear of every number and label: it dips off the
- *  seal along the copy's empty seam row, rises up the gap beside the copy, rounds over the top of the slips, runs along the
- *  empty strip above them and drops straight down onto the mark: one pen line (Can: a line, not dots)
- *  ending in an open arrowhead in the same stroke. It draws itself in, and the mark answers with a
- *  small pop as it lands (Kupons.css .aimed). */
+type Pt = { x: number; y: number }
+type Bend = [Pt, Pt, Pt] // a cubic's two handles and its end
+
+/** Walks a chain of cubics into points along the line (no DOM: same in tests). */
+function walk(start: Pt, bends: Bend[], step = 20): Pt[] {
+  const out = [start]
+  let p0 = start
+  for (const [c1, c2, p] of bends) {
+    for (let i = 1; i <= step; i++) {
+      const t = i / step
+      const u = 1 - t
+      const a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t
+      out.push({ x: a * p0.x + b * c1.x + c * c2.x + d * p.x, y: a * p0.y + b * c1.y + c * c2.y + d * p.y })
+    }
+    p0 = p
+  }
+  return out
+}
+
+/** The pen line from a copy's seal to its original's mark (Can 2026-11-28: not direct, a few
+ *  turns, a proper pointer; then one line, not dots; then "a bit fancy, not robotic"). It keeps clear of every
+ *  number and label: it swoops off the seal along the copy's empty seam row, rises up the gap beside the copy,
+ *  rolls over the top of the slips, drifts along the empty strip above them and falls onto the mark. Every turn
+ *  is a loose curve, the strip has a slight lift and the drop leans in, like a hand. It is drawn with a nib: hairline
+ *  off the seal, full in the middle, easing off into a small open arrowhead in the same ink whose two strokes differ a
+ *  little. It draws itself in, and the mark answers with a small pop as it lands (Kupons.css .aimed). */
 function PointLine({ from, to }: { from: CouponKind; to: CouponKind }) {
   const ref = useRef<SVGSVGElement>(null)
-  const [line, setLine] = useState<{ d: string; head: string } | null>(null)
+  const id = useId()
+  const [line, setLine] = useState<{ ink: string; spine: string; head: string } | null>(null)
   useLayoutEffect(() => {
     const box = ref.current?.parentElement
     const seal = document.querySelector(`#ic-ku-${from} .cc-stamp`)
@@ -439,38 +460,68 @@ function PointLine({ from, to }: { from: CouponKind; to: CouponKind }) {
     const gx = (at(prev.getBoundingClientRect()).r + at(copy.getBoundingClientRect()).l) / 2
     const sy = (sl.t + sl.b) / 2
     const top = Math.min(at(copy.getBoundingClientRect()).t, at(name.closest('li')!.getBoundingClientRect()).t)
-    const start = { x: sl.l - 7, y: sy + 3 } // just off the seal's side
     const lane = top - 14 // the empty strip above the slips
     const low = sl.b - 4 // the copy's empty seam row, under the tear line
     const ex = (mk.l + mk.r) / 2
-    const tip = { x: ex, y: mk.t - 4 } // the arrow's point, just above the mark
-    const R = 16
-    const r = 10
-    const f = (x: number, y: number) => `${Math.round(x * 10) / 10} ${Math.round(y * 10) / 10}`
-    const d = [
-      `M ${f(start.x, start.y)}`,
-      // ease down off the seal into the copy's empty seam row and along it to the gap
-      `Q ${f(start.x - 4, low)} ${f(start.x - 22, low)}`,
-      `L ${f(gx + R, low)}`,
-      // up the gap beside the copy and round over the top of the slips
-      `Q ${f(gx, low)} ${f(gx, low - R)}`,
-      `L ${f(gx, lane + R)}`,
-      `Q ${f(gx, lane)} ${f(gx - R, lane)}`,
-      // along the empty strip above them
-      `L ${f(ex + r, lane)}`,
-      // and drop straight down onto the mark
-      `Q ${f(ex, lane)} ${f(ex, lane + r)}`,
-      `L ${f(tip.x, tip.y)}`,
-    ].join(' ')
-    // The head is drawn with the same pen as the line: an open point on the last, straight drop.
-    const arm = (side: number) => f(tip.x + side * 8.5 * Math.sin(0.6), tip.y - 8.5 * Math.cos(0.6))
-    setLine({ d, head: `M ${arm(-1)} L ${f(tip.x, tip.y)} L ${arm(1)}` })
+    const P = (x: number, y: number): Pt => ({ x, y })
+    const start = P(sl.l - 6, sy + 2) // just off the seal's side
+    const tip = P(ex - 1, mk.t - 5) // the arrow's point, just above the mark
+    const run = gx - 34 - (ex + 30) // the strip's length
+    const bends: Bend[] = [
+      // swoop off the seal into the seam row and glide along it to the gap
+      [P(start.x - 3, low + 1), P(gx + 50, low + 1), P(gx + 11, low)],
+      // turn up, loosely
+      [P(gx + 2, low), P(gx, low - 8), P(gx, low - 28)],
+      // rise up the gap with a slight sway
+      [P(gx - 2.5, (low + lane) / 2 + 10), P(gx + 2.5, lane + 44), P(gx, lane + 26)],
+      // roll over the top of the slips
+      [P(gx, lane + 9), P(gx - 11, lane), P(gx - 34, lane)],
+      // drift along the strip with a small lift
+      [P(gx - 34 - run * 0.35, lane - 0.5), P(ex + 30 + run * 0.35, lane + 5), P(ex + 30, lane + 1)],
+      // and lean in onto the mark
+      [P(ex + 13, lane - 1), P(ex + 2, tip.y - 14), tip],
+    ]
+    const f = (p: Pt) => `${Math.round(p.x * 10) / 10} ${Math.round(p.y * 10) / 10}`
+    const spine = [`M ${f(start)}`, ...bends.map(([a, b, c]) => `C ${f(a)} ${f(b)} ${f(c)}`)].join(' ')
+    // the nib: the line's width along its length, then its two edges as one filled shape
+    const pts = walk(start, bends)
+    const len = [0]
+    for (let i = 1; i < pts.length; i++) len.push(len[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y))
+    const total = len[len.length - 1] || 1
+    const ease = (t: number) => t * t * (3 - 2 * t)
+    const width = (u: number) => (u < 0.45 ? 0.5 + 1.9 * ease(u / 0.45) : 2.4 - 0.8 * ease((u - 0.45) / 0.55))
+    const left: string[] = []
+    const right: string[] = []
+    pts.forEach((p, i) => {
+      const a = pts[Math.max(0, i - 1)]
+      const b = pts[Math.min(pts.length - 1, i + 1)]
+      const dx = b.x - a.x, dy = b.y - a.y
+      const n = Math.hypot(dx, dy) || 1
+      const h = width(len[i] / total) / 2
+      left.push(f(P(p.x - (dy / n) * h, p.y + (dx / n) * h)))
+      right.push(f(P(p.x + (dy / n) * h, p.y - (dx / n) * h)))
+    })
+    const ink = `M ${left.join(' L ')} L ${right.reverse().join(' L ')} Z`
+    // the head: two quick strokes back from the tip along the line's last lean, one a touch longer, each with a slight bow
+    const c2 = bends[bends.length - 1][1]
+    const back = Math.atan2(c2.y - tip.y, c2.x - tip.x)
+    const arm = (side: number, l: number) => {
+      const a = back + side * 0.56
+      const end = P(tip.x + Math.cos(a) * l, tip.y + Math.sin(a) * l)
+      const bow = P((tip.x + end.x) / 2 + Math.cos(a + side * Math.PI / 2) * 0.9, (tip.y + end.y) / 2 + Math.sin(a + side * Math.PI / 2) * 0.9)
+      return `M ${f(end)} Q ${f(bow)} ${f(tip)}`
+    }
+    setLine({ ink, spine, head: `${arm(-1, 9.5)} ${arm(1, 8)}` })
   }, [from, to])
+  const mask = `cc-pen-${id.replace(/:/g, '')}`
   return (
     <svg ref={ref} className="cc-line" aria-hidden="true">
       {line && (
         <>
-          <path className="cc-stroke" d={line.d} pathLength={1} />
+          <mask id={mask}>
+            <path className="cc-draw" d={line.spine} pathLength={1} />
+          </mask>
+          <path className="cc-ink" d={line.ink} mask={`url(#${mask})`} />
           <path className="cc-head" d={line.head} />
         </>
       )}
