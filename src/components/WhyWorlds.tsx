@@ -124,6 +124,7 @@ export function ChanceFace({
   struck,
   half,
   bare,
+  ringed,
   size = 30,
 }: {
   w: BetWorld;
@@ -131,6 +132,7 @@ export function ChanceFace({
   struck?: boolean;
   half?: boolean;
   bare?: boolean;
+  ringed?: boolean;
   size?: number;
 }) {
   const r = size / 2 + 3;
@@ -159,17 +161,20 @@ export function ChanceFace({
       <PlayerHead player={{ id: w.player_id, name: w.name }} size={size} />
       {struck && <PenStrike size={size < 20 ? size + 2 : size + 6} />}
       {half && <PenStrike size={size + 6} half />}
+      {ringed && <PenRing size={size + 20} />}
     </span>
   );
 }
 
-/** The Why tab of a bet with a teammate who may sit. */
+/** The Why tab of a bet with a teammate who may sit: our call is one number made of two worlds. The
+ *  two worlds sit side by side as the two parts of one bar, each as wide as its chance; pressing one
+ *  turns the tab into that world, pressing it again brings our call back. */
 export function WhyPanel({ leg }: { leg: Leg }) {
   const b = leg.line.build;
   const w = b?.worlds?.[0];
   const settled = w?.played != null;
   const happened: World = w?.played === true ? "plays" : "sits";
-  const [picked, setPicked] = useState<World>("ours");
+  const [picked, setPicked] = useState<World | null>(null);
   if (!b || !w || b.plays == null) {
     return (
       <>
@@ -178,78 +183,59 @@ export function WhyPanel({ leg }: { leg: Leg }) {
       </>
     );
   }
-  const world: World = settled && picked === "ours" ? happened : picked;
+  const world: World = picked ?? (settled ? happened : "ours");
   const shown = legIn(leg, world);
   const unit = STAT_UNIT[leg.stat];
-  const tiles: { id: World; share: number | null }[] = [
+  const tiles: { id: World; share: number }[] = [
     { id: "plays", share: 1 - w.sits },
-    { id: "ours", share: null },
     { id: "sits", share: w.sits },
   ];
   return (
     <>
       <div
         className={`ic-kw-worlds${settled ? " is-settled" : ""}`}
-        role="radiogroup"
-        aria-label="Lineup worlds"
+        role="group"
+        aria-label={`Our number if ${w.name} plays or sits`}
+        style={
+          {
+            "--a": `${Math.round((1 - w.sits) * 100)}fr`,
+            "--b": `${Math.round(w.sits * 100)}fr`,
+          } as CSSProperties
+        }
       >
         {tiles.map((t) => {
           const l = legIn(leg, t.id);
           const on = world === t.id;
-          const dead = settled && t.id !== "ours" && t.id !== happened;
+          const dead = settled && t.id !== happened;
           const live = settled && t.id === happened;
           return (
             <button
               key={t.id}
               type="button"
-              role="radio"
-              aria-checked={on}
+              aria-pressed={on}
               className={`ic-kw-world${on ? " is-on" : ""}${dead ? " is-dead" : ""}${live ? " is-live" : ""}`}
-              onClick={() => setPicked(t.id)}
+              onClick={() => setPicked(on ? "ours" : t.id)}
             >
               <span className="who">
-                {t.id === "ours" ? (
-                  <svg
-                    className="mix"
-                    width="40"
-                    height="40"
-                    viewBox="0 0 40 40"
-                    aria-hidden="true"
-                  >
-                    <line x1="5" x2="35" y1="20" y2="20" />
-                    <circle className="g" cx="5" cy="20" r="3.4" />
-                    <circle className="g" cx="35" cy="20" r="3.4" />
-                    <circle className="o" cx={5 + 30 * w.sits} cy="20" r="5" />
-                  </svg>
-                ) : (
-                  <>
-                    <ChanceFace
-                      w={w}
-                      share={settled ? 0 : (t.share ?? 0)}
-                      struck={t.id === "sits"}
-                      bare={settled}
-                    />
-                    {live && t.id === "plays" && <PenRing size={50} />}
-                  </>
-                )}
+                <ChanceFace
+                  w={w}
+                  share={settled ? 0 : t.share}
+                  struck={t.id === "sits"}
+                  bare={settled}
+                  ringed={live && t.id === "plays"}
+                />
                 <span className="lbl">
-                  {t.id === "ours" ? (
-                    "Ours"
-                  ) : (
-                    <>
-                      {last(w.name)}{" "}
-                      {t.id === "plays"
-                        ? settled
-                          ? "played"
-                          : "plays"
-                        : settled
-                          ? "sat"
-                          : "sits"}
-                    </>
-                  )}
+                  {last(w.name)}{" "}
+                  {t.id === "plays"
+                    ? settled
+                      ? "played"
+                      : "plays"
+                    : settled
+                      ? "sat"
+                      : "sits"}
                 </span>
-                {t.id !== "ours" && !settled && (
-                  <b className="pc num">{Math.round((t.share ?? 0) * 100)}%</b>
+                {!settled && (
+                  <b className="pc num">{Math.round(t.share * 100)}%</b>
                 )}
               </span>
               <span className="n">
