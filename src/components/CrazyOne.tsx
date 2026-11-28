@@ -113,7 +113,20 @@ export function CrazyOne({ onBack }: { onBack: () => void }) {
             <ArrowLeft size={20} aria-hidden="true" />
             Our Estimates
           </button>
-          <span className="cz-persona">Persona · not Our call</span>
+          {/* a proofreader's correction in his ink: the house's "Our" struck out, his "My" written above it */}
+          <p className="cz-proof">
+            <span className="sr-only">Crazy 1’s call, not Our call</span>
+            <span className="cz-proof-w" aria-hidden="true">
+              <ins>My</ins>
+              <del>
+                Our
+                <svg viewBox="0 0 40 12" preserveAspectRatio="none">
+                  <path d="M1 8.2C9 6.4 17 7.6 25 5.6S35 4.2 39 3.4" pathLength="1" />
+                </svg>
+              </del>
+            </span>
+            <span aria-hidden="true"> call</span>
+          </p>
         </div>
 
         {q.isPending && <Loading />}
@@ -131,7 +144,8 @@ export function CrazyOne({ onBack }: { onBack: () => void }) {
           </button>
           <span>
             His beliefs come from a blind replay of five seasons (2021-22 to 2025-26) and this one so far. They catch a
-            little more than expected on average, not every season. One good night is not a lead.
+            little more than expected on average, not every season. One good night is not a lead. None of his numbers go
+            into Our call, Our Estimates or the Kupons.
           </span>
         </footer>
       </div>
@@ -214,13 +228,6 @@ function World({ data, onDay }: { data: CrazyData; onDay: (d: number) => void })
             </div>
           </dl>
         </div>
-        <p className="cz-honest">
-          <Info size={18} aria-hidden="true" />
-          <span>
-            I hunt nights far over the line. My beliefs paid a little on average but not every season, so{' '}
-            <b>we haven’t proven them</b>. My numbers never go into Our call, Our Estimates or the Kupons.
-          </span>
-        </p>
       </section>
 
       <div className="cz-stage">
