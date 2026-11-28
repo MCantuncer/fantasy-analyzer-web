@@ -326,16 +326,37 @@
   z-index: 6;
 }
 
-/* Pictures step down with the column; zoom scales the whole picture, crest and sparkline alike. */
+/* Pictures step down with the column; zoom scales the whole picture, crest and sparkline alike.
+   (li in the selectors: these come before the base rules.) */
 @container (max-width: 74px) {
-  .ic-kw-keys .pic {
-    zoom: 0.85;
+  .ic-kw-keys li .pic {
+    zoom: 0.8;
   }
 }
 
+/* A narrow column (a phone with many blocks): picture, words and push all step down, so neighbouring
+   pushes keep air between them. */
 @container (max-width: 56px) {
-  .ic-kw-keys .pic {
-    zoom: 0.74;
+  .ic-kw-keys li .pic {
+    zoom: 0.62;
+  }
+
+  .ic-kw-keys li .kb {
+    gap: 5px;
+  }
+
+  .ic-kw-keys li .kt {
+    font-size: 10px;
+  }
+
+  .ic-kw-keys li .push {
+    gap: 1px;
+    font-size: 11px;
+  }
+
+  .ic-kw-keys li .push svg {
+    width: 0.7em;
+    height: 0.7em;
   }
 }
 
