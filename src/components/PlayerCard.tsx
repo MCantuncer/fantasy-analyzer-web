@@ -828,7 +828,13 @@ function CardTabs({
   }
   const style = tabs.length !== 2 ? ({ '--pc-tabs': tabs.length } as CSSProperties) : undefined
   return (
-    <div className="pc-tabs" role="tablist" aria-label={label} onKeyDown={onKey} style={style}>
+    <div
+      className={tabs.length > 3 ? 'pc-tabs many' : 'pc-tabs'}
+      role="tablist"
+      aria-label={label}
+      onKeyDown={onKey}
+      style={style}
+    >
       {tabs.map((t) => (
         <button
           key={t.id}
