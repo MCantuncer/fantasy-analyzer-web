@@ -1,10 +1,215 @@
 /* Night File (Can 2026-11-24): search on Our Estimates and the file it opens. Prefix ic-sr-. */
 
-/* ---- the field: one quiet line at the end of the head's second row ---- */
+/* ---- the Night Line (Can 2026-11-28): search is the head's second row, not a box beside it.
+   The row of nights ends in the site's search key (the Scorer's Table look). "/", Ctrl/Cmd+K
+   or a click turns the row into the line you write on: the key's words slide left across it,
+   the nights step back, the open night stays as the line's first word, and the head's rule
+   under it inks in. The row carries [data-sr-open] (set by NightSearch), so no :has(). ---- */
 .ic-sr-slot {
+  flex: none;
+  width: 209px; /* the key, after its 1px seam */
+  height: 44px;
   margin-left: auto;
-  flex: 0 1 360px;
-  min-width: 260px;
+  background: linear-gradient(var(--divider), var(--divider)) left center / 1px 20px no-repeat;
+}
+.ic-sr-slot .ic-sr {
+  position: static; /* the line and its drawer measure from the whole row */
+}
+.ic-sr-slot label.ic-sr-field {
+  --sr-from: calc(100cqw - 186px); /* where the glass sits in the key, seen from the line's start */
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  right: 0;
+  width: 196px;
+  padding: 0 8px 0 10px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+.ic-sr-slot label.ic-sr-field:hover {
+  background: var(--accent-soft);
+  color: var(--text);
+}
+.ic-sr-slot .ic-sr-field > svg {
+  color: currentColor;
+}
+.ic-sr-slot .ic-sr-field input.ic-sr-input {
+  color: inherit;
+  cursor: inherit;
+  font-size: 14px;
+}
+/* idle, the placeholder is the key's label */
+.ic-sr-slot .ic-sr-field .ic-sr-input::placeholder {
+  color: inherit;
+  font-weight: 500;
+}
+.ic-sr-slot .ic-sr-field .ic-sr-kbd {
+  min-width: 0;
+  height: auto;
+  padding: 3px 6px;
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  background: var(--surface-2);
+  box-shadow: none;
+  color: var(--faint);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1;
+}
+/* the open night, the line's first word */
+.ic-sr-scope {
+  display: none;
+}
+.ic-sr-scope b {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+.ic-sr-scope .ic-live {
+  width: 8px;
+  height: 8px;
+  margin: 0;
+}
+/* the ink: the head's rule under the row, drawn from the key across */
+.ic-head-r2::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -13px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--focus);
+  transform: scaleX(0);
+  transform-origin: right center;
+  pointer-events: none;
+}
+.ic-head-r2[data-sr-open]::after {
+  transform: scaleX(1);
+}
+
+/* open: the row is the line */
+.ic-sr-slot .ic-sr.open label.ic-sr-field {
+  left: 0;
+  width: auto;
+  padding: 0 4px 0 0;
+  background: transparent;
+  color: var(--text-2);
+  cursor: text;
+}
+.ic-sr-slot .ic-sr.open .ic-sr-field input.ic-sr-input {
+  color: var(--text);
+  font-size: 18px;
+  letter-spacing: -0.005em;
+}
+.ic-sr-slot .ic-sr.open .ic-sr-field .ic-sr-input::placeholder {
+  color: var(--faint);
+  font-weight: 400;
+}
+.ic-sr-slot .ic-sr.open .ic-sr-scope {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  margin-right: 4px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.ic-sr-slot .ic-sr.open .ic-sr-field .ic-sr-kbd {
+  display: none;
+}
+.ic-head-r2[data-sr-open] > :not(.ic-sr-slot) {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(-12px);
+}
+.ic-head-r2[data-sr-open] > .ic-sr-slot {
+  background: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ic-sr-slot label.ic-sr-field {
+    transition:
+      background-color 120ms ease,
+      color 120ms ease;
+  }
+  /* the key's words travel to the line's start (transform only; the box itself just opens) */
+  .ic-sr-slot .ic-sr.open label.ic-sr-field > * {
+    animation: ic-sr-travel 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .ic-sr-slot .ic-sr.open .ic-sr-scope {
+    animation:
+      ic-sr-travel 300ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      ic-sr-fade 160ms ease 120ms backwards;
+  }
+  @keyframes ic-sr-travel {
+    from {
+      transform: translateX(var(--sr-from));
+    }
+  }
+  @keyframes ic-sr-fade {
+    from {
+      opacity: 0;
+    }
+  }
+  .ic-head-r2::after {
+    transition: transform 360ms cubic-bezier(0.2, 0.8, 0.2, 1) 60ms;
+  }
+  .ic-head-r2 > :not(.ic-sr-slot) {
+    transition:
+      opacity 160ms ease,
+      transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      visibility 0s linear 0s;
+  }
+  .ic-head-r2[data-sr-open] > :not(.ic-sr-slot) {
+    transition:
+      opacity 120ms ease,
+      transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      visibility 0s linear 160ms;
+  }
+  .ic-sr-slot .ic-sr-drop {
+    animation: ic-sr-hang 180ms cubic-bezier(0.2, 0.8, 0.2, 1) 80ms backwards;
+  }
+  @keyframes ic-sr-hang {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+  }
+}
+/* under 1120px the key is the glass alone, as in the league tab row */
+@media (max-width: 1119px) {
+  .ic-sr-slot {
+    width: 57px;
+  }
+  .ic-sr-slot label.ic-sr-field {
+    --sr-from: calc(100cqw - 31px);
+    width: 44px;
+    gap: 0;
+    padding: 0;
+    justify-content: center;
+  }
+  .ic-sr-slot .ic-sr-field input.ic-sr-input {
+    flex: 0 0 0;
+  }
+  .ic-sr-slot .ic-sr-field .ic-sr-kbd {
+    display: none;
+  }
+  .ic-sr-slot .ic-sr.open label.ic-sr-field {
+    gap: 10px;
+    justify-content: flex-start;
+  }
+  .ic-sr-slot .ic-sr.open .ic-sr-field input.ic-sr-input {
+    flex: 1;
+  }
 }
 .ic-sr {
   position: relative;
@@ -96,6 +301,14 @@ label.ic-sr-field {
 .ic-sr-x:hover,
 .ic-sr-close:hover {
   background: var(--raised);
+}
+
+/* the drawer hangs from the line's start, 8px under the ink */
+.ic-sr-slot .ic-sr-drop {
+  top: calc(100% + 21px);
+  left: 0;
+  right: auto;
+  width: min(560px, 100%);
 }
 
 /* ---- the results (desktop): a drawer under the field, the header search's row look ---- */
@@ -1100,13 +1313,32 @@ button.ic-sr-only {
 }
 
 @media (max-width: 719px) {
+  /* phones: the key ends the nights strip (44px, the glass alone) and opens the sheet */
   .ic-sr-slot {
-    flex: 1 1 100%;
-    min-width: 0;
+    width: 57px;
     margin-left: 0;
   }
+  .ic-sr-slot .ic-sr {
+    position: relative;
+    display: flex;
+    justify-content: flex-end;
+  }
   .ic-sr-slot .ic-sr-field {
-    height: 48px;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    justify-content: center;
+    background: transparent;
+    box-shadow: none;
+    color: var(--text-2);
+    cursor: pointer;
+  }
+  .ic-sr-slot .ic-sr-field:active {
+    background: var(--accent-soft);
+  }
+  .ic-sr-slot .ic-sr-field:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: -2px;
   }
   .ic-sr-file {
     inset: 0;
