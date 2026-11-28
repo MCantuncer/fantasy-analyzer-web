@@ -613,7 +613,7 @@ function Sky({
                     bottom: `${s.y * 100}%`,
                     ['--r' as string]: `${size}px`,
                   }}
-                  aria-label={`${b.name}, ${STAT_WORD[b.stat]} ${b.bar}+: my chance ${pct(b.crazy)}, Our chance ${pct(b.ours)}${b.boom == null ? '' : b.boom ? ', boomed' : ', no boom'}`}
+                  aria-label={`${b.name}, ${STAT_WORD[b.stat]} ${b.bar}+: my chance ${pct(b.crazy)}, Our chance ${pct(b.ours)}${b.boom == null ? '' : b.boom ? ', told you' : ', he behaved'}`}
                   aria-pressed={isPicked}
                   onClick={() => ctx.pick(s.id, true)}
                   onPointerEnter={() => ctx.setLight((l) => ({ ...l, call: s.id }))}
@@ -621,7 +621,7 @@ function Sky({
                   onFocus={() => ctx.setLight((l) => ({ ...l, call: s.id }))}
                   onBlur={() => ctx.setLight((l) => ({ ...l, call: null }))}
                 >
-                  <span className="cz-star-dot" />
+                  <span className="cz-star-dot">{b.boom != null && <Verdict hit={b.boom} size={22} />}</span>
                   <span className="cz-star-lb" aria-hidden="true">
                     {shortName(b.name)}
                     <span className="num">
@@ -714,12 +714,54 @@ function Fills({ ours, crazy, grow = false }: { ours: number; crazy: number; gro
   )
 }
 
-function Result({ b }: { b: CrazyBoom }) {
-  if (b.boom == null) return null
+/** His verdict, drawn. Right: his moon, lit, side-eyes you with a smirk. Wrong: the player gets a halo, a little
+    angel who did nothing crazy. Smirk vs halo: it reads before the words do. */
+function Verdict({ hit, size = 16 }: { hit: boolean; size?: number }) {
   return (
-    <span className={`cz-res ${b.boom ? 'hit' : 'miss'}`}>
-      {b.boom ? <Check size={14} aria-hidden="true" /> : <X size={14} aria-hidden="true" />}
-      {b.boom ? 'Boom' : 'No boom'} · <span className="num">{b.got}</span> {STAT_WORD[b.stat]}
+    <svg
+      className={`cz-vd ${hit ? 'is-sly' : 'is-angel'}`}
+      viewBox="0 0 20 20"
+      width={size}
+      height={size}
+      aria-hidden="true"
+    >
+      {hit ? (
+        <>
+          {/* sly: a half-shut lid, the eye slid into the corner, one corner of the mouth up */}
+          <circle className="m" cx="10" cy="10" r="9.25" />
+          <circle className="o" cx="15.5" cy="9" r="1.75" />
+          <path className="e" d="M10.6 7.9L17.3 8.5" pathLength={1} />
+          <path className="s" d="M10.8 13.9Q14 14.9 16.4 12.3" pathLength={1} />
+        </>
+      ) : (
+        <>
+          {/* an angel: the ball that did nothing wrong, a halo floating over it */}
+          <ellipse className="h" cx="10" cy="5.2" rx="5.6" ry="1.9" transform="rotate(-7 10 5.2)" pathLength={1} />
+          <circle className="a" cx="10" cy="13.2" r="3.4" />
+        </>
+      )}
+    </svg>
+  )
+}
+
+/** Small (rows): a pill. Big (the card): his pen circles the number when he was right; when the player behaved
+    the angel's halo floats on its own. */
+function Result({ b, big }: { b: CrazyBoom; big?: boolean }) {
+  if (b.boom == null) return null
+  const hit = b.boom
+  return (
+    <span className={`cz-res ${hit ? 'hit' : 'miss'}${big ? ' is-big' : ''}`}>
+      <Verdict hit={hit} size={big ? 34 : 16} />
+      <span className="cz-res-w">{hit ? 'Told you' : 'He behaved'}</span>
+      <span className="cz-res-dot"> · </span>
+      <span className="cz-res-n">
+        <span className="num">{b.got}</span> {STAT_WORD[b.stat]}
+        {big && hit && (
+          <svg className="cz-res-ink" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M80 6C58 0 16 2 6 14S12 37 44 37 96 33 96 19 76 2 50 4" pathLength={1} />
+          </svg>
+        )}
+      </span>
     </span>
   )
 }
@@ -785,11 +827,19 @@ function BoomCard({ call, booms, onPick }: { call: CrazyBoom; booms: CrazyBoom[]
       <p className="cz-bc-after">
         {call.boom == null ? (
           <>
-            After the final I mark it <span className="cz-res hit">Boom</span> or{' '}
-            <span className="cz-res miss">No boom</span>
+            After the final:{' '}
+            <span className="cz-res hit">
+              <Verdict hit />
+              Told you
+            </span>{' '}
+            or{' '}
+            <span className="cz-res miss">
+              <Verdict hit={false} />
+              He behaved
+            </span>
           </>
         ) : (
-          <Result b={call} />
+          <Result key={callId(call)} b={call} big />
         )}
       </p>
     </aside>
@@ -1193,21 +1243,24 @@ function BoomTally({ r }: { r: CrazyBoomRecord | null | undefined }) {
                 <button
                   type="button"
                   className={`cz-mark ${m.boom ? 'boom' : 'miss'}`}
-                  aria-label={`${m.name} ${STAT_WORD[m.stat]}: ${m.boom ? 'boomed' : 'no boom'}`}
+                  aria-label={`${m.name} ${STAT_WORD[m.stat]}: ${m.boom ? 'told you' : 'he behaved'}`}
                   aria-pressed={read === m.key}
                   onClick={() => setRead(read === m.key ? null : m.key)}
-                />
+                >
+                  <Verdict hit={m.boom} size={24} />
+                </button>
               </li>
             ))}
           </ul>
           <p className="cz-mark-read" aria-live="polite">
             {open ? (
               <>
-                <b>{open.name}</b> {STAT_WORD[open.stat]}, {open.team}: {open.boom ? 'went way over' : 'no boom'} (Our
-                chance said <span className="num">{pct(open.ours)}</span>)
+                <b>{open.name}</b> {STAT_WORD[open.stat]}, {open.team}:{' '}
+                {open.boom ? 'went way over: told you' : 'he behaved'} (Our chance said{' '}
+                <span className="num">{pct(open.ours)}</span>)
               </>
             ) : (
-              'Tap a mark to read the call. Filled marks went way over; outlines are misses.'
+              'Tap a mark to read the call. A smirk went way over; a halo behaved.'
             )}
           </p>
         </>
