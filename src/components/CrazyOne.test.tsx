@@ -309,10 +309,48 @@ describe('CrazyOne', () => {
       data({ games: [], days: [], day: null, booms: [], boom_record: null, record: { ...data().record, games: 0 } }),
     )
     const back = show()
-    expect(await screen.findByText(/No boom calls for this night yet/)).toBeTruthy()
+    expect(await screen.findByText('No boom calls for this night.')).toBeTruthy()
     expect(screen.getByText(/No settled calls yet/)).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Back to Our Estimates' }))
     expect(back).toHaveBeenCalled()
+  })
+
+  it('opens on tonight before his first call: silent, eyes shut, tonight’s games on the horizon', async () => {
+    const slate = [
+      { game_id: 7, away: 'MIA', home: 'NY', tip: '2026-11-29T00:00:00Z' },
+      { game_id: 8, away: 'NO', home: 'LAC', tip: '2026-11-29T02:30:00Z' },
+    ]
+    fetchMock.mockResolvedValue(
+      data({
+        day: 38,
+        days: [37, 38],
+        date: '2026-11-28',
+        games: [],
+        booms: [],
+        slate,
+        calls_from: '2026-11-28T22:30:00Z',
+      }),
+    )
+    show()
+    const tenThirty = new Date('2026-11-28T22:30:00Z').toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    })
+    expect(await screen.findByText(`Silent till ${tenThirty}. I call mine 90 minutes before each tip.`)).toBeTruthy()
+    expect(document.querySelector('.cz-face.is-asleep .lid')).toBeTruthy()
+    expect(screen.getByText('Sat 28 Nov')).toBeTruthy()
+    const horizon = screen.getByRole('list', { name: 'Tonight’s games in tip order' })
+    expect(within(horizon).getAllByRole('listitem')).toHaveLength(2)
+    expect(screen.getByText('games').nextElementSibling?.textContent).toBe('2')
+    expect(document.getElementById('cz-card')).toBeNull()
+  })
+
+  it('says so on a night without games', async () => {
+    fetchMock.mockResolvedValue(data({ day: 38, days: [37, 38], date: '2026-11-26', games: [], booms: [], slate: [] }))
+    show()
+    expect(await screen.findByText('No games tonight, so I’m silent.')).toBeTruthy()
+    expect(screen.getByText('Thu 26 Nov')).toBeTruthy()
   })
 
   it('moves between nights', async () => {
