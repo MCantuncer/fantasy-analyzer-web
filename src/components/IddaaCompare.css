@@ -13,6 +13,12 @@
   --ic-club-glow: 22%; /* ...and the soft spill under it */
   --ic-seam: rgb(255 240 220 / 0.14); /* the seam's plain ink when a club is unknown */
   --ic-row-fade: rgb(255 240 220 / 0.11); /* the short fade between game pick rows */
+  --cc-ink: var(--text-2); /* a Kupon's carbon copy (same picks as an earlier one): one ink step down */
+  --cc-face: 0.82;
+  --cc-grain: rgb(255 240 220 / 0.035);
+  --cc-ring: rgb(255 240 220 / 0.24); /* the rim that links a copy and its original */
+  --cc-pin-hi: #d9cfc1;
+  --cc-pin-lo: #8f8576;
 }
 :root[data-theme='light'] .ic {
   --ic-slip: #fffdf9;
@@ -27,6 +33,11 @@
   --ic-club-glow: 20%;
   --ic-seam: rgb(70 45 20 / 0.17);
   --ic-row-fade: rgb(70 45 20 / 0.12);
+  --cc-face: 0.9;
+  --cc-grain: rgb(70 45 20 / 0.06);
+  --cc-ring: rgb(70 45 20 / 0.26);
+  --cc-pin-hi: #6f6457;
+  --cc-pin-lo: #3a332c;
 }
 
 /* iddaa vs Ours (admins only), "Seambook". Page-own styles, prefixed ic-. iddaa sits left of the
