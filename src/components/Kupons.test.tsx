@@ -171,8 +171,14 @@ describe("Tonight's Kupons", () => {
     const open = vi.fn()
     act(() => setPlayerCardHost({ open, prefetch: () => {} }))
     show(night(true))
-    fireEvent.click(screen.getByRole('button', { name: /^Ann Shooter, 20\+ points.*Opens the player card$/ }))
-    expect(open).toHaveBeenCalledWith({ id: 77, name: 'Ann Shooter' })
+    fireEvent.click(screen.getByRole('button', { name: /^Ann Shooter, 20\+ points.*Opens its whys$/ }))
+    expect(open).toHaveBeenCalledWith(
+      { id: 77, name: 'Ann Shooter' },
+      { bet: expect.objectContaining({ meta: expect.stringMatching(/^Points · /) }) },
+    )
+    // The card opens on the bet's Why, ahead of his game log and news.
+    const { bet } = open.mock.calls[0][1]
+    expect(bet.tabs.map((t: { id: string }) => t.id)).toEqual(['why'])
   })
 
   it('keeps a player leg as plain text with no card to open', () => {

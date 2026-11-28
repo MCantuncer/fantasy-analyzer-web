@@ -718,7 +718,7 @@ function Sky({
                     bottom: `${s.y * 100}%`,
                     ['--r' as string]: `${size}px`,
                   }}
-                  aria-label={`${b.name}, ${STAT_WORD[b.stat]} ${b.bar}+: my chance ${pct(b.crazy)}, Our chance ${pct(b.ours)}${b.boom == null ? '' : b.boom ? ', boomed' : ', no boom'}`}
+                  aria-label={`${b.name}, ${STAT_WORD[b.stat]} ${b.bar}+: my chance ${pct(b.crazy)}, Our chance ${pct(b.ours)}${b.boom == null ? '' : b.boom ? ', told you' : ', he behaved'}`}
                   aria-pressed={isPicked}
                   onClick={() => ctx.pick(s.id, true)}
                   onPointerEnter={() => ctx.setLight((l) => ({ ...l, call: s.id }))}
@@ -726,7 +726,9 @@ function Sky({
                   onFocus={() => ctx.setLight((l) => ({ ...l, call: s.id }))}
                   onBlur={() => ctx.setLight((l) => ({ ...l, call: null }))}
                 >
-                  <span className="cz-star-dot" />
+                  <span className="cz-star-dot">
+                    {b.boom != null && <Verdict hit={b.boom} size={22} seed={callId(b)} />}
+                  </span>
                   <span className="cz-star-lb" aria-hidden="true">
                     {shortName(b.name)}
                     <span className="num">
@@ -819,12 +821,79 @@ function Fills({ ours, crazy, grow = false }: { ours: number; crazy: number; gro
   )
 }
 
-function Result({ b }: { b: CrazyBoom }) {
-  if (b.boom == null) return null
+/** His verdict, drawn in one hand. Told you: he rings the ball, like a ticket that came in. He behaved: a soft red
+    x with his halo floating over it, the player who did nothing crazy. One encloses, one hovers. */
+/** His pen never draws the same ring twice: a few loop shapes, each turned its own way, picked from the call so a
+    call keeps its ring. */
+const RINGS = [
+  'M14.6 3.9C11.7 2.4 5.6 3 3.7 7.6 2 11.9 5.1 16.4 10.2 16.4 15 16.4 17.6 12.7 16.6 8.7 16.1 6.6 14.3 5 12 4.5',
+  'M5.2 4.6C8.6 2.6 14.9 3.1 16.6 7.4 18.3 11.8 15.2 16.6 10 16.5 5.1 16.4 2.6 12.6 3.5 8.6 4 6.6 5.9 5.1 8.3 4.7',
+  'M15.8 5.6C13.3 2.9 6.7 2.9 4.2 6.8 2.1 10.4 4.3 16 10.1 16.2 15.4 16.4 17.9 12.9 17.2 9 16.8 7.2 15.6 5.8 13.6 5',
+  'M13.8 3.6C10.4 2.2 4.7 3.6 3.6 8.2 2.6 12.6 6.1 16.7 10.8 16.3 15.5 15.9 17.6 11.8 16.4 7.6 15.6 5.1 12.4 3.9 9.4 4.4',
+]
+
+function ringOf(seed: string): { d: string; turn: number } {
+  let h = 2166136261
+  for (let i = 0; i < seed.length; i++) h = Math.imul(h ^ seed.charCodeAt(i), 16777619)
+  h >>>= 0
+  return { d: RINGS[h % RINGS.length], turn: (h >>> 8) % 360 }
+}
+
+function Verdict({ hit, size = 16, seed = '' }: { hit: boolean; size?: number; seed?: string }) {
+  const ring = ringOf(seed)
   return (
-    <span className={`cz-res ${b.boom ? 'hit' : 'miss'}`}>
-      {b.boom ? <Check size={14} aria-hidden="true" /> : <X size={14} aria-hidden="true" />}
-      {b.boom ? 'Boom' : 'No boom'} · <span className="num">{b.got}</span> {STAT_WORD[b.stat]}
+    <svg
+      className={`cz-vd ${hit ? 'is-told' : 'is-angel'}`}
+      viewBox="0 0 20 20"
+      width={size}
+      height={size}
+      aria-hidden="true"
+    >
+      {hit ? (
+        <>
+          <circle className="a" cx="10" cy="10.4" r="3.1" />
+          <path className="r" d={ring.d} transform={`rotate(${ring.turn} 10 10.2)`} pathLength={1} />
+        </>
+      ) : (
+        <>
+          <ellipse className="h" cx="10" cy="7" rx="4.2" ry="1.45" transform="rotate(-7 10 7)" pathLength={1} />
+          <path className="x" d="M8.6 11.4 11.4 14.2M11.4 11.4 8.6 14.2" />
+        </>
+      )}
+    </svg>
+  )
+}
+
+/** Small (rows): a pill. Big (the card): the word, the number, and the night drawn
+    as a run from zero to what the player got, past his boom bar or short of it. */
+function Result({ b, big }: { b: CrazyBoom; big?: boolean }) {
+  if (b.boom == null) return null
+  const hit = b.boom
+  const got = b.got ?? 0
+  const top = Math.max(b.bar, got) * 1.1 || 1
+  return (
+    <span className={`cz-res ${hit ? 'hit' : 'miss'}${big ? ' is-big' : ''}`}>
+      <Verdict hit={hit} size={big ? 20 : 14} seed={callId(b)} />
+      <span className="cz-res-w">{hit ? 'Told you' : 'He behaved'}</span>
+      <span className="cz-res-dot"> · </span>
+      <span className="cz-res-n">
+        <span className="num">{b.got}</span> {STAT_WORD[b.stat]}
+      </span>
+      {big && (
+        <span
+          className="cz-res-run"
+          aria-hidden="true"
+          style={{ ['--got' as string]: got / top, ['--bar' as string]: b.bar / top }}
+        >
+          <i className="run" />
+          <i className="bar">
+            <b className="num">{b.bar}+</b>
+          </i>
+          <i className="end">
+            <Verdict hit={hit} size={16} seed={callId(b)} />
+          </i>
+        </span>
+      )}
     </span>
   )
 }
@@ -890,11 +959,19 @@ function BoomCard({ call, booms, onPick }: { call: CrazyBoom; booms: CrazyBoom[]
       <p className="cz-bc-after">
         {call.boom == null ? (
           <>
-            After the final I mark it <span className="cz-res hit">Boom</span> or{' '}
-            <span className="cz-res miss">No boom</span>
+            After the final:{' '}
+            <span className="cz-res hit">
+              <Verdict hit />
+              Told you
+            </span>{' '}
+            or{' '}
+            <span className="cz-res miss">
+              <Verdict hit={false} />
+              He behaved
+            </span>
           </>
         ) : (
-          <Result b={call} />
+          <Result key={callId(call)} b={call} big />
         )}
       </p>
     </aside>
@@ -1298,21 +1375,24 @@ function BoomTally({ r }: { r: CrazyBoomRecord | null | undefined }) {
                 <button
                   type="button"
                   className={`cz-mark ${m.boom ? 'boom' : 'miss'}`}
-                  aria-label={`${m.name} ${STAT_WORD[m.stat]}: ${m.boom ? 'boomed' : 'no boom'}`}
+                  aria-label={`${m.name} ${STAT_WORD[m.stat]}: ${m.boom ? 'told you' : 'he behaved'}`}
                   aria-pressed={read === m.key}
                   onClick={() => setRead(read === m.key ? null : m.key)}
-                />
+                >
+                  <Verdict hit={m.boom} size={24} seed={m.key} />
+                </button>
               </li>
             ))}
           </ul>
           <p className="cz-mark-read" aria-live="polite">
             {open ? (
               <>
-                <b>{open.name}</b> {STAT_WORD[open.stat]}, {open.team}: {open.boom ? 'went way over' : 'no boom'} (Our
-                chance said <span className="num">{pct(open.ours)}</span>)
+                <b>{open.name}</b> {STAT_WORD[open.stat]}, {open.team}:{' '}
+                {open.boom ? 'went way over: told you' : 'he behaved'} (Our chance said{' '}
+                <span className="num">{pct(open.ours)}</span>)
               </>
             ) : (
-              'Tap a mark to read the call. Filled marks went way over; outlines are misses.'
+              'Tap a mark to read the call. A smirk went way over; a scowl behaved.'
             )}
           </p>
         </>

@@ -1296,7 +1296,7 @@ table.pc-table {
   top: -18px; /* the body's top padding: stick flush under the header */
   z-index: 3;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--pc-tabs, 2), minmax(0, 1fr));
   gap: 4px;
   margin: -18px -22px 0;
   padding: 12px 22px 10px;
@@ -1626,3 +1626,98 @@ a.pc-source:focus-visible {
 }
 
 
+
+/* A Kupon bet's card (Back of the Slip): a calm header that repeats the leg, no team gradient. The
+   club's light sits only in the corner. */
+.pc-hero.pc-hero-bet {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 14px;
+  padding: 20px 64px 16px 22px;
+  color: var(--text);
+  background:
+    radial-gradient(60% 140% at 0% 0%, color-mix(in srgb, var(--pc-team) 18%, transparent), transparent 70%),
+    var(--surface);
+  border-bottom: 1px solid var(--divider);
+}
+
+:root[data-theme='light'] .pc-hero.pc-hero-bet {
+  background:
+    radial-gradient(60% 140% at 0% 0%, color-mix(in srgb, var(--pc-team) 14%, transparent), transparent 70%),
+    var(--surface);
+}
+
+.pc-hero-bet .pc-who {
+  min-width: 0;
+}
+
+.pc-hero-bet .pc-name {
+  margin: 0;
+  font: 650 22px/28px var(--font-ui);
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+.pc-bet-meta {
+  display: block;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--muted);
+}
+
+.pc-bet-name {
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: var(--divider);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.pc-bet-name:hover {
+  text-decoration-color: currentColor;
+}
+
+.pc-bet-name:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.pc-hero-bet .pc-close {
+  background: transparent;
+  color: var(--text-2);
+}
+
+.pc-hero-bet .pc-close:hover {
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+@media (max-width: 640px) {
+  .pc-hero.pc-hero-bet {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0 12px;
+    padding: 22px 56px 12px 16px;
+  }
+
+  .pc-hero-bet .pc-name {
+    font-size: 19px;
+    line-height: 24px;
+  }
+
+  .pc-bet-meta {
+    font-size: 12.5px;
+  }
+
+  .pc-bet-stub {
+    grid-column: 1 / -1;
+    margin-top: 10px;
+  }
+}

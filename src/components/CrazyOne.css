@@ -619,18 +619,214 @@
 .cz-loud .cz-settled {
   margin-top: 8px;
 }
+/* His verdict, in his pen: the ball ringed when it went way over; a soft red x under his halo when the player behaved. */
+.cz-vd {
+  flex: none;
+  overflow: visible;
+}
+.cz-vd .a {
+  fill: var(--bad);
+}
+.cz-vd.is-told .a {
+  fill: var(--good);
+}
+.cz-vd .r {
+  fill: none;
+  stroke: var(--cz-ink);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.cz-vd .x {
+  fill: none;
+  stroke: var(--bad);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.cz-vd .h {
+  fill: none;
+  stroke: var(--cz-ink);
+  stroke-width: 1.4;
+}
 .cz-res {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   font-size: 13px;
   font-weight: 650;
+  white-space: nowrap;
+}
+.cz-res .num {
+  font-weight: 700;
+}
+/* the pill echoes the glyph: filled when he gloats, a bare outline when the player behaved */
+.cz-row-chips .cz-res {
+  height: 24px;
+  padding: 0 9px 0 4px;
+  border-radius: 999px;
 }
 .cz-res.hit {
-  color: var(--good);
+  color: var(--cz-ink-strong);
+}
+.cz-row-chips .cz-res.hit {
+  background: var(--cz-ink-soft);
+  font-weight: 750;
 }
 .cz-res.miss {
+  color: var(--text-2);
+}
+.cz-row-chips .cz-res.miss {
+  box-shadow: inset 0 0 0 1px var(--cz-edge);
+}
+.cz-bc-after .cz-res:not(.is-big) {
+  vertical-align: -3px;
+  margin: 0 2px;
+}
+/* Big, on the card: the words are his handwriting, the ball carries his pen. */
+.cz-res.is-big {
+  display: flex;
+  gap: 12px;
+  padding: 4px 0 2px;
+  font-size: 15px;
+  color: var(--text-2);
+}
+.cz-res.is-big .cz-res-dot {
+  display: none;
+}
+.cz-res.is-big .cz-res-w {
+  font-size: 22px;
+  line-height: 26px;
+  letter-spacing: -0.025em;
+}
+.cz-res.is-big.hit .cz-res-w {
+  color: var(--cz-ink);
+  font-weight: 800;
+  transform: rotate(-5deg);
+  transform-origin: left bottom;
+}
+.cz-res.is-big.miss .cz-res-w {
+  color: var(--text);
+  font-weight: 550;
+}
+.cz-res-n {
+  position: relative;
+}
+.cz-res.is-big .cz-res-n {
+  margin-left: auto;
+  color: var(--text-2);
+  font-weight: 650;
+}
+.cz-res.is-big .cz-res-n .num {
+  color: var(--text);
+  font-size: 22px;
+}
+/* the number keeps the site's outcome colour; the mark around it is his */
+.cz-res.hit .num,
+.cz-res.is-big.hit .cz-res-n .num {
+  color: var(--good);
+}
+.cz-res.miss .num,
+.cz-res.is-big.miss .cz-res-n .num {
   color: var(--bad);
+}
+/* the night as a run: from zero to what he got, past the boom bar (lit) or short of it (gone out) */
+.cz-res.is-big {
+  flex-wrap: wrap;
+}
+.cz-res-run {
+  position: relative;
+  flex: 1 0 100%;
+  height: 28px;
+  margin-top: 6px;
+}
+.cz-res-run .run {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 18px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--cz-edge);
+}
+.cz-res-run .run::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--got) * 100%);
+  border-radius: inherit;
+  background: var(--muted);
+  transform-origin: left;
+}
+.cz-res.hit .cz-res-run .run::after {
+  background: var(--cz-ink);
+}
+.cz-res-run .bar {
+  position: absolute;
+  left: calc(var(--bar) * 100%);
+  top: 12px;
+  width: 2px;
+  height: 14px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--text-2);
+}
+.cz-res.is-big .cz-res-run .bar .num {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--muted);
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.cz-res-run .end {
+  position: absolute;
+  left: calc(var(--got) * 100%);
+  top: 19px;
+  display: grid;
+  transform: translate(-50%, -50%);
+}
+.cz-res-run .end {
+  padding: 1px;
+  border-radius: 50%;
+  background: var(--cz-wall);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cz-res.is-big .cz-res-run .run::after {
+    animation: cz-run 700ms 150ms cubic-bezier(0.3, 0, 0.2, 1) both;
+  }
+  .cz-res.is-big .cz-res-run .end {
+    animation: cz-land 380ms 800ms cubic-bezier(0.2, 0.8, 0.2, 1.4) both;
+  }
+  .cz-res.is-big .cz-vd .r {
+    stroke-dasharray: 1;
+    animation: cz-strike 420ms 900ms cubic-bezier(0.6, 0, 0.3, 1) both;
+  }
+  .cz-res.is-big .cz-vd .h {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: cz-halo 3.2s 1.2s ease-in-out infinite alternate;
+  }
+  .cz-res.is-big.hit .cz-res-w {
+    animation: cz-ins 360ms 900ms cubic-bezier(0.2, 0.8, 0.2, 1.3) both;
+  }
+}
+@keyframes cz-halo {
+  to {
+    transform: translateY(-1px) rotate(-4deg);
+  }
+}
+@keyframes cz-run {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes cz-land {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.2) rotate(-45deg);
+  }
 }
 
 /* Beliefs: flat cards it holds; lit when in play this night. */
@@ -1289,12 +1485,30 @@
     0 0 0 4px var(--cz-ink-soft),
     0 0 18px var(--cz-ink-glow);
 }
-.cz-star.is-boom .cz-star-dot {
-  background: var(--good);
+/* settled stars wear the verdict: the ball ringed, or the red x under his halo */
+.cz-star.is-boom .cz-star-dot,
+.cz-star.is-dud .cz-star-dot {
+  width: max(var(--r), 22px);
+  height: max(var(--r), 22px);
+  display: grid;
+  place-items: center;
+  background: transparent;
 }
 .cz-star.is-dud .cz-star-dot {
   background: var(--cz-wall);
-  box-shadow: inset 0 0 0 2px var(--cz-ink);
+  color: var(--text-2);
+  box-shadow: none;
+}
+/* picked: a soft glow only, so it never reads as a second pen ring */
+.cz-star.is-picked:is(.is-boom, .is-dud) .cz-star-dot {
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 5px var(--cz-ink-soft),
+    0 0 22px var(--cz-ink-glow);
+}
+.cz-star-dot .cz-vd {
+  width: 100%;
+  height: 100%;
 }
 .cz-star.is-picked .cz-star-dot {
   box-shadow:
@@ -1999,21 +2213,19 @@ body.cz-sheet-open {
   padding: 0;
 }
 .cz-mark {
-  width: 14px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
   padding: 0;
-  border: 2px solid var(--text-2);
-  border-radius: 7px;
+  border: 0;
+  border-radius: 50%;
   background: transparent;
+  color: var(--text-2);
   cursor: pointer;
 }
-.cz-mark.boom {
-  border-color: var(--good);
-  background: var(--good);
-}
 .cz-mark[aria-pressed='true'] {
-  box-shadow: 0 0 0 3px var(--cz-ink-soft);
-  border-color: var(--cz-ink);
+  box-shadow: 0 0 0 2px var(--cz-ink);
 }
 .cz-mark-read {
   padding: 10px 12px;
