@@ -2850,10 +2850,25 @@ export interface components {
             /** Day */
             day: number | null;
             /**
+             * Date
+             * @description The day's New York date (ISO), from ESPN's schedule
+             */
+            date?: string | null;
+            /**
              * Days
-             * @description Days with Crazy One's calls
+             * @description Days with Crazy One's calls, and tonight even before any
              */
             days: number[];
+            /**
+             * Slate
+             * @description The day's scheduled games in tip order, called or not
+             */
+            slate?: components["schemas"]["CrazySlateGame"][];
+            /**
+             * Calls From
+             * @description When the day's next calls land: 90 minutes before the first game still waiting for one
+             */
+            calls_from?: string | null;
             /**
              * Games
              * @description The day's games, biggest disagreement with Our call first
@@ -2876,7 +2891,7 @@ export interface components {
             season?: number | null;
             /**
              * Day
-             * @description NBA day; the latest with Crazy One's calls when unset
+             * @description NBA day; tonight (as Scores opens) when unset
              */
             day?: number | null;
             /**
@@ -2922,6 +2937,17 @@ export interface components {
              * @description Its calls 10+ points of win chance from Our call, newest first
              */
             bold: components["schemas"]["CrazyBold"][];
+        };
+        /** CrazySlateGame */
+        CrazySlateGame: {
+            /** Game Id */
+            game_id: number;
+            /** Away */
+            away: string;
+            /** Home */
+            home: string;
+            /** Tip */
+            tip: string;
         };
         /** CrowdedDay */
         CrowdedDay: {
@@ -6422,6 +6448,32 @@ export interface components {
              */
             hit: boolean | null;
         };
+        /** QuarterNight */
+        QuarterNight: {
+            /**
+             * Date
+             * @description US game date, ISO
+             */
+            date: string;
+            /** Bets */
+            bets: number;
+            /** Won */
+            won: number;
+            /**
+             * Returned
+             * @description Units back less units staked, every settled pick that night
+             */
+            returned: number;
+            /** Edge Bets */
+            edge_bets: number;
+            /** Edge Won */
+            edge_won: number;
+            /**
+             * Edge Returned
+             * @description The same for the value picks alone
+             */
+            edge_returned: number;
+        };
         /** QuarterRecord */
         QuarterRecord: {
             /** @description Every settled quarter and first-half pick */
@@ -6432,6 +6484,8 @@ export interface components {
             by_market?: {
                 [key: string]: components["schemas"]["QuarterRecordPart"];
             };
+            /** @description The Kupons trial: its dates and the record night by night */
+            trial?: components["schemas"]["QuarterTrial"] | null;
         };
         /** QuarterRecordPart */
         QuarterRecordPart: {
@@ -6487,6 +6541,24 @@ export interface components {
              * @description Our chance x the price, less 1: over 0 is an edge
              */
             value: number;
+        };
+        /** QuarterTrial */
+        QuarterTrial: {
+            /**
+             * Start
+             * @description The trial's first day, ISO
+             */
+            start: string;
+            /**
+             * Review
+             * @description When the record is judged for Kupons, ISO
+             */
+            review: string;
+            /**
+             * Series
+             * @description One line per night with settled picks
+             */
+            series?: components["schemas"]["QuarterNight"][];
         };
         /** ReactRequest */
         ReactRequest: {
@@ -6896,6 +6968,56 @@ export interface components {
              */
             happened: number;
         };
+        /** RecordLeg */
+        RecordLeg: {
+            /** Name */
+            name: string;
+            /**
+             * Player Id
+             * @description ESPN player id, when the book's name matched one
+             */
+            player_id: number | null;
+            /**
+             * Team
+             * @description ESPN pro team id
+             */
+            team: number | null;
+            /**
+             * Game Id
+             * @description ESPN game id
+             */
+            game_id?: number | null;
+            /**
+             * Stat
+             * @description three_pm, reb, ast, stl, blk or pts
+             */
+            stat: string;
+            /**
+             * N
+             * @description The rung: he needs n or more
+             */
+            n: number;
+            /**
+             * Odd
+             * @description The book's odds at our last look
+             */
+            odd: number;
+            /**
+             * Ours
+             * @description Our chance he gets there
+             */
+            ours: number;
+            /**
+             * Hit
+             * @description He got there
+             */
+            hit: boolean;
+            /**
+             * Actual
+             * @description What he got
+             */
+            actual: number | null;
+        };
         /** RecordNight */
         RecordNight: {
             /**
@@ -6935,6 +7057,11 @@ export interface components {
              * @description Odds of the biggest pick that landed
              */
             top_hit: number | null;
+            /**
+             * Legs
+             * @description Every pick on its own, tip-off order
+             */
+            legs?: components["schemas"]["RecordLeg"][];
         };
         /** RecordPicks */
         RecordPicks: {
@@ -10739,7 +10866,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorBody"];
                 };
             };
-            /** @description Unprocessable Content */
+            /** @description Unprocessable Entity */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -11176,7 +11303,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorBody"];
                 };
             };
-            /** @description Unprocessable Content */
+            /** @description Unprocessable Entity */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -11442,7 +11569,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorBody"];
                 };
             };
-            /** @description Unprocessable Content */
+            /** @description Unprocessable Entity */
             422: {
                 headers: {
                     [name: string]: unknown;

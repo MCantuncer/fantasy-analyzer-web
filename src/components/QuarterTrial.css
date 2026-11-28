@@ -1,0 +1,408 @@
+/* The quarter bets' Kupons trial under the Game picks head: the break-even line is the water. */
+.qt {
+  margin: 0 0 16px;
+  padding: 12px 16px 10px;
+  border-radius: var(--radius-tile);
+  background: var(--surface-2);
+  box-shadow: var(--recess);
+}
+.qt-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 28px;
+}
+.qt-t {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--text);
+}
+.qt-t span {
+  margin-left: 8px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.qt-more {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -8px -12px -8px 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+.qt-more:hover {
+  color: var(--text);
+  background: var(--field-hover);
+}
+.qt-more:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+.qt-more svg {
+  transition: transform 0.2s ease;
+}
+.qt.open .qt-more svg {
+  transform: rotate(180deg);
+}
+
+/* the water: break-even runs across, the record sinks below it or climbs above */
+.qt-water {
+  position: relative;
+}
+.qt-plot {
+  position: relative;
+  height: 64px;
+  margin: 2px 28px 0 2px;
+}
+.qt-plot::before {
+  /* the water itself: a faint body under the line */
+  content: '';
+  position: absolute;
+  left: -2px;
+  right: -28px;
+  top: var(--line);
+  bottom: -2px;
+  border-radius: 0 0 6px 6px;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--text) 5%, transparent), transparent);
+  pointer-events: none;
+}
+.qt-plot svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.qt-area {
+  stroke: none;
+}
+.qt-area.up {
+  fill: var(--good-soft);
+}
+.qt-area.down {
+  fill: var(--bad-soft);
+}
+.qt-run {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.qt-run.up {
+  stroke: var(--good);
+}
+.qt-run.down {
+  stroke: var(--bad);
+}
+.qt-surface {
+  position: absolute;
+  left: -2px;
+  right: -8px;
+  top: var(--line);
+  height: 1px;
+  background: var(--text-2);
+  opacity: 0.55;
+}
+.qt-tick {
+  position: absolute;
+  top: var(--line);
+  width: 1px;
+  height: 6px;
+  background: var(--faint);
+  opacity: 0.7;
+}
+.qt-dot {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  margin: -3.5px 0 0 -3.5px;
+  border-radius: 50%;
+  background: var(--text);
+  box-shadow: 0 0 0 2px var(--surface-2);
+}
+.qt-plumb {
+  position: absolute;
+  width: 0;
+  border-left: 1px solid var(--bad);
+}
+.qt-plumb.up {
+  border-color: var(--good);
+}
+.qt-now {
+  position: absolute;
+  display: grid;
+  margin: 4px 0 0 12px;
+  white-space: nowrap;
+  line-height: 1;
+}
+.qt-now.high {
+  margin-top: -2px;
+}
+.qt-now.flip {
+  transform: translateX(calc(-100% - 24px));
+  text-align: right;
+}
+.qt-now b {
+  font-size: 24px;
+  line-height: 26px;
+  font-weight: 600;
+  color: var(--text);
+}
+.qt-now small {
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--muted);
+}
+.qt .down {
+  color: var(--bad);
+}
+.qt .up {
+  color: var(--good);
+}
+.qt-gate {
+  position: absolute;
+  left: 100%;
+  transform: translate(-50%, -50%);
+}
+.qt-kupon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 30px;
+  border-radius: 7px;
+  background: var(--raised);
+  box-shadow: 0 0 0 1px var(--border), 0 0 0 4px var(--surface-2);
+  color: var(--faint);
+}
+.qt-kupon i {
+  position: absolute;
+  right: -7px;
+  bottom: -7px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--text);
+  color: var(--surface-2);
+  box-shadow: 0 0 0 2px var(--surface-2);
+}
+.qt-days {
+  display: flex;
+  justify-content: space-between;
+  margin: 6px 8px 0 2px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--faint);
+}
+.qt-days span:last-child {
+  color: var(--text-2);
+  font-weight: 600;
+}
+.qt-flat {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0 2px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.qt-flat b {
+  font-size: 20px;
+}
+.qt-flat .qt-kupon {
+  margin-left: auto;
+}
+
+/* open: the same picks market by market against the book's price */
+.qt-marks {
+  display: grid;
+  margin: 14px -16px -10px;
+  padding: 6px 16px 8px;
+  border-top: 1px solid var(--divider);
+}
+.qt-mk {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr) 64px 64px;
+  align-items: center;
+  gap: 16px;
+  min-height: 40px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+.qt-mk + .qt-mk {
+  border-top: 1px solid var(--divider);
+}
+.qt-mk.lead {
+  min-height: 72px;
+  color: var(--text);
+  font-weight: 600;
+}
+.qt-mk.all {
+  color: var(--text);
+}
+.qt-mk-g {
+  position: relative;
+  height: 16px;
+}
+.qt-mk-g i {
+  position: absolute;
+  top: 50%;
+}
+.qt-mk-g .track {
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--divider);
+}
+.qt-mk-g .claim {
+  height: 6px;
+  margin-top: -3px;
+  background: repeating-linear-gradient(115deg, var(--faint) 0 1.5px, transparent 1.5px 5px);
+  opacity: 0.8;
+}
+.qt-mk-g .gap {
+  height: 3px;
+  margin-top: -1.5px;
+  border-radius: 2px;
+  background: var(--bad);
+}
+.qt-mk-g .gap.up {
+  background: var(--good);
+}
+.qt-mk-g .book {
+  width: 2px;
+  height: 16px;
+  margin: -8px 0 0 -1px;
+  border-radius: 1px;
+  background: var(--text);
+}
+.qt-mk-g .ours {
+  width: 11px;
+  height: 11px;
+  margin: -5.5px 0 0 -5.5px;
+  border: 2px solid var(--text);
+  border-radius: 50%;
+  background: var(--surface-2);
+}
+.qt-mk-g .won {
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+  border-radius: 50%;
+  background: var(--bad);
+}
+.qt-mk-g .won.up {
+  background: var(--good);
+}
+.qt-mk-g .lb {
+  position: absolute;
+  font-style: normal;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.qt-mk-g .lb b {
+  color: var(--text);
+  font-weight: 600;
+}
+.qt-mk-g .lb-book {
+  bottom: calc(100% + 2px);
+  transform: translateX(calc(-100% - 6px));
+}
+.qt-mk-g .lb-ours {
+  bottom: calc(100% + 2px);
+  transform: translateX(8px);
+}
+.qt-mk-g .lb-won {
+  top: calc(100% + 4px);
+  transform: translateX(-50%);
+}
+.qt-mk-c {
+  text-align: right;
+  color: var(--muted);
+}
+.qt-mk-c b {
+  color: var(--text);
+  font-weight: 600;
+}
+.qt-mk-u {
+  text-align: right;
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .qt-run {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: qt-draw 0.9s ease-out 0.1s forwards;
+  }
+  .qt-area,
+  .qt-dot,
+  .qt-plumb,
+  .qt-now {
+    opacity: 0;
+    animation: qt-in 0.4s ease-out 0.8s forwards;
+  }
+}
+@keyframes qt-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes qt-in {
+  to {
+    opacity: 1;
+  }
+}
+
+/* phones: the water gets more depth, each market row puts its marks under its name */
+@media (max-width: 719px) {
+  .qt-plot {
+    height: 76px;
+  }
+  .qt-now b {
+    font-size: 22px;
+    line-height: 24px;
+  }
+  .qt-mk {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      'n c u'
+      'g g g';
+    gap: 6px 12px;
+    padding: 10px 0;
+  }
+  .qt-mk.lead {
+    padding-bottom: 28px;
+  }
+  .qt-mk.lead .qt-mk-g {
+    margin-top: 26px;
+  }
+  .qt-mk-n {
+    grid-area: n;
+  }
+  .qt-mk-g {
+    grid-area: g;
+    margin: 0 6px;
+  }
+  .qt-mk-c {
+    grid-area: c;
+  }
+  .qt-mk-u {
+    grid-area: u;
+    min-width: 52px;
+  }
+}
