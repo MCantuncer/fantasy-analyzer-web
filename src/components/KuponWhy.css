@@ -277,10 +277,6 @@
   fill: var(--text);
 }
 
-.ic-kw-wf .v.sm {
-  font-size: 13px;
-}
-
 .ic-kw-wf .v.big {
   font-size: 19px;
   font-weight: 700;
@@ -318,12 +314,161 @@
 }
 
 .ic-kw-keys li {
+  position: relative;
+  min-width: 0;
+  /* Each key sizes to its own column: full size where there is room, smaller only where it is tight
+     (a phone, or a night with many blocks). */
+  container-type: inline-size;
+}
+
+/* A key is its own stacking context (the container); the lit one rises so its tip clears what follows. */
+.ic-kw-keys li.on {
+  z-index: 6;
+}
+
+/* Pictures step down with the column; zoom scales the whole picture, crest and sparkline alike.
+   (li in the selectors: these come before the base rules.) */
+@container (max-width: 74px) {
+  .ic-kw-keys li .pic {
+    zoom: 0.8;
+  }
+}
+
+/* A narrow column (a phone with many blocks): picture, words and push all step down, so neighbouring
+   pushes keep air between them. */
+@container (max-width: 56px) {
+  .ic-kw-keys li .pic {
+    zoom: 0.62;
+  }
+
+  .ic-kw-keys li .kb {
+    gap: 5px;
+  }
+
+  .ic-kw-keys li .kt {
+    font-size: 10px;
+  }
+
+  .ic-kw-keys li .push {
+    gap: 1px;
+    font-size: 11px;
+  }
+
+  .ic-kw-keys li .push svg {
+    width: 0.7em;
+    height: 0.7em;
+  }
+}
+
+.ic-kw-keys .kb {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 5px;
-  min-width: 0;
+  gap: 4px;
+  width: 100%;
+  height: 100%;
+  padding: 4px 2px 6px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
   text-align: center;
+  cursor: help;
+  transition: background-color 0.15s ease;
+}
+
+.ic-kw-keys .kb:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.ic-kw-keys li.on .kb {
+  background: var(--surface-2);
+}
+
+/* How the block moves our number: ▲ up, ▼ down, in the same ink as the block. */
+.ic-kw-keys .push {
+  /* pinned to the foot, so every push sits on one line however the words wrap */
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-family: var(--font-num);
+  font-stretch: var(--num-stretch);
+  font-size: clamp(12px, 17cqi, 14px);
+  font-weight: 700;
+  color: var(--text);
+}
+
+.ic-kw-keys .push svg {
+  width: 0.8em;
+  height: 0.8em;
+}
+
+.ic-kw-keys .push.down {
+  color: var(--text-2);
+}
+
+/* What it means, on hover, focus or tap. */
+.ic-kw-keys .tip {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  z-index: 5;
+  width: max-content;
+  max-width: min(240px, 72vw);
+  padding: 9px 11px;
+  border: 1px solid var(--divider);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.22);
+  font-size: 12.5px;
+  line-height: 17px;
+  color: var(--text);
+  text-align: left;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, -3px);
+  transition:
+    opacity 0.15s ease,
+    transform 0.15s ease,
+    visibility 0s linear 0.15s;
+  pointer-events: none;
+}
+
+.ic-kw-keys .tip.start {
+  left: 0;
+  transform: translate(0, -3px);
+}
+
+.ic-kw-keys .tip.end {
+  right: 0;
+  left: auto;
+  transform: translate(0, -3px);
+}
+
+.ic-kw-keys li.on .tip {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+  transition:
+    opacity 0.15s ease,
+    transform 0.15s ease;
+}
+
+.ic-kw-keys li.on .tip.start,
+.ic-kw-keys li.on .tip.end {
+  transform: none;
+}
+
+/* While a key is lit, the other blocks step back. */
+.ic-kw-wf .blk > * {
+  transition: opacity 0.15s ease;
+}
+
+.ic-kw-wf.lit .blk:not(.on) > * {
+  opacity: 0.28;
 }
 
 .ic-kw-keys .pic {
@@ -337,8 +482,8 @@
 
 .ic-kw-keys .kt {
   max-width: 100%;
-  font-size: 12px;
-  line-height: 15px;
+  font-size: clamp(10.5px, 14cqi, 12px);
+  line-height: 1.3;
   color: var(--text-2);
 }
 
@@ -380,9 +525,13 @@
 }
 
 .ic-kw-keys .venue {
-  position: relative;
   display: grid;
-  place-items: center;
+}
+
+/* House and crest share one cell: the crest sits centred on the floor, under the roof
+   (kw-crest, not .crest: that is the global team shield, 32px wide). */
+.ic-kw-keys .venue > * {
+  grid-area: 1 / 1;
 }
 
 .ic-kw-keys .venue svg {
@@ -392,12 +541,11 @@
   stroke-linejoin: round;
 }
 
-.ic-kw-keys .venue .crest {
-  position: absolute;
-  bottom: 3px;
-  left: 50%;
+.ic-kw-keys .venue .kw-crest {
   display: flex;
-  margin-left: -8px;
+  align-self: end;
+  justify-self: center;
+  margin-bottom: 4px;
 }
 
 .ic-kw-keys .b2b rect {
@@ -661,11 +809,6 @@
 
   .ic-kw-stub b {
     font-size: 19px;
-  }
-
-  .ic-kw-keys .kt {
-    font-size: 11px;
-    line-height: 14px;
   }
 
   .ic-kw-tiles {
