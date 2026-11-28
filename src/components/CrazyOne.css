@@ -639,13 +639,13 @@
 .cz-vd .x {
   fill: none;
   stroke: var(--bad);
-  stroke-width: 1.5;
+  stroke-width: 1.8;
   stroke-linecap: round;
 }
 .cz-vd .h {
   fill: none;
   stroke: var(--cz-ink);
-  stroke-width: 1.4;
+  stroke-width: 1.7;
 }
 .cz-res {
   display: inline-flex;
