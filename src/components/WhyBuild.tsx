@@ -189,7 +189,7 @@ function Waterfall({ leg, chart }: { leg: Leg; chart: BuildChart }) {
             key={key}
             i={i}
             {...k}
-            edge={i === 0 ? 'start' : i === keys.length - 1 ? 'end' : 'mid'}
+            edge={edgeOf(i, keys.length)}
             active={active === i}
             onActive={setActive}
             tipId={`${ids}-k${i}`}
@@ -199,6 +199,10 @@ function Waterfall({ leg, chart }: { leg: Leg; chart: BuildChart }) {
     </figure>
   )
 }
+
+/** Where a key's tip hangs from: the outer thirds open inward, so a tip never runs off a phone's edge. */
+const edgeOf = (i: number, n: number): 'start' | 'mid' | 'end' =>
+  i < (n - 1) / 3 ? 'start' : i > ((n - 1) * 2) / 3 ? 'end' : 'mid'
 
 /** One key under the waterfall: the picture, a few words, and how it moves our number (▲ up, ▼ down).
  *  Hover, focus or tap lights its block and says what it means. */
