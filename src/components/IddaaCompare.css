@@ -70,11 +70,15 @@
   flex: none;
 }
 
-/* Head. Row 1: Back, the title, How to read and Site health. Row 2: the night tabs and one meta line. */
+/* Head. Row 1: Back, the title, How to read and Site health. Row 2, the Night Line: the night
+   tabs, one meta line and the search key, on the head's rule (the line search writes on;
+   NightFile.css). */
 .ic-head {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--divider);
 }
 .ic-head-r1 {
   display: flex;
@@ -97,11 +101,29 @@
   flex: none;
 }
 .ic-head-r2 {
+  position: relative;
+  container-type: inline-size;
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
   gap: 8px 16px;
   min-width: 0;
+  min-height: 44px;
+}
+/* one line: the meta and the key keep their size; a long run of nights scrolls inside itself */
+.ic-head-r2 > .ic-nights {
+  flex: 0 1 auto;
+}
+.ic-head-r2 > .ic-meta {
+  flex: none;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+@media (max-width: 1119px) {
+  /* a strip that runs on past its left edge fades there rather than cutting a night in half */
+  .ic-head-r2 > .ic-nights {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 16px);
+    mask-image: linear-gradient(to right, transparent, #000 16px);
+  }
 }
 .ic-head-r2:empty {
   display: none;
@@ -1025,20 +1047,38 @@
   .ic-how-wide {
     display: none;
   }
+  /* Phones: line 1 is the nights strip with the search key at its end; line 2 the meta with
+     How to read (the book alone) at its end, under the key. */
   .ic-how-phone {
-    display: inline-flex;
-    padding: 0 14px;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    padding: 0;
+    background: transparent;
+    color: var(--text-2);
+  }
+  .ic-how-phone svg {
+    color: currentColor;
   }
   .ic-head-r2 {
+    flex-wrap: wrap;
     gap: 8px 12px;
-    justify-content: space-between;
   }
-  .ic-nights {
-    flex: 1 1 0;
+  .ic-head-r2 > .ic-nights {
+    order: 1;
+    flex: 1 1 calc(100% - 69px);
   }
-  .ic-meta {
-    flex-basis: 100%;
+  .ic-head-r2 > .ic-sr-slot {
+    order: 2;
+  }
+  .ic-head-r2 > .ic-meta {
+    order: 3;
+    flex: 1 1 calc(100% - 56px);
+    min-width: 0;
     gap: 2px 12px;
+  }
+  .ic-head-r2 > .ic-how-phone {
+    order: 4;
   }
   .ic-night {
     padding: 0 12px;
@@ -1153,11 +1193,6 @@
   }
   .ic-sk-row .ic-sk-lane {
     grid-column: 1 / -1;
-  }
-}
-@media (max-width: 379px) {
-  .ic-meta-tip {
-    display: none;
   }
 }
 @media (max-width: 374px) {

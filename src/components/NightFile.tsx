@@ -19,7 +19,7 @@ import { couponsOf, whyNot } from '../lib/coupons'
 import type { Credentials } from '../lib/credentials'
 import { useEscapeLayer } from '../lib/escapeStack'
 import { phaseOf } from '../lib/gameStage'
-import { MIN_ODD, STAT_NAME, clock, num, odds, signed } from '../lib/iddaaCompare'
+import { MIN_ODD, STAT_NAME, clock, nightLabel, nightTab, num, odds, signed } from '../lib/iddaaCompare'
 import type { BookCompare, CompareGame, Line } from '../lib/iddaaCompare'
 import { teamLight, teamName as nbaTeamName } from '../lib/nbaTeams'
 import {
@@ -259,6 +259,14 @@ export function NightSearch({
     return () => document.removeEventListener('pointerdown', on)
   }, [listOpen, phone])
 
+  // The head's row gives way to the open line: an attribute on the row, so it needs no :has().
+  useEffect(() => {
+    const row = slot?.parentElement
+    if (!row || !listOpen || phone) return
+    row.setAttribute('data-sr-open', '')
+    return () => row.removeAttribute('data-sr-open')
+  }, [slot, listOpen, phone])
+
   useEffect(() => {
     if (!sheet) return
     document.documentElement.classList.add('ic-sr-lock')
@@ -337,6 +345,18 @@ export function NightSearch({
     document.querySelectorAll('.ic-flash').forEach((el) => el.classList.remove('ic-flash'))
   }
 
+  // The night the line searches: the open tab, carried into the line as its first word.
+  const scope = useMemo(() => {
+    const latest = data.days[data.days.length - 1]
+    const settled = data.games.length > 0 && data.games.every((g) => g.status === 'final')
+    const n = data.nights.find((x) => x.day === data.day)
+    const live = !!n && n.day === latest && !settled
+    const name = live ? 'Tonight' : nightTab(n?.date) || (data.day != null ? `Day ${data.day}` : '')
+    const date = live && n?.date ? nightLabel(n.date).split(' ').slice(1).join(' ') : ''
+    return { name, date, live }
+  }, [data])
+  const scopeWords = [scope.name, scope.date].filter(Boolean).join(' ')
+
   const listId = `${ids}-list`
   const optId = (i: number) => `${ids}-o${i}`
   const list = (
@@ -377,19 +397,34 @@ export function NightSearch({
   const inline = (
     <div className={`ic-sr${listOpen && !phone ? ' open' : ''}`} ref={wrap}>
       {phone ? (
-        <button type="button" className="ic-sr-field" aria-haspopup="dialog" onClick={openSheet}>
-          <MagnifyingGlass size={18} aria-hidden="true" />
-          <span className="ph">{q || 'Find a player or team tonight'}</span>
+        <button
+          type="button"
+          className="ic-sr-field"
+          aria-haspopup="dialog"
+          aria-label={`Find a player or team, ${scopeWords}`}
+          onClick={openSheet}
+        >
+          <MagnifyingGlass size={20} aria-hidden="true" />
         </button>
       ) : (
         <label className="ic-sr-field">
           <MagnifyingGlass size={18} aria-hidden="true" />
-          <span className="sr-only">Find a player or team tonight</span>
+          <span className="sr-only">{`Find a player or team, ${scopeWords}`}</span>
+          <span className="ic-sr-scope" aria-hidden="true">
+            {scope.live && <span className="ic-live" />}
+            <b>{scope.name}</b>
+            {scope.date && <span className="num">{scope.date}</span>}
+          </span>
           <input
             ref={field}
             className="ic-sr-input"
-            placeholder="Find a player or team tonight"
+            placeholder="Player or team"
             onFocus={() => setListOpen(true)}
+            onBlur={(e) => {
+              // Tab out of the line folds it back into the key; a click is left to the pointer rule.
+              const to = e.relatedTarget as Node | null
+              if (to && wrap.current && !wrap.current.contains(to)) setListOpen(false)
+            }}
             {...comboProps}
           />
           {q ? (
