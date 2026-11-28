@@ -49,6 +49,9 @@ describe('the record by market', () => {
     })
     expect(rows.map((r) => r.label)).toEqual(['Value picks', '1st-half total', 'All picks'])
     expect(rows[0].won).toBeCloseTo(32 / 65)
+    expect(rows[0].need).toBe(0.54) // the book's chance stands in when the record has no need
     expect(markScale(rows)).toEqual([0.45, 0.65])
+    const odds = markRows({ all: s(4, 2, 0.5, 0.5), edge: s(2, 1, 0.6, 0.5), by_market: {}, by_odds: { '2.20+': { all: s(2, 1, 0.5, 0.4), edge: { ...s(2, 1, 0.5, 0.4), need: 0.38 } } } }, 'odds')
+    expect(odds.map((r) => [r.label, r.need])).toEqual([['Value picks', 0.5], ['2.20+', 0.38], ['All picks', 0.5]])
   })
 })

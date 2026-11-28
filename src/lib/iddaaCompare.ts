@@ -117,6 +117,8 @@ export interface QuarterRecordSums {
   book: number | null
   /** units back less units staked, one unit a pick */
   returned: number
+  /** how often they had to win to break even at their odds */
+  need?: number | null
 }
 
 /** One night of the quarter trial: every settled pick, and the value picks alone. */
@@ -142,6 +144,8 @@ export interface QuarterRecord {
   all: QuarterRecordSums
   edge: QuarterRecordSums
   by_market: Record<string, { all: QuarterRecordSums; edge: QuarterRecordSums }>
+  /** the same by the picked side's price: "under 1.50", "1.50-1.79", "1.80-2.19", "2.20+" */
+  by_odds?: Record<string, { all: QuarterRecordSums; edge: QuarterRecordSums }>
   trial?: QuarterTrial | null
 }
 

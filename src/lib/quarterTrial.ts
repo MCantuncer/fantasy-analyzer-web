@@ -63,27 +63,43 @@ export const MARKETS: [string, string][] = [
   ['h1_away', '1st-half away pts'],
 ]
 
+export const ODDS: [string, string][] = [
+  ['under 1.50', 'Under 1.50'],
+  ['1.50-1.79', '1.50–1.79'],
+  ['1.80-2.19', '1.80–2.19'],
+  ['2.20+', '2.20+'],
+]
+
 export interface MarkRow {
   key: string
   label: string
   s: QuarterRecordSums
   won: number
+  /** the break-even win rate at their odds (the book's chance when the record predates it) */
+  need: number
 }
 
-/** The rows under the line, value picks first, then each market's value picks, then every pick. */
-export function markRows(rec: QuarterRecord): MarkRow[] {
-  const row = (key: string, label: string, s: QuarterRecordSums | undefined): MarkRow | null =>
-    s && s.bets > 0 && s.ours != null && s.book != null ? { key, label, s, won: s.won / s.bets } : null
+export type MarkSplit = 'market' | 'odds'
+
+/** The rows under the line: value picks first, then each market's (or price band's) value picks,
+ *  then every pick. */
+export function markRows(rec: QuarterRecord, split: MarkSplit = 'market'): MarkRow[] {
+  const row = (key: string, label: string, s: QuarterRecordSums | undefined): MarkRow | null => {
+    const need = s?.need ?? s?.book
+    return s && s.bets > 0 && s.ours != null && need != null ? { key, label, s, won: s.won / s.bets, need } : null
+  }
+  const parts = split === 'odds' ? (rec.by_odds ?? {}) : rec.by_market
+  const names = split === 'odds' ? ODDS : MARKETS
   return [
     row('edge', 'Value picks', rec.edge),
-    ...MARKETS.map(([k, label]) => row(k, label, rec.by_market[k]?.edge)),
+    ...names.map(([k, label]) => row(k, label, parts[k]?.edge)),
     row('all', 'All picks', rec.all),
   ].filter((r): r is MarkRow => r !== null)
 }
 
 /** One chance scale for every row, in whole 5% steps around all their marks. */
 export function markScale(rows: MarkRow[]): [number, number] {
-  const vs = rows.flatMap((r) => [r.won, r.s.ours ?? r.won, r.s.book ?? r.won])
+  const vs = rows.flatMap((r) => [r.won, r.s.ours ?? r.won, r.need])
   if (!vs.length) return [0.4, 0.7]
   const lo = Math.max(0, Math.floor((Math.min(...vs) - 0.02) * 20) / 20)
   const hi = Math.min(1, Math.ceil((Math.max(...vs) + 0.02) * 20) / 20)
