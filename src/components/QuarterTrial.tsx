@@ -125,8 +125,8 @@ function Water({
           </defs>
           <path className="qt-area up" d={area} clipPath={`url(#${clip}a)`} />
           <path className="qt-area down" d={area} clipPath={`url(#${clip}b)`} />
-          <path className="qt-run up" d={path} pathLength={1} clipPath={`url(#${clip}a)`} />
-          <path className="qt-run down" d={path} pathLength={1} clipPath={`url(#${clip}b)`} />
+          <path className="qt-run up" d={path} clipPath={`url(#${clip}a)`} />
+          <path className="qt-run down" d={path} clipPath={`url(#${clip}b)`} />
         </svg>
         <i className="qt-surface" aria-hidden="true" />
         {ahead.map((x) => (
