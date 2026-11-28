@@ -32,6 +32,15 @@ function remember(kind: CouponKind) {
 
 const pctOf = (v: number) => Math.round(v * 100)
 
+/** "=": the mark a Kupon and its carbon copy (the same picks) share. */
+export function SameMark({ size }: { size: number }) {
+  return (
+    <svg className="eq" width={size} height={size} viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M2.5 5.5h11M2.5 10.5h11" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  )
+}
+
 /** Runs a swap as a View Transition (250ms, KuponStack.css) where the browser has one and motion is
  *  welcome; under reduced motion, or without the API, it happens at once. */
 function swap(update: () => void) {
@@ -74,6 +83,9 @@ export function KuponStack({
   const front = slots.find((s) => s.spec.kind === want) ?? slots[0]
   if (!front) return null
   const edges = slots.filter((s) => s !== front)
+  // An edge with the front slip's picks (its original, or its copy) wears the copy's "=" on its mark.
+  const root = (s: CouponSlot) => s.same ?? s.spec.kind
+  const twinOf = (s: CouponSlot) => (s.coupon && front.coupon && root(s) === root(front) ? front.spec.title : null)
 
   const bring = (kind: CouponKind) => {
     remember(kind)
@@ -97,7 +109,13 @@ export function KuponStack({
         <ul className="ic-ks-edges" aria-label="Other Kupons">
           {edges.map((s, i) => (
             <li key={s.spec.kind} className={`ic-ks-at${Math.min(i + 1, 3)}`} style={{ zIndex: edges.length - i }}>
-              <Edge slot={s} also={s.spec.kind === 'safe' && twin ? twin : null} icon={icon} onPick={bring} />
+              <Edge
+                slot={s}
+                also={s.spec.kind === 'safe' && twin ? twin : null}
+                sameAs={twinOf(s)}
+                icon={icon}
+                onPick={bring}
+              />
             </li>
           ))}
         </ul>
@@ -110,11 +128,14 @@ export function KuponStack({
 function Edge({
   slot,
   also,
+  sameAs = null,
   icon,
   onPick,
 }: {
   slot: CouponSlot
   also: CouponSlot | null
+  /** The front slip's title when this one has the same picks. */
+  sameAs?: string | null
   icon: (kind: CouponKind) => ReactNode
   onPick: (kind: CouponKind) => void
 }) {
@@ -155,10 +176,17 @@ function Edge({
       className="ic-ks-edge"
       aria-controls={`ic-ku-${spec.kind}`}
       aria-expanded={false}
-      aria-label={`${name}, ${words}. Bring to the front`}
+      aria-label={`${name}, ${sameAs ? `same picks as ${sameAs}, ` : ''}${words}. Bring to the front`}
       onClick={() => onPick(spec.kind)}
     >
-      <span className="ico">{icon(spec.kind)}</span>
+      <span className="ico">
+        {icon(spec.kind)}
+        {sameAs && (
+          <span className="cc-eq-b">
+            <SameMark size={9} />
+          </span>
+        )}
+      </span>
       <span className="en">
         {spec.title}
         {also && <small>+ {also.spec.title}</small>}
