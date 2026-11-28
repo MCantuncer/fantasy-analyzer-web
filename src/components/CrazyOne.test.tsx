@@ -207,6 +207,25 @@ describe('CrazyOne', () => {
     expect(screen.getByRole('complementary').textContent).toContain('Boom 40+')
   })
 
+  it('settles a call in his own face: told you when it went way over, he behaved when it didn’t', async () => {
+    fetchMock.mockResolvedValue(
+      data({
+        booms: [
+          { ...ant, boom: true, got: 44 },
+          { ...rudy, boom: false, got: 9 },
+        ],
+      }),
+    )
+    show()
+    const card = await screen.findByRole('complementary', { name: 'Boom call: Anthony Edwards' })
+    expect(card.textContent).toContain('Told you · 44 PTS')
+    expect(card.querySelector('.cz-vd.is-told')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: /^Rudy Gobert, REB 18\+.*he behaved$/ }))
+    const miss = screen.getByRole('complementary', { name: 'Boom call: Rudy Gobert' })
+    expect(miss.textContent).toContain('He behaved · 9 REB')
+    expect(miss.querySelector('.cz-vd.is-angel')).toBeTruthy()
+  })
+
   it('draws a belief through the calls it touches and dims the rest', async () => {
     fetchMock.mockResolvedValue(data())
     show()
@@ -294,12 +313,12 @@ describe('CrazyOne', () => {
   it('counts booms caught, filters the marks and reads one, and says it is too early', async () => {
     fetchMock.mockResolvedValue(data())
     show()
-    const marks = await screen.findAllByRole('button', { name: /: (boomed|no boom)$/ })
+    const marks = await screen.findAllByRole('button', { name: /: (told you|he behaved)$/ })
     expect(marks).toHaveLength(3)
     fireEvent.click(screen.getByRole('button', { name: 'Misses' }))
-    expect(screen.getAllByRole('button', { name: /: (boomed|no boom)$/ })).toHaveLength(2)
+    expect(screen.getAllByRole('button', { name: /: (told you|he behaved)$/ })).toHaveLength(2)
     fireEvent.click(screen.getByRole('button', { name: 'All', pressed: false }))
-    fireEvent.click(screen.getByRole('button', { name: 'Coby White PTS: boomed' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Coby White PTS: told you' }))
     expect(screen.getByText(/went way over/).textContent).toContain('Our chance said 12%')
     expect(screen.getByText(/Too early: the range still crosses zero, so what I caught/)).toBeTruthy()
   })
