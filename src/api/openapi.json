@@ -7782,6 +7782,14 @@
             "type": "array",
             "title": "Recent Minutes",
             "description": "Minutes in those games"
+          },
+          "worlds": {
+            "items": {
+              "$ref": "#/components/schemas/CompareWorld"
+            },
+            "type": "array",
+            "title": "Worlds",
+            "description": "Teammates who may sit and move this stat, most minutes first"
           }
         },
         "type": "object",
@@ -8481,6 +8489,24 @@
             ],
             "title": "Hit",
             "description": "He got there; None until the result, or when he didn't play"
+          },
+          "worlds": {
+            "items": {
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array",
+              "maxItems": 2,
+              "minItems": 2
+            },
+            "type": "array",
+            "title": "Worlds",
+            "description": "For each teammate who may sit (build.worlds, same order): our chance if he plays and if he sits"
           }
         },
         "type": "object",
@@ -8654,6 +8680,62 @@
           "book_miss"
         ],
         "title": "CompareTally"
+      },
+      "CompareWorld": {
+        "properties": {
+          "player_id": {
+            "type": "integer",
+            "title": "Player Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "sits": {
+            "type": "number",
+            "title": "Sits",
+            "description": "His chance to sit as seen before tip, 0 to 1"
+          },
+          "if_plays": {
+            "type": "number",
+            "title": "If Plays",
+            "description": "Our number for the stat if he plays"
+          },
+          "if_sits": {
+            "type": "number",
+            "title": "If Sits",
+            "description": "Our number for the stat if he sits"
+          },
+          "minutes": {
+            "type": "number",
+            "title": "Minutes",
+            "description": "Minutes more for this player if he sits"
+          },
+          "played": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Played",
+            "description": "Once final: did the teammate play; None before the result"
+          }
+        },
+        "type": "object",
+        "required": [
+          "player_id",
+          "name",
+          "sits",
+          "if_plays",
+          "if_sits",
+          "minutes",
+          "played"
+        ],
+        "title": "CompareWorld",
+        "description": "A teammate who may sit (NextGameDoubt), for one stat: our number in his two worlds, everything\nelse as it is in our number. line = (1 - sits) x if_plays + sits x if_sits."
       },
       "CrazyBelief": {
         "properties": {
@@ -14181,6 +14263,62 @@
         ],
         "title": "NextGame"
       },
+      "NextGameDoubt": {
+        "properties": {
+          "player_id": {
+            "type": "integer",
+            "title": "Player Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "sits": {
+            "type": "number",
+            "title": "Sits",
+            "description": "His chance to sit, 0 to 1"
+          },
+          "minutes": {
+            "type": "number",
+            "title": "Minutes",
+            "description": "Minutes more if he sits"
+          },
+          "pts": {
+            "type": "number",
+            "title": "Pts",
+            "default": 0.0
+          },
+          "reb": {
+            "type": "number",
+            "title": "Reb",
+            "default": 0.0
+          },
+          "stl": {
+            "type": "number",
+            "title": "Stl",
+            "default": 0.0
+          },
+          "three_pm": {
+            "type": "number",
+            "title": "Three Pm",
+            "default": 0.0
+          },
+          "to": {
+            "type": "number",
+            "title": "To",
+            "default": 0.0
+          }
+        },
+        "type": "object",
+        "required": [
+          "player_id",
+          "name",
+          "sits",
+          "minutes"
+        ],
+        "title": "NextGameDoubt",
+        "description": "A teammate who may sit his next game (analysis/tonight.py may_sit), and what this player's line\ngains in the world where he does, over the world where he plays. The line itself holds each gain\ntimes ``sits`` (the reason of kind teammate_doubt). Only the stats the weighing moves."
+      },
       "NextGameLine": {
         "properties": {
           "minutes": {
@@ -14309,6 +14447,14 @@
             "type": "array",
             "title": "Reasons",
             "description": "Biggest first, by value"
+          },
+          "may_sit": {
+            "items": {
+              "$ref": "#/components/schemas/NextGameDoubt"
+            },
+            "type": "array",
+            "title": "May Sit",
+            "description": "Teammates who may sit, most minutes first: the line in each one's two worlds"
           }
         },
         "type": "object",
