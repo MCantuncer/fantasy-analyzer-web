@@ -14338,6 +14338,7 @@
               "form",
               "teammates_out",
               "teammates_back",
+              "teammate_doubt",
               "back_from_absence",
               "heavy_minutes",
               "recent_minutes",
