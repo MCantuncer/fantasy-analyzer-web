@@ -948,9 +948,6 @@
   align-items: start;
   padding-bottom: 32px;
 }
-.cz-stage.is-silent {
-  grid-template-columns: minmax(0, 1fr);
-}
 .cz-sky-wrap {
   padding: 16px 16px 14px;
   border: 1px solid var(--cz-edge);

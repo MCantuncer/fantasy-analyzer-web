@@ -315,7 +315,7 @@ describe('CrazyOne', () => {
     expect(back).toHaveBeenCalled()
   })
 
-  it('opens on tonight before his first call: silent, eyes shut, tonight’s games on the horizon', async () => {
+  it('opens on tonight before his first call: silent, eyes shut, no empty chart', async () => {
     const slate = [
       { game_id: 7, away: 'MIA', home: 'NY', tip: '2026-11-29T00:00:00Z' },
       { game_id: 8, away: 'NO', home: 'LAC', tip: '2026-11-29T02:30:00Z' },
@@ -340,8 +340,7 @@ describe('CrazyOne', () => {
     expect(await screen.findByText(`Silent till ${tenThirty}. I call mine 90 minutes before each tip.`)).toBeTruthy()
     expect(document.querySelector('.cz-face.is-asleep .lid')).toBeTruthy()
     expect(screen.getByText('Sat 28 Nov')).toBeTruthy()
-    const horizon = screen.getByRole('list', { name: 'Tonight’s games in tip order' })
-    expect(within(horizon).getAllByRole('listitem')).toHaveLength(2)
+    expect(screen.queryByRole('region', { name: 'Tonight’s sky of boom calls' })).toBeNull() // never an empty chart
     expect(screen.getByText('games').nextElementSibling?.textContent).toBe('2')
     expect(document.getElementById('cz-card')).toBeNull()
   })
