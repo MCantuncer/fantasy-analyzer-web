@@ -2232,6 +2232,81 @@ export interface components {
             build: string;
         };
         /**
+         * CompareBuild
+         * @description How our number for this stat was built, saved at his last look before tip (app/bookcompare.py
+         *     build_of): usual + reasons + trees + rest = line.
+         */
+        CompareBuild: {
+            /**
+             * Line
+             * @description Our number for the stat
+             */
+            line: number;
+            /**
+             * Usual
+             * @description His number on a plain night (no opponent, form, absences)
+             */
+            usual: number | null;
+            /** Usual Minutes */
+            usual_minutes: number | null;
+            /**
+             * Minutes
+             * @description Our minutes for him tonight
+             */
+            minutes?: number | null;
+            /**
+             * Reasons
+             * @description Biggest change first
+             */
+            reasons?: components["schemas"]["CompareBuildReason"][];
+            /**
+             * Trees
+             * @description What the learned-miss trees changed (analysis/blackbox.py)
+             */
+            trees: number;
+            /**
+             * Rest
+             * @description The rest: team score fit and reasons too small to list
+             */
+            rest: number;
+            /**
+             * Recent
+             * @description His last games of the stat, newest first
+             */
+            recent?: number[];
+            /**
+             * Recent Minutes
+             * @description Minutes in those games
+             */
+            recent_minutes?: number[];
+        };
+        /**
+         * CompareBuildReason
+         * @description One thing this game moved his number by (analysis/gamebox.py), for this stat.
+         */
+        CompareBuildReason: {
+            /**
+             * Kind
+             * @description NextGameReason's kind: opponent, form, teammates_out, starter_switch, ...
+             */
+            kind: string;
+            /**
+             * Text
+             * @description A few words: 'Against BKN', 'Miller and Knueppel out'
+             */
+            text: string;
+            /**
+             * Minutes
+             * @description Minutes it adds (+) or takes (-)
+             */
+            minutes: number;
+            /**
+             * Change
+             * @description What it moves this stat by
+             */
+            change: number;
+        };
+        /**
          * CompareEstimate
          * @description Our line for a player in a game (app/bookcompare.py compare_day): the match card's rows.
          */
@@ -2474,6 +2549,8 @@ export interface components {
             rung_closer?: ("ours" | "book" | "tie") | null;
             /** @description Once final: why the result landed where it did */
             why?: components["schemas"]["LossReason"] | null;
+            /** @description How our number was built, as seen before tip */
+            build?: components["schemas"]["CompareBuild"] | null;
         };
         /**
          * CompareRung
@@ -6558,7 +6635,7 @@ export interface components {
         QuarterTrial: {
             /**
              * Start
-             * @description The trial's first day, ISO
+             * @description The first night on the line: the trial's first day, or an earlier saved night, ISO
              */
             start: string;
             /**
