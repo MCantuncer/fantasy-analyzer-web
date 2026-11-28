@@ -626,46 +626,51 @@ button.ic-ku-leg:focus-visible {
   overflow: visible;
   pointer-events: none;
 }
-.cc-dots {
+/* the path itself is never drawn: the dots are the line */
+.cc-route {
   fill: none;
-  stroke: var(--text);
-  stroke-width: 2.6;
-  stroke-linecap: round;
-  stroke-dasharray: 0 8;
-  opacity: 0.9;
-  animation: cc-flow 1.2s linear 460ms infinite;
+  stroke: none;
 }
-.cc-draw {
-  fill: none;
-  stroke: #fff;
-  stroke-width: 10;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 0;
-  animation: cc-draw 480ms cubic-bezier(0.3, 0, 0.2, 1) backwards;
+/* the dots: small at the seal, swelling toward the mark, landing on one solid dot. They come in one
+   after another along the path (~0.45s), then a soft swell keeps travelling toward the original. */
+.cc-dot {
+  fill: var(--text);
+  opacity: var(--o);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation:
+    cc-dot-in 180ms ease-out calc(var(--t) * 420ms) backwards,
+    cc-wave 1.6s ease-in-out calc(520ms + var(--t) * 1.6s) infinite;
 }
-.cc-head {
-  fill: none;
-  stroke: var(--text);
-  stroke-width: 2.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  opacity: 0.9;
-  animation: cc-head 180ms ease-out 440ms backwards;
+.cc-dot.land {
+  opacity: 1;
+  animation: cc-dot-in 220ms cubic-bezier(0.3, 1.6, 0.5, 1) 420ms backwards;
 }
-@keyframes cc-draw {
-  from {
-    stroke-dashoffset: 1;
-  }
-}
-/* the dots drift toward the original: one gap per beat */
-@keyframes cc-flow {
-  to {
-    stroke-dashoffset: -8;
-  }
-}
-@keyframes cc-head {
+@keyframes cc-dot-in {
   from {
     opacity: 0;
+    transform: scale(0);
+  }
+}
+@keyframes cc-wave {
+  0%,
+  30%,
+  100% {
+    opacity: var(--o);
+    transform: none;
+  }
+  15% {
+    opacity: 1;
+    transform: scale(1.35);
+  }
+}
+.ic-ku-slip.aimed .ic-ku-sh h3 .ic-ku-ico {
+  color: var(--text);
+  animation: cc-land 360ms cubic-bezier(0.3, 1.6, 0.5, 1) 420ms backwards;
+}
+@keyframes cc-land {
+  40% {
+    transform: scale(1.22);
   }
 }
 
@@ -887,9 +892,8 @@ button.ic-ku-leg:focus-visible {
   .cc-stamp {
     transition: none;
   }
-  .cc-draw,
-  .cc-dots,
-  .cc-head {
+  .cc-dot,
+  .ic-ku-slip.aimed .ic-ku-sh h3 .ic-ku-ico {
     animation: none !important;
   }
 }
