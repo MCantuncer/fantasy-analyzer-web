@@ -45,6 +45,17 @@ export interface BetBuild {
   rest: number
   recent: number[] // newest first
   recent_minutes: number[]
+  plays?: number | null // PROTOTYPE: our number with every teammate who may sit playing
+  worlds?: BetWorld[] // PROTOTYPE: each teammate who may sit, and our number with him out
+}
+
+/** PROTOTYPE: a teammate who may sit tonight. */
+export interface BetWorld {
+  player_id: number
+  name: string
+  sits: number // his chance to sit
+  line: number // our number with him out
+  played?: boolean | null // once the game is over
 }
 
 /** One of the book's "n+" rungs: its decimal odds and the chance they read as (margin taken out). */

@@ -11,8 +11,7 @@ import type { CardBet } from '../lib/playerCard'
 import { useMediaQuery } from '../lib/useMediaQuery'
 import { Chance } from './EstimateBits'
 import { KuponStack } from './KuponStack'
-import { WhyAnswer } from './KuponWhy'
-import { WhyBuild } from './WhyBuild'
+import { WhyPanel, WorldLine } from './WhyWorlds'
 import { PlayerInline, PlayerList } from './PlayerInline'
 import { PlayerHead, TeamLogo } from './PlayerHead'
 import './Kupons.css'
@@ -375,8 +374,7 @@ function betOf(l: Leg, kupon: Coupon | null): CardBet {
         label: 'Why',
         panel: (
           <>
-            <WhyAnswer leg={l} />
-            <WhyBuild leg={l} />
+            <WhyPanel leg={l} />
           </>
         ),
       },
@@ -417,6 +415,7 @@ function KuponLeg({ leg: l, onMatch, kupon = null }: { leg: Leg; onMatch?: OpenM
   ]
     .filter(Boolean)
     .join(', ')
+  const world = player && res && res !== 'void' && l.line.build?.worlds?.[0]?.played != null
   const cls = `ic-ku-leg${res ? ` ${res}` : ''}`
   const body = (
     <span className="ic-ku-in" aria-hidden={open ? undefined : true}>
@@ -435,7 +434,13 @@ function KuponLeg({ leg: l, onMatch, kupon = null }: { leg: Leg; onMatch?: OpenM
       </b>
       <b className="odd num">{oddOf(l).toFixed(2)}</b>
       <Chance value={l.chance} className="ch" />
-      {why && <span className="why">{why}</span>}
+      {(why || world) && (
+        <span className="why">
+          {world && <WorldLine leg={l} />}
+          {world && why && ' · '}
+          {why}
+        </span>
+      )}
       {open && player && <CaretRight className="cv" size={14} weight="bold" aria-hidden="true" />}
     </span>
   )

@@ -14,10 +14,12 @@ import { useId } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import type { Leg } from '../lib/coupons'
 import { STAT_UNIT } from '../lib/iddaaCompare'
+import type { BetWorld } from '../lib/iddaaCompare'
 import { answerOf, buildChartOf, rateOf } from '../lib/kuponWhy'
 import type { BuildChart, BuildStep } from '../lib/kuponWhy'
 import { useMediaQuery } from '../lib/useMediaQuery'
 import { PlayerHead, TeamLogo } from './PlayerHead'
+import { ChanceFace } from './WhyWorlds'
 import './KuponWhy.css'
 
 const f1 = (v: number) => (Math.round(v * 10) / 10).toFixed(1)
@@ -30,17 +32,17 @@ const sgn = (v: number) => {
  *  usual night, then each thing about tonight as a block standing where the last one ended (plus is
  *  solid, minus is hatched), to our number. The gold rung crosses all of it. Each block stands on a
  *  picture of what it is. Then three tiles: minutes, the book, the risks. */
-export function WhyBuild({ leg }: { leg: Leg }) {
+export function WhyBuild({ leg, doubt = null }: { leg: Leg; doubt?: BetWorld | null }) {
   const chart = buildChartOf(leg.line.build)
   return (
     <>
-      {chart && <Waterfall leg={leg} chart={chart} />}
+      {chart && <Waterfall leg={leg} chart={chart} doubt={doubt} />}
       <Tiles leg={leg} />
     </>
   )
 }
 
-function Waterfall({ leg, chart }: { leg: Leg; chart: BuildChart }) {
+function Waterfall({ leg, chart, doubt }: { leg: Leg; chart: BuildChart; doubt: BetWorld | null }) {
   const ids = useId()
   const phone = useMediaQuery('(max-width: 640px)')
   const unit = STAT_UNIT[leg.stat]
@@ -52,6 +54,7 @@ function Waterfall({ leg, chart }: { leg: Leg; chart: BuildChart }) {
   const cw = W / N
   const bw = Math.min(40, cw * 0.56)
   const vals = [start, end, rung, ...steps.map((s) => s.to)]
+  for (const s of steps) if (s.kind === 'teammate_doubt' && doubt) vals.push(s.from + s.v / doubt.sits)
   const lo = Math.min(...vals) - 0.6
   const hi = Math.max(...vals) + 0.15
   const top = 24
@@ -112,6 +115,16 @@ function Waterfall({ leg, chart }: { leg: Leg; chart: BuildChart }) {
           const x = cx(i + 1) - bw / 2
           return (
             <g key={s.key} className="blk" style={{ '--i': i + 1 } as CSSProperties}>
+              {s.kind === 'teammate_doubt' && doubt && (
+                <rect
+                  className="maybe"
+                  x={x + 0.6}
+                  y={y(s.from + s.v / doubt.sits)}
+                  width={bw - 1.2}
+                  height={y(s.from) - y(s.from + s.v / doubt.sits)}
+                  rx="3"
+                />
+              )}
               {s.v > 0 ? (
                 <rect className="up" x={x} y={y1} width={bw} height={h} rx="3" />
               ) : (
@@ -149,7 +162,7 @@ function Waterfall({ leg, chart }: { leg: Leg; chart: BuildChart }) {
           {phone || chart.startMinutes == null ? 'Usual' : `Usual · ${f1(chart.startMinutes)} min`}
         </Key>
         {steps.map((s) => (
-          <StepKey key={s.key} step={s} leg={leg} wide={!phone && cw >= 78} />
+          <StepKey key={s.key} step={s} leg={leg} wide={!phone && cw >= 78} doubt={doubt} />
         ))}
         <Key pic={<span className="ours" />}>{chart.endMinutes != null ? `${f1(chart.endMinutes)} min` : 'Ours'}</Key>
       </ol>
@@ -207,11 +220,34 @@ const SHORT: Record<string, string> = {
   trees: 'Our misses',
 }
 
-function StepKey({ step: s, leg, wide }: { step: BuildStep; leg: Leg; wide: boolean }) {
+function StepKey({
+  step: s,
+  leg,
+  wide,
+  doubt = null,
+}: {
+  step: BuildStep
+  leg: Leg
+  wide: boolean
+  doubt?: BetWorld | null
+}) {
   const g = leg.line.game
   const team = leg.line.team
   const opp = team === g.home ? g.away : g.home
   const usual = leg.line.build?.usual ?? 0
+  if (s.kind === 'teammate_doubt' && doubt)
+    return (
+      <Key
+        pic={
+          <>
+            <ChanceFace w={doubt} share={doubt.sits} size={22} half />
+            {wide && <Flow minutes={s.minutes} />}
+          </>
+        }
+      >
+        {doubt.name.split(' ').slice(-1)[0]} <b className="num">{Math.round(doubt.sits * 100)}%</b> out
+      </Key>
+    )
   switch (s.kind) {
     case 'opponent': {
       // What he gets against them, as a share of his usual night.
