@@ -162,7 +162,7 @@ const PER_GAME = 8 // the most picks a game keeps for the search
 
 /** A game's picks worth searching: those no other pick beats on both chance and odds (any set using a
  *  beaten pick does at least as well with the one that beats it), likeliest first. */
-function frontier(cs: Leg[]): Leg[] {
+export function frontier(cs: Leg[]): Leg[] {
   const sorted = [...cs].sort((a, b) => b.chance - a.chance || b.odd - a.odd)
   const out: Leg[] = []
   for (const c of sorted) if (!out.some((o) => o.odd >= c.odd && o.chance >= c.chance)) out.push(c)
@@ -186,16 +186,16 @@ export function bestSet(pool: Leg[], spec: CouponSpec): Leg[] | null {
   return floored(likeliest(pool, spec), spec)
 }
 
-const BALANCE = 0.8
+export const BALANCE = 0.8
 
 const floored = (set: Leg[] | null, spec: CouponSpec) =>
   set && spec.minChance != null && product(set.map((l) => l.chance)) < spec.minChance - 1e-9 ? null : set
 
 /** What a pick is about inside its game: a player, the side (winner and handicap), or the total. */
-const subject = (c: Leg) => (c.kind === 'player' ? `p:${c.line.name}` : c.stat === 'TOT' ? 'total' : 'side')
+export const subject = (c: Leg) => (c.kind === 'player' ? `p:${c.line.name}` : c.stat === 'TOT' ? 'total' : 'side')
 
 /** A second pick from a game only when it barely moves with the first (see perGame). */
-const fits = (c: Leg, taken: Leg[]) => taken.every((t) => t.kind === c.kind && subject(t) !== subject(c))
+export const fits = (c: Leg, taken: Leg[]) => taken.every((t) => t.kind === c.kind && subject(t) !== subject(c))
 
 function likeliest(pool: Leg[], spec: CouponSpec): Leg[] | null {
   const perGame = spec.perGame ?? 1
