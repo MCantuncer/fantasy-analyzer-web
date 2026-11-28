@@ -9,11 +9,11 @@ import { bringKupon } from '../lib/kuponFront'
 import { teamLight } from '../lib/nbaTeams'
 import { usePlayerCard } from '../lib/playerCard'
 import type { CardBet } from '../lib/playerCard'
+import { happenedOf, worldOf } from '../lib/kuponWorlds'
 import { useMediaQuery } from '../lib/useMediaQuery'
 import { Chance } from './EstimateBits'
 import { KuponStack } from './KuponStack'
-import { WhyAnswer } from './KuponWhy'
-import { WhyBuild } from './WhyBuild'
+import { WhyPanel, WorldLine } from './WhyWorlds'
 import { PlayerInline, PlayerList } from './PlayerInline'
 import { PlayerHead, TeamLogo } from './PlayerHead'
 import './Kupons.css'
@@ -632,12 +632,7 @@ function betOf(l: Leg, kupon: Coupon | null): CardBet {
       {
         id: 'why',
         label: 'Why',
-        panel: (
-          <>
-            <WhyAnswer leg={l} />
-            <WhyBuild leg={l} />
-          </>
-        ),
+        panel: <WhyPanel leg={l} />,
       },
     ],
   }
@@ -667,6 +662,9 @@ function KuponLeg({ leg: l, onMatch, kupon = null }: { leg: Leg; onMatch?: OpenM
   // the stat word leaves the sub-line in a narrow slip (Kupons.css): the bet already says "points" or "to win"
   const what = player ? STAT_NAME[l.stat] : MARKET[l.stat]
   const rest = (player ? [`${g.away} @ ${g.home}`, when] : [when]).filter(Boolean).join(' · ')
+  // A settled player bet with a teammate who might have sat says which of his two worlds happened.
+  const mate = player && res != null && res !== 'void' ? worldOf(l) : null
+  const world = happenedOf(mate)
   const words = [
     player ? `${l.line.name}, ${l.bet} ${STAT_UNIT[l.stat]}` : `${g.away} @ ${g.home}, ${MARKET[l.stat]} ${l.bet}`,
     res ? null : clock(g.tip),
@@ -674,6 +672,7 @@ function KuponLeg({ leg: l, onMatch, kupon = null }: { leg: Leg; onMatch?: OpenM
     `our chance ${p}%`,
     res === 'won' ? `won, ${got.toLowerCase()}` : res === 'lost' ? `lost, ${got.toLowerCase()}` : null,
     res === 'void' ? 'sat out, counted at 1.00' : null,
+    mate && world ? `${mate.name} ${world === 'sits' ? 'sat' : 'played'}` : null,
     why,
   ]
     .filter(Boolean)
@@ -699,7 +698,13 @@ function KuponLeg({ leg: l, onMatch, kupon = null }: { leg: Leg; onMatch?: OpenM
       </b>
       <b className="odd num">{oddOf(l).toFixed(2)}</b>
       <Chance value={l.chance} className="ch" />
-      {why && <span className="why">{why}</span>}
+      {(why || world) && (
+        <span className="why">
+          {world && <WorldLine leg={l} />}
+          {world && why && ' · '}
+          {why}
+        </span>
+      )}
       {open && player && <CaretRight className="cv" size={14} weight="bold" aria-hidden="true" />}
     </span>
   )

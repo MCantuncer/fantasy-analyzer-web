@@ -45,6 +45,20 @@ export interface BetBuild {
   rest: number
   recent: number[] // newest first
   recent_minutes: number[]
+  /** Teammates who may sit and move this stat, most minutes first (absent from older servers). */
+  worlds?: BetWorld[]
+}
+
+/** A teammate with a day-to-day tag who may sit: our number in his two worlds, everything else as it
+ *  is in our number, so line = (1 - sits) x if_plays + sits x if_sits. */
+export interface BetWorld {
+  player_id: number
+  name: string
+  sits: number // his chance to sit as seen before tip, 0-1
+  if_plays: number
+  if_sits: number
+  minutes: number // minutes more for this player if he sits
+  played: boolean | null // once final: did he play
 }
 
 /** One of the book's "n+" rungs: its decimal odds and the chance they read as (margin taken out). */
@@ -55,6 +69,8 @@ export interface CompareRung {
   ours: number | null
   value: number | null
   hit: boolean | null
+  /** For each of build.worlds, in its order: our chance if he plays and if he sits. */
+  worlds?: [number, number][]
 }
 
 export interface ComparePlayer extends Judged {
