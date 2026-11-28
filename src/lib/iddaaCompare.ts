@@ -674,15 +674,61 @@ export function lostWhy(l: Line): string | null {
 
 /** Rows with both numbers, split into Ours above iddaa (biggest first) and the rest (biggest the
  *  other way first). All ranks by gap in bands; a single stat by the raw gap. */
+// lines with a book line to back come first (Can 2026-11-22: only the book's own lines above 1.33 count)
+const callable = (l: Line) => (l.stat === 'WIN' || l.barem ? 0 : 1)
+
 export function ranked(lines: Line[], byBands: boolean): { above: Line[]; rest: Line[] } {
   const both = lines.filter((l) => l.gap != null)
   const key = (l: Line) => (byBands ? l.score : (l.gap ?? 0))
-  // lines with a book line to back come first (Can 2026-11-22: only the book's own lines above 1.33 count)
-  const callable = (l: Line) => (l.stat === 'WIN' || l.barem ? 0 : 1)
   return {
     above: both.filter((l) => (l.gap ?? 0) > 0).sort((a, b) => callable(a) - callable(b) || key(b) - key(a)),
     rest: both.filter((l) => (l.gap ?? 0) <= 0).sort((a, b) => callable(a) - callable(b) || key(a) - key(b)),
   }
+}
+
+/** A column the disagree list can be sorted by (Can 2026-11-28). */
+export type SortKey = 'player' | 'gap' | 'bet' | 'odds' | 'chance'
+export interface ListSort {
+  key: SortKey
+  desc: boolean
+}
+/** The list's own order: the biggest gap first. */
+export const GAP_SORT: ListSort = { key: 'gap', desc: true }
+export const isGapSort = (s: ListSort) => s.key === 'gap' && s.desc
+/** A column's first click: names A to Z, numbers biggest first; a second click on it turns it round. */
+export const nextSort = (s: ListSort, key: SortKey): ListSort =>
+  s.key === key ? { key, desc: !s.desc } : { key, desc: key !== 'player' }
+
+/** One of ranked()'s lists in a column's order. Lines with a bet stay ahead of the ones without, a
+ *  line missing the column's number sinks to the end either way, and ties keep the ranked order.
+ *  The gap is its size (in bands on All), so the default reads the same on both lists: the biggest
+ *  disagreement first. */
+export function sortLines(lines: Line[], s: ListSort, byBands: boolean): Line[] {
+  const num = (l: Line): number | null => {
+    switch (s.key) {
+      case 'gap':
+        return Math.abs(byBands ? l.score : (l.gap ?? 0))
+      case 'bet':
+        return l.barem?.at ?? null
+      case 'odds':
+        return l.barem?.odd ?? null
+      case 'chance':
+        return l.barem?.sure ?? null
+      default:
+        return null
+    }
+  }
+  const dir = s.desc ? -1 : 1
+  return lines
+    .map((l, i) => ({ l, i, v: num(l) }))
+    .sort((a, b) => {
+      const g = callable(a.l) - callable(b.l)
+      if (g) return g
+      if (s.key === 'player') return dir * a.l.name.localeCompare(b.l.name) || a.i - b.i
+      if (a.v == null || b.v == null) return (a.v == null ? 1 : 0) - (b.v == null ? 1 : 0) || a.i - b.i
+      return dir * (a.v - b.v) || a.i - b.i
+    })
+    .map((x) => x.l)
 }
 
 export interface Tally {
