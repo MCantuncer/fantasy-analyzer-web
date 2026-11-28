@@ -714,12 +714,12 @@ function Fills({ ours, crazy, grow = false }: { ours: number; crazy: number; gro
   )
 }
 
-/** His verdict, drawn. Right: his moon, lit, side-eyes you with a smirk. Wrong: the player gets a halo, a little
-    angel who did nothing crazy. Smirk vs halo: it reads before the words do. */
+/** His verdict is his own face. Right: his moon side-eyes you with a smirk. Wrong: the same moon, cross with the
+    player, brow down and mouth turned. Smirk vs scowl: it reads before the words do. */
 function Verdict({ hit, size = 16 }: { hit: boolean; size?: number }) {
   return (
     <svg
-      className={`cz-vd ${hit ? 'is-sly' : 'is-angel'}`}
+      className={`cz-vd ${hit ? 'is-sly' : 'is-cross'}`}
       viewBox="0 0 20 20"
       width={size}
       height={size}
@@ -727,25 +727,25 @@ function Verdict({ hit, size = 16 }: { hit: boolean; size?: number }) {
     >
       {hit ? (
         <>
-          {/* sly: a half-shut lid, the eye slid into the corner, one corner of the mouth up */}
+          {/* sly: one half-shut eye pushed to the side, and a smirk */}
           <circle className="m" cx="10" cy="10" r="9.25" />
-          <circle className="o" cx="15.5" cy="9" r="1.75" />
-          <path className="e" d="M10.6 7.9L17.3 8.5" pathLength={1} />
-          <path className="s" d="M10.8 13.9Q14 14.9 16.4 12.3" pathLength={1} />
+          <path className="o" d="M11.7 7.9H17.3A2.8 2.8 0 0 1 11.7 7.9Z" />
+          <path className="s" d="M10.9 13.7Q14.2 15.1 16.5 12.2" pathLength={1} />
         </>
       ) : (
         <>
-          {/* an angel: the ball that did nothing wrong, a halo floating over it */}
-          <ellipse className="h" cx="10" cy="5.2" rx="5.6" ry="1.9" transform="rotate(-7 10 5.2)" pathLength={1} />
-          <circle className="a" cx="10" cy="13.2" r="3.4" />
+          {/* cross: the brow drops toward the side he looks, the mouth turns down */}
+          <circle className="m" cx="10" cy="10" r="9.25" />
+          <path className="b" d="M11.3 5.8L17 8" pathLength={1} />
+          <circle className="o" cx="14.8" cy="10.5" r="1.55" />
+          <path className="s" d="M11 14.9Q13.9 12.5 16.6 14.4" pathLength={1} />
         </>
       )}
     </svg>
   )
 }
 
-/** Small (rows): a pill. Big (the card): his pen circles the number when he was right; when the player behaved
-    the angel's halo floats on its own. */
+/** Small (rows): a pill. Big (the card): his face plays once, and his pen circles the number when he was right. */
 function Result({ b, big }: { b: CrazyBoom; big?: boolean }) {
   if (b.boom == null) return null
   const hit = b.boom
@@ -1260,7 +1260,7 @@ function BoomTally({ r }: { r: CrazyBoomRecord | null | undefined }) {
                 <span className="num">{pct(open.ours)}</span>)
               </>
             ) : (
-              'Tap a mark to read the call. A smirk went way over; a halo behaved.'
+              'Tap a mark to read the call. A smirk went way over; a scowl behaved.'
             )}
           </p>
         </>
