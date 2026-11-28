@@ -1,0 +1,617 @@
+/* A Kupon bet's Rivals tab (Back of the Slip). Gold is only this slot: its ring, its rung. */
+.ic-kw-rvt {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* The Kupon on top, with the picked rival in the slot. */
+.ic-kw-swap {
+  position: sticky;
+  top: 49px; /* flush under the card's sticky tabs (67px tall, less the body's 18px top padding) */
+  z-index: 2;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 20px;
+  margin: 0 -22px;
+  padding: 14px 22px 6px;
+  border-bottom: 1px solid var(--divider);
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter: blur(8px);
+}
+
+.ic-kw-swap .slots {
+  display: flex;
+  gap: 10px;
+}
+
+.ic-kw-swap .slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.ic-kw-swap .slot .ring {
+  display: flex;
+  border-radius: 50%;
+}
+
+.ic-kw-swap .slot.me {
+  color: var(--text);
+  font-weight: 650;
+}
+
+.ic-kw-swap .slot.me .ring {
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 3.5px var(--gold);
+}
+
+.ic-kw-swap .totals {
+  grid-column: 3;
+  display: flex;
+  gap: 22px;
+  text-align: right;
+}
+
+.ic-kw-swap .totals > div {
+  display: flex;
+  flex-direction: column;
+}
+
+.ic-kw-swap .lab {
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.ic-kw-swap .totals b {
+  font-size: 28px;
+  line-height: 32px;
+  font-weight: 680;
+  white-space: nowrap;
+}
+
+.ic-kw-swap .was {
+  min-height: 16px;
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.ic-kw-rvt .eq {
+  margin-right: 2px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+.ic-kw-swap .range {
+  grid-column: 1 / -1;
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  font-family: var(--font-num);
+  font-stretch: var(--num-stretch);
+}
+
+.ic-kw-swap .range .band {
+  fill: var(--track);
+}
+
+.ic-kw-swap .range .end {
+  font-size: 12px;
+  fill: var(--muted);
+}
+
+.ic-kw-swap .range .aim {
+  stroke: var(--text);
+  stroke-width: 2;
+}
+
+.ic-kw-swap .range .aim-t {
+  font-size: 12px;
+  font-weight: 650;
+  fill: var(--text-2);
+}
+
+.ic-kw-swap .range .now {
+  fill: var(--text);
+  stroke: var(--text);
+  stroke-width: 2;
+}
+
+.ic-kw-swap .range .now.was {
+  fill: var(--surface);
+}
+
+.ic-kw-swap .range .next {
+  fill: var(--text-2);
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+
+.ic-kw-swap .range .gap path {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.2;
+}
+
+.ic-kw-swap .range .gap text {
+  font-size: 12px;
+  fill: var(--muted);
+}
+
+.ic-kw-swap .range .gap.keep path {
+  stroke: var(--text);
+  stroke-width: 1.8;
+}
+
+.ic-kw-swap .range .gap.keep text {
+  font-weight: 750;
+  fill: var(--text);
+}
+
+/* The rivals, in the engine's order. */
+.ic-kw-rh,
+.ic-kw-rv {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) 96px 72px 100px 128px;
+  align-items: center;
+  column-gap: 10px;
+}
+
+.ic-kw-rh {
+  margin-top: 16px;
+  padding: 0 12px 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.ic-kw-rh span:last-child {
+  text-align: right;
+}
+
+.ic-kw-rvs {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ic-kw-rv {
+  width: 100%;
+  min-height: 60px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: var(--radius-tile, 12px);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+button.ic-kw-rv:hover {
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+}
+
+button.ic-kw-rv:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+button.ic-kw-rv[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+}
+
+.ic-kw-rv.me {
+  cursor: default;
+  background: color-mix(in srgb, var(--text) 3%, transparent);
+}
+
+.ic-kw-rv .trio {
+  display: contents;
+}
+
+.ic-kw-rv .rk {
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--text-2);
+  text-align: center;
+}
+
+.ic-kw-rv .bt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.ic-kw-rv .face {
+  display: flex;
+  flex: none;
+  border-radius: 50%;
+}
+
+.ic-kw-rv .face.me {
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 3.5px var(--gold);
+}
+
+.ic-kw-rv .tx {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ic-kw-rv .l1 {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ic-kw-rv .l2 {
+  font-size: 13px;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+.ic-kw-rv .l2 small {
+  font-family: var(--font-ui);
+}
+
+.ic-kw-rv .cu {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ic-kw-rv .cu svg {
+  flex: none;
+  width: 56px;
+  height: 22px;
+  overflow: visible;
+}
+
+.ic-kw-rv .cu .track {
+  stroke: var(--track);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.ic-kw-rv .cu .whisk {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.4;
+}
+
+.ic-kw-rv .cu .rung {
+  stroke: var(--text-2);
+  stroke-width: 2;
+}
+
+.ic-kw-rv .cu .rung.me {
+  stroke: var(--gold);
+}
+
+.ic-kw-rv .cu circle {
+  fill: var(--text);
+}
+
+.ic-kw-rv .v {
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+  line-height: 16px;
+  font-weight: 650;
+}
+
+.ic-kw-rv .v small,
+.ic-kw-rv .l10 small {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.ic-kw-rv .l10 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ic-kw-rv .l10 svg {
+  flex: none;
+  width: 46px;
+  height: 18px;
+}
+
+.ic-kw-rv .l10 .hit {
+  fill: var(--text-2);
+}
+
+.ic-kw-rv .l10 .miss {
+  fill: none;
+  stroke: var(--text-2);
+  stroke-width: 1;
+}
+
+.ic-kw-rv .l10 line {
+  stroke: var(--text-2);
+  stroke-width: 1;
+  opacity: 0.7;
+}
+
+.ic-kw-rv .l10 b {
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.ic-kw-rv .mn {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.ic-kw-rv .mn b {
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--text);
+}
+
+.ic-kw-rv .mn .w {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ic-kw-rv .ifs {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+}
+
+.ic-kw-rv .chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  padding: 1px 8px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--text) 7%, var(--surface));
+  font-size: 12px;
+  font-weight: 550;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+.ic-kw-rv .k {
+  font-size: 14px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.ic-kw-rv .k small {
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+.ic-kw-more {
+  align-self: center;
+  min-height: 44px;
+  margin-top: 6px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 6%, var(--surface));
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ic-kw-more .num {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.ic-kw-more:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Tonight: where the other bets went before the search. */
+.ic-kw-field {
+  margin-top: 22px;
+}
+
+.ic-kw-field h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 0 10px;
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.ic-kw-field h3 span {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.ic-kw-field .bins {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.ic-kw-field .bin {
+  min-width: 0;
+  padding: 12px 14px;
+  border-radius: var(--radius-tile, 12px);
+  background: color-mix(in srgb, var(--text) 4%, var(--surface));
+}
+
+.ic-kw-field .t {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ic-kw-field .t span {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.ic-kw-field .t b {
+  font-size: 22px;
+  font-weight: 680;
+}
+
+.ic-kw-field .pile {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-top: 8px;
+}
+
+.ic-kw-field .pile i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--muted);
+  opacity: 0.5;
+}
+
+.ic-kw-field .c {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.ic-kw-field .fit .pile {
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.ic-kw-field .fit .face {
+  display: flex;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 3px var(--text-2);
+}
+
+.ic-kw-field .fit .face.me {
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 3.5px var(--gold);
+}
+
+.ic-kw-field .fit .rest {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-left: 8px;
+}
+
+.ic-kw-field .fit .rest i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--text-2);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ic-kw-swap .slot.drop .ring {
+    animation: ic-kw-drop 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+  }
+}
+
+@keyframes ic-kw-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.7);
+  }
+}
+
+@media (max-width: 640px) {
+  .ic-kw-swap {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 4px 12px;
+    margin: 0 -16px;
+    padding: 10px 16px 4px;
+  }
+
+  /* On a phone the strip is too tall to hold over the rows; it scrolls away with them. */
+  .ic-kw-swap {
+    position: static;
+  }
+
+  .ic-kw-swap .slots {
+    grid-column: 1 / -1;
+    gap: 8px;
+  }
+
+  .ic-kw-swap .totals {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+    text-align: left;
+  }
+
+  .ic-kw-swap .totals b {
+    font-size: 24px;
+    line-height: 28px;
+  }
+
+  .ic-kw-rh {
+    display: none;
+  }
+
+  .ic-kw-rv {
+    grid-template-columns: 22px minmax(0, 1fr) auto;
+    grid-template-areas:
+      'r b f'
+      '. c c';
+    row-gap: 8px;
+    padding: 10px 12px;
+  }
+
+  .ic-kw-rv .rk {
+    grid-area: r;
+    align-self: start;
+    margin-top: 8px;
+  }
+
+  .ic-kw-rv .bt {
+    grid-area: b;
+  }
+
+  .ic-kw-rv .ifs {
+    grid-area: f;
+    align-self: start;
+  }
+
+  .ic-kw-rv .trio {
+    grid-area: c;
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr);
+    align-items: center;
+    gap: 14px;
+  }
+}
