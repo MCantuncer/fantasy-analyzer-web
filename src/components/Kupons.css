@@ -629,34 +629,43 @@ button.ic-ku-leg:focus-visible {
 .cc-dots {
   fill: none;
   stroke: var(--text);
-  stroke-width: 2.4;
+  stroke-width: 2.6;
   stroke-linecap: round;
-  stroke-dasharray: 0 7;
-  opacity: 0.85;
+  stroke-dasharray: 0 8;
+  opacity: 0.9;
+  animation: cc-flow 1.2s linear 460ms infinite;
 }
 .cc-draw {
   fill: none;
   stroke: #fff;
-  stroke-width: 8;
+  stroke-width: 10;
   stroke-dasharray: 1;
   stroke-dashoffset: 0;
-  animation: cc-draw 460ms cubic-bezier(0.3, 0, 0.2, 1) backwards;
+  animation: cc-draw 480ms cubic-bezier(0.3, 0, 0.2, 1) backwards;
 }
-.cc-end {
-  fill: var(--text);
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: cc-end 160ms ease-out 420ms backwards;
+.cc-head {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.9;
+  animation: cc-head 180ms ease-out 440ms backwards;
 }
 @keyframes cc-draw {
   from {
     stroke-dashoffset: 1;
   }
 }
-@keyframes cc-end {
+/* the dots drift toward the original: one gap per beat */
+@keyframes cc-flow {
+  to {
+    stroke-dashoffset: -8;
+  }
+}
+@keyframes cc-head {
   from {
     opacity: 0;
-    transform: scale(0);
   }
 }
 
@@ -879,7 +888,8 @@ button.ic-ku-leg:focus-visible {
     transition: none;
   }
   .cc-draw,
-  .cc-end {
+  .cc-dots,
+  .cc-head {
     animation: none !important;
   }
 }
