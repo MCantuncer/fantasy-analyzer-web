@@ -19,6 +19,13 @@
   }
 }
 
+/* With the Game plan beside the floor the lanes end before it, and so does the strip under them. */
+@container lms (min-width: 1040px) {
+  .lms-sheet.planned .lms-week .cs-pick {
+    margin-right: 328px;
+  }
+}
+
 /* The Today lineup stands on its own surface under the stage; its team switch bleeds to that surface's edges. */
 .lms-sheet .tm {
   --lms-px: 12px;

@@ -205,7 +205,7 @@ export function MatchupScoutView({
           </div>
           {plays.length > 0 && (
             <div>
-              <h3 className="ms-h3">Game plan this week</h3>
+              <h3 className="ms-h3">Plays this week</h3>
               <ol className="ms-plays">
                 {plays.map((p, i) => (
                   <li key={p.title} className={i === 0 ? 'go' : undefined}>

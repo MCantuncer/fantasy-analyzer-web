@@ -1,8 +1,9 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
-import type { CategoryScore, DayLineup, LineupSpot, ScoreDay } from '../api/client'
+import type { CategoryScore, DayLineup, LineupSpot, PickupIdea, ScoreDay } from '../api/client'
 import { todayLine } from '../lib/matchupSheet'
 import type { TodayData } from '../lib/todayData'
+import type { WeekPlan } from '../lib/weekPlan'
 import { game, line } from '../test/fixtures'
 import { FlipLine, MatchupSheet, type SheetSide } from './MatchupSheet'
 
@@ -213,6 +214,84 @@ describe('MatchupSheet', () => {
     expect(document.querySelector('.stg-counts')!.textContent).toBe("21Aspavas' games left22Bastards' games left4close")
     expect(screen.queryByRole('img', { name: 'your team' })).toBeNull()
     expect(document.querySelector('.youtag')).toBeNull()
+  })
+})
+
+// AST stands 134–144; as is it lands −6, with the pickup +2: on your side of the floor.
+const PLAN: WeekPlan = {
+  stat: 'AST',
+  now: { mine: 134, theirs: 144 },
+  asIs: -6,
+  rows: [
+    { id: 1, name: 'Donovan Mitchell', starts: 2, adds: 11.8 },
+    { id: 3, name: 'Jayson Tatum', starts: 1, adds: 6.1 },
+  ],
+  more: { starts: 0, adds: 0 },
+  mine: { starts: 3, adds: 17.9 },
+  theirs: { starts: 4, adds: 13.9 },
+  add: {
+    idea: {
+      add: { id: 50, name: 'Tre Jones', pro_team: 'CHI', positions: ['PG'], injury_status: 'ACTIVE' },
+      drop: { id: 5, name: 'Ajay Mitchell', pro_team: 'OKC', positions: ['SG'], injury_status: 'ACTIVE' },
+      availability: 'FREEAGENT',
+    } as unknown as PickupIdea,
+    adds: 8.2,
+    lands: 2.2,
+  },
+  lands: 2.2,
+  flips: true,
+  scale: 172,
+}
+
+describe('the Game plan beside the stage', () => {
+  it('says the category, where it stands, where it lands, who still plays and the pickup', () => {
+    let seen = 0
+    sheet({ view: 'week', plan: PLAN, through: 'Sun 29', onSeeMove: () => seen++ })
+    const card = within(screen.getByRole('complementary', { name: 'Game plan' }))
+    expect(card.getByText('through Sun 29')).toBeTruthy()
+    expect(card.getByText('134–144')).toBeTruthy()
+    const marks = within(card.getByRole('list', { name: 'AST margin from your side' })).getAllByRole('listitem')
+    expect(marks.map((li) => li.textContent)).toEqual(['−6as is', '+2pickup'])
+    const rows = within(card.getByRole('list', { name: 'Who still plays for your AST' })).getAllByRole('listitem')
+    expect(rows.map((li) => li.textContent)).toEqual(['Donovan Mitchell2 starts+11.8', 'Jayson Tatum+6.1'])
+    expect(card.getByText(/You, 3 starts/).textContent).toBe('You, 3 starts+17.9')
+    expect(card.getByText(/Them, 4 starts/).textContent).toBe('Them, 4 starts+13.9')
+    expect(card.getByText('Free agent · for Mitchell')).toBeTruthy()
+    fireEvent.click(card.getByRole('button', { name: 'See the move' }))
+    expect(seen).toBe(1)
+  })
+
+  it('Week: a landing on the other side is drawn on its own lane, a ring with its margin', () => {
+    sheet({ view: 'week', plan: PLAN })
+    const ast = items().find((li) => li.getAttribute('data-h') === 'cat:AST')!
+    expect(ast.getAttribute('aria-label')).toMatch(/Bastards lead.*\. On course for \+2$/)
+    expect(ast.querySelector('.stg-land.a')!.textContent).toBe('+2')
+    expect(ast.querySelector('svg[data-pen="arc"]')).not.toBeNull()
+    expect(document.querySelectorAll('.stg-land')).toHaveLength(1)
+    // The card and its lane answer to the same category.
+    expect(screen.getByRole('complementary', { name: 'Game plan' }).getAttribute('data-k')).toContain('cat:AST')
+  })
+
+  it('Today: the card stays, the landing is not drawn on today\'s light', () => {
+    sheet({ view: 'today', plan: PLAN })
+    expect(screen.getByRole('complementary', { name: 'Game plan' })).toBeTruthy()
+    expect(document.querySelector('.stg-land')).toBeNull()
+    expect(document.querySelector('svg[data-pen="arc"]')).toBeNull()
+  })
+
+  it('holds its place while the projection is on its way', () => {
+    sheet({ view: 'week', planPending: true })
+    const card = screen.getByRole('complementary', { name: 'Game plan' })
+    expect(card.getAttribute('aria-busy')).toBe('true')
+    expect(within(card).getByRole('status').textContent).toBe('Working out the game plan')
+    expect(document.querySelector('.stg-body.planned')).not.toBeNull()
+  })
+
+  it('a landing on the side it already stands gets no ring and no arc', () => {
+    sheet({ view: 'week', plan: { ...PLAN, add: null, lands: -6, flips: false } })
+    expect(document.querySelector('.stg-land')).toBeNull()
+    expect(document.querySelector('svg[data-pen="arc"]')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'See the move' })).toBeNull()
   })
 })
 

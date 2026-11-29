@@ -1,11 +1,14 @@
-import type { CSSProperties, ReactNode } from 'react'
+import { useRef, type CSSProperties, type ReactNode } from 'react'
 import { pairCells, pairFigure, pairLabel, statLabel, type PairCell } from '../lib/catStrip'
 import { catKey, linked, lives } from '../lib/linked'
 import { recText, shortTeam, type Record3, type TodayLine } from '../lib/matchupSheet'
-import { DEEP, lightReach, marginText } from '../lib/matchupStage'
+import { DEEP, landing, lightReach, marginText, type Landing } from '../lib/matchupStage'
 import { tipOff } from '../lib/scores'
 import type { TodayData } from '../lib/todayData'
+import type { WeekPlan } from '../lib/weekPlan'
+import { GamePlan, GamePlanWaiting } from './GamePlan'
 import type { SheetSide } from './MatchupSheet'
+import { PenArc } from './Pen'
 import { TeamCrest } from './TeamCrest'
 import { YouTag } from './YouTag'
 import './MatchupStage.css'
@@ -48,13 +51,18 @@ function Lane({
   label,
   mine,
   sub,
+  land,
 }: {
   cell: PairCell
   index: number
   label: string
   mine: boolean
   sub: boolean
+  /** Where this category can still land, when that is on the other side from where it stands. */
+  land?: Landing | null
 }) {
+  const from = useRef<HTMLElement>(null)
+  const to = useRef<HTMLElement>(null)
   const reach = lightReach(cell)
   const lead = cell.leader
   // Each wall has its own light, so when a lead changes hands one draws back while the other comes through.
@@ -91,6 +99,17 @@ function Lane({
         <i className="stg-shaft b" />
         <i className="stg-edge" />
         <b className="stg-mg num">{marginText(cell)}</b>
+        {land && (
+          <>
+            {/* Where the margin comes to rest, so the pen knows it before the light has arrived. */}
+            <i ref={from} className="stg-from" style={{ '--stg-at': reach.toFixed(3) } as CSSProperties} />
+            <span className={`stg-land ${land.side}`} style={{ '--stg-to': land.reach.toFixed(3) } as CSSProperties}>
+              <i ref={to} />
+              <b className="num">{land.text}</b>
+            </span>
+            <PenArc key={`${lead}${reach.toFixed(3)}${land.side}${land.reach.toFixed(3)}`} from={from} to={to} seed={4} delay={1120} />
+          </>
+        )}
       </span>
       <span className="stg-wl b" aria-hidden="true" />
       {figures('b', cell.b, cell.bSub)}
@@ -118,6 +137,10 @@ export function MatchupStage({
   line,
   when,
   tools,
+  plan,
+  planPending = false,
+  through,
+  onSeeMove,
 }: {
   title: string
   /** The first side: you, in your own matchup. */
@@ -135,6 +158,13 @@ export function MatchupStage({
   when?: ReactNode
   /** What sits beside the Today | Week switch (the Film Room). */
   tools?: ReactNode
+  /** The week's Game plan, beside the floor; its landing is drawn on its lane in the Week view. */
+  plan?: WeekPlan | null
+  /** The plan is still being worked out: its place is held so the lanes do not move when it lands. */
+  planPending?: boolean
+  /** The week's last day ("Sun 29"), on the plan. */
+  through?: string | null
+  onSeeMove?: () => void
 }) {
   const isToday = view === 'today'
   const day = line?.rec ?? { wins: 0, losses: 0, ties: 0 }
@@ -161,6 +191,8 @@ export function MatchupStage({
   const said = isToday
     ? `Today ${day.wins} won, ${day.losses} lost, ${day.ties} tied. Week ${recText(week)}.`
     : `This week ${week.wins} won, ${week.losses} lost, ${week.ties} tied${line?.started ? `. Today ${recText(day)}` : ''}.`
+  // The pen draws only a landing you can see: on the other side from where the category stands this week.
+  const land = plan && plan.flips && !isToday ? landing(plan.lands, plan.scale) : null
   const status = today && line && (isToday || line.live)
   const style = { '--rival': b.colour ?? 'var(--accent)', '--home': a.colour ?? 'var(--accent)' } as CSSProperties
 
@@ -220,7 +252,7 @@ export function MatchupStage({
         )}
       </header>
 
-      <div className="stg-body">
+      <div className={`stg-body${plan || planPending ? ' planned' : ''}`}>
         <div className="stg-side" role="img" aria-label={`${mine ? 'You' : a.name} against ${b.name}. ${said}`}>
           <Seat side={a} mine={mine} />
           <div className={`stg-tally${cells.every((c) => c.leader === 'none') ? ' quiet' : ''}`}>
@@ -264,7 +296,11 @@ export function MatchupStage({
               index={i}
               mine={mine}
               sub={under != null}
-              label={pairLabel(cell, names, isToday ? 'Week' : 'Today')}
+              land={land && cell.stat === plan?.stat ? land : null}
+              label={
+                pairLabel(cell, names, isToday ? 'Week' : 'Today') +
+                (land && cell.stat === plan?.stat ? `. On course for ${land.text}` : '')
+              }
             />
           ))}
           <span className="stg-cap" aria-hidden="true">
@@ -272,6 +308,8 @@ export function MatchupStage({
             <b>{b.name}</b>
           </span>
         </div>
+
+        {plan ? <GamePlan plan={plan} through={through} onSeeMove={onSeeMove} /> : planPending && <GamePlanWaiting />}
       </div>
     </div>
   )
