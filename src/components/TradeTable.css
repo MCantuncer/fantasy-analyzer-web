@@ -145,26 +145,22 @@
   font-size: 14px;
 }
 
+/* The change in your odds: a signed number in its own ink, no chip around it. */
 .tt-chip {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   height: 28px;
-  padding: 0 10px;
-  border-radius: 8px;
   font-size: 14px;
   font-weight: 650;
-  background: var(--raised);
   color: var(--text-2);
 }
 
 .tt-chip-up {
-  background: var(--help-soft);
   color: var(--help);
 }
 
 .tt-chip-down {
-  background: var(--hurt-soft);
   color: var(--hurt);
 }
 
@@ -234,24 +230,23 @@
   padding-bottom: 4px;
 }
 
+/* Category codes and status words: plain weighted words, no pill. */
 .tt-tag {
   display: inline-flex;
   align-items: center;
   height: 22px;
-  padding: 0 8px;
-  border-radius: var(--radius-tag);
-  background: var(--raised);
   color: var(--text);
   font-family: var(--font-num);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 650;
   white-space: nowrap;
 }
 
 .tt-tag.tt-out {
-  background: var(--bad-soft);
   color: var(--bad);
   font-family: var(--font-ui);
+  font-weight: 700;
+  letter-spacing: 0.04em;
 }
 
 .tt-status {

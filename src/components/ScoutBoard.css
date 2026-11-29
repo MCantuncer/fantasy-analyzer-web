@@ -119,20 +119,16 @@
   color: var(--on-gold);
 }
 
-/* Flat label: the word and its number, straight, low-contrast edge. */
+/* A style and its number: plain words side by side, no box. */
 .sb-labels {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px 28px;
 }
 .sb-label {
   display: inline-flex;
   align-items: baseline;
   gap: 8px;
-  padding: 7px 12px;
-  min-height: 36px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
   font-size: 14px;
   line-height: 1.3;
   color: var(--text-2);
