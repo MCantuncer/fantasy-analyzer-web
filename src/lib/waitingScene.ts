@@ -9,7 +9,10 @@
  *  A flight always ends on something you can see; with nothing to aim at, nothing is drawn.
  *
  *  It is drawn by hand on a layer over the page, in the screen's own coordinates, so it can cross from the
- *  page into the bars and can finish after the part that asked for it has gone: data is never held back. */
+ *  page into the bars and can finish after the part that asked for it has gone: data is never held back.
+ *
+ *  A part inside a page that already stands (My Players, the trade list) waits the same way at its own size:
+ *  its lamp is its own name, and its scene is drawn inside the part, so it scrolls and stacks with it. */
 
 const NS = 'http://www.w3.org/2000/svg'
 // one loop: set 140, flight 620 / 680 / 740 and 1150 for the heat check, make 220; then the ring, a hold, a fade
@@ -120,10 +123,21 @@ const seen = <T extends Element>(e: T | null): T | null => {
   return getComputedStyle(e).visibility === 'visible' ? e : null
 }
 
+/** The stacking level of the sheet or dialog an element sits in (0 on the plain page). */
+const over = (e: Element) => {
+  for (let p: Element | null = e; p; p = p.parentElement) {
+    const cs = getComputedStyle(p)
+    if (cs.position === 'fixed') return Number(cs.zIndex) || 0
+  }
+  return 0
+}
+
 /** The scene the lamp is listening to: the newest one on screen. */
 let lit: object | null = null
+/** The same for a part's own name: the newest scene aimed at it. */
+const litParts = new WeakMap<Element, object>()
 
-export function startScene(stage: HTMLElement): WaitingScene {
+export function startScene(stage: HTMLElement, own: Element | null = null): WaitingScene {
   if (typeof SVGPathElement === 'undefined' || typeof SVGPathElement.prototype.getTotalLength !== 'function') {
     return { land() {}, relay() {}, fail() {} }
   }
@@ -131,11 +145,18 @@ export function startScene(stage: HTMLElement): WaitingScene {
   const calm = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const me = {}
   const svg = document.createElementNS(NS, 'svg')
-  svg.setAttribute('class', 'wt-sv')
+  svg.setAttribute('class', own ? 'wt-sv wt-sv-part' : 'wt-sv')
   svg.setAttribute('aria-hidden', 'true')
-  document.body.append(svg)
-  lit = me
-  root.setAttribute('data-wait', '')
+  if (own) {
+    // a part's scene lives in the part, and only its own name listens
+    stage.append(svg)
+    litParts.set(own, me)
+    own.setAttribute('data-waiting', '')
+  } else {
+    document.body.append(svg)
+    lit = me
+    root.setAttribute('data-wait', '')
+  }
 
   const t0 = performance.now()
   let G: Geo | null = null
@@ -147,6 +168,9 @@ export function startScene(stage: HTMLElement): WaitingScene {
   // landing: when it was asked, when the shot in the air is in, and the loop times either side of that
   let land: { asked: number; th: number; rest: number; finish: ReturnType<typeof landing>['finish'] } | null = null
   let lampOn = false
+  // a part's scene: where its stage stood when it was measured, and the name it was aimed at when its data came in
+  let S0: Pt = [0, 0]
+  let named: string | null = null
 
   const el = <T extends SVGElement = SVGElement>(tag: string, cls: string, attrs: Record<string, string | number> = {}) => {
     const e = document.createElementNS(NS, tag) as T
@@ -186,12 +210,12 @@ export function startScene(stage: HTMLElement): WaitingScene {
     if (S.width < 40 || S.height < 40) return
     const W = window.innerWidth
     const VH = window.innerHeight
-    const bar = seen(document.querySelector('.sn-bar'))
+    const bar = own ? null : seen(document.querySelector('.sn-bar'))
     const barTab = bar ? seen(bar.querySelector('[aria-current="page"]')) : null
-    const topTab = barTab ? null : seen(document.querySelector('.topbar .sn-tabs [aria-selected="true"]'))
+    const topTab = own || barTab ? null : seen(document.querySelector('.topbar .sn-tabs [aria-selected="true"]'))
     const tabbed = barTab ?? topTab
-    const name = tabbed ? null : seen(document.querySelector('[data-wait-lamp]'))
-    const brand = tabbed || name ? null : seen(document.querySelector('.topbar .brand'))
+    const name = tabbed ? null : seen(own ?? document.querySelector('[data-wait-lamp]'))
+    const brand = own || tabbed || name ? null : seen(document.querySelector('.topbar .brand'))
     const mark = name ?? (brand ? seen(brand.querySelector('.court-mark .span-box')) : null)
     const mode: Geo['mode'] = barTab ? 'bar' : topTab ? 'tab' : name ? 'name' : 'mark'
     if (lit === me) root.setAttribute('data-wait', mode)
@@ -211,7 +235,12 @@ export function startScene(stage: HTMLElement): WaitingScene {
     const x0 = Math.max(S.left, 8)
     const x1 = Math.min(S.right, W - 8)
     const limit = bar ? bar.getBoundingClientRect().top - 2 : VH - 6
-    const floorY = Math.min(S.bottom - 12, limit - 16)
+    // a part's floor is its own, wherever the screen ends; the layer is in the part and moves with it
+    const floorY = own ? S.bottom - 12 : Math.min(S.bottom - 12, limit - 16)
+    if (own) {
+      S0 = [S.left, S.top]
+      svg.style.transform = `translate(${f1(-S.left)}px, ${f1(-S.top)}px)`
+    }
     const fact = seen(stage.querySelector('.wt-fact'))
     let zoneTop = S.top + 8
     const fr = fact?.getBoundingClientRect()
@@ -267,8 +296,9 @@ export function startScene(stage: HTMLElement): WaitingScene {
       ty = topTab ? tr.bottom - 1 : tr.bottom + 1
       const side = x1 - tx >= tx - x0 ? 1 : -1
       const far = side > 0 ? x1 - 10 : x0 + 10
-      const span = Math.abs(far - tx)
       const H = floorY - ty
+      // a part's shots stay by its name: as far out as the part is tall, and a half more
+      const span = own ? Math.min(Math.abs(far - tx), Math.max(260, H * 1.5)) : Math.abs(far - tx)
       const xs = [0.2, 0.45, 0.7, 1].map((k) => tx + side * span * k)
       const curve = (lx: number, a: number, b: number, c: number): Curve => {
         const dx = lx - tx
@@ -325,7 +355,11 @@ export function startScene(stage: HTMLElement): WaitingScene {
       stop = topTab ? 0.86 : 0.6
     }
 
-    const floor = el('line', 'wt-floor', { x1: x0, x2: x1, y1: floorY, y2: floorY })
+    // a part's floor is as long as its scene; a page's runs the page
+    const lxs = ps.map((p) => p.lx as number)
+    const fx0 = own ? Math.max(x0, Math.min(tx, ...lxs) - 28) : x0
+    const fx1 = own ? Math.min(x1, Math.max(tx, ...lxs) + 28) : x1
+    const floor = el('line', 'wt-floor', { x1: fx0, x2: fx1, y1: floorY, y2: floorY })
     const shots = ps.map((p, i) => {
       const lx = p.lx as number
       const tick = el('line', 'wt-tick', { x1: lx, x2: lx, y1: floorY, y2: floorY - 7 })
@@ -484,6 +518,7 @@ export function startScene(stage: HTMLElement): WaitingScene {
     } else {
       G.miss.style.opacity = '0'
     }
+    if (own && !lampOn && litParts.get(own) === me) (own as HTMLElement).style.setProperty('--lk', (lk * lk).toFixed(3))
     if (lit === me && !lampOn) {
       root.style.setProperty('--lk', (lk * lk).toFixed(3))
       root.style.setProperty('--wk', wk.toFixed(3))
@@ -494,6 +529,11 @@ export function startScene(stage: HTMLElement): WaitingScene {
   function switchOn() {
     if (lampOn) return
     lampOn = true
+    if (own && litParts.get(own) === me) {
+      litParts.delete(own)
+      own.removeAttribute('data-waiting')
+      ;(own as HTMLElement).style.removeProperty('--lk')
+    }
     if (lit !== me) return
     lit = null
     root.removeAttribute('data-wait')
@@ -508,6 +548,7 @@ export function startScene(stage: HTMLElement): WaitingScene {
     cancelAnimationFrame(relayRaf)
     window.removeEventListener('resize', relay)
     window.removeEventListener('scroll', relay)
+    sized?.disconnect()
     switchOn()
     svg.remove()
   }
@@ -518,6 +559,15 @@ export function startScene(stage: HTMLElement): WaitingScene {
     const t = performance.now() - t0
     if (land && t >= land.th) switchOn()
     if (land && t > land.th + 1100) return end()
+    if (named !== null) {
+      // a part that left with its whole page (another section was opened) takes its lines with it: they finish
+      // only where the part's name still stands, and only if no newer wait is aimed at that name
+      const was = named
+      named = null
+      const mine = (h: Element) => (h === own ? litParts.get(h) === me || !litParts.has(h) : !h.hasAttribute('data-waiting'))
+      const stands = (h: Element) => h.textContent?.trim() === was && !!seen(h) && mine(h)
+      if (!own || !(stands(own) || [...document.querySelectorAll('h1,h2,h3,[data-part-lamp]')].some(stands))) return end()
+    }
     render(t)
     raf = requestAnimationFrame(frame)
   }
@@ -535,7 +585,10 @@ export function startScene(stage: HTMLElement): WaitingScene {
   layout()
   render(now())
   window.addEventListener('resize', relay)
-  window.addEventListener('scroll', relay, { passive: true })
+  // a part's layer moves with the part; it is measured again only when the part changes size
+  if (!own) window.addEventListener('scroll', relay, { passive: true })
+  const sized = own && typeof ResizeObserver === 'function' ? new ResizeObserver(relay) : null
+  sized?.observe(stage)
   document.fonts?.ready.then(relay).catch(() => {})
   if (!calm) raf = requestAnimationFrame(frame)
 
@@ -545,6 +598,15 @@ export function startScene(stage: HTMLElement): WaitingScene {
       const t = performance.now() - t0
       // nothing drawn yet (a quick load), nothing to finish (no motion asked for, or a failed wait): the light just comes on
       if (calm || failed || !G || t < ST[0]) return end()
+      if (own) {
+        // the part is about to be replaced by what it waited for: the lines step out onto the page, where they
+        // stand, and finish there
+        const r = stage.getBoundingClientRect()
+        named = own.textContent?.trim() ?? ''
+        svg.style.transform = `translate(${f1(r.left + window.scrollX - S0[0])}px, ${f1(r.top + window.scrollY - S0[1])}px)`
+        svg.style.zIndex = String(over(stage) + 1)
+        document.body.append(svg)
+      }
       const l = landing(t % LOOP)
       land = { asked: t, th: t + (l.finish?.ms ?? 0), rest: l.rest, finish: l.finish }
     },

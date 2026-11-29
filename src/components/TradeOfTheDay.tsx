@@ -1,8 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type CSSProperties, type ReactNode } from 'react'
 import { ArrowSquareOut, ArrowsLeftRight, Info, ShareNetwork, ThumbsDown, ThumbsUp, User } from '@phosphor-icons/react'
-import { Bone } from './Skeleton'
-import { Spinner } from './Spinner'
 import { percent, useSmoothProgress } from '../lib/progress'
 import { ApiError, fetchTradeOfTheDay, voteTradeOfTheDay } from '../api/client'
 import type { TradeOfTheDay as Pick, TradeSide } from '../api/client'
@@ -11,6 +9,7 @@ import { ordinal, pct, ptsDiff, signedInt } from '../lib/format'
 import { teamColours } from '../lib/league'
 import { PlayerHead } from './PlayerHead'
 import { TeamCrest } from './TeamCrest'
+import { WaitingPart } from './Waiting'
 import './TradeOfTheDay.css'
 import { gainTiles, loadVote, pickKey, shareText, storeVote, voterId } from '../lib/tradeOfTheDay'
 import type { GainTile as Tile } from '../lib/tradeOfTheDay'
@@ -301,44 +300,10 @@ function WhyYes({ side, teams }: { side: TradeSide; teams: number }) {
   )
 }
 
-/** Where the deal will be, at its final height, while the league scan runs. */
-function Bones() {
-  const half = (
-    <div className="totd-half">
-      <div className="totd-top">
-        <Bone w={32} h={32} round />
-        <Bone w={140} h={14} />
-        <Bone w={56} h={24} />
-      </div>
-      <div className="totd-gets">
-        <Bone w={32} h={10} />
-        <Bone w={44} h={44} className="sk-r8" />
-        <Bone w={120} h={14} />
-      </div>
-      <Bone w={90} h={10} />
-      <div className="totd-gains">
-        <Bone w="80%" h={44} />
-        <Bone w="80%" h={44} />
-      </div>
-      <Bone w="100%" h={44} />
-    </div>
-  )
-  return (
-    <div className="totd-board totd-bones sk" aria-hidden="true">
-      {half}
-      <div className="totd-seam" />
-      {half}
-      <div className="totd-foot">
-        <Bone w={260} h={12} />
-      </div>
-    </div>
-  )
-}
-
 function Head({ sub }: { sub?: ReactNode }) {
   return (
     <div className="totd-bar">
-      <h2 id="totd-title" className="totd-h2">
+      <h2 id="totd-title" className="totd-h2" data-part-lamp="">
         <ArrowsLeftRight size={20} aria-hidden="true" />
         Trade of the day
       </h2>
@@ -384,13 +349,12 @@ export function TradeOfTheDay({ leagueId, season, leagueName, myTeamId, teamIds,
         <Head
           sub={
             <span className="totd-status" role="status">
-              <Spinner />
               <span>{pick?.stage || 'Waiting its turn'}</span>
               {shown > 0 && <span className="num totd-pct">{percent(shown)}</span>}
             </span>
           }
         />
-        <Bones />
+        <WaitingPart className="totd-stage" />
       </section>
     )
   }

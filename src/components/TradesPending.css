@@ -18,35 +18,30 @@
   text-align: right;
 }
 
-.tp-rows {
-  list-style: none;
-  margin: 0;
-  padding: 4px 0 8px;
+/* The stage the trade rows will stand on. */
+.tp-wait {
+  --part-h: 260px;
+  margin: 0 16px 12px;
 }
 
-.tp-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 16px;
-  border-top: 1px solid var(--divider);
+/* Best Move's stage, in its own column. */
+.tp-best-wait {
+  --part-h: 200px;
 }
 
-.tp-row:first-child {
-  border-top: 0;
+/* Best Move's run stands at the far end of its head, clear of the ring round the name. */
+.mvl-wait .tp-status {
+  margin-left: auto;
 }
 
-.tp-lines {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 0;
-}
-
-.tp-best-bones {
-  display: flex;
-  max-width: 560px;
-  flex-direction: column;
-  gap: 8px;
+/* A narrow phone: the run's words would wrap under the list's name, into the shots' way. Its number says it. */
+@media (max-width: 380px) {
+  .tp-panel .tp-what {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
