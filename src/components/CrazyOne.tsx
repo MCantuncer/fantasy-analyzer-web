@@ -110,6 +110,7 @@ import {
 } from '../lib/crazyMoonshots'
 import type { MoonStat } from '../lib/crazyMoonshots'
 import { useEscapeLayer } from '../lib/escapeStack'
+import { CRAZY_LOADING_LEAVE_MS, useLinger } from '../lib/useLinger'
 import { clock } from '../lib/iddaaCompare'
 import { useSwipeToClose } from '../lib/swipeToClose'
 import { upgradeRequired } from '../lib/plans'
@@ -117,6 +118,7 @@ import { useFeature } from '../lib/pro'
 import { PlayerLink } from './PlayerCard'
 import { PlayerHead, TeamLogo } from './PlayerHead'
 import { ProInside } from './ProInside'
+import { CrazyLoading } from './CrazyLoading'
 import './CrazyDoor.css'
 import './CrazyOne.css'
 
@@ -139,11 +141,14 @@ export function CrazyOne({ onBack }: { onBack: () => void }) {
   useEffect(() => {
     if (ended) qc.invalidateQueries({ queryKey: ['me'] })
   }, [ended, qc])
+  // his hero and court stay a moment after the calls land, giving way to the World as it comes up under them
+  const waiting = useLinger(q.isPending, CRAZY_LOADING_LEAVE_MS)
+  const [landed] = useState(() => q.isPending)
   if (!allowed || ended) return <ProInside ended={ended} onBack={onBack} />
   const data = q.data
   return (
     <div className="cz">
-      <div className="cz-room">
+      <div className={`cz-room${landed ? ' is-landed' : ''}`}>
         <div className="cz-top">
           <button type="button" className="cz-back" onClick={onBack}>
             <ArrowLeft size={20} aria-hidden="true" />
@@ -165,13 +170,14 @@ export function CrazyOne({ onBack }: { onBack: () => void }) {
           </p>
         </div>
 
-        {q.isPending && <Loading />}
         {q.error && !ended && (
           <section className="cz-card cz-error" role="alert">
             <p>{q.error instanceof Error ? q.error.message : 'Couldn’t reach Crazy 1’s World.'}</p>
           </section>
         )}
         {data && <World data={data} onDay={setDay} />}
+        {/* after the World in the flow: while leaving it is lifted out and lies over the World's top */}
+        {waiting && <CrazyLoading leaving={!q.isPending} />}
 
         <footer className="cz-foot">
           <button type="button" className="cz-back cz-back-foot" onClick={onBack}>
@@ -556,16 +562,6 @@ function Settled({ g }: { g: CrazyGame }) {
   )
 }
 
-function Loading() {
-  return (
-    <div className="cz-games" aria-busy="true">
-      <span className="sr-only">Loading Crazy 1’s calls</span>
-      {Array.from({ length: 3 }, (_, i) => (
-        <div className="cz-game cz-sk" key={i} />
-      ))}
-    </div>
-  )
-}
 
 /** No calls on the sky, so no sky. Not yet: his moon rising toward the minute the first call lands, with
  *  tonight's games waiting under the horizon, one unlit star each. Not today: a new moon set under a

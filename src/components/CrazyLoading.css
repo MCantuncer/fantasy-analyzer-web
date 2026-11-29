@@ -1,0 +1,143 @@
+/* Loading, "Heat check, in place": his hero where the World puts it, a court as tall as the coming sky
+   under it, and his shots from its floor into his moon (CrazyLoading.tsx). */
+.cz-ld {
+  position: relative;
+}
+.cz-room > .cz-ld.is-leaving {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+}
+/* the slot under his name stays as tall as the World's line, so nothing moves when it is filled */
+.cz-ld-voice.cz-voice {
+  min-height: 27px;
+  max-width: none;
+  font-size: 14px;
+  line-height: 27px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--text-2);
+}
+.cz-ld-row {
+  height: 52px;
+}
+.cz-ld-court {
+  height: 504px;
+  margin-bottom: 32px;
+  border: 1px solid var(--cz-edge);
+  border-radius: var(--radius);
+  background: radial-gradient(120% 80% at 50% 110%, var(--cz-ink-soft), transparent 60%), var(--cz-wall);
+}
+.cz-ld-shots {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.cz-ld-floor {
+  fill: none;
+  stroke: var(--cz-edge);
+  stroke-width: 1;
+}
+.cz-ld-tick {
+  fill: none;
+  stroke: var(--cz-ink);
+  stroke-width: 1.5;
+}
+.cz-ld-trail {
+  fill: none;
+  stroke: var(--cz-ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cz-ld-rim {
+  fill: none;
+  stroke: var(--cz-ink);
+  stroke-width: 1.5;
+}
+.cz-ld-moon {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.cz-ld-ball circle {
+  fill: var(--cz-ink);
+}
+.cz-ld-seam {
+  fill: none;
+  stroke: var(--cz-room);
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  opacity: 0.55;
+}
+.cz-ld-ring {
+  fill: none;
+  stroke: var(--cz-ink);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* light: the disc gets a breath of his ink, or it vanishes into the lilac room */
+:root[data-theme='light'] .cz-ld .cz-face .disc {
+  fill: color-mix(in srgb, var(--cz-ink) 10%, var(--cz-wall-2));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cz-ld-court,
+  .cz-ld-shots {
+    animation: cz-fade 240ms ease-out both;
+  }
+  .cz-ld-voice:not(:empty) {
+    animation: cz-fade 600ms ease-out both;
+  }
+  /* the calls land: the World's own hero is already in place under his, so it simply gives way; the court
+     goes as the sky comes up in the same box */
+  .cz-ld.is-leaving .cz-ld-hero {
+    animation: cz-ld-out 240ms 60ms ease both;
+  }
+  .cz-ld.is-leaving .cz-ld-court,
+  .cz-ld.is-leaving .cz-ld-shots {
+    animation: cz-ld-out 480ms ease both;
+  }
+  /* after a wait the World's hero does not rise in: it is already there; only its new line does */
+  .cz-room.is-landed .cz-who.cz-rise {
+    animation: none;
+  }
+  .cz-room.is-landed .cz-who .cz-voice,
+  .cz-room.is-landed .cz-hero-row {
+    animation: cz-rise 500ms 120ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cz-ld-court,
+  .cz-ld-shots {
+    animation: cz-fade 400ms ease-out both;
+  }
+  .cz-ld.is-leaving {
+    animation: cz-ld-out 400ms ease both;
+  }
+}
+@keyframes cz-ld-out {
+  to {
+    opacity: 0;
+  }
+}
+/* phones: no reserved row under the hero (no empty band); the court comes straight up under it */
+@media (max-width: 719px) {
+  /* a lane is kept free at the right for the heat check's climb */
+  .cz-ld-voice.cz-voice {
+    min-height: 46px;
+    max-width: calc(100% - 40px);
+    font-size: 13px;
+    line-height: 15px;
+  }
+  .cz-ld-row {
+    display: none;
+  }
+  .cz-ld-hero {
+    padding-bottom: 16px;
+  }
+  .cz-ld-court {
+    height: 400px;
+  }
+}

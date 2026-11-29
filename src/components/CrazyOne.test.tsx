@@ -449,6 +449,25 @@ describe('CrazyOne', () => {
     expect(screen.getByText(/Too early: the range still crosses zero, so what went off/)).toBeTruthy()
   })
 
+  it('waits on his own court instead of grey boxes, then gives way to the World', async () => {
+    let land: (d: CrazyData) => void = () => {}
+    fetchMock.mockReturnValue(new Promise<CrazyData>((r) => (land = r)))
+    const { container } = render(
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <CrazyOne onBack={vi.fn()} />
+      </QueryClientProvider>,
+    )
+    const scene = container.querySelector('.cz-ld')
+    expect(scene?.getAttribute('aria-busy')).toBe('true')
+    expect(screen.getByText('Loading Crazy 1’s calls')).toBeTruthy()
+    expect(container.querySelector('.cz-ld-court')).toBeTruthy()
+    expect(container.querySelector('.cz-sk')).toBeNull()
+    await act(async () => land(data()))
+    // the scene lingers a moment over the World, no longer busy, then leaves
+    await waitFor(() => expect(container.querySelector('.cz-ld')?.getAttribute('aria-busy')).toBe('false'))
+    await waitFor(() => expect(container.querySelector('.cz-ld')).toBeNull())
+  })
+
   it('shows an empty night and the way back', async () => {
     fetchMock.mockResolvedValue(
       data({ games: [], days: [], day: null, booms: [], boom_record: null, record: { ...data().record, games: 0 } }),
