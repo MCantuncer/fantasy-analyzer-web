@@ -16,6 +16,7 @@ import {
 } from '../lib/kuponNight'
 import type { Band, BandBy, Cell, CellPick, Strip, KuponNight, KuponRecord, KuponVersion, Lead, Mark, NightKind, Row } from '../lib/kuponNight'
 import { FRONT_KEY } from './KuponStack'
+import { NowLine } from './NowLine'
 import { PlayerInline } from './PlayerInline'
 import { unitsSigned } from '../lib/ourRecord'
 import './KuponNight.css'
@@ -440,7 +441,7 @@ function Ticks({ strip, cut }: { strip: Strip; cut: string | null }) {
         <span className="kn-line" style={{ width: `${nowX * 100}%` }} />
         <span className="kn-line ahead" style={{ left: `${nowX * 100}%` }} />
         {strip.cut != null && <span className="kn-cutrule" style={{ left: `${strip.cut * 100}%` }} />}
-        {strip.now != null && <span className="kn-nowrule" style={{ left: `${strip.now * 100}%` }} />}
+        {strip.now != null && <NowLine className="kn-nowrule" style={{ left: `${strip.now * 100}%` }} />}
         {strip.ticks.map((t) => (
           <span
             key={t.id}
@@ -634,7 +635,7 @@ function MarkRow({ m, span }: { m: Mark; span: number }) {
         </span>
       </th>
       <td colSpan={span}>
-        <span className="rule" aria-hidden="true" />
+        {m.kind === 'now' ? <NowLine lying /> : <span className="rule" aria-hidden="true" />}
       </td>
     </tr>
   )
