@@ -5355,6 +5355,13 @@ export interface components {
             my_crowded: components["schemas"]["CrowdedDay"][];
             /** Their Crowded */
             their_crowded: components["schemas"]["CrowdedDay"][];
+            /**
+             * My Left
+             * @description Your players with starts left this week, most starts first; their totals add up to the counting categories still to come in `categories`
+             */
+            my_left?: components["schemas"]["StartsLeft"][];
+            /** Their Left */
+            their_left?: components["schemas"]["StartsLeft"][];
         };
         /** MatchupProjectionRequest */
         MatchupProjectionRequest: {
@@ -5529,6 +5536,13 @@ export interface components {
              * @description Change in each category's win chance in this week's matchup, made on make_on
              */
             week_changes: {
+                [key: string]: number;
+            };
+            /**
+             * Week Adds
+             * @description Counting category -> what the move adds to your days left in this week's matchup, made on make_on: the new player's starts less the dropped player's (percentages are left out)
+             */
+            week_adds?: {
                 [key: string]: number;
             };
             /**
@@ -7280,6 +7294,11 @@ export interface components {
              * @description Close to a coin flip: could go either way
              */
             close: boolean;
+            /**
+             * Chance
+             * @description Your chance to take the category, 0 to 1; the one nearest 0.5 is the most open
+             */
+            chance?: number | null;
         };
         /** QuarterBet */
         QuarterBet: {
@@ -8549,6 +8568,25 @@ export interface components {
             season?: number | null;
             /** Team Id */
             team_id: number;
+        };
+        /** StartsLeft */
+        StartsLeft: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /**
+             * Starts
+             * @description Games he is still expected to start this week
+             */
+            starts: number;
+            /**
+             * Totals
+             * @description Counting category -> what those starts are expected to add (percentages are left out)
+             */
+            totals: {
+                [key: string]: number;
+            };
         };
         /** StatMiss */
         StatMiss: {

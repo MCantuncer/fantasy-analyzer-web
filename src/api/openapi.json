@@ -14647,6 +14647,21 @@
             },
             "type": "array",
             "title": "Their Crowded"
+          },
+          "my_left": {
+            "items": {
+              "$ref": "#/components/schemas/StartsLeft"
+            },
+            "type": "array",
+            "title": "My Left",
+            "description": "Your players with starts left this week, most starts first; their totals add up to the counting categories still to come in `categories`"
+          },
+          "their_left": {
+            "items": {
+              "$ref": "#/components/schemas/StartsLeft"
+            },
+            "type": "array",
+            "title": "Their Left"
           }
         },
         "type": "object",
@@ -14989,6 +15004,14 @@
             "type": "object",
             "title": "Week Changes",
             "description": "Change in each category's win chance in this week's matchup, made on make_on"
+          },
+          "week_adds": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Week Adds",
+            "description": "Counting category -> what the move adds to your days left in this week's matchup, made on make_on: the new player's starts less the dropped player's (percentages are left out)"
           },
           "days": {
             "items": {
@@ -18441,6 +18464,18 @@
             "type": "boolean",
             "title": "Close",
             "description": "Close to a coin flip: could go either way"
+          },
+          "chance": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chance",
+            "description": "Your chance to take the category, 0 to 1; the one nearest 0.5 is the most open"
           }
         },
         "type": "object",
@@ -21084,6 +21119,39 @@
           "team_id"
         ],
         "title": "SitsRequest"
+      },
+      "StartsLeft": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "starts": {
+            "type": "integer",
+            "title": "Starts",
+            "description": "Games he is still expected to start this week"
+          },
+          "totals": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Totals",
+            "description": "Counting category -> what those starts are expected to add (percentages are left out)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "starts",
+          "totals"
+        ],
+        "title": "StartsLeft"
       },
       "StatMiss": {
         "properties": {
