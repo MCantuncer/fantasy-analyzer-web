@@ -1148,6 +1148,30 @@
   color: var(--cz-ink);
 }
 
+/* Moonshot: the eyebrow carries its own shot, a pen arc that lands on a small moon. */
+.cz-moonshot {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 4px;
+  font-size: 13px;
+  letter-spacing: 0.05em;
+}
+.cz-arc {
+  flex: none;
+  overflow: visible;
+  margin-bottom: 3px;
+}
+.cz-arc path {
+  fill: none;
+  stroke: var(--cz-ink);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-dasharray: 0.07 0.06;
+  opacity: 0.8;
+}
+.cz-arc circle {
+  fill: var(--cz-ink);
+}
 /* The stage: the sky with the picked call's card beside it (under it on smaller screens). */
 .cz-stage {
   display: grid;
