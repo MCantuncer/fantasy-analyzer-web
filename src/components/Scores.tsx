@@ -28,7 +28,8 @@ import { useFitsWidth } from '../lib/useFitsWidth'
 import { useFitCount } from '../lib/useFitCount'
 import './Scores.css'
 import './ScoresBox.css'
-import { BOX_CATS, nextSort, sortLines, splitStarters } from '../lib/boxSort'
+import { BOX_CATS, floorKnown, nextSort, sortLines, splitFloor, splitStarters } from '../lib/boxSort'
+import { OnCourtGlyph, OnCourtRing } from './OnCourtRing'
 import { BenchBreak, StarterNote } from './StartersSplit'
 import type { BoxSort } from '../lib/boxSort'
 import { ScoresWeek } from './ScoresWeek'
@@ -1377,7 +1378,12 @@ function BoxScore({
   const fa = best(game.lines.filter((l) => l.owner_team_id == null))
   // No sort: the starting five, a break, then the bench (Can, 2026-11-06). A sort ranks the whole team.
   const teamLines = game.lines.filter((l) => l.pro_team_id === side.pro_team_id)
-  const split = splitStarters(teamLines, sort)
+  // Ringed Five (Can, 2026-11-29): while the game is on and ESPN names exactly five on the floor, they
+  // get a pen ring and, by default, lead the list above the Bench cut. Anything less sure shows nothing.
+  const known = floorKnown(teamLines, game.status === 'live')
+  const [fiveFirst, setFiveFirst] = useState(readFiveFirst)
+  const floor = known && fiveFirst ? splitFloor(teamLines, sort) : null
+  const split = floor ? null : splitStarters(teamLines, sort)
   // Sorted, the five lose their block, so each keeps his face lit by the team's colour.
   // Your and your rival's abbreviations size the dot box, so both dots line up hugging the wider name.
   const marked = [teamId, rivalId].flatMap((id) => (id != null && abbrev.has(id) ? [abbrev.get(id)!] : []))
@@ -1406,7 +1412,8 @@ function BoxScore({
       rival={rivalId != null && l.owner_team_id === rivalId}
       abbrev={abbrev}
       marked={marked}
-      starter={!split && l.starter}
+      starter={!split && !floor && l.starter}
+      floor={known}
       team={side.abbrev}
     />
   )
@@ -1419,15 +1426,30 @@ function BoxScore({
         className={`table-wrap box-scroll${fits ? ' fits' : ''}`}
         {...(fits ? {} : { tabIndex: 0, role: 'region', 'aria-label': 'Box score' })}
       >
-        <table className="box" data-col={col}>
+        <table
+          className="box"
+          data-col={col}
+          data-oncourt={known ? '' : undefined}
+          data-floor={floor ? '' : undefined}
+        >
           <thead>
             <tr>
               <th scope="col" className="left">
                 PLAYER
-                {teamLines.some((l) => l.on_court != null) && (
-                  <span className="sc-oc-key" aria-hidden="true">
+                {known && (
+                  <button
+                    type="button"
+                    className="sc-oc-key"
+                    aria-pressed={fiveFirst}
+                    onClick={() => {
+                      setFiveFirst(!fiveFirst)
+                      saveFiveFirst(!fiveFirst)
+                    }}
+                  >
+                    <OnCourtGlyph />
                     On court
-                  </span>
+                    {fiveFirst && <ArrowDown className="sc-dir" size={10} weight="bold" aria-hidden />}
+                  </button>
                 )}
               </th>
               <th scope="col" className="left" title="The fantasy team in this league that owns him">
@@ -1462,7 +1484,17 @@ function BoxScore({
               })}
             </tr>
           </thead>
-          {split ? (
+          {floor ? (
+            <>
+              <tbody key={`${side.pro_team_id}-floor`} className="sc-starters">
+                {floor.floor.map(row)}
+              </tbody>
+              <tbody key={`${side.pro_team_id}-off`} className="sc-bench">
+                <BenchBreak count={floor.bench.length} abbrev={side.abbrev} />
+                {floor.bench.map(row)}
+              </tbody>
+            </>
+          ) : split ? (
             <>
               <tbody key={`${side.pro_team_id}-starters`} className="sc-starters">
                 {split.starters.map(row)}
@@ -1498,6 +1530,7 @@ function BoxRow({
   abbrev,
   marked,
   starter = false,
+  floor = false,
   team,
 }: {
   line: GameLine
@@ -1509,16 +1542,21 @@ function BoxRow({
   marked: string[]
   /** Marks a starter while a sort has merged the list. */
   starter?: boolean
+  /** The team's on-court flags are trusted: the five get a ring and a position tag, the rest step back. */
+  floor?: boolean
   team: string
 }) {
   const owner = l.owner_team_id == null ? 'FA' : (abbrev.get(l.owner_team_id) ?? '')
   const checkedIn = useCheckIn(l.on_court)
+  const on = floor && l.on_court === true
   const classes = [
     mine && 'mine',
     rival && 'rival',
     starter && 'sc-starter',
-    l.on_court === true && 'sc-on',
-    l.on_court === true && checkedIn && 'sc-on-in',
+    on && 'sc-on',
+    on && checkedIn && 'sc-on-in',
+    floor && !on && 'sc-off',
+    floor && !on && l.minutes === 0 && 'sc-dnp',
   ]
   return (
     <tr className={classes.filter(Boolean).join(' ') || undefined}>
@@ -1526,9 +1564,15 @@ function BoxRow({
         <span className="box-player">
           <PlayerLink player={{ id: l.player_id, name: l.name }} decorative>
             <PlayerHead player={{ id: l.player_id, name: l.name }} size={24} team={starter ? team : undefined} />
+            {on && <OnCourtRing id={l.player_id} />}
+            {on && l.position && (
+              <span className="sc-pos" aria-hidden="true">
+                {l.position}
+              </span>
+            )}
           </PlayerLink>
           <PlayerLink player={{ id: l.player_id, name: l.name }} />
-          {l.on_court === true && <span className="sr-only">, On the court</span>}
+          {on && <span className="sr-only">, On the court{l.position ? `, ${l.position}` : ''}</span>}
           {starter && <StarterNote />}
         </span>
       </th>
@@ -1567,6 +1611,24 @@ function BoxRow({
       )}
     </tr>
   )
+}
+
+/** Five first is on unless this viewer turned it off (only "off" is stored). */
+function readFiveFirst(): boolean {
+  try {
+    return localStorage.getItem('sc-floor') !== 'off'
+  } catch {
+    return true
+  }
+}
+
+function saveFiveFirst(on: boolean) {
+  try {
+    if (on) localStorage.removeItem('sc-floor')
+    else localStorage.setItem('sc-floor', 'off')
+  } catch {
+    // Private mode or blocked storage: the choice lasts until the box closes.
+  }
 }
 
 /**

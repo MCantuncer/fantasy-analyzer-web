@@ -63,3 +63,28 @@ export function splitStarters(
   }
 }
 
+
+/**
+ * Whether the live on-court flags can be shown: the game is on and exactly five of the team are on the
+ * floor. Anything else (no flags yet, a stale or partial feed) shows nothing rather than a wrong five.
+ */
+export function floorKnown(lines: GameLine[], live: boolean): boolean {
+  return live && lines.filter((l) => l.on_court === true).length === 5
+}
+
+const POSITION_ORDER: Record<string, number> = { PG: 0, SG: 1, SF: 2, PF: 3, C: 4 }
+
+/**
+ * Five first (Can, 2026-11-29): the five on the floor, then everyone else under the Bench cut. With no
+ * sort the five read as a lineup, PG to C (minutes break a tie, an unknown position goes last), and the
+ * rest go by minutes. A category sort ranks inside each block.
+ */
+export function splitFloor(lines: GameLine[], sort: BoxSort): { floor: GameLine[]; bench: GameLine[] } {
+  const ranked = sort ? sortLines(lines, sort) : [...lines].sort((a, b) => b.minutes - a.minutes)
+  const on = ranked.filter((l) => l.on_court === true)
+  const at = (l: GameLine) => POSITION_ORDER[l.position ?? ''] ?? 5
+  return {
+    floor: sort ? on : [...on].sort((a, b) => at(a) - at(b)),
+    bench: ranked.filter((l) => l.on_court !== true),
+  }
+}

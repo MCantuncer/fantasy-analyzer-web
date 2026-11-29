@@ -35,6 +35,7 @@ const line = (id: number, pts: number): GameLine => ({
   player_id: id,
   name: `Player ${id}`,
   pro_team_id: 1,
+  position: '',
   owner_team_id: 3,
   minutes: 30,
   pts,

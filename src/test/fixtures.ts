@@ -5,6 +5,7 @@ export function line(over: Partial<GameLine>): GameLine {
     player_id: 1,
     name: 'Player',
     pro_team_id: 10,
+    position: '',
     owner_team_id: null,
     minutes: 30,
     pts: 10,

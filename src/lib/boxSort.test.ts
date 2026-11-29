@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import type { GameLine } from '../api/client'
-import { nextSort, sortLines, splitStarters } from './boxSort'
+import { floorKnown, nextSort, sortLines, splitFloor, splitStarters } from './boxSort'
 
 function line(name: string, s: Partial<GameLine> = {}): GameLine {
   return {
     player_id: name.length,
     name,
     pro_team_id: 1,
+    position: '',
     minutes: 20,
     pts: 0,
     reb: 0,
@@ -91,3 +92,39 @@ describe('splitStarters', () => {
   })
 })
 
+describe('splitFloor', () => {
+  const team = [
+    line('Allen', { position: 'C', on_court: true, minutes: 18 }),
+    line('Merrill', { position: 'SG', on_court: false, minutes: 22, pts: 12 }),
+    line('Mitchell', { position: 'SG', on_court: true, minutes: 20, pts: 16 }),
+    line('Harden', { position: 'PG', on_court: true, minutes: 19, pts: 9 }),
+    line('Tyson', { position: 'SF', on_court: false, minutes: 0 }),
+    line('Mobley', { position: 'PF', on_court: true, minutes: 17, pts: 6 }),
+    line('Watson', { position: 'SF', on_court: true, minutes: 12, pts: 4 }),
+    line('Bryant', { position: 'C', on_court: false, minutes: 8, pts: 2 }),
+  ]
+
+  it('lists the five on the floor as a lineup, PG to C, then the rest by minutes', () => {
+    const { floor, bench } = splitFloor(team, null)
+    expect(names(floor)).toEqual(['Harden', 'Mitchell', 'Watson', 'Mobley', 'Allen'])
+    expect(names(bench)).toEqual(['Merrill', 'Bryant', 'Tyson'])
+  })
+
+  it('ranks by the sorted category inside each block', () => {
+    const { floor, bench } = splitFloor(team, { cat: 'pts', dir: 'desc' })
+    expect(names(floor)).toEqual(['Mitchell', 'Harden', 'Mobley', 'Watson', 'Allen'])
+    expect(names(bench)).toEqual(['Merrill', 'Bryant', 'Tyson'])
+  })
+
+  it('puts a player with no known position after the others, by minutes', () => {
+    const five = team.map((l) => (l.name === 'Harden' ? { ...l, position: '' } : l))
+    expect(names(splitFloor(five, null).floor)).toEqual(['Mitchell', 'Watson', 'Mobley', 'Allen', 'Harden'])
+  })
+
+  it('trusts the flags only while the game is live with exactly five on the floor', () => {
+    expect(floorKnown(team, true)).toBe(true)
+    expect(floorKnown(team, false)).toBe(false)
+    expect(floorKnown(team.slice(1), true)).toBe(false)
+    expect(floorKnown(team.map((l) => ({ ...l, on_court: null })), true)).toBe(false)
+  })
+})

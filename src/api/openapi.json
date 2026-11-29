@@ -10741,6 +10741,12 @@
             ],
             "title": "On Court",
             "description": "On the floor right now; set only while the game is live and ESPN says"
+          },
+          "position": {
+            "type": "string",
+            "title": "Position",
+            "description": "His main position (PG, SG, SF, PF or C); empty when unknown",
+            "default": ""
           }
         },
         "type": "object",
