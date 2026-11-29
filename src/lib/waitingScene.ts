@@ -4,7 +4,8 @@
  *
  *  Wide screens: the lamp is the line under the open section tab, and shots rise into it.
  *  Phones: the lamp is the line over your section in the bottom bar, so shots rise and drop into it.
- *  No section open (the account loading, My leagues): the lamp is the COURT mark in the header.
+ *  A page with its own name and no section tab (Our Estimates): the lamp is that name (`data-wait-lamp`).
+ *  Nothing else (the account loading, My leagues): the lamp is the COURT mark in the header.
  *  A flight always ends on something you can see; with nothing to aim at, nothing is drawn.
  *
  *  It is drawn by hand on a layer over the page, in the screen's own coordinates, so it can cross from the
@@ -45,7 +46,7 @@ interface Geo {
   ball: SVGElement
   miss: SVGElement
   stop: number
-  mode: 'tab' | 'bar' | 'mark'
+  mode: 'tab' | 'bar' | 'name' | 'mark'
 }
 
 export interface WaitingScene {
@@ -188,13 +189,15 @@ export function startScene(stage: HTMLElement): WaitingScene {
     const bar = seen(document.querySelector('.sn-bar'))
     const barTab = bar ? seen(bar.querySelector('[aria-current="page"]')) : null
     const topTab = barTab ? null : seen(document.querySelector('.topbar .sn-tabs [aria-selected="true"]'))
-    const brand = barTab || topTab ? null : seen(document.querySelector('.topbar .brand'))
-    const mark = brand ? seen(brand.querySelector('.court-mark .span-box')) : null
-    const mode: Geo['mode'] = barTab ? 'bar' : topTab ? 'tab' : 'mark'
+    const tabbed = barTab ?? topTab
+    const name = tabbed ? null : seen(document.querySelector('[data-wait-lamp]'))
+    const brand = tabbed || name ? null : seen(document.querySelector('.topbar .brand'))
+    const mark = name ?? (brand ? seen(brand.querySelector('.court-mark .span-box')) : null)
+    const mode: Geo['mode'] = barTab ? 'bar' : topTab ? 'tab' : name ? 'name' : 'mark'
     if (lit === me) root.setAttribute('data-wait', mode)
     // a shot to nowhere is worse than no shot
-    if (!barTab && !topTab && !mark) return
-    const emblem = barTab ?? topTab ?? brand
+    if (!tabbed && !mark) return
+    const emblem = tabbed ?? name ?? brand
     const boxes = air(emblem)
     const inBox = (x: number, y: number, pad = 0) => boxes.some((b) => x > b[0] - pad && x < b[2] + pad && y > b[1] - pad && y < b[3] + pad)
     const hits = (p: Curve) => {
@@ -253,9 +256,13 @@ export function startScene(stage: HTMLElement): WaitingScene {
       ringD = ringPath(tx, br.top + Math.min(br.height, 64) / 2 + 1, Math.min(30, tr.width / 2 - 2), 25, 3)
       stop = 0.42
     } else {
-      // a lamp overhead: the line under the open tab, or the COURT mark when no section is open. Shots start
-      // further and further out, on the side of the lamp that has the room
-      const tr = (topTab ?? (mark as Element)).getBoundingClientRect()
+      // a lamp overhead: the line under the open tab, or the page's name or the COURT mark when no section is
+      // open. Shots start further and further out, on the side of the lamp that has the room
+      // a name is as wide as its words, whatever room its box was given
+      const words = name ? document.createRange() : null
+      words?.selectNodeContents(name as Element)
+      const wr = words?.getBoundingClientRect()
+      const tr = wr && wr.width > 1 ? wr : (topTab ?? (mark as Element)).getBoundingClientRect()
       tx = tr.left + tr.width / 2
       ty = topTab ? tr.bottom - 1 : tr.bottom + 1
       const side = x1 - tx >= tx - x0 ? 1 : -1
@@ -337,7 +344,7 @@ export function startScene(stage: HTMLElement): WaitingScene {
       const pointAt = (k: number) => s.path.getPointAtLength(s.len * k)
       // the cross stands where the page has clear air: short of the header when the flight was bound for the mark
       const order =
-        mode === 'bar' ? [0.42, 0.36, 0.48, 0.3, 0.54, 0.24, 0.6] : mode === 'mark' ? [0.6, 0.54, 0.66, 0.48, 0.42, 0.36] : [0.86, 0.8, 0.74, 0.68, 0.62, 0.56, 0.5]
+        mode === 'bar' ? [0.42, 0.36, 0.48, 0.3, 0.54, 0.24, 0.6] : mode === 'tab' ? [0.86, 0.8, 0.74, 0.68, 0.62, 0.56, 0.5] : [0.6, 0.54, 0.66, 0.48, 0.42, 0.36]
       const bw = retry?.offsetWidth ?? 0
       const bh = retry?.offsetHeight ?? 44
       const smp = shots.map((x) => rng(0, 1, 81).map((u) => x.path.getPointAtLength(x.len * u)))
