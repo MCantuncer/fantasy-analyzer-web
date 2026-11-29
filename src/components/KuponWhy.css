@@ -700,7 +700,7 @@
 .ic-kw-tile .risks {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 2px 18px;
   margin-top: 10px;
 }
 
@@ -708,10 +708,7 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  min-height: 30px;
-  padding: 4px 10px 4px 8px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--text) 6%, var(--surface));
+  min-height: 26px;
   font-size: 13px;
   color: var(--text-2);
   white-space: nowrap;

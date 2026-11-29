@@ -95,7 +95,7 @@ button.pro-switch {
   height: 28px;
   padding: 0;
   border: 0;
-  border-radius: 14px;
+  border-radius: 8px;
   background: var(--track);
   box-shadow: inset 0 0 0 1px var(--faint);
 }
@@ -107,7 +107,7 @@ button.pro-switch::after {
   left: 3px;
   width: 22px;
   height: 22px;
-  border-radius: 50%;
+  border-radius: 5px;
   background: var(--text-2);
   transition: transform 0.2s;
 }
