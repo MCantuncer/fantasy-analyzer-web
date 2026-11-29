@@ -1,8 +1,9 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { fetchCrazyOne } from '../api/client'
 import type { CrazyBoom, CrazyBoomRecord, CrazyGame, CrazyOne as CrazyData } from '../api/client'
+import { setPlayerCardHost } from '../lib/playerCard'
 import { CrazyDoor } from './CrazyDoor'
 import { CrazyOne } from './CrazyOne'
 
@@ -12,6 +13,7 @@ const fetchMock = vi.mocked(fetchCrazyOne)
 afterEach(() => {
   cleanup()
   fetchMock.mockReset()
+  setPlayerCardHost(null)
 })
 
 const okc: CrazyGame = {
@@ -250,6 +252,44 @@ describe('CrazyOne', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Rebounds' }))
     expect(screen.queryByRole('button', { name: /Anthony Edwards.*PTS line/ })).toBeNull()
     expect(screen.getByRole('button', { name: /Rudy Gobert.*REB line/ })).toBeTruthy()
+  })
+
+  it('opens his card from his name and face, in the boom card, a call row and a read mark', async () => {
+    const open = vi.fn()
+    act(() => setPlayerCardHost({ open, prefetch: () => {} }))
+    fetchMock.mockResolvedValue(data())
+    show()
+    const card = await screen.findByRole('complementary', { name: 'Boom call: Anthony Edwards' })
+    const name = within(card).getByRole('button', { name: 'Anthony Edwards' })
+    expect(name.closest('h3')).not.toBeNull()
+    fireEvent.click(name)
+    expect(open).toHaveBeenLastCalledWith({ id: 4594268, name: 'Anthony Edwards' })
+    // the face is the name's quiet twin: it opens the same card, out of the tab order
+    const face = card.querySelector('.pc-link-face')!
+    expect(face.getAttribute('tabindex')).toBe('-1')
+    fireEvent.click(face)
+    expect(open).toHaveBeenCalledTimes(2)
+
+    // in a row, his name opens the card and leaves the row shut; the row's toggle still opens it
+    const toggle = screen.getByRole('button', { name: /Rudy Gobert.*REB line/ })
+    const row = toggle.closest('li')!
+    fireEvent.click(within(row).getByRole('button', { name: 'Rudy Gobert' }))
+    expect(open).toHaveBeenLastCalledWith({ id: 3032976, name: 'Rudy Gobert' })
+    expect(toggle.getAttribute('aria-expanded')).toBe('false')
+    fireEvent.click(toggle)
+    expect(toggle.getAttribute('aria-expanded')).toBe('true')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Coby White PTS: told you' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Coby White' }))
+    expect(open).toHaveBeenLastCalledWith({ id: 1, name: 'Coby White' })
+  })
+
+  it('keeps names plain outside a league, where there is no card to open', async () => {
+    fetchMock.mockResolvedValue(data())
+    show()
+    const card = await screen.findByRole('complementary', { name: 'Boom call: Anthony Edwards' })
+    expect(within(card).queryByRole('button', { name: 'Anthony Edwards' })).toBeNull()
+    expect(within(card).getByRole('heading', { name: 'Anthony Edwards' })).toBeTruthy()
   })
 
   it('lists the games that could break and the ones it leaves to Our call, with hits in words', async () => {
