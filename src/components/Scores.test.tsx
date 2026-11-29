@@ -288,8 +288,37 @@ describe('Scores', () => {
     expect(localStorage.getItem('sc-floor')).toBeNull()
   })
 
-  it('shows nothing about the floor unless ESPN names exactly five', async () => {
-    const on = (id: number) => (id === 1 ? true : id === 2 ? false : null)
+  it('rings the players on the floor on both teams, also when some of the five have no line', async () => {
+    // ESPN named five a side, but only some of them are in the fantasy box score (two-way players have
+    // no line): Sengun and Thompson for Houston, Wembanyama for San Antonio.
+    const on = (id: number) => id === 1 || id === 2 || id === 4
+    const live = {
+      ...DAY,
+      live: true,
+      games: [
+        {
+          ...DAY.games[0],
+          status: 'live',
+          clock: 'Q4 3:41',
+          lines: DAY.games[0].lines.map((l) => ({ ...l, on_court: on(l.player_id) })),
+        },
+      ],
+    }
+    mockApi({ '/api/scores': () => live })
+    renderScores()
+    fireEvent.click(await screen.findByRole('button', { name: /HOU/ }))
+    const box = screen.getAllByRole('table').find((t) => t.classList.contains('box')) as HTMLElement
+    expect(within(box).getByRole('button', { name: 'On court' })).toHaveAttribute('aria-pressed', 'true')
+    expect(box.querySelectorAll('.sc-ring')).toHaveLength(2)
+    expect(within(box).getByRole('row', { name: /Tari Eason/ })).toHaveClass('sc-off')
+    expect(box.querySelectorAll('tbody')[1]).toHaveTextContent('Bench1')
+
+    fireEvent.click(screen.getByRole('button', { name: 'San Antonio Spurs' }))
+    expect(within(box).getByRole('button', { name: 'On court' })).toBeInTheDocument()
+    expect(within(box).getByRole('row', { name: /Wembanyama/ }).querySelector('.sc-ring')).not.toBeNull()
+  })
+
+  it('shows nothing about the floor when ESPN has no say', async () => {
     const live = {
       ...DAY,
       live: true,
@@ -298,7 +327,7 @@ describe('Scores', () => {
           ...DAY.games[0],
           status: 'live',
           clock: 'Q2 3:41',
-          lines: DAY.games[0].lines.map((l) => ({ ...l, on_court: on(l.player_id) })),
+          lines: DAY.games[0].lines.map((l) => ({ ...l, on_court: null })),
         },
       ],
     }

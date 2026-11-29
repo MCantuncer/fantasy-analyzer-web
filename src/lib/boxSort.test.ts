@@ -121,10 +121,12 @@ describe('splitFloor', () => {
     expect(names(splitFloor(five, null).floor)).toEqual(['Mitchell', 'Watson', 'Mobley', 'Allen', 'Harden'])
   })
 
-  it('trusts the flags only while the game is live with exactly five on the floor', () => {
+  it('shows the flags while the game is live, also when some of the five have no line', () => {
     expect(floorKnown(team, true)).toBe(true)
     expect(floorKnown(team, false)).toBe(false)
-    expect(floorKnown(team.slice(1), true)).toBe(false)
+    // Two of the five are two-way players with no fantasy line: the three we list still count.
+    expect(floorKnown(team.filter((l) => !['Allen', 'Harden'].includes(l.name)), true)).toBe(true)
     expect(floorKnown(team.map((l) => ({ ...l, on_court: null })), true)).toBe(false)
+    expect(floorKnown(team.map((l) => ({ ...l, on_court: false })), true)).toBe(false)
   })
 })

@@ -1449,7 +1449,7 @@ function BoxScore({
   const fa = best(game.lines.filter((l) => l.owner_team_id == null))
   // No sort: the starting five, a break, then the bench (Can, 2026-11-06). A sort ranks the whole team.
   const teamLines = game.lines.filter((l) => l.pro_team_id === side.pro_team_id)
-  // Ringed Five (Can, 2026-11-29): while the game is on and ESPN names exactly five on the floor, they
+  // Ringed Five (Can, 2026-11-29): while the game is on and ESPN says who is on the floor (floorKnown), they
   // get a pen ring and, by default, lead the list above the Bench cut. Anything less sure shows nothing.
   const known = floorKnown(teamLines, game.status === 'live')
   const [fiveFirst, setFiveFirst] = useState(readFiveFirst)
