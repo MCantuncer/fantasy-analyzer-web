@@ -1482,6 +1482,7 @@
   bottom: 0;
   width: 0;
 }
+/* the stem runs from Our chance's ring to his mark and stops short of the mark's ink, so the two never touch */
 .cz-stem {
   position: absolute;
   left: -0.75px;
@@ -1489,8 +1490,14 @@
   background: linear-gradient(to top, var(--text-2), var(--cz-ink));
   opacity: 0.6;
 }
+.cz-stem.is-up {
+  background: linear-gradient(to bottom, var(--text-2), var(--cz-ink));
+}
+/* Our chance rides over his mark's soft glow, never under it, so the ring reads at every gap */
 .cz-ours-dot {
   position: absolute;
+  z-index: 2;
+  pointer-events: none;
   left: -5px;
   width: 10px;
   height: 10px;
@@ -1556,7 +1563,7 @@
 }
 .cz-star-lb {
   position: absolute;
-  bottom: calc(100% - 6px);
+  bottom: calc(100% - 6px + var(--lift, 0px));
   left: 50%;
   display: grid;
   justify-items: center;
@@ -2452,7 +2459,7 @@ body.cz-sheet-open {
   background: none;
 }
 .cz-md.is-miss .cz-md-track .dot .cz-vd {
-  transform: translate(-50%, calc(-50% - 7.9px));
+  transform: translate(-50%, calc(-50% - 8.8px));
 }
 .cz-md-notch {
   position: absolute;
