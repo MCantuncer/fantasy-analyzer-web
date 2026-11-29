@@ -37,13 +37,13 @@ describe('the slate', () => {
     g(4, 'scheduled', '2026-11-24T02:30:00Z'),
   ]
 
-  it('reads each match as Final, Live or To come', () => {
+  it('reads each match as Final, Live or Up next', () => {
     expect(night.map((x) => phaseOf(x, NOW))).toEqual(['next', 'final', 'live', 'next'])
     // final without a score stays live
     expect(phaseOf(g(5, 'final', '2026-11-24T00:00:00Z', { home_score: null }), NOW)).toBe('live')
   })
 
-  it('groups Final, Live, To come, each in the night order, and drops empty groups', () => {
+  it('groups Final, Live, Up next, each in the night order, and drops empty groups', () => {
     expect(slateGroups(night, NOW).map((s) => [s.phase, s.games.map((x) => x.game_id)])).toEqual([
       ['final', [2]],
       ['live', [3]],

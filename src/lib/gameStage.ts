@@ -1,5 +1,5 @@
 // Game picks one match at a time (Can 2026-11-24: "User selects a match and its details came. Not
-// like listing all"). The slate lists the night's matches grouped Final / Live / To come; the stage
+// like listing all"). The slate lists the night's matches grouped Final / Live / Up next; the stage
 // shows the chosen one. These helpers pick the order, the opening match and the number lines' scales.
 import { useSyncExternalStore } from 'react'
 import type { CompareGame, QuarterBet, Stat } from './iddaaCompare'
@@ -22,7 +22,7 @@ export function phaseOf(g: CompareGame, now: Date = new Date()): Phase {
   return 'next'
 }
 
-export const PHASE_NAME: Record<Phase, string> = { final: 'Final', live: 'Live', next: 'To come' }
+export const PHASE_NAME: Record<Phase, string> = { final: 'Final', live: 'Live', next: 'Up next' }
 const ORDER: Phase[] = ['final', 'live', 'next']
 
 /** The slate's groups in order, each keeping the night's own order (tip time). Empty groups drop out. */
