@@ -125,7 +125,7 @@
   --key: 24px;
   --bw: 10px;
   --reach: 24px;
-  --lab: 22px;
+  --lab: 24px;
   --rows: var(--lab) 22px 14px auto 22px 14px;
   display: grid;
   grid-template-columns: var(--key) repeat(var(--n, 9), minmax(0, 1fr));
@@ -134,12 +134,6 @@
 
 .cs-pair.cs-one {
   --rows: var(--lab) 24px auto 24px;
-}
-
-/* A close category stacks the word Close over its label, so the label row grows for the whole strip
-   and the figures stay in line. */
-.cs-pair.cs-hasclose {
-  --lab: 36px;
 }
 
 .cs-pair.cs-crestkey {
@@ -208,18 +202,24 @@
   white-space: nowrap;
 }
 
-/* Close this week, can flip: an ink label (amber sat too near the "hurts" orange) under the word Close. */
+/* Close this week, can flip: the label and a small ≈ ("nearly equal") centred on top of it,
+   set in the label's own type and one gold, so they read as one mark. No word; the title and the
+   screen-reader text say it in words. --gold-text is the readable gold in both themes. */
 .cs-pl.cs-close {
-  flex-direction: column;
-  gap: 2px;
-  line-height: 1.1;
-  color: var(--text);
+  position: relative;
+  color: var(--gold-text);
 }
 
-.cs-close-word {
-  font-size: 10px;
-  font-weight: 500;
-  color: var(--text-2);
+.cs-pl.cs-close::before {
+  content: '≈';
+  position: absolute;
+  bottom: calc(100% - 0.24em);
+  left: 50%;
+  translate: -50% 0;
+  font-size: 0.82em;
+  font-weight: 800;
+  line-height: 1;
+  pointer-events: none;
 }
 
 .cs-pv,
@@ -313,7 +313,7 @@
     --key: 112px;
     --bw: 12px;
     --reach: 28px;
-    --lab: 26px;
+    --lab: 28px;
     --rows: var(--lab) 30px 18px auto 30px 18px;
     column-gap: 4px;
   }
@@ -322,16 +322,8 @@
     --rows: var(--lab) 32px auto 32px;
   }
 
-  .cs-pair.cs-hasclose {
-    --lab: 40px;
-  }
-
   .cs-pl {
     font-size: 12px;
-  }
-
-  .cs-close-word {
-    font-size: 11px;
   }
 
   .cs-pv {
