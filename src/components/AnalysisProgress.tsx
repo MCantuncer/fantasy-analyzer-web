@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
 import { percent, wordStates } from '../lib/progress'
 import { CourtLoading } from './CourtLoading'
+import { useServerState } from '../lib/serverState'
 
 // ``label`` is the line under the heading.
 const STEPS = [
-  { label: 'Waking up the server', stages: [] as string[] },
+  { label: 'Reaching the server', stages: [] as string[] },
   {
     label: 'Loading your league',
     stages: ['Starting', 'Loading your league', 'Reading rosters'],
@@ -76,7 +77,7 @@ interface CardProps {
   progress: number
   stage: string
   onBrowse: (tab: 'scores' | 'news' | 'chat' | 'league') => void
-  /** True until the (possibly sleeping) server answers with the league. */
+  /** True until the server answers with the league: it may be restarting, or the league is slow to load. */
   waking?: boolean
   /** Heading while waking, for a league whose moves this account won't get. */
   title?: string
@@ -97,6 +98,10 @@ function useSeconds(running: boolean) {
 export function AnalysisCard({ progress, stage, onBrowse, waking = false, title }: CardProps) {
   const wakingFor = useSeconds(waking)
   const now = waking ? 0 : stepIndex(stage)
+  // Past a few seconds, tell a server that is restarting from a league that is just slow to load.
+  const server = useServerState(waking && wakingFor >= 3)
+  const down = waking && server === 'down'
+  const line = !waking ? STEPS[now].label : wakingFor < 4 || server === 'unknown' ? 'Reaching the server' : down ? 'The server is restarting' : 'Loading your league'
   const pct = percent(progress)
   const states = useMemo(() => wordStates(waking, now, stage, progress), [waking, now, stage, progress])
   return (
@@ -105,18 +110,14 @@ export function AnalysisCard({ progress, stage, onBrowse, waking = false, title 
         <div className="stack" style={{ gap: 4, minWidth: 0 }}>
           <h2 id="analysis-title">{title ?? (now <= 1 ? 'Getting your league ready' : 'Finding your best moves')}</h2>
           <span className="small muted" aria-live="polite">
-            {waking && wakingFor < 4 ? 'Reaching the server' : STEPS[now].label}…
+            {line}…
           </span>
         </div>
         <span className="analysis-pct num tnum" aria-hidden="true">
           {waking ? (wakingFor >= 4 ? `${wakingFor}s` : '') : pct}
         </span>
       </div>
-      {waking && wakingFor >= 4 && (
-        <p className="small muted analysis-note">
-          The free server naps when nobody uses it. The first load can take up to a minute; after that it's quick.
-        </p>
-      )}
+      {down && wakingFor >= 4 && <p className="small muted analysis-note">Back in under a minute. Your league opens by itself.</p>}
       <div
         className="analysis-court"
         role="progressbar"
@@ -124,7 +125,7 @@ export function AnalysisCard({ progress, stage, onBrowse, waking = false, title 
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={waking ? undefined : Math.floor(progress * 100)}
-        aria-valuetext={waking ? 'Waking up the server' : undefined}
+        aria-valuetext={waking ? line : undefined}
       >
         <CourtLoading waking={waking} states={states} />
       </div>
@@ -134,13 +135,13 @@ export function AnalysisCard({ progress, stage, onBrowse, waking = false, title 
             While you wait
           </span>
           <span className="small muted">
-            {waking ? 'These open as soon as the server is up.' : "We'll let you know when your moves are ready."}
+            {waking && server !== 'up' ? 'These open as soon as the server is up.' : "We'll let you know when your moves are ready."}
           </span>
         </div>
         <ul>
           {BROWSE.map((b) => (
             <li key={b.tab}>
-              <button type="button" className="wait-item" disabled={waking} onClick={() => onBrowse(b.tab)}>
+              <button type="button" className="wait-item" disabled={waking && server !== 'up'} onClick={() => onBrowse(b.tab)}>
                 <span className="wait-icon" aria-hidden="true">
                   {b.icon}
                 </span>
