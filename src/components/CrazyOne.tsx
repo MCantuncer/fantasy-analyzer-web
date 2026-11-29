@@ -102,6 +102,7 @@ import {
   tallies,
   topMoons,
   topWatch,
+  triedIn,
   watchRecord,
   watchRings,
   watchScale,
@@ -313,7 +314,7 @@ function World({ data, onDay }: { data: CrazyData; onDay: (d: number) => void })
         <GameRecord r={data.record} />
       </section>
 
-      <MissedMoonshots />
+      <MissedMoonshots record={data.boom_record} />
     </>
   )
 }
@@ -2090,7 +2091,7 @@ function NumberRing({ seed }: { seed: string }) {
 /** Moonshots I missed: every number Our chance gave 3% or less, by stat and night. His two stats sit lit in his
  *  ink, the four he never calls on one dark slab, and the few he called carry his pen's ring. Under it, the
  *  least likely of them, each split into the minutes he got and what he did with them. */
-function MissedMoonshots() {
+function MissedMoonshots({ record }: { record?: CrazyBoomRecord | null }) {
   const q = useQuery({
     queryKey: ['crazy-one-moonshots'],
     queryFn: fetchCrazyMoonshots,
@@ -2098,7 +2099,7 @@ function MissedMoonshots() {
     retry: (n, err) => !upgradeRequired(err) && n < 3,
   })
   if (q.data && !q.data.days.length) return null
-  if (q.data) return <MoonLedger data={q.data} />
+  if (q.data) return <MoonLedger data={q.data} record={record} />
   return (
     <section className="cz-sec cz-bs" aria-labelledby="cz-moon" aria-busy={q.isPending}>
       <header className="cz-sec-h">
@@ -2113,9 +2114,10 @@ function MissedMoonshots() {
   )
 }
 
-function MoonLedger({ data }: { data: CrazyMoonshots }) {
+function MoonLedger({ data, record }: { data: CrazyMoonshots; record?: CrazyBoomRecord | null }) {
   const win = useMemo(() => moonWindow(data), [data])
   const tally = useMemo(() => tallies(win.rows), [win])
+  const tried = useMemo(() => triedIn(record, win.days), [record, win])
   const dateOf = useMemo(() => new Map(win.days.map((d, i) => [d, win.dates[i] ?? ''])), [win])
   const [stat, setStat] = useState<MoonStat | null>(null)
   const [sel, setSel] = useState<string | null>(null)
@@ -2218,16 +2220,27 @@ function MoonLedger({ data }: { data: CrazyMoonshots }) {
       </header>
       <div className="cz-bs-top">
         <div className="cz-bs-tally">
-          <div>
-            <b className="num">{tally.all.count}</b>
-            <span>moonshots</span>
+          <div className="is-try">
+            <b className="num">{tried.count}</b>
+            <span>
+              I called
+              {tried.from != null && tried.from > win.days[0] && (
+                <span className="cz-bs-since">
+                  since <span className="num">{shortDate(dateOf.get(tried.from))}</span>
+                </span>
+              )}
+            </span>
           </div>
           <div className="is-cz">
             <b className="num">
               {tally.all.called}
               <NumberRing seed="moonshots-called" />
             </b>
-            <span>I called</span>
+            <span>landed</span>
+          </div>
+          <div className="is-all">
+            <b className="num">{tally.all.count}</b>
+            <span>moonshots happened</span>
           </div>
         </div>
         <div className="cz-bs-key" aria-hidden="true">
@@ -2267,7 +2280,7 @@ function MoonLedger({ data }: { data: CrazyMoonshots }) {
               viewBox={`0 0 ${size.width} ${grid.height + axH}`}
               height={grid.height + axH}
               role="img"
-              aria-label={`${tally.all.count} moonshots by stat and night${range ? `, ${range}` : ''}; I called ${tally.all.called}`}
+              aria-label={`${tally.all.count} moonshots by stat and night${range ? `, ${range}` : ''}; I called ${tried.count}, ${tally.all.called} landed`}
             >
               <rect className="cz-bs-band-lit" x="0" y="0" width={size.width} height={2 * size.rowH} />
               <rect
