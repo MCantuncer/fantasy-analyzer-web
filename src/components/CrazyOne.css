@@ -2936,10 +2936,13 @@ body.cz-sheet-open {
 }
 .cz-bs-tally {
   display: flex;
-  gap: 36px;
+  flex-wrap: wrap;
+  gap: 12px 36px;
 }
 .cz-bs-tally > div {
   display: grid;
+  grid-template-rows: 38px auto;
+  align-content: start;
   gap: 2px;
 }
 .cz-bs-tally .num {
@@ -2952,6 +2955,22 @@ body.cz-sheet-open {
 .cz-bs-tally span {
   font-size: 14px;
   color: var(--muted);
+}
+/* his calls and what landed, then a rule, then every moonshot that happened */
+.cz-bs-tally .is-all {
+  padding-left: 36px;
+  border-left: 1px solid var(--cz-edge);
+}
+.cz-bs-tally .cz-bs-since {
+  display: block;
+}
+.cz-bs-tally .cz-bs-since,
+.cz-bs-tally .cz-bs-since .num {
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: inherit;
+  color: var(--faint);
 }
 .cz-bs-tally .is-cz .num {
   position: relative;
@@ -3553,7 +3572,14 @@ body.cz-sheet-open {
     font-size: 12px;
   }
   .cz-bs-tally {
-    gap: 28px;
+    flex-wrap: nowrap;
+    gap: 18px;
+  }
+  .cz-bs-tally .is-all {
+    padding-left: 18px;
+  }
+  .cz-bs-tally .is-all > span {
+    max-width: 6.5em;
   }
 }
 @media (max-width: 719px) {

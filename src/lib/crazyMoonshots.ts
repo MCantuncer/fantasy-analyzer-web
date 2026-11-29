@@ -1,4 +1,4 @@
-import type { CrazyMoonshot, CrazyMoonshots } from '../api/client'
+import type { CrazyBoomRecord, CrazyMoonshot, CrazyMoonshots } from '../api/client'
 
 /** Moonshots I missed (Crazy 1's World): every number Our chance gave 3% or less, as a grid of stat rows by
  *  night and a short list of the least likely. Pure placement and words; the page draws them. */
@@ -229,4 +229,14 @@ export function nearestDot(grid: MoonGrid, px: number, py: number, rowH: number)
     }
   }
   return best && bd < grid.cw * 2 + 10 ? best : null
+}
+
+/** His boom calls on the grid's nights (each night he calls his top points and rebound booms), and his first
+ *  such night: what he put on the page, against which the ones that landed as moonshots count. */
+export function triedIn(record: Pick<CrazyBoomRecord, 'by_night'> | null | undefined, days: number[]) {
+  const shown = new Set(days)
+  const nights = (record?.by_night ?? []).filter((n) => shown.has(n.day))
+  const count = nights.reduce((sum, n) => sum + n.picks.length, 0)
+  const from = nights.length ? Math.min(...nights.map((n) => n.day)) : null
+  return { count, from }
 }
