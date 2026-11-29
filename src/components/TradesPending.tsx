@@ -48,18 +48,20 @@ export function TradesPending({ status, onRetry }: { status: TradesStatus; onRet
 /**
  * Best Move weighs trades against free agents, so it waits for the trades: the lead's shell with
  * where the run is, the stage the move will stand on, and the season band (``foot``) already in place.
+ * Without a ``status`` it is the shell alone (the sample page, while another team's move loads).
  */
 export function BestMovePending({
   status,
   onRetry,
   foot,
 }: {
-  status: TradesStatus
-  onRetry: () => void
+  status?: TradesStatus
+  onRetry?: () => void
   foot?: ReactNode
 }) {
+  const running = status?.running ?? true
   return (
-    <section className="card best mvl mvl-wait" aria-labelledby="tp-best-title" aria-busy={status.running}>
+    <section className="card best mvl mvl-wait" aria-labelledby="tp-best-title" aria-busy={running}>
       <div className="mvl-grid">
         <div className="mvl-move">
           <header className="mvl-h">
@@ -67,9 +69,9 @@ export function BestMovePending({
               <Target size={20} aria-hidden="true" />
               Best move
             </h2>
-            <Status status={status} onRetry={onRetry} />
+            {status && onRetry && <Status status={status} onRetry={onRetry} />}
           </header>
-          {status.running && <WaitingPart className="tp-best-wait" />}
+          {running && <WaitingPart className="tp-best-wait" />}
         </div>
         {foot}
       </div>

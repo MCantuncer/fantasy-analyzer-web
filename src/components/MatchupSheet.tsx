@@ -237,7 +237,7 @@ export function MatchupSheet({
             myId={myId}
           />
         ) : (
-          <TodayLoading />
+          <TodayLoading sides={[a, b]} />
         )
       ) : (
         weekExtras && <div className="lms-week">{weekExtras}</div>

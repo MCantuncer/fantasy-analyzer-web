@@ -105,21 +105,30 @@ button.tm-flag svg {
   margin: 0 -8px;
 }
 
-/* ---------- Loading ---------- */
+/* ---------- Loading: the switch in place, the stage its rows will stand on ---------- */
 .tm-loading {
-  gap: 12px;
   margin-top: 12px;
 }
 
-.tm-loading .tm-cols {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 4px;
+/* Nothing scrolls under the switch yet, so it is not pinned and has no veil: the shots reach it. */
+.tm-loading .tm-bar {
+  position: static;
+  z-index: auto;
+  background: none;
+  backdrop-filter: none;
 }
 
-.tm-loading .tm-col {
-  gap: 4px;
-  margin: 0;
+/* Your side is lit by its own fill; a glow would be cut square by the name's own box. */
+.tm-loading [data-waiting] {
+  text-shadow: none;
+}
+
+.tm-loading .tm-seg.segmented button {
+  cursor: default;
+}
+
+.tm-wait {
+  --part-h: 380px;
 }
 
 /* ---------- 760 and up: the 9 tiles in one row, the score bigger ---------- */
