@@ -143,6 +143,7 @@
   --on-accent: #fcfaf6;
   --gold: #e9a21e;
   --gold-text: #8f5200;
+  --now-ink: var(--gold-text); /* the line of Now on a light floor: the gold that reads at one pixel */
   --on-gold: #1c1305;
   --gold-soft: #fbeed2;
   --focus: #8f5200;
