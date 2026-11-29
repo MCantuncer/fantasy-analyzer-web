@@ -219,7 +219,7 @@
   font-weight: 600;
 }
 
-/* Phones: the next tip on its own line under the counts, beside the stats pager. */
+/* Phones: the next tip on its own line under the counts. */
 @media (max-width: 759px) {
   .mp-next-sep {
     display: none;
@@ -346,73 +346,31 @@
   inset: -12px -16px -12px -8px;
 }
 
-.mp-lineup .tm-row.tm-dim > .tm-note {
-  overflow: visible;
-}
-
-/* Phones: two lines. Line 1 the name, the tag and the struck line (which wraps under them when a long
-   name leaves no room, never clipped); line 2 the decision and his team's tip. The game line under the
-   name keeps its place but not its ink, so the decision lands on it however tall line 1 gets. */
-@container tm-box (width < 640px) {
-  .mp-lineup .tm-row.tm-dim {
-    grid-template-rows: auto;
-    align-items: stretch;
-    padding-block: 4px;
-  }
-
-  .mp-lineup .tm-row.tm-dim > .tm-who {
-    grid-column: 2;
-  }
-
-  .mp-lineup .tm-row.tm-dim .tm-pick {
-    align-self: stretch;
-  }
-
-  .mp-lineup .tm-row.tm-dim .tm-txt {
-    align-self: stretch;
-    justify-content: space-between;
-    gap: 0;
-  }
-
+/* Narrow sheet: line 1 the name, the tag and the struck line (which wraps under them when a long name
+   leaves no room, never clipped); under it the decision and his team's tip, where the figures would be. */
+@container ss (max-width: 640px) {
   .mp-lineup .tm-row.tm-dim .tm-l1 {
-    flex-wrap: wrap;
     align-items: baseline;
     gap: 2px 8px;
-    width: max-content;
-    max-width: calc(100cqw - var(--tm-pl) - var(--tm-slot-w) - 4px - var(--tm-face) - 10px - var(--tm-pr));
   }
 
   .mp-lineup .tm-row.tm-dim .tm-l1 > .tm-tag {
     align-self: center;
   }
 
+  /* the decision's line says his team's tip */
   .mp-lineup .tm-row.tm-dim .tm-l2 {
-    height: 17px;
-    overflow: hidden;
-    visibility: hidden;
+    display: none;
   }
 
-  /* wrapped under a long name it takes a short line, so three lines stay the neighbours' 64px */
   .mp-lineup .tm-row.tm-dim .mp-lost {
     font-size: 13px;
     line-height: 16px;
   }
 
-  .mp-lineup .tm-row.tm-dim > .tm-note {
-    grid-row: 1;
-    align-self: end;
-  }
-
-  .mp-out-act > b,
-  .mp-out-go {
-    line-height: 17px;
-  }
-
-  /* Swap now: the neighbours' 64px, so its tap gets 44px between his name and the next row, and runs on
-     over his team's tip */
+  /* Swap now: room under it, so its tap gets 44px between his name and the next row */
   .mp-lineup .tm-row.tm-dim:has(.mp-out-go) {
-    min-height: 64px;
-    padding-bottom: 10px;
+    padding-bottom: 16px;
   }
 
   .mp-out-go::after {
@@ -420,14 +378,9 @@
   }
 }
 
-/* From 640: the name keeps his game under it; the decision a size up over his struck usual line, in the
-   column where every neighbour's "usually" sits. */
-@container tm-box (width >= 640px) {
-  .mp-lineup .tm-row.tm-dim > .tm-note {
-    align-self: center;
-    padding-bottom: 0;
-  }
-
+/* Wide sheet: the name keeps his game under it; the decision a size up over his struck usual line, in the
+   columns where every neighbour's "usually" sits. */
+@container ss (min-width: 640.02px) {
   .mp-out {
     display: flex;
     flex-direction: column;
@@ -449,7 +402,6 @@
   .mp-lineup .tm-note a.mp-out-go {
     text-underline-offset: 3px;
   }
-
 }
 
 /* ---------- ESPN's word behind a row's tap: a news line, its source's mark and its age ----------
