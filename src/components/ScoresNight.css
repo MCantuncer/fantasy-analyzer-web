@@ -474,6 +474,17 @@
   display: none;
 }
 
+/* While a new day loads, the last one stays on screen, a little faded. */
+.scores.scores-switching .nc {
+  opacity: 0.55;
+  transition: opacity 0.2s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .scores.scores-switching .nc {
+    transition: none;
+  }
+}
+
 /* ---------- Arriving: lanes rise in order, the panes are struck in along the clock, the mark lands ---------- */
 @media (prefers-reduced-motion: no-preference) {
   .nc-lane {
