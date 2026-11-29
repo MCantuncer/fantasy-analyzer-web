@@ -230,6 +230,314 @@
   }
 }
 
+/* ---------- Ruled out tonight: a starter whose team plays without him ----------
+   "Out" is said once, by the tag; the dimmed face backs it. One pen stroke through his usual line says
+   what the slot loses (the neighbours' "usually" lines, struck). The decision is the row's loudest ink:
+   "No sub plays", or "Swap now ↗" to your team on ESPN, the screen's one accent. */
+
+.mp-lineup .tm-row.tm-dim .tm-nm {
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+.mp-lost {
+  white-space: nowrap;
+  color: var(--muted);
+}
+
+.mp-lost em,
+.mp-out-act em {
+  font-style: normal;
+  color: var(--muted);
+}
+
+/* the figures alone carry the stroke; "usually" stays clean, clear of its overshoot */
+.mp-lost-n {
+  position: relative;
+}
+
+.mp-lost-w + .mp-lost-n {
+  margin-left: 3px;
+}
+
+/* One pen stroke, a hand's not a ruler's: it overshoots both ends and draws itself in once. The tag's
+   coral, softened, so it reads as the same cause and stands apart from the muted figures. */
+.mp-strike {
+  position: absolute;
+  top: calc(50% - 7.5px);
+  left: -4px;
+  width: calc(100% + 8px);
+  height: 12px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.mp-strike path {
+  fill: none;
+  stroke: color-mix(in srgb, var(--bad) 75%, transparent);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  /* no non-scaling stroke: the dash would be measured on screen and stop short. The box is 12px tall for
+     12 units, so a near-level stroke keeps its 1.5px. */
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mp-strike path {
+    stroke-dasharray: 1;
+    animation: mp-strike 380ms 80ms cubic-bezier(0.6, 0, 0.3, 1) both;
+  }
+}
+
+@keyframes mp-strike {
+  from {
+    stroke-dashoffset: 1;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* The decision: ink, the size of a name, so it is found at once among the grey tip lines. */
+.mp-out-act {
+  display: inline-flex;
+  align-items: baseline;
+  white-space: nowrap;
+  color: var(--muted);
+}
+
+.mp-out-act > b,
+.mp-out-go {
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 700;
+  letter-spacing: -0.005em;
+  color: var(--text);
+}
+
+.mp-out-act em {
+  margin: 0 6px;
+}
+
+/* Swap now: a link to your team on ESPN, where the swap is made. Ink words, the accent on the underline
+   and the arrow. Its tap area reaches 44px without reaching up over the name. */
+.mp-lineup .tm-note a.mp-out-go {
+  position: relative;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  text-decoration: underline;
+  text-decoration-color: var(--accent-text);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  pointer-events: auto;
+}
+
+.mp-out-go svg {
+  flex: none;
+  color: var(--accent-text);
+}
+
+.mp-out-go::after {
+  content: '';
+  position: absolute;
+  inset: -12px -16px -12px -8px;
+}
+
+.mp-lineup .tm-row.tm-dim > .tm-note {
+  overflow: visible;
+}
+
+/* Phones: two lines. Line 1 the name, the tag and the struck line (which wraps under them when a long
+   name leaves no room, never clipped); line 2 the decision and his team's tip. The game line under the
+   name keeps its place but not its ink, so the decision lands on it however tall line 1 gets. */
+@container tm-box (width < 640px) {
+  .mp-lineup .tm-row.tm-dim {
+    grid-template-rows: auto;
+    align-items: stretch;
+    padding-block: 4px;
+  }
+
+  .mp-lineup .tm-row.tm-dim > .tm-who {
+    grid-column: 2;
+  }
+
+  .mp-lineup .tm-row.tm-dim .tm-pick {
+    align-self: stretch;
+  }
+
+  .mp-lineup .tm-row.tm-dim .tm-txt {
+    align-self: stretch;
+    justify-content: space-between;
+    gap: 0;
+  }
+
+  .mp-lineup .tm-row.tm-dim .tm-l1 {
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 8px;
+    width: max-content;
+    max-width: calc(100cqw - var(--tm-pl) - var(--tm-slot-w) - 4px - var(--tm-face) - 10px - var(--tm-pr));
+  }
+
+  .mp-lineup .tm-row.tm-dim .tm-l1 > .tm-tag {
+    align-self: center;
+  }
+
+  .mp-lineup .tm-row.tm-dim .tm-l2 {
+    height: 17px;
+    overflow: hidden;
+    visibility: hidden;
+  }
+
+  /* wrapped under a long name it takes a short line, so three lines stay the neighbours' 64px */
+  .mp-lineup .tm-row.tm-dim .mp-lost {
+    font-size: 13px;
+    line-height: 16px;
+  }
+
+  .mp-lineup .tm-row.tm-dim > .tm-note {
+    grid-row: 1;
+    align-self: end;
+  }
+
+  .mp-out-act > b,
+  .mp-out-go {
+    line-height: 17px;
+  }
+
+  /* Swap now: the neighbours' 64px, so its tap gets 44px between his name and the next row, and runs on
+     over his team's tip */
+  .mp-lineup .tm-row.tm-dim:has(.mp-out-go) {
+    min-height: 64px;
+    padding-bottom: 10px;
+  }
+
+  .mp-out-go::after {
+    inset: -12px -100px -15px -8px;
+  }
+}
+
+/* From 640: the name keeps his game under it; the decision a size up over his struck usual line, in the
+   column where every neighbour's "usually" sits. */
+@container tm-box (width >= 640px) {
+  .mp-lineup .tm-row.tm-dim > .tm-note {
+    align-self: center;
+    padding-bottom: 0;
+  }
+
+  .mp-out {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+
+  .mp-out-act > b,
+  .mp-out-go {
+    font-size: 16px;
+    line-height: 21px;
+  }
+
+  /* the underline keeps clear of the struck line under it */
+  .mp-out:has(.mp-out-go) {
+    gap: 5px;
+  }
+
+  .mp-lineup .tm-note a.mp-out-go {
+    text-underline-offset: 3px;
+  }
+
+}
+
+/* ---------- ESPN's word behind a row's tap: a news line, its source's mark and its age ----------
+   The quote reads as a story, not a footnote: ink at body size, the injury in weight, the reporter's
+   credit a step quieter. The source is a mark you recognise at a glance, not a grey word. */
+.mp-quote {
+  margin: 6px 0 2px;
+  max-width: 62ch;
+}
+
+.tm-why p + .mp-quote {
+  margin-top: 10px;
+}
+
+.mp-quote blockquote {
+  position: relative;
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 21px;
+  font-weight: 450;
+  letter-spacing: -0.003em;
+  color: var(--text);
+  text-wrap: pretty;
+}
+
+.mp-quote blockquote b {
+  font-weight: 700;
+}
+
+/* the reporter's credit: the same sentence, a step back; his name keeps a little weight */
+.mp-quote-per {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.mp-quote-per b {
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+/* a typeset opening mark, hung in the gutter beside the face so the words keep the name's edge */
+.mp-quote-mark {
+  position: absolute;
+  right: 100%;
+  top: -7px;
+  margin-right: 4px;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 34px;
+  line-height: 34px;
+  font-weight: 700;
+  color: var(--accent-text);
+  opacity: 0.85;
+}
+
+.mp-quote figcaption {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--muted);
+}
+
+/* ESPN's name as its mark: heavy italic caps, white on its red, a small tile */
+.mp-src {
+  display: inline-flex;
+  align-items: center;
+  height: 16px;
+  padding: 0 5px 0 4px;
+  border-radius: 3px;
+  background: #d00;
+  color: #fff;
+  font-size: 10.5px;
+  line-height: 1;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 0.01em;
+  transform: skewX(-4deg);
+}
+
+.mp-quote-age {
+  font-variant-numeric: tabular-nums;
+}
+
 /* ---------- Notes above the lineup: the swap and the game-time call. Bare text, one action. ---------- */
 .mpn-notes {
   display: flex;

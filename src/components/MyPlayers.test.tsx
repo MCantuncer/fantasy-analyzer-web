@@ -299,6 +299,97 @@ describe('MyPlayers', () => {
     expect(document.getElementById('mp-why-11')).toHaveTextContent('94% of probable players played.')
   })
 
+  describe('a starter ruled out tonight', () => {
+    const AVG = { gp: 14, min: 21.6, fgm: 4, fga: 6.4, ftm: 0.9, fta: 1.6, tpm: 0.1, reb: 6.5, ast: 1.43, stl: 0.1, blk: 1.7, to: 1.8, pts: 9.14 }
+    const ruledOut = (news: string, braun: string[] = ['SG', 'UTIL']): DayLineup => ({
+      ...LINEUP,
+      spots: LINEUP.spots.map((s) =>
+        s.player_id === 11
+          ? {
+              ...s,
+              pro_team_id: 25,
+              injury_status: 'OUT',
+              season_avg: AVG,
+              play: {
+                chance: 0,
+                tag: 'Out',
+                basis: 'Ruled out for this game.',
+                news,
+                news_at: new Date(Date.now() - 5 * 3_600_000).toISOString(),
+                return_date: null,
+                upgraded: false,
+                missed_in_a_row: null,
+              },
+            }
+          : s.player_id === 13
+            ? { ...s, eligible: braun }
+            : s,
+      ),
+    })
+    const NEWS = "Mara (leg) is out for Saturday's game versus the Bucks, per Clemente Almanza of USA Today."
+
+    it('says "out" once, strikes what the slot loses, and leads with the decision', async () => {
+      mockApi(ruledOut(NEWS))
+      renderIt()
+      const mara = await rowOf('Mara')
+      expect(mara).toHaveClass('tm-dim')
+      // One fact, said once: the tag. No sentence repeats it.
+      expect(mara.querySelectorAll('.tm-tag')).toHaveLength(1)
+      expect(mara.querySelector('.tm-l1 .tm-tag')).toHaveTextContent('OUT')
+      expect(mara).not.toHaveTextContent(/not playing|ruled out/i)
+      // His usual line, struck by one pen stroke: on line 1 (phones) and in the usual column (wide).
+      const lost = mara.querySelectorAll('.mp-lost-n')
+      expect(lost).toHaveLength(2)
+      for (const l of lost) {
+        expect(l).toHaveTextContent('lost tonight: 9 PTS · 7 REB · 1 AST')
+        expect(l.querySelector('svg.mp-strike')).toHaveAttribute('aria-hidden', 'true')
+      }
+      // The decision, then his team's tip; under the name (wide) his team's game.
+      expect(mara.querySelector('.tm-note .mp-out-act')).toHaveTextContent(/^No sub plays·OKC \d/)
+      expect(mara.querySelector('.tm-st')).toHaveTextContent(/^OKC \d.+ @ POR$/)
+      expect(within(mara).queryByRole('link')).toBeNull()
+    })
+
+    it("opens ESPN's word as a quote, verbatim, with the injury in ink and its credit", async () => {
+      mockApi(ruledOut(NEWS))
+      renderIt()
+      const mara = await rowOf('Mara')
+      fireEvent.click(within(mara).getByRole('button', { name: 'Why Mara is out' }))
+      const why = document.getElementById('mp-why-11')!
+      expect(why).not.toHaveAttribute('hidden')
+      // The basis ("Ruled out for this game.") only repeats the tag: it goes.
+      expect(why).not.toHaveTextContent('Ruled out for this game.')
+      // ESPN's words, the reporter's credit on its own line (the comma that led into it left out).
+      expect(why.querySelector('blockquote')).toHaveTextContent(
+        "Mara (leg) is out for Saturday's game versus the Bucksper Clemente Almanza of USA Today.",
+      )
+      expect(why.querySelector('blockquote b')).toHaveTextContent(/^leg$/)
+      expect(why.querySelector('.mp-quote-per b')).toHaveTextContent(/^Clemente Almanza$/)
+      // The source by its mark, then the news's age.
+      expect(within(why.querySelector('figcaption') as HTMLElement).getByRole('img', { name: 'ESPN' })).toBeInTheDocument()
+      expect(why.querySelector('figcaption')).toHaveTextContent('5h ago')
+    })
+
+    it('bolds a bracket only when it follows his name', async () => {
+      mockApi(ruledOut('The Thunder ruled Mara out (leg) for Saturday.'))
+      renderIt()
+      fireEvent.click(within(await rowOf('Mara')).getByRole('button', { name: 'Why Mara is out' }))
+      const quote = document.querySelector('#mp-why-11 blockquote')!
+      expect(quote).toHaveTextContent('The Thunder ruled Mara out (leg) for Saturday.')
+      expect(quote.querySelector('b')).toBeNull()
+    })
+
+    it('makes Swap now a link to your team on ESPN when a bench player can take the slot', async () => {
+      mockApi(ruledOut(NEWS, ['C', 'UTIL']))
+      renderIt()
+      const mara = await rowOf('Mara')
+      const swap = within(mara).getByRole('link', { name: 'Swap now on ESPN (opens in a new tab)' })
+      expect(swap).toHaveAttribute('href', 'https://fantasy.espn.com/basketball/team?leagueId=1&teamId=3&seasonId=2027')
+      expect(swap).toHaveAttribute('target', '_blank')
+      expect(mara).not.toHaveTextContent(/no sub plays|ruled out/i)
+    })
+  })
+
   it('drops the injury tag once he has played', async () => {
     const lineup: DayLineup = {
       ...LINEUP,
