@@ -1,0 +1,92 @@
+/* Scores: your matchup, on court (oc-). The site's stat sheet, in two groups: yours, then theirs. */
+
+.oc {
+  min-width: 0;
+}
+
+.oc-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-bottom: 6px;
+}
+.oc-head h2 {
+  margin: 0;
+  font-size: 22px;
+  letter-spacing: -0.01em;
+}
+.oc-head p {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+.oc-head p b {
+  color: var(--text-2);
+  font-weight: 650;
+}
+
+/* A fantasy team's rows start under its crest and name. */
+.oc-team {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  box-shadow: inset 0 1px 0 var(--divider);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+.oc-team > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.oc button.oc-pick {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 11px;
+  flex: 0 1 auto;
+  min-width: 0;
+  min-height: 44px;
+  text-align: left;
+}
+.oc-sheet .ss-nm small {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 6px;
+}
+.oc-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--gold-text, var(--gold));
+  font-weight: 600;
+}
+.oc-live > i {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+.oc-out {
+  color: var(--hurt);
+  font-weight: 650;
+  letter-spacing: 0.02em;
+}
+
+/* The sheet stands on the same ten columns at every row; on a narrow sheet the figures go under the name. */
+@container ss (max-width: 640px) {
+  .oc-team {
+    min-height: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .oc-sheet .ss-r {
+    animation: arrive-rise 420ms var(--arrive) calc(120ms + var(--i, 0) * 40ms) backwards;
+  }
+}
