@@ -14,6 +14,7 @@ import {
   phaseOf,
   pos,
   readGameParam,
+  setStagedGame,
   useShownGame,
   scaleAround,
   slateGroups,
@@ -680,6 +681,12 @@ export function GameSlate({
     order.findIndex((g) => g.game_id === chosen),
   )
   const g = order[at]
+  // the rest of the page follows the match on stage (the Kupon wires light its column)
+  const staged = g?.game_id ?? null
+  useEffect(() => {
+    setStagedGame(staged)
+    return () => setStagedGame(null)
+  }, [staged])
   const [sheet, setSheet] = useState(false)
   const root = useRef<HTMLDivElement>(null)
   const switcher = useRef<HTMLButtonElement>(null)
@@ -699,9 +706,14 @@ export function GameSlate({
     if (next) pick(next.game_id)
   }
   // the Night File's "Show in Game picks": take the match it asks for (the page scrolls there itself)
+  // (an ask outlives the page it was made on: one for a match of another night is not this slate's)
   const shownGame = useShownGame()
+  const onSlate = useRef(order)
   useEffect(() => {
-    if (!shownGame) return
+    onSlate.current = order
+  })
+  useEffect(() => {
+    if (!shownGame || !onSlate.current.some((x) => x.game_id === shownGame.id)) return
     setAsked(shownGame.id)
     writeGameParam(shownGame.id)
   }, [shownGame])

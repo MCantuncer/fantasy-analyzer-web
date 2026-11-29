@@ -45,6 +45,8 @@ import {
 } from '../lib/iddaaCompare'
 import type { BookCompare, CompareGame, Line, ListSort, SortKey, Stat } from '../lib/iddaaCompare'
 import { useEscapeLayer } from '../lib/escapeStack'
+import { useKuponSlips } from '../lib/useKuponSlips'
+import { useMediaQuery } from '../lib/useMediaQuery'
 import { useSwipeToClose } from '../lib/swipeToClose'
 import { teamLight } from '../lib/nbaTeams'
 import { usePlayerCard } from '../lib/playerCard'
@@ -55,7 +57,8 @@ import { useFeature } from '../lib/pro'
 import { PlayerHead, TeamLogo } from './PlayerHead'
 import { PlayerLink } from './PlayerCard'
 import { RungLadder, RungNote } from './RungTrack'
-import { Kupons } from './Kupons'
+import { KuponSlipsView } from './Kupons'
+import { KuponWires } from './KuponWires'
 import { OurRecord } from './OurRecord'
 import { EstimateTools } from './EstimateTools'
 import { HowToRead } from './HowToRead'
@@ -90,6 +93,8 @@ interface Props {
 const PAGE = 12
 const PAGE_PHONE = 8
 const PHONE = '(max-width: 719px)'
+/** Under this the Kupon wires have no room for their words (KuponWires.css): the slips follow the games. */
+const NARROW = '(max-width: 959px)'
 
 /** True at phone widths, following the window as it resizes. */
 function usePhone() {
@@ -313,8 +318,11 @@ function Night({
     }
   }, [flash])
 
-  // The page's order, set once for the redesign (The Slip Rail): Kupons, game picks, where we and the
-  // book disagree, our record, then the tools.
+  const slips = useKuponSlips(data, lines, kuponNight ?? null)
+  const narrow = useMediaQuery(NARROW)
+  const kupons = (
+    <KuponSlipsView data={data} lines={lines} slips={slips} onMatch={openForm} record={kuponRecord ?? null} figures={figSlot} />
+  )
   return (
     <>
       <NightSearch
@@ -330,50 +338,46 @@ function Night({
           setOpen(null)
         }}
       />
-      <Kupons
-        data={data}
-        lines={lines}
-        onMatch={openForm}
-        night={kuponNight ?? null}
-        record={kuponRecord ?? null}
-        figures={figSlot}
-      />
-      <GamePicks data={data} lines={lines} onCard={setCard} />
-      {data.games.length === 0 ? (
+      {/* The page's order (Hard Light): the wires, the game on stage, our record, the slips, then where we
+          and the book disagree and the tools. With no room for the wires' words the slips follow the games. */}
+      <KuponWires games={data.games} lines={lines} slots={slips.shown} />
+      {narrow && kupons}
+      {data.games.length === 0 && (
         <div className="ic-sheet">
           <Empty data={data} onDay={onDay} />
         </div>
-      ) : (
-        <>
-          <GapList
-            lines={lines}
-            games={data.games}
-            settled={settled}
-            stat={stat}
-            game={game}
-            pages={pages}
-            sort={sort}
-            onSort={setSort}
-            fold={fold}
-            open={open}
-            flash={flash}
-            onStat={(s) => {
-              setStat(s)
-              setPages(1)
-              setOpen(null)
-            }}
-            onGame={(g) => {
-              setGame(g)
-              setPages(1)
-              setOpen(null)
-            }}
-            onMore={() => setPages((p) => p + 1)}
-            onFold={() => setFold((f) => !f)}
-            onOpen={(id) => setOpen((o) => (o === id ? null : id))}
-          />
-        </>
       )}
+      <GamePicks data={data} lines={lines} onCard={setCard} />
       <OurRecord data={data} lines={lines} />
+      {!narrow && kupons}
+      {data.games.length > 0 && (
+        <GapList
+          lines={lines}
+          games={data.games}
+          settled={settled}
+          stat={stat}
+          game={game}
+          pages={pages}
+          sort={sort}
+          onSort={setSort}
+          fold={fold}
+          open={open}
+          flash={flash}
+          onStat={(s) => {
+            setStat(s)
+            setPages(1)
+            setOpen(null)
+          }}
+          onGame={(g) => {
+            setGame(g)
+            setPages(1)
+            setOpen(null)
+          }}
+          onMore={() => setPages((p) => p + 1)}
+          onFold={() => setFold((f) => !f)}
+          onOpen={(id) => setOpen((o) => (o === id ? null : id))}
+        />
+      )}
       <EstimateTools
         data={data}
         lines={lines}
