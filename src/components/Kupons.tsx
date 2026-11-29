@@ -8,6 +8,7 @@ import { STAT_NAME, STAT_UNIT, betFace, clock, nightLabel } from '../lib/iddaaCo
 import type { BookCompare, Line } from '../lib/iddaaCompare'
 import { bringKupon } from '../lib/kuponFront'
 import { kuponTally } from '../lib/kuponTally'
+import { lives } from '../lib/linked'
 import { teamLight } from '../lib/nbaTeams'
 import { usePlayerCard } from '../lib/playerCard'
 import type { CardBet } from '../lib/playerCard'
@@ -325,6 +326,8 @@ function KuponSlip({
           style={{ '--i': i } as CSSProperties}
           data-leg={l.line.id}
           data-ku={l.id}
+          {...lives(`pick:${l.id}`, `game:${l.gameId}`, `kupon:${spec.kind}`)}
+          data-h={`pick:${l.id}`}
         >
           <KuponLeg leg={l} onMatch={onMatch} kupon={c} lines={lines} />
         </li>
@@ -337,6 +340,7 @@ function KuponSlip({
       id={`ic-ku-${spec.kind}`}
       hidden={hidden}
       {...hover}
+      {...lives(`kupon:${spec.kind}`)}
     >
       <div className="ic-ku-sh">
         {also ? (
@@ -637,7 +641,7 @@ function QuietSlip({
   // "Needs 3 games, one pick each" only when that is the reason: too few games still to come.
   const few = !wait && spec.perGame == null && left != null && left < spec.min
   return (
-    <li className="ic-ku-slip quiet" id={`ic-ku-${spec.kind}`} hidden={hidden}>
+    <li className="ic-ku-slip quiet" id={`ic-ku-${spec.kind}`} hidden={hidden} {...lives(`kupon:${spec.kind}`)}>
       <div className="ic-ku-sh">
         <h3>
           <span>
