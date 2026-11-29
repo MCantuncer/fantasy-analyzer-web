@@ -103,9 +103,13 @@ describe('Our Estimates head', () => {
   })
 
   it('puts the nights and one meta line in the second row, and the last look in the foot', async () => {
+    // only the clock moves to 21:30: one game final, one live, two still to tip
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-11-22T21:30:00Z'))
     mount(
       night([
-        game(1, 'final', '2026-11-22T19:00:00Z'),
+        { ...game(1, 'final', '2026-11-22T19:00:00Z'), away_score: 104, home_score: 112 },
+        game(4, 'live', '2026-11-22T21:00:00Z'),
         game(2, 'scheduled', '2026-11-22T22:30:00Z'),
         game(3, 'scheduled', '2026-11-22T22:00:00Z'),
       ]),
@@ -115,11 +119,12 @@ describe('Our Estimates head', () => {
     expect(within(tabs).getAllByRole('tab').map((t) => t.getAttribute('aria-selected'))).toEqual(['false', 'true'])
     expect(within(tabs).getByRole('tab', { selected: true }).textContent).toContain('Tonight')
     const meta = head.querySelector('.ic-meta') as HTMLElement
-    expect(meta.textContent).toMatch(/^2 of 3 games to come/)
-    expect(meta.textContent).toContain('First tip')
+    // the slate's own words: Live and Up next
+    expect(meta.textContent).toMatch(/^1 live2 up nextNext tip /)
     expect(meta.textContent).not.toContain('Last look')
     expect(screen.getByText(/Last look at iddaa/).textContent).toMatch(/worked · 4 of 4 games matched$/)
     expect(document.querySelector('.ic-bands')).toBeNull()
+    vi.useRealTimers()
   })
 
   it('says when the last look failed', async () => {
