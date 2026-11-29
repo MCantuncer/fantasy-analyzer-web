@@ -1,5 +1,5 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { FeedSkeleton } from './Skeleton'
+import { Waiting } from './Waiting'
 import { VerifyBanner } from './VerifyBanner'
 import type { InfiniteData } from '@tanstack/react-query'
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
@@ -185,7 +185,7 @@ export function LeagueChat({ leagueId, season, creds, onVerify, onOpenFilm }: Pr
   })
 
   if (feed.isPending) {
-    return <FeedSkeleton />
+    return <Waiting label="Loading the league feed" />
   }
   // A failed refresh keeps the feed on screen; only a feed that never loaded shows this block.
   if (!feed.data || !first) {
