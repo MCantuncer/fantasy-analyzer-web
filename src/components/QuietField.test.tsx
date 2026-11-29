@@ -91,6 +91,22 @@ describe('Quiet Field row', () => {
     expect(playedRow.querySelector('.tm-stats')).not.toBeNull()
   })
 
+  it('gives a live game row zeros under the stat heads and the clock under his name, in or not yet in', () => {
+    const fresh = { ...line(9), minutes: 0, pts: 0, reb: 0, ast: 0, stl: 0, tpm: 0, to: 0, fgm: 0, fga: 0, ftm: 0, fta: 0 }
+    for (const lines of [[], [{ ...fresh, on_court: true }]]) {
+      const r = renderRow(spot(9, 'Cam Spencer', 1), [game(1, lines)])
+      const row = r.container.querySelector('.tm-row')!
+      expect(row.classList.contains('tm-q')).toBe(false)
+      expect(row.classList.contains('tm-card')).toBe(true)
+      expect(row.querySelector('.tm-l2 .tm-st')?.textContent).toContain('Q4 4:12')
+      const pts = row.querySelector('.tm-stats .tm-pts')!
+      expect(pts.textContent).toContain('0')
+      // No line yet: he hasn't checked in, so the mark is the hollow one.
+      expect(row.querySelector('.tm-mk')?.classList.contains(lines.length ? 'oncourt' : 'sitting')).toBe(true)
+      r.unmount()
+    }
+  })
+
   it("puts a finished night's grade on the face's corner, read before the name, and leaves the slot alone", () => {
     act(() => setPlayerCardHost({ open: vi.fn(), prefetch: () => {} }))
     const final: Game = { ...game(1, [line(7)]), status: 'final', clock: null }
