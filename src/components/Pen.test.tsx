@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { useRef } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { PenArc, PenCorrection, PenPage, PenRing, PenUnderline } from './Pen'
+import { PenArc, PenCorrection, PenHook, PenPage, PenRing, PenUnderline } from './Pen'
 
 const inks = (kind: string) => document.querySelectorAll(`svg[data-pen="${kind}"]`).length
 
@@ -28,6 +28,20 @@ function Stacked({ toTop }: { toTop: number }) {
       </span>
       <span ref={b} data-r={`24,${toTop},11,11`} />
       <PenArc from={a} to={b} />
+    </>
+  )
+}
+
+function Hook({ withSeat = true }: { withSeat?: boolean }) {
+  const seat = useRef<HTMLSpanElement>(null)
+  const face = useRef<HTMLSpanElement>(null)
+  const mark = useRef<HTMLElement>(null)
+  return (
+    <>
+      {withSeat && <span ref={seat}>G</span>}
+      <span ref={face}>face</span>
+      <b ref={mark}>14 pts</b>
+      <PenHook seat={seat} face={face} mark={mark} word="left out" />
     </>
   )
 }
@@ -64,6 +78,25 @@ describe('PenArc between two stacked things', () => {
 })
 
 describe('Pen', () => {
+  it('a hook is the page ring: its ink and its word are decoration, and a second ring stays undrawn', () => {
+    render(
+      <PenPage>
+        <Hook />
+        <PenRing>4 of 5</PenRing>
+      </PenPage>,
+    )
+    expect(inks('ring')).toBe(1)
+    expect(document.querySelector('svg.pen-hook')).toHaveAttribute('aria-hidden', 'true')
+    expect(screen.getByText('left out')).toHaveAttribute('aria-hidden', 'true')
+    expect(screen.getByText('4 of 5')).toBeInTheDocument()
+  })
+
+  it('a hook with no seat on the page draws no stroke and shows no word', () => {
+    render(<Hook withSeat={false} />)
+    expect(document.querySelector('svg.pen-hook path')).toBeNull()
+    expect(screen.getByText('left out')).not.toBeVisible()
+  })
+
   it('keeps the words readable and hides the ink from screen readers', () => {
     render(<PenRing>4 of 5</PenRing>)
     expect(screen.getByText('4 of 5')).toBeInTheDocument()

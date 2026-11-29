@@ -20,6 +20,9 @@
      Both are set on .tm-slide (below), where the steps and the pager's room override them. */
   --g-good: var(--good);
   --g-bad: var(--bad);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 
 :root[data-theme='light'] .tm {

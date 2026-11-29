@@ -1,6 +1,6 @@
 import { createContext, useContext, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { CSSProperties, ReactNode, RefObject } from 'react'
-import { penArc, penBook, penRing, penStrike, penUnderline } from '../lib/pen'
+import { penArc, penBook, penHook, penRing, penStrike, penUnderline } from '../lib/pen'
 import type { PenBook, PenKind } from '../lib/pen'
 import './Pen.css'
 
@@ -170,5 +170,66 @@ export function PenArc({
     <svg ref={svg} className="pen-ink pen-arc" data-pen="arc" aria-hidden="true" focusable="false">
       {d && <path d={d} pathLength={1} style={{ '--pen-delay': `${delay}ms` } as CSSProperties} />}
     </svg>
+  )
+}
+
+/**
+ * Left out: one stroke that rings an empty seat and hooks to the one who should have sat in it, with its
+ * word riding the stroke. It is the page's ring. The three things are refs inside the nearest positioned
+ * box; `mark` is the figure the seat went without (his points), which the stroke runs under when he stands
+ * below the seat. The ink and the word are decoration: the row itself says it in words.
+ */
+export function PenHook({
+  seat,
+  face,
+  mark,
+  word,
+  delay = 0,
+}: {
+  seat: RefObject<Element | null>
+  face: RefObject<Element | null>
+  mark: RefObject<Element | null>
+  word: string
+  delay?: number
+}) {
+  const on = usePen('ring')
+  const svg = useRef<SVGSVGElement>(null)
+  const label = useRef<HTMLElement>(null)
+  const [at, setAt] = useState<ReturnType<typeof penHook> | null>(null)
+  useLayoutEffect(() => {
+    if (!on) return
+    const read = () => {
+      const s = svg.current?.getBoundingClientRect()
+      const [a, b, c] = [seat, face, mark].map((r) => r.current?.getBoundingClientRect())
+      if (!s || !a || !b || !c || !a.width || !b.width) return setAt(null)
+      const box = (r: DOMRect) => ({ left: r.left - s.left, top: r.top - s.top, width: r.width, height: r.height })
+      const next = penHook(box(a), box(b), box(c), label.current?.offsetWidth ?? 0, label.current?.offsetHeight ?? 0)
+      setAt((p) => (p && p.d === next.d && p.x === next.x && p.y === next.y ? p : next))
+    }
+    read()
+    window.addEventListener('resize', read)
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(read)
+    if (ro && svg.current?.parentElement) ro.observe(svg.current.parentElement)
+    return () => {
+      window.removeEventListener('resize', read)
+      ro?.disconnect()
+    }
+  }, [on, seat, face, mark, word])
+  if (!on) return null
+  const style = { '--pen-delay': `${delay}ms` } as CSSProperties
+  return (
+    <>
+      <svg ref={svg} className="pen-ink pen-hook" data-pen="ring" aria-hidden="true" focusable="false">
+        {at && <path d={at.d} pathLength={1} style={style} />}
+      </svg>
+      <b
+        ref={label}
+        className="pen-hookword"
+        aria-hidden="true"
+        style={{ ...style, left: at?.x ?? 0, top: at?.y ?? 0, visibility: at ? undefined : 'hidden', '--pen-lean': `${at?.lean ?? 0}deg` } as CSSProperties}
+      >
+        {word}
+      </b>
+    </>
   )
 }

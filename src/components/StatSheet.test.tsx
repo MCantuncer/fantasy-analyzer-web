@@ -24,6 +24,23 @@ describe('the stat sheet', () => {
     ])
   })
 
+  it('ties each stat name to its category when asked; minutes are no category, and an untied head lights nothing', () => {
+    const { rerender } = render(
+      <StatSheet label="Lineup">
+        <StatHead linked />
+      </StatSheet>,
+    )
+    const keys = () => screen.getAllByRole('columnheader').map((h) => h.getAttribute('data-h'))
+    expect(keys()).toEqual([null, null, 'cat:FG%', 'cat:FT%', 'cat:3PM', 'cat:REB', 'cat:AST', 'cat:STL', 'cat:BLK', 'cat:TO', 'cat:PTS'])
+    expect(screen.getByRole('columnheader', { name: 'REB' }).getAttribute('data-k')).toBe('cat:REB')
+    rerender(
+      <StatSheet label="Lineup">
+        <StatHead />
+      </StatSheet>,
+    )
+    expect(keys().every((k) => k === null)).toBe(true)
+  })
+
   it('draws minutes as a share of a full game, quiets a zero, and weighs the points', () => {
     const { container } = render(
       <StatSheet label="Lineup">

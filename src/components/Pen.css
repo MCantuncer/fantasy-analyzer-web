@@ -45,6 +45,25 @@
   animation: pen-word 220ms ease-out calc(var(--pen-delay, 0ms) + 320ms) both;
 }
 
+/* The word that rides the hook: placed by the stroke, leaning the way it runs. */
+.pen-hookword {
+  position: absolute;
+  z-index: 3;
+  color: var(--pen);
+  font-size: 13.5px;
+  font-weight: 650;
+  line-height: 18px;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  transform: rotate(var(--pen-lean, -2deg));
+  pointer-events: none;
+  animation: pen-word 300ms ease-out calc(var(--pen-delay, 0ms) + 320ms) both;
+}
+
+.pen-hook path {
+  animation-duration: 620ms;
+}
+
 @keyframes pen-draw {
   from {
     stroke-dashoffset: 1;
@@ -62,7 +81,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .pen-ink path,
-  .pen-word {
+  .pen-word,
+  .pen-hookword {
     animation: none;
   }
 }

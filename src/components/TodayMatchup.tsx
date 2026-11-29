@@ -1,12 +1,22 @@
-import { useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react'
-import { CaretRight } from '@phosphor-icons/react'
+import { useRef, useState, type CSSProperties, type ReactElement, type ReactNode, type RefObject } from 'react'
 import type { CategoryScore } from '../api/client'
-import { buildRows, isBench, isIR, starterTotals } from '../lib/myPlayers'
+import { nbaAbbrev } from '../lib/filmRoom'
+import { catKey, lives } from '../lib/linked'
+import { benchLine, gameWords, isOut, lineupCounts, lineupGroups, wallParts } from '../lib/lineupSheet'
+import { buildRows, starterTotals } from '../lib/myPlayers'
 import type { PlayerRow, Totals as LineTotals } from '../lib/myPlayers'
+import { nightGrade } from '../lib/nightGrade'
+import { tipOff } from '../lib/scores'
+import { statLine } from '../lib/statLine'
+import { STAT_COLUMNS, statCategory } from '../lib/statOrder'
 import type { TodayData } from '../lib/todayData'
-import { chipFor, leftOnBench, shortNames } from '../lib/todayMatchup'
+import { initialName, leftOnBench } from '../lib/todayMatchup'
 import type { LeftOnBench } from '../lib/todayMatchup'
-import { ColumnHead, EmptyRow, Field, Row, Slide, Totals, TotalsBeforeTip } from './QuietField'
+import { NowLine } from './NowLine'
+import { PenHook } from './Pen'
+import { PlayerLink } from './PlayerCard'
+import { PlayerHead } from './PlayerHead'
+import { StatHead, StatRow, StatSheet, StatWho } from './StatSheet'
 import { TeamCrest } from './TeamCrest'
 import { WaitingPart } from './Waiting'
 import './TodayMatchup.css'
@@ -21,16 +31,61 @@ export interface TodaySide {
 
 interface Side extends TodaySide {
   rows: PlayerRow[]
-  starters: PlayerRow[]
   open: string[]
   totals: LineTotals
   lob: LeftOnBench | null
   mine: boolean
 }
 
+const pKey = (r: PlayerRow) => `p:${r.spot.player_id}`
+const CAT_KEYS = STAT_COLUMNS.flatMap((c) => statCategory(c) ?? []).map(catKey)
+/** A starter's row lives under his own key and under every category: pointing at a category leaves the
+ *  players standing and picks its column out of the wall. */
+const rowKeys = (r: PlayerRow) => lives(pKey(r), ...CAT_KEYS)
+
+/** The lineup's head: its name, what the day is doing, and whose lineup it is (one team at a time). */
+function Head({
+  sides,
+  view,
+  onPick,
+  counts,
+}: {
+  sides: Pick<TodaySide, 'id' | 'name' | 'colour'>[]
+  view: number
+  /** Left out while the lineups load: the switch stands, and cannot be used yet. */
+  onPick?: (i: 0 | 1) => void
+  counts?: string
+}) {
+  return (
+    <div className="lu-head">
+      <h3 className="lu-title">
+        Lineup
+        <small className="num">{counts ? `today · ${counts}` : 'today'}</small>
+      </h3>
+      <div className="segmented lu-seg" role="group" aria-label="Team">
+        {sides.map((s, i) => (
+          <button
+            key={s.id}
+            type="button"
+            aria-pressed={view === i}
+            aria-disabled={onPick ? undefined : true}
+            data-part-lamp={view === i ? '' : undefined}
+            onClick={onPick && (() => onPick(i as 0 | 1))}
+          >
+            <TeamCrest name={s.name} colour={s.colour} size={20} />
+            <span className="lu-seg-name">{s.name}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 /**
- * A matchup, today: the day's 9 categories, then one team's players at a time with their full stat
- * lines (a team switch, as in the Scores box score). Yours opens first.
+ * A matchup, today: one team's lineup at a time on the stat sheet (yours opens first). The starters'
+ * totals stand on a wall cut by who brought each number; light falls from it on whoever has played, and
+ * Now is the edge of that light: under it, who is still to come. Then who gives nothing today, and the
+ * bench. A bench player who produced while a seat he fits gave nothing is the page's one pen mark.
  */
 export function TodayMatchup({
   data,
@@ -45,215 +100,270 @@ export function TodayMatchup({
   myId: number | null
 }) {
   const [view, setView] = useState<0 | 1>(0)
-  // The bench flag's player, to bring into view once his team is on screen.
-  const [seek, setSeek] = useState<number | null>(null)
-  const root = useRef<HTMLDivElement>(null)
-  // The team switch pins just under the site's top bar, not behind it.
-  useEffect(() => {
-    const el = root.current
-    const bar = document.querySelector<HTMLElement>('.topbar')
-    if (!el || !bar) return
-    const measure = () => el.style.setProperty('--tm-top', `${bar.offsetHeight}px`)
-    measure()
-    window.addEventListener('resize', measure)
-    return () => window.removeEventListener('resize', measure)
-  }, [])
-  useEffect(() => {
-    if (seek == null) return
-    // Looked up inside this view: the same player can be on screen twice (your card and an open matchup).
-    const el = root.current?.querySelector<HTMLElement>(`[data-tm-p='${seek}']`)
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-    el?.scrollIntoView?.({
-      block: 'center',
-      behavior: reduce ? 'auto' : 'smooth',
-    })
-    el?.focus({ preventScroll: true })
-    setSeek(null)
-  }, [seek, view])
   const { scores } = data
   const sides: [Side, Side] = [me, them].map((t, i) => {
     const l = data.lineups[i]
     const rows = buildRows(l.spots, scores.games)
-    const starters = rows.filter((r) => r.spot.starting)
     return {
       ...t,
       rows,
-      starters,
       open: l.open_slots,
       totals: starterTotals(rows),
       lob: leftOnBench(rows, l.open_slots),
       mine: t.id === myId,
     }
   }) as [Side, Side]
-  const names = shortNames(sides.flatMap((s) => s.rows.map((r) => r.spot.name)))
-  const flag = sides[1].lob
-    ? { side: sides[1], lob: sides[1].lob }
-    : sides[0].lob
-      ? { side: sides[0], lob: sides[0].lob }
-      : null
   const shown = sides[view]
-
   return (
-    <div className="tm" ref={root}>
-      {flag && (
-        <BenchFlag
-          side={flag.side}
-          lob={flag.lob}
-          names={names}
-          onGo={() => {
-            setView(flag.side === sides[0] ? 0 : 1)
-            setSeek(flag.lob.row.spot.player_id)
-          }}
-        />
-      )}
-
-      <div className="tm-bar">
-        <div className="segmented tm-seg" role="group" aria-label="Team">
-          {sides.map((s, i) => (
-            <button
-              key={s.id}
-              type="button"
-              aria-pressed={view === i}
-              data-part-lamp={view === i ? '' : undefined}
-              onClick={() => setView(i as 0 | 1)}
-            >
-              <TeamCrest name={s.name} colour={s.colour} size={20} />
-              <span className="tm-seg-name">{s.name}</span>
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <TeamColumn key={shown.id} side={shown} />
+    <div className="lu">
+      <Head sides={sides} view={view} onPick={setView} counts={lineupCounts(lineupGroups(shown.rows))} />
+      <TeamLineup key={shown.id} side={shown} />
     </div>
   )
 }
 
-/** "Lakers" from "Eryaman Lakers": the last word, which is what a team goes by. */
-function shortTeam(name: string): string {
-  const w = name.trim().split(/\s+/)
-  return w[w.length - 1]
-}
-
-function BenchFlag({
-  side,
-  lob,
-  names,
-  onGo,
-}: {
-  side: Side
-  lob: LeftOnBench
-  names: Map<string, string>
-  onGo: () => void
-}) {
-  const l = lob.row.line!
-  const chip = chipFor(l)
-  const who = side.mine ? 'You' : shortTeam(side.name)
-  const hole = lob.hole
-    ? lob.hole.kind === 'empty'
-      ? `, with ${lob.hole.slot} empty`
-      : lob.hole.kind === 'out'
-        ? `, with ${names.get(lob.hole.name!) ?? lob.hole.name} out at ${lob.hole.slot}`
-        : `, with ${names.get(lob.hole.name!) ?? lob.hole.name} idle at ${lob.hole.slot}`
-    : ''
+/** The sub line of a row: what his day is, with OUT before it and a mark while his game is on. */
+function Day({ row: r, now, slot = true }: { row: PlayerRow; now: number; slot?: boolean }) {
+  const w = gameWords(r, now)
+  const sitting = w.live && r.line?.on_court === false
   return (
-    <button type="button" className="tm-flag" onClick={onGo}>
-      <span className="tm-flag-text">
-        <span className="tm-flag-lab">Left on the bench{lob.more > 0 ? ` · ${lob.more + 1} players` : ''}</span>
-        {who} benched <b>{names.get(lob.row.spot.name) ?? lob.row.spot.name}</b>: {l.pts} PTS
-        {chip ? `, ${chip}` : ''}
-        {hole}
-      </span>
-      <CaretRight size={16} aria-hidden="true" />
-    </button>
+    <>
+      {slot && <span className="lu-slot">{r.spot.slot}</span>}
+      {w.out && <span className="lu-out">OUT</span>}
+      {w.live ? (
+        <span className="lu-live">
+          <i className={sitting ? 'sitting' : undefined} aria-hidden="true" />
+          <span className="sr-only">{sitting ? 'On the bench now, ' : r.line ? 'On the floor now, ' : ''}</span>
+          {w.words}
+        </span>
+      ) : (
+        <span>{w.words}</span>
+      )}
+    </>
   )
 }
 
-function TeamColumn({ side }: { side: Side }) {
-  // One side shows at a time, so its names only need to be told apart from each other: "Thompson", not
-  // "A. Thompson" because the other lineup has a Thompson too (that clipped on phones).
-  const names = shortNames(side.rows.map((r) => r.spot.name))
-  const starters: ReactNode[] = []
-  const open = [...side.open]
-  for (const r of side.starters) starters.push(<Row key={r.spot.player_id} row={r} names={names} />)
-  open.forEach((slot, i) => starters.push(<EmptyRow key={`open-${i}`} slot={slot} />))
-  const bench = side.rows.filter((r) => isBench(r.spot))
-  const left = bench.filter((r) => r.line && r.line.minutes > 0)
-  const playing = bench.filter((r) => !left.includes(r) && r.state !== 'idle')
-  const idle = bench.filter((r) => r.state === 'idle')
-  const ir = side.rows.filter((r) => isIR(r.spot))
-  // Before any starter has played a minute there are no figures yet: no column head, no pager, no zeros.
-  const pretip = !side.starters.some((r) => r.line && r.line.minutes > 0)
-  const tips = side.starters.filter((r) => r.game && r.state === 'later').map((r) => r.game!.start)
-  const firstTip = tips.length ? tips.sort()[0] : null
+function Face({ row: r, size, innerRef }: { row: PlayerRow; size: number; innerRef?: RefObject<HTMLSpanElement | null> }) {
+  return (
+    <span className="lu-face" ref={innerRef}>
+      <PlayerHead player={{ id: r.spot.player_id, name: r.spot.name }} size={size} team={nbaAbbrev(r.spot.pro_team_id)} />
+    </span>
+  )
+}
+
+/** A starter on the sheet: his face, name and day are one button that opens his card. */
+function who(r: PlayerRow, now: number): ReactNode {
+  const grade = r.state === 'final' ? nightGrade(r.line) : null
+  const player = { id: r.spot.player_id, name: r.spot.name }
+  return (
+    <>
+      <PlayerLink player={player} className="lu-pick">
+        <StatWho face={<Face row={r} size={30} />} name={initialName(r.spot.name)} sub={<Day row={r} now={now} />} />
+      </PlayerLink>
+      {grade && (
+        <em className="lu-gr num" role="img" aria-label={`grade ${grade.grade}`}>
+          {grade.letter}
+          {grade.mod}
+        </em>
+      )}
+    </>
+  )
+}
+
+/** One of the small rows under the sheet: someone who gives nothing today, or sits on the bench. */
+function Small({
+  row: r,
+  now,
+  slot,
+  seat,
+  seatRef,
+  ir = false,
+}: {
+  row: PlayerRow
+  now: number
+  slot: boolean
+  /** The seat the left-out player fits: turned to face the bench, where the pen rings it. */
+  seat?: boolean
+  seatRef?: RefObject<HTMLSpanElement | null>
+  ir?: boolean
+}) {
+  const player = { id: r.spot.player_id, name: r.spot.name }
+  return (
+    <li className={`lu-r${seat ? ' lu-seat' : ''}`}>
+      <PlayerLink player={player} className="lu-pick">
+        <Face row={r} size={26} innerRef={seat ? seatRef : undefined} />
+        <span className="lu-nm">
+          <b>{initialName(r.spot.name)}</b>
+          <small className="num">
+            {ir ? (
+              <>
+                {isOut(r) && <span className="lu-out">OUT</span>}
+                <span>IR</span>
+              </>
+            ) : (
+              <Day row={r} now={now} slot={slot} />
+            )}
+          </small>
+        </span>
+      </PlayerLink>
+    </li>
+  )
+}
+
+function TeamLineup({ side }: { side: Side }) {
+  const now = Date.now()
+  const g = lineupGroups(side.rows)
+  const graded = g.played.some((r) => r.state === 'final' && nightGrade(r.line))
+  const walls = wallParts(g.played)
+  const anyLive = g.played.some((r) => r.state === 'live')
+  // The pen needs both ends on the page: the bench player who produced, and a seat he fits that gave nothing.
+  const lob = side.lob?.hole ? side.lob : null
+  const hole = lob?.hole ?? null
+  const seatRow = hole && hole.kind !== 'empty' ? g.rest.find((r) => r.spot.name === hole.name) : undefined
+  const seatSlot = hole?.kind === 'empty' ? side.open.indexOf(hole.slot) : -1
+  const seat = useRef<HTMLSpanElement>(null)
+  const face = useRef<HTMLSpanElement>(null)
+  const mark = useRef<HTMLElement>(null)
+  const restCount = g.rest.length + side.open.length
+  const benchCount = g.benchPlayed.length + g.bench.length + g.ir.length
+  const who2 = side.mine ? 'Your' : `${side.name}`
   return (
     <section
-      className={`tm-col${side.mine ? ' mine' : ' theirs'}${pretip ? ' tm-pretip' : ''}`}
+      className={`lu-team${side.mine ? ' mine' : ' theirs'}`}
       aria-label={side.mine ? 'Your players' : `${side.name} players`}
     >
-      <Slide pager={!pretip}>
-        <>
-          {!pretip && <ColumnHead />}
-          {/* The starters and their total share one soft field; the bench sits on the bare page. */}
-          <Field>
-            <ol className="tm-list" aria-label="Starters">
-              {starters}
+      {(g.played.length > 0 || g.soon.length > 0) && (
+        <StatSheet label={`${who2} starters today`} className="lu-sheet">
+          <StatHead linked lead={graded ? <span className="lu-gl">Grade</span> : undefined} />
+          {g.played.length > 0 && <StatRow total className="lu-tot" who="Starters so far" line={statLine(side.totals)} />}
+          {/* The wall the totals stand on, cut by who brought each number. */}
+          <div className="lu-wall" aria-hidden="true">
+            <span />
+            {STAT_COLUMNS.map((c, j) => {
+              const category = statCategory(c)
+              return (
+                <span key={c} className={`lu-ws${walls[j].length ? '' : ' none'}`}>
+                  {walls[j].map((p) => (
+                    <i
+                      key={p.id}
+                      className={p.live ? 'live' : undefined}
+                      style={{ flexGrow: p.value } as CSSProperties}
+                      {...(category ? lives(`p:${p.id}`, catKey(category)) : lives(`p:${p.id}`))}
+                    />
+                  ))}
+                </span>
+              )
+            })}
+          </div>
+          {g.played.length > 0 && (
+            <div className="lu-lit" role="rowgroup">
+              {g.played.map((r, i) => (
+                <StatRow
+                  key={r.spot.player_id}
+                  who={who(r, now)}
+                  line={statLine(r.line!)}
+                  className={r.state === 'live' ? 'lu-on' : undefined}
+                  style={{ '--i': i } as CSSProperties}
+                  {...rowKeys(r)}
+                  data-h={pKey(r)}
+                />
+              ))}
+            </div>
+          )}
+          <div className="lu-now" aria-hidden="true">
+            <b className="num">{tipOff(new Date(now).toISOString())}</b>
+            <NowLine lying state={anyLive ? 'live' : g.soon.length > 0 ? 'quiet' : 'final'} style={{ '--d': '260ms' } as CSSProperties} />
+          </div>
+          {g.soon.map((r) => (
+            <StatRow key={r.spot.player_id} who={who(r, now)} line={null} className="lu-soon" {...rowKeys(r)} />
+          ))}
+        </StatSheet>
+      )}
+
+      <div className="lu-under">
+        {restCount > 0 && (
+          <div className="lu-grp">
+            <h4 className="lu-cap">
+              Not today<span className="num">{restCount}</span>
+            </h4>
+            <ol className="lu-rest" aria-label="Starters who give nothing today">
+              {g.rest.map((r) => (
+                <Small key={r.spot.player_id} row={r} now={now} slot seat={r === seatRow} seatRef={seat} />
+              ))}
+              {side.open.map((slot, i) => (
+                <li key={`open-${i}`} className={`lu-r lu-empty${i === seatSlot ? ' lu-seat' : ''}`}>
+                  <span className="lu-face" ref={i === seatSlot ? seat : undefined}>
+                    <span className="lu-hole" aria-hidden="true" />
+                  </span>
+                  <span className="lu-nm">
+                    <b>Empty slot</b>
+                    <small>{slot}</small>
+                  </span>
+                </li>
+              ))}
             </ol>
-            {pretip ? <TotalsBeforeTip firstTip={firstTip} /> : <Totals totals={side.totals} />}
-          </Field>
-          <h3 className="tm-sub">Bench</h3>
-          <ol className="tm-list tm-bench">
-            {left.map((r) => (
-              <Row key={r.spot.player_id} row={r} names={names} bench left />
-            ))}
-            {playing.map((r) => (
-              <Row key={r.spot.player_id} row={r} names={names} bench />
-            ))}
-          </ol>
-          {idle.length > 0 && (
-            <>
-              <p className="tm-sublab">No game</p>
-              <ol className="tm-list tm-bench">
-                {idle.map((r) => (
-                  <Row key={r.spot.player_id} row={r} names={names} bench quiet />
-                ))}
-              </ol>
-            </>
-          )}
-          {ir.length > 0 && (
-            <>
-              <p className="tm-sublab">IR</p>
-              <ol className="tm-list tm-bench">
-                {ir.map((r) => (
-                  <Row key={r.spot.player_id} row={r} names={names} bench quiet />
-                ))}
-              </ol>
-            </>
-          )}
-        </>
-      </Slide>
+          </div>
+        )}
+        {benchCount > 0 && (
+          <div className="lu-grp">
+            <h4 className="lu-cap">
+              Bench<span className="num">{benchCount}</span>
+            </h4>
+            <ol className="lu-rest" aria-label="Bench">
+              {g.benchPlayed.map((r) => {
+                const left = lob?.row === r
+                const l = r.line!
+                const words = benchLine(l)
+                return (
+                  <li key={r.spot.player_id} className="lu-lob">
+                    <div className="lu-r">
+                      <PlayerLink player={{ id: r.spot.player_id, name: r.spot.name }} className="lu-pick">
+                        <Face row={r} size={26} innerRef={left ? face : undefined} />
+                        <span className="lu-nm">
+                          <b>{initialName(r.spot.name)}</b>
+                          <small className="num">
+                            <Day row={r} now={now} slot={false} />
+                          </small>
+                        </span>
+                      </PlayerLink>
+                      <b className="lu-pts num" ref={left ? mark : undefined}>
+                        {l.pts}
+                        <small>pts</small>
+                      </b>
+                    </div>
+                    {words && <p className="lu-line num">{words}</p>}
+                    {left && hole && (
+                      <span className="sr-only">
+                        Left out: {hole.kind === 'empty' ? `${hole.slot} was empty` : `${hole.name} gave nothing at ${hole.slot}`}
+                      </span>
+                    )}
+                  </li>
+                )
+              })}
+              {g.bench.map((r) => (
+                <Small key={r.spot.player_id} row={r} now={now} slot={false} />
+              ))}
+              {g.ir.map((r) => (
+                <Small key={r.spot.player_id} row={r} now={now} slot={false} ir />
+              ))}
+            </ol>
+          </div>
+        )}
+      </div>
+      {lob && <PenHook seat={seat} face={face} mark={mark} word="left out" delay={760} />}
     </section>
   )
 }
 
 /**
- * The Today view while the day's games and both lineups load: the team switch stands as it will stand, and
- * the shots go into your side of it.
+ * The Today view while the day's games and both lineups load: the head stands as it will stand, and the
+ * shots go into your side of the switch.
  */
 export function TodayLoading({ sides }: { sides: Pick<TodaySide, 'id' | 'name' | 'colour'>[] }): ReactElement {
   return (
-    <div className="tm tm-loading" aria-busy="true" aria-label="Loading today's matchup">
-      <div className="tm-bar">
-        <div className="segmented tm-seg" role="group" aria-label="Team">
-          {sides.map((s, i) => (
-            <button key={s.id} type="button" aria-pressed={i === 0} aria-disabled="true" data-part-lamp={i === 0 ? '' : undefined}>
-              <TeamCrest name={s.name} colour={s.colour} size={20} />
-              <span className="tm-seg-name">{s.name}</span>
-            </button>
-          ))}
-        </div>
-      </div>
-      <WaitingPart className="tm-wait" />
+    <div className="lu lu-loading" aria-busy="true" aria-label="Loading today's matchup">
+      <Head sides={sides} view={0} />
+      <WaitingPart className="lu-wait" />
     </div>
   )
 }

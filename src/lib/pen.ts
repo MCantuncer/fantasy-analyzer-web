@@ -55,6 +55,50 @@ export function penArc(x0: number, y0: number, x1: number, y1: number, bow = 0.1
   return `M${f1(x0)} ${f1(y0)} C${c1.map(f1)} ${c2.map(f1)} ${f1(x1)} ${f1(y1)} l${f1(Math.cos(a) * k)} ${f1(Math.sin(a) * k)}`
 }
 
+/** A box in the pixels of the layer the pen draws on. */
+export interface PenBox {
+  left: number
+  top: number
+  width: number
+  height: number
+}
+
+/**
+ * One stroke that rings a seat and hooks to the one who should have sat in it. Side by side (he is to the
+ * right of the seat): round the seat once, out along the gap and a short hook up to his face. Otherwise
+ * (he is under it): round the seat, down, and under `mark`, the figure the seat went without. Returns the
+ * path, and where its word rides: its left, top and lean, for a word of `ww` by `wh`.
+ */
+export function penHook(seat: PenBox, face: PenBox, mark: PenBox, ww: number, wh: number) {
+  const cx = seat.left + seat.width / 2
+  const cy = seat.top + seat.height / 2
+  const r = seat.width / 2 + 7
+  const P = (a: number, b: number) => `${f1(cx + a * r)} ${f1(cy + b * r)}`
+  if (face.left > seat.left + seat.width + 40) {
+    const ex = face.left - 5
+    const ey = face.top + face.height / 2 + 3
+    const y0 = cy + r
+    return {
+      d: `M${P(0.86, 0.56)} C${P(1.25, -0.35)} ${P(0.55, -1.22)} ${P(-0.22, -1.06)} C${P(-1.12, -0.86)} ${P(-1.3, 0.55)} ${P(-0.4, 1.02)} C${P(0.5, 1.4)} ${f1(ex - 34)} ${f1(y0 + 7)} ${f1(ex - 7)} ${f1(ey + 8)} S${f1(ex)} ${f1(ey + 4)} ${f1(ex)} ${f1(ey - 3)}`,
+      x: (cx + r + ex) / 2 - ww / 2 + 4,
+      // above the stroke where it crosses the gap, whether his face stands higher or lower than the seat
+      y: (y0 + ey) / 2 + 1 - wh,
+      lean: -3,
+    }
+  }
+  // down the mark's left side, then under it from left to right
+  const lx = mark.left - 9
+  const uy = mark.top + mark.height + 3
+  const rx = mark.left + mark.width + 3
+  return {
+    d: `M${P(-0.98, 0.38)} C${P(-1.2, -0.9)} ${P(0.1, -1.3)} ${P(0.9, -0.62)} C${P(1.5, 0.2)} ${P(0.8, 1.2)} ${P(-0.3, 1.02)} C${P(-1.3, 1.5)} ${f1(lx - 3)} ${f1(uy - 30)} ${f1(lx)} ${f1(uy - 9)} C${f1(lx + 2)} ${f1(uy + 3)} ${f1((lx + rx) / 2)} ${f1(uy + 4)} ${f1(rx)} ${f1(uy)}`,
+    x: lx - ww - 9,
+    // high on the drop, clear of the rule over his row
+    y: cy + r + (uy - 9 - cy - r) * 0.3 - wh / 2,
+    lean: -3,
+  }
+}
+
 /** Who may draw on a page: the first mark of each kind, and three kinds at most. A mark that leaves gives
  *  its turn to the next one waiting. */
 export interface PenBook {

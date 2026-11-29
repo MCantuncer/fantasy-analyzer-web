@@ -1,7 +1,8 @@
 import { createContext, useContext, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
+import { catKey, linked } from '../lib/linked'
 import { ratio } from '../lib/scores'
 import type { StatLine } from '../lib/statLine'
-import { STAT_COLUMNS } from '../lib/statOrder'
+import { STAT_COLUMNS, statCategory } from '../lib/statOrder'
 import './StatSheet.css'
 
 /*
@@ -38,8 +39,11 @@ export function StatSheet({
   )
 }
 
-/** The column names. `lead` and `own` name the first two columns where the page wants them named. */
-export function StatHead({ lead, own }: { lead?: ReactNode; own?: ReactNode }) {
+/**
+ * The column names. `lead` and `own` name the first two columns where the page wants them named. `linked`
+ * ties each stat's name to its category everywhere on the page (minutes are no category).
+ */
+export function StatHead({ lead, own, linked: tied = false }: { lead?: ReactNode; own?: ReactNode; linked?: boolean }) {
   const hasOwn = useContext(OwnColumn)
   return (
     <div className="ss-h" role="row">
@@ -51,11 +55,14 @@ export function StatHead({ lead, own }: { lead?: ReactNode; own?: ReactNode }) {
           {own ?? <span className="sr-only">Owner</span>}
         </span>
       )}
-      {STAT_COLUMNS.map((c) => (
-        <span key={c} className={c === 'MIN' ? 'ss-c ss-min' : 'ss-c'} role="columnheader">
-          {c}
-        </span>
-      ))}
+      {STAT_COLUMNS.map((c) => {
+        const category = tied ? statCategory(c) : null
+        return (
+          <span key={c} className={c === 'MIN' ? 'ss-c ss-min' : 'ss-c'} role="columnheader" {...(category ? linked(catKey(category)) : {})}>
+            {c}
+          </span>
+        )
+      })}
     </div>
   )
 }
