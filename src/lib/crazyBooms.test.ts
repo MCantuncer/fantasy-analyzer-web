@@ -14,6 +14,7 @@ import {
   stars,
   surpriseTag,
   touches,
+  watchNight,
   whyWords,
 } from './crazyBooms'
 
@@ -60,6 +61,11 @@ describe('boom calls', () => {
     expect(whyWords({ belief: 'swings', value: 8.04 }, c)).toBe('His points swing by ±8.0 a night over his last 10.')
     expect(whyWords({ belief: 'minutes', value: 6.2 }, c)).toBe('His minutes swing by ±6.2 a night.')
     expect(whyWords({ belief: 'done_it', value: 17 }, c)).toBe('He had 17 rebounds in one of his last 10.')
+    expect(whyWords({ belief: 'watch', value: 0.046 }, c)).toBe(
+      'One of tonight’s five points lines with the most room at the top.',
+    )
+    expect(watchNight([c])).toBe(false)
+    expect(watchNight([{ ...c, beliefs: [{ belief: 'watch', value: 0.05, push: 0.03 }] }])).toBe(true)
   })
 
   it('keeps the filter’s calls, likeliest first, and speaks for the night', () => {
