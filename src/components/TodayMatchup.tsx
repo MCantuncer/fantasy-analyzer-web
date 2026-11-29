@@ -7,8 +7,8 @@ import type { TodayData } from '../lib/todayData'
 import { chipFor, leftOnBench, shortNames } from '../lib/todayMatchup'
 import type { LeftOnBench } from '../lib/todayMatchup'
 import { ColumnHead, EmptyRow, Field, Row, Slide, Totals, TotalsBeforeTip } from './QuietField'
-import { Bone } from './Skeleton'
 import { TeamCrest } from './TeamCrest'
+import { WaitingPart } from './Waiting'
 import './TodayMatchup.css'
 
 export interface TodaySide {
@@ -110,7 +110,13 @@ export function TodayMatchup({
       <div className="tm-bar">
         <div className="segmented tm-seg" role="group" aria-label="Team">
           {sides.map((s, i) => (
-            <button key={s.id} type="button" aria-pressed={view === i} onClick={() => setView(i as 0 | 1)}>
+            <button
+              key={s.id}
+              type="button"
+              aria-pressed={view === i}
+              data-part-lamp={view === i ? '' : undefined}
+              onClick={() => setView(i as 0 | 1)}
+            >
               <TeamCrest name={s.name} colour={s.colour} size={20} />
               <span className="tm-seg-name">{s.name}</span>
             </button>
@@ -230,17 +236,24 @@ function TeamColumn({ side }: { side: Side }) {
   )
 }
 
-/** The shape of the Today view while the day's games and both lineups load. */
-export const TodayLoading = (): ReactElement => (
-  <div className="tm tm-loading" aria-busy="true" aria-label="Loading today's matchup">
-    <div className="tm-cols">
-      {[0, 1].map((c) => (
-        <div key={c} className="tm-col">
-          {Array.from({ length: 6 }, (_, i) => (
-            <Bone key={i} h={52} className="tm-bone-row" />
+/**
+ * The Today view while the day's games and both lineups load: the team switch stands as it will stand, and
+ * the shots go into your side of it.
+ */
+export function TodayLoading({ sides }: { sides: Pick<TodaySide, 'id' | 'name' | 'colour'>[] }): ReactElement {
+  return (
+    <div className="tm tm-loading" aria-busy="true" aria-label="Loading today's matchup">
+      <div className="tm-bar">
+        <div className="segmented tm-seg" role="group" aria-label="Team">
+          {sides.map((s, i) => (
+            <button key={s.id} type="button" aria-pressed={i === 0} aria-disabled="true" data-part-lamp={i === 0 ? '' : undefined}>
+              <TeamCrest name={s.name} colour={s.colour} size={20} />
+              <span className="tm-seg-name">{s.name}</span>
+            </button>
           ))}
         </div>
-      ))}
+      </div>
+      <WaitingPart className="tm-wait" />
     </div>
-  </div>
-)
+  )
+}
