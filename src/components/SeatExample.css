@@ -177,8 +177,8 @@
     --lab: 24px;
     --rows: var(--lab) 24px auto 24px;
     column-gap: 2px;
-    --approx-w: 9px;
-    --approx-h: 5.5px;
+    --approx-w: 7px;
+    --approx-h: 4.5px;
   }
 
   .lx-panel .cs-pl {
