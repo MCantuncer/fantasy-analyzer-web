@@ -7,7 +7,6 @@
    by however far the scroller's content runs. */
 .tabs,
 .table-wrap,
-.day-strip,
 .news-toolbar {
   position: relative;
 }
