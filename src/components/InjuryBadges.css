@@ -1,13 +1,12 @@
-/* In Best Move the marks sit after each name in the big type: keep the injury pill in body type. */
+/* In Best Move the marks sit after each name in the big type: keep the injury word in body type. */
 .swap-name .injury-badge {
   font-family: var(--font-ui);
   vertical-align: middle;
 }
 
-/* Short caps (DTD, OUT, IR) so the pill fits on the name's line. */
+/* Short caps (DTD, OUT, IR) so the word fits on the name's line. */
 .badge.injury-badge {
-  padding: 1px 6px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.04em;
   /* Inline, not inline-block, so the word joiner before it holds it to the name. */
