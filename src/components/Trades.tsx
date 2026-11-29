@@ -13,6 +13,7 @@ import {
   Warning,
 } from '@phosphor-icons/react'
 import { teamColours } from '../lib/league'
+import { catKey, lives } from '../lib/linked'
 import { TeamCrest } from './TeamCrest'
 import type { FeedbackSource, PickupIdea, PlayerRef, TradeIdea } from '../api/client'
 import { ordinal, signed, tradeKey } from '../lib/format'
@@ -250,6 +251,12 @@ interface Note {
 
 const ICON = { size: 18, 'aria-hidden': true } as const
 
+/** The categories a trade lifts by two points of weekly win chance or more: what its row lives under (lib/linked). */
+const lifted = (changes: Record<string, number>) =>
+  Object.entries(changes)
+    .filter(([, v]) => v >= 0.02)
+    .map(([c]) => catKey(c))
+
 /** The deal's notes, each a line with its mark: caveats, the roster moves, then what the odds are measured against. */
 function dealNotes(t: TradeIdea, rounds: RoundValues, pickups: Pick<PickupIdea, 'add' | 'drop'>[]): Note[] {
   const notes: Note[] = []
@@ -432,7 +439,11 @@ export function TradeItem({
     </>
   )
   return (
-    <li id={id} className={['mvt-item', open && 'open', keptOut.length > 0 && 'mvt-kept'].filter(Boolean).join(' ')}>
+    <li
+      id={id}
+      className={['mvt-item', open && 'open', keptOut.length > 0 && 'mvt-kept'].filter(Boolean).join(' ')}
+      {...lives(...lifted(t.category_changes))}
+    >
       {/* The row is a box, not a button, so the names inside can open player cards. The Details button
           stretches over the whole row (Trades.css), so a tap anywhere else still opens or closes it. */}
       <div className="mvt-row">
