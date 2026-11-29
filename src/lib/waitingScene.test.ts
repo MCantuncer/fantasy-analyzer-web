@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import { landing, ringPath } from './waitingScene'
+import { afterEach, describe, expect, it } from 'vitest'
+import { landing, newborn, ringPath } from './waitingScene'
 
 describe('the waiting scene when the data lands', () => {
   it('has nothing to finish before the first shot or between shots', () => {
@@ -40,5 +40,36 @@ describe('the pen ring', () => {
     expect(ringPath(100, 50, 30, 12, 4)).not.toBe(a)
     expect(a.startsWith('M')).toBe(true)
     expect(a.split('Q')).toHaveLength(16)
+  })
+})
+
+describe('what waits for the make', () => {
+  const real = document.getAnimations
+  afterEach(() => {
+    document.getAnimations = real
+  })
+  const anim = (animationName: string | undefined, currentTime: number | null, playState = 'running') =>
+    ({ animationName, currentTime, playState }) as unknown as Animation
+
+  it('is only the arrival that was born with the data: a rise or a pen stroke at its very start', () => {
+    const rise = anim('arrive-rise', 0)
+    const stroke = anim('pen-draw', null)
+    document.getAnimations = () => [
+      rise,
+      stroke,
+      // already on its way when the data landed: the head that stood through the wait
+      anim('arrive-rise', 180),
+      // somebody else is holding it
+      anim('arrive-rise', 0, 'paused'),
+      // not an arrival
+      anim('room-open-a', 0),
+      anim(undefined, 0),
+    ]
+    expect(newborn()).toEqual([rise, stroke])
+  })
+
+  it('is nothing where the browser cannot list animations', () => {
+    document.getAnimations = undefined as unknown as typeof document.getAnimations
+    expect(newborn()).toEqual([])
   })
 })
