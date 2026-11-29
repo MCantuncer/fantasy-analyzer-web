@@ -92,7 +92,7 @@ describe('CatStripPair', () => {
       'cs-pup cs-help',
       'cs-pdn cs-hurt',
     ])
-    // A close category is marked by design (a pen ≈ drawn in CSS), not a word or an icon; the tooltip says it.
+    // A close category is marked by design (a ≈ added in CSS), not a word or an icon; the tooltip says it.
     const close = [...container.querySelectorAll('.cs-pl.cs-close')]
     expect(close.map((l) => l.textContent)).toEqual(['FT%', 'AST', 'STL', 'TO↓'])
     expect(close.every((l) => l.getAttribute('title') === 'Close this week, can flip')).toBe(true)
