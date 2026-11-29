@@ -38,6 +38,7 @@ const ver = (h: number, kind: KuponVersion['kind'], legs: KuponVersionLeg[], ove
   id: ++id,
   at: T(h),
   kind,
+  rank: 0,
   why: null,
   same: null,
   stock: STOCK,
@@ -60,6 +61,41 @@ const night = (versions: KuponVersion[]): KuponNight => ({
   first_tip: T(0),
   cut: T(-3.25),
   versions,
+})
+
+describe('Highest Confidence ranks: up to 3 Kupons a look (Can 2026-11-29)', () => {
+  const best = ver(-6, 'safe', [leg('A', 6), leg('B', 8)])
+  const second = ver(-6, 'safe', [leg('C', 6), leg('D', 8)], { rank: 1 })
+  const third = ver(-6, 'safe', [leg('E', 6), leg('F', 8)], { rank: 2 })
+  const best2 = ver(-5, 'safe', [leg('A', 6), leg('G', 8)])
+  const ended = ver(-5, 'safe', [], { rank: 2, why: 'short' })
+
+  it('before the cut a slip holds each rank\'s latest, best first, and drops a rank that ended', () => {
+    const l = leadsOf(night([best, second, third]), Date.parse(T(-5.5)))
+    expect(l[0].versions.map((v) => v.id)).toEqual([best.id, second.id, third.id])
+    const after = leadsOf(night([best, second, third, best2, ended]), Date.parse(T(-4.5)))
+    expect(after[0].versions.map((v) => v.id)).toEqual([best2.id, second.id])
+  })
+
+  it('no Highest Confidence at all: the empty best one alone says why', () => {
+    const none = ver(-4, 'safe', [], { why: 'untrusted' })
+    const l = leadsOf(night([best, second, none]), Date.parse(T(-3.5)))
+    expect(l[0].versions.map((v) => v.id)).toEqual([none.id])
+  })
+
+  it('the grid reads each rank against its own line, and an ended rank is no Kupon', () => {
+    const { rows } = gridOf(night([best, second, third, best2, ended]), Date.parse(T(-4.5)), true)
+    expect(rows).toHaveLength(2)
+    const [cell] = rows[1].cells.safe ?? []
+    expect(rows[1].cells.safe).toHaveLength(1)
+    expect(cell.v.id).toBe(best2.id)
+    // against the best one before it (A, B), not the rank 2 one (E, F)
+    expect(cell.picks.map((p) => [p.leg.name, p.state])).toEqual([
+      ['A', 'kept'],
+      ['G', 'new'],
+      ['B', 'dropped'],
+    ])
+  })
 })
 
 describe('leadsOf: which Kupon a slip leads with', () => {

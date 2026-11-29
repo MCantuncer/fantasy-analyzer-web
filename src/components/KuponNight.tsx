@@ -119,9 +119,26 @@ export function SlipState({
 }) {
   const vs = lead.versions
   if (!vs.length) return null
+  const key = (e: KeyboardEvent<HTMLDivElement>) => {
+    const to =
+      e.key === 'ArrowRight' ? (at + 1) % vs.length : e.key === 'ArrowLeft' ? (at - 1 + vs.length) % vs.length : e.key === 'Home' ? 0 : e.key === 'End' ? vs.length - 1 : null
+    if (to == null) return
+    e.preventDefault()
+    onPick(to)
+    const tabs = e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]')
+    tabs[to]?.focus()
+  }
+  const tray = (label: string) => (
+    <div className="kn-tray" role="tablist" aria-label={label} onKeyDown={key} style={{ '--n': vs.length } as CSSProperties}>
+      {vs.map((v, i) => (
+        <SavedTab key={v.id} v={v} on={i === at} onPick={() => onPick(i)} />
+      ))}
+    </div>
+  )
   if (!lead.fixed) {
-    const v = vs[0]
-    return (
+    // before the cut: Highest Confidence may hold 2-3 Kupons at once, as tabs, none fixed yet
+    const v = vs[Math.min(at, vs.length - 1)]
+    const state = (
       <p className="kn-state" aria-label={`Built at ${clock(v.at)}, can change until ${cut ? clock(cut) : 'the cut'}`}>
         <LockSimpleOpen size={14} weight="bold" aria-hidden="true" />
         <span className="num t">{clock(v.at)}</span>
@@ -131,6 +148,13 @@ export function SlipState({
           </span>
         )}
       </p>
+    )
+    if (vs.length === 1) return state
+    return (
+      <>
+        {state}
+        {tray(`${title} Kupons tonight`)}
+      </>
     )
   }
   // "Saved at 23:30": fixed, in words; one saved Kupon adds when it was built, two or three are tabs
@@ -155,23 +179,10 @@ export function SlipState({
     </p>
   )
   if (vs.length === 1) return head
-  const key = (e: KeyboardEvent<HTMLDivElement>) => {
-    const to =
-      e.key === 'ArrowRight' ? (at + 1) % vs.length : e.key === 'ArrowLeft' ? (at - 1 + vs.length) % vs.length : e.key === 'Home' ? 0 : e.key === 'End' ? vs.length - 1 : null
-    if (to == null) return
-    e.preventDefault()
-    onPick(to)
-    const tabs = e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]')
-    tabs[to]?.focus()
-  }
   return (
     <>
       {head}
-      <div className="kn-tray" role="tablist" aria-label={`Saved ${title} Kupons`} onKeyDown={key} style={{ '--n': vs.length } as CSSProperties}>
-        {vs.map((v, i) => (
-          <SavedTab key={v.id} v={v} on={i === at} onPick={() => onPick(i)} />
-        ))}
-      </div>
+      {tray(`Saved ${title} Kupons`)}
     </>
   )
 }
