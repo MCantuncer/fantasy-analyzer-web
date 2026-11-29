@@ -125,7 +125,7 @@
   --key: 24px;
   --bw: 10px;
   --reach: 24px;
-  --lab: 22px;
+  --lab: 24px;
   --rows: var(--lab) 22px 14px auto 22px 14px;
   display: grid;
   grid-template-columns: var(--key) repeat(var(--n, 9), minmax(0, 1fr));
@@ -134,12 +134,6 @@
 
 .cs-pair.cs-one {
   --rows: var(--lab) 24px auto 24px;
-}
-
-/* A close category stacks the word Close over its label, so the label row grows for the whole strip
-   and the figures stay in line. */
-.cs-pair.cs-hasclose {
-  --lab: 36px;
 }
 
 .cs-pair.cs-crestkey {
@@ -208,18 +202,98 @@
   white-space: nowrap;
 }
 
-/* Close this week, can flip: an ink label (amber sat too near the "hurts" orange) under the word Close. */
+/* Close this week, can flip: one gold pen flick under the label, no word.
+   The pen lands under the label, swings once and lifts off to the right, thinning as it goes, the
+   underline you'd give a box-score category you're still watching. A ruler line says settled; this
+   one is still moving. Fixed size (never stretched to the label), so every flick has the same weight;
+   three hands and small turns rotate across the columns so they look drawn, not stamped. It sits under
+   the label and never touches the figures or bars (blue/orange stay theirs). The label goes to full ink as
+   a second cue; the title and the screen-reader text say it in words.
+   The label row is one height for every strip, close or not, so a live strip never jumps when a
+   category settles. --pen is the one hook a later ink-and-pen theme needs to repoint. */
+.cs-pair {
+  --pen: var(--gold); /* 8.9:1 on --surface, 9.2:1 on --surface-2 */
+  --flick-w: 24px;
+  --flick-h: 6px;
+  --flick-y: -1px;
+}
+
+/* Light: --gold alone is 2.2:1 on cream. 45% gold in --gold-text is #b8760e: 3.6:1 on --surface,
+   3.1:1 on --surface-2, and still gold (hue 37deg, clear of --hurt at 21deg). */
+:root[data-theme='light'] .cs-pair {
+  --pen: color-mix(in srgb, var(--gold) 45%, var(--gold-text));
+}
+
 .cs-pl.cs-close {
-  flex-direction: column;
-  gap: 2px;
-  line-height: 1.1;
+  position: relative;
   color: var(--text);
 }
 
-.cs-close-word {
-  font-size: 10px;
-  font-weight: 500;
-  color: var(--text-2);
+.cs-pl.cs-close::after {
+  --flick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 12'%3E%3Cpath d='M3.4 7.92Q5.76 7.19 6.9 6.91Q8.03 6.64 9.11 6.49Q10.2 6.34 11.25 6.33Q12.3 6.32 13.36 6.43Q14.41 6.54 15.5 6.77Q16.59 6.99 17.72 7.31Q18.85 7.62 20.03 7.96Q21.21 8.3 22.42 8.61Q23.64 8.92 24.88 9.12Q26.13 9.33 27.39 9.38Q28.65 9.43 29.9 9.31Q31.15 9.19 32.37 8.91Q33.59 8.63 34.78 8.22Q35.97 7.81 37.13 7.33Q38.29 6.85 39.43 6.34Q40.57 5.84 41.7 5.36Q42.84 4.89 43.97 4.48L45.11 4.07A0.4 0.4 0 0 0 44.89 3.3Q42.5 3.83 41.3 4.16Q40.09 4.5 38.9 4.86Q37.71 5.22 36.54 5.56Q35.36 5.89 34.22 6.15Q33.08 6.4 31.97 6.54Q30.85 6.68 29.77 6.68Q28.69 6.68 27.61 6.55Q26.54 6.41 25.45 6.15Q24.36 5.9 23.24 5.55Q22.13 5.2 20.97 4.82Q19.81 4.43 18.61 4.07Q17.41 3.71 16.17 3.44Q14.92 3.18 13.64 3.08Q12.36 2.98 11.08 3.09Q9.8 3.2 8.55 3.52Q7.3 3.83 6.1 4.3Q4.9 4.77 3.75 5.32L2.6 5.88A1.1 1.1 0 0 0 3.4 7.92Z'/%3E%3C/svg%3E");
+  content: '';
+  position: absolute;
+  top: calc(100% + var(--flick-y));
+  left: 50%;
+  width: var(--flick-w);
+  height: var(--flick-h);
+  translate: calc(-50% + var(--dx, 0px)) 0;
+  rotate: var(--tilt, -1deg);
+  background: var(--pen);
+  pointer-events: none;
+  -webkit-mask: var(--flick) center / 100% 100% no-repeat;
+  mask: var(--flick) center / 100% 100% no-repeat;
+}
+
+/* Three hands, and turns that repeat every two columns, so no two neighbours match.
+   The key column is child 1, so the categories start at child 2. */
+.cs-pi:nth-child(3n + 1) .cs-pl.cs-close::after {
+  --flick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 12'%3E%3Cpath d='M3.28 7.34Q5.62 6.91 6.74 6.79Q7.87 6.67 8.95 6.65Q10.04 6.63 11.11 6.71Q12.18 6.78 13.27 6.94Q14.36 7.11 15.48 7.35Q16.61 7.6 17.76 7.9Q18.92 8.19 20.11 8.48Q21.3 8.77 22.52 9.01Q23.75 9.24 24.99 9.36Q26.23 9.48 27.47 9.46Q28.72 9.44 29.95 9.26Q31.19 9.09 32.4 8.77Q33.61 8.45 34.79 8.02Q35.97 7.6 37.13 7.1Q38.29 6.61 39.43 6.1Q40.57 5.59 41.71 5.1Q42.84 4.61 43.98 4.18L45.12 3.75A0.4 0.4 0 0 0 44.88 2.99Q42.49 3.58 41.29 3.94Q40.09 4.3 38.9 4.69Q37.71 5.07 36.54 5.43Q35.36 5.79 34.21 6.08Q33.06 6.36 31.94 6.54Q30.81 6.73 29.71 6.78Q28.61 6.84 27.53 6.77Q26.44 6.7 25.35 6.52Q24.25 6.33 23.14 6.06Q22.03 5.78 20.89 5.45Q19.75 5.12 18.57 4.78Q17.39 4.44 16.18 4.16Q14.97 3.87 13.73 3.69Q12.49 3.51 11.22 3.49Q9.96 3.48 8.72 3.66Q7.47 3.83 6.26 4.17Q5.04 4.51 3.88 4.97L2.72 5.42A1 1 0 0 0 3.28 7.34Z'/%3E%3C/svg%3E");
+}
+
+.cs-pi:nth-child(3n) .cs-pl.cs-close::after {
+  --flick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 12'%3E%3Cpath d='M3.48 8.29Q5.85 7.38 7 6.99Q8.15 6.6 9.24 6.35Q10.33 6.1 11.37 6.02Q12.41 5.93 13.44 6Q14.47 6.07 15.52 6.28Q16.58 6.49 17.69 6.82Q18.8 7.14 19.97 7.52Q21.13 7.9 22.35 8.26Q23.56 8.61 24.81 8.87Q26.06 9.13 27.33 9.23Q28.6 9.33 29.87 9.23Q31.13 9.14 32.37 8.87Q33.6 8.6 34.79 8.2Q35.99 7.8 37.15 7.32Q38.31 6.85 39.45 6.36Q40.58 5.88 41.71 5.43Q42.83 4.98 43.97 4.62L45.11 4.25A0.45 0.45 0 0 0 44.89 3.38Q42.5 3.8 41.29 4.1Q40.08 4.4 38.89 4.74Q37.69 5.08 36.52 5.4Q35.35 5.72 34.21 5.96Q33.07 6.2 31.97 6.32Q30.87 6.44 29.8 6.42Q28.73 6.39 27.67 6.22Q26.61 6.05 25.52 5.76Q24.44 5.46 23.32 5.07Q22.2 4.68 21.03 4.26Q19.86 3.84 18.64 3.47Q17.42 3.09 16.14 2.86Q14.87 2.62 13.56 2.59Q12.26 2.57 10.97 2.78Q9.67 3 8.43 3.42Q7.19 3.84 6 4.41Q4.81 4.97 3.67 5.58L2.52 6.2A1.15 1.15 0 0 0 3.48 8.29Z'/%3E%3C/svg%3E");
+}
+
+.cs-pi:nth-child(2n) .cs-pl.cs-close::after {
+  --tilt: 1.2deg;
+  --dx: 0.5px;
+}
+
+.cs-pi:nth-child(4n + 1) .cs-pl.cs-close::after {
+  --tilt: -1.5deg;
+  --dx: -0.5px;
+}
+
+/* Drawn once, left to right, when a category turns close (and on first paint); never loops. */
+@media (prefers-reduced-motion: no-preference) {
+  .cs-pl.cs-close::after {
+    animation: cs-flick 340ms 120ms cubic-bezier(0.6, 0, 0.3, 1) both;
+  }
+}
+
+@keyframes cs-flick {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@media (min-width: 760px) {
+  .cs-pair {
+    --flick-w: 32px;
+    --flick-h: 8px;
+  }
+}
+
+/* 360px phones: the column pitch is about 30px, so a 22px flick leaves 8px between two close neighbours. */
+@media (max-width: 380px) {
+  .cs-pair {
+    --flick-w: 22px;
+    --flick-h: 5.5px;
+  }
 }
 
 .cs-pv,
@@ -313,7 +387,7 @@
     --key: 112px;
     --bw: 12px;
     --reach: 28px;
-    --lab: 26px;
+    --lab: 28px;
     --rows: var(--lab) 30px 18px auto 30px 18px;
     column-gap: 4px;
   }
@@ -322,16 +396,8 @@
     --rows: var(--lab) 32px auto 32px;
   }
 
-  .cs-pair.cs-hasclose {
-    --lab: 40px;
-  }
-
   .cs-pl {
     font-size: 12px;
-  }
-
-  .cs-close-word {
-    font-size: 11px;
   }
 
   .cs-pv {

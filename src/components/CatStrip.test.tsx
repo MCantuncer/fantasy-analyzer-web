@@ -92,12 +92,11 @@ describe('CatStripPair', () => {
       'cs-pup cs-help',
       'cs-pdn cs-hurt',
     ])
-    // A close category says so in a word over its label, not with an icon.
-    const close = [...container.querySelectorAll('.cs-pl.cs-close')].map((l) => l.textContent)
-    expect(close).toEqual(['CloseFT%', 'CloseAST', 'CloseSTL', 'CloseTO↓'])
-    expect(container.querySelectorAll('.cs-close-word')).toHaveLength(4)
-    expect(container.querySelector('.cs-pl:not(.cs-close) .cs-close-word, .cs-pl svg')).toBeNull()
-    expect(container.querySelector('.cs-pair')).toHaveClass('cs-hasclose')
+    // A close category is marked by design (a pen flick drawn in CSS), not a word or an icon; the tooltip says it.
+    const close = [...container.querySelectorAll('.cs-pl.cs-close')]
+    expect(close.map((l) => l.textContent)).toEqual(['FT%', 'AST', 'STL', 'TO↓'])
+    expect(close.every((l) => l.getAttribute('title') === 'Close this week, can flip')).toBe(true)
+    expect(container.querySelector('.cs-close-word, .cs-pl svg')).toBeNull()
     expect(container.querySelectorAll('.cs-pv.cs-w')).toHaveLength(7)
   })
 
