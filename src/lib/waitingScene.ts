@@ -12,7 +12,9 @@
  *  page into the bars and can finish after the part that asked for it has gone: data is never held back.
  *
  *  A part inside a page that already stands (My Players, the trade list) waits the same way at its own size:
- *  its lamp is its own name, and its scene is drawn inside the part, so it scrolls and stacks with it. */
+ *  its lamp is its own name, and its scene is drawn inside the part, so it scrolls and stacks with it. Where
+ *  the name sits outside the box the part scrolls in (the player card's body under its head), the scene is
+ *  drawn over the screen instead, above the card it belongs to. */
 
 const NS = 'http://www.w3.org/2000/svg'
 // one loop: set 140, flight 620 / 680 / 740 and 1150 for the heat check, make 220; then the ring, a hold, a fade
@@ -123,13 +125,31 @@ const seen = <T extends Element>(e: T | null): T | null => {
   return getComputedStyle(e).visibility === 'visible' ? e : null
 }
 
-/** The stacking level of the sheet or dialog an element sits in (0 on the plain page). */
+/** The sheet or dialog an element sits in: the nearest layer fixed to the screen (none on the plain page). */
+const layer = (e: Element) => {
+  for (let p: Element | null = e; p; p = p.parentElement) if (getComputedStyle(p).position === 'fixed') return p
+  return null
+}
+
+/** The stacking level of that layer (0 on the plain page). */
 const over = (e: Element) => {
-  for (let p: Element | null = e; p; p = p.parentElement) {
+  const l = layer(e)
+  return l ? Number(getComputedStyle(l).zIndex) || 0 : 0
+}
+
+/** True when something between a part and its name would cut a drawing that reaches from one to the other. */
+const cutOff = (stage: Element, name: Element) => {
+  for (let p = stage.parentElement; p && !p.contains(name); p = p.parentElement) {
     const cs = getComputedStyle(p)
-    if (cs.position === 'fixed') return Number(cs.zIndex) || 0
+    if (cs.overflowX !== 'visible' || cs.overflowY !== 'visible') return true
   }
-  return 0
+  return false
+}
+
+/** How light a colour is, 0 to 1, from its computed `rgb(...)`. */
+const light = (e: Element) => {
+  const [r, g, b] = (getComputedStyle(e).color.match(/[\d.]+/g) ?? []).map(Number)
+  return (0.2126 * (r || 0) + 0.7152 * (g || 0) + 0.0722 * (b || 0)) / 255
 }
 
 /** The scene the lamp is listening to: the newest one on screen. */
@@ -145,13 +165,26 @@ export function startScene(stage: HTMLElement, own: Element | null = null): Wait
   const calm = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const me = {}
   const svg = document.createElementNS(NS, 'svg')
-  svg.setAttribute('class', own ? 'wt-sv wt-sv-part' : 'wt-sv')
+  // a part's scene lives in the part, unless the part's box would cut it off from its name
+  const inPart = !!own && !cutOff(stage, own)
+  svg.setAttribute('class', inPart ? 'wt-sv wt-sv-part' : 'wt-sv')
   svg.setAttribute('aria-hidden', 'true')
   if (own) {
-    // a part's scene lives in the part, and only its own name listens
-    stage.append(svg)
+    // a name written light on dark over a part written dark on light (the player card's head in the light
+    // theme): one ink cannot show on both, so the lines take the opposite of whatever is under them
+    if (Math.abs(light(own) - light(stage)) > 0.5) svg.classList.add('wt-sv-mixed')
+    // only its own name listens
+    if (inPart) {
+      // over whatever its name is lifted on (a pinned row of tabs), so the flights reach the name
+      let z = 0
+      for (let p: Element | null = own; p && !p.contains(stage); p = p.parentElement) z = Math.max(z, Number(getComputedStyle(p).zIndex) || 0)
+      if (z) svg.style.zIndex = String(z + 1)
+      stage.append(svg)
+    } else {
+      svg.style.zIndex = String(over(stage) + 1)
+      document.body.append(svg)
+    }
     litParts.set(own, me)
-    own.setAttribute('data-waiting', '')
   } else {
     document.body.append(svg)
     lit = me
@@ -187,7 +220,9 @@ export function startScene(stage: HTMLElement, own: Element | null = null): Wait
     const add = (r: DOMRect) => {
       if (r.width > 1 && r.height > 1 && r.bottom > 0 && r.top < VH) out.push([r.left - 6, r.top - 6, r.right + 6, r.bottom + 6])
     }
-    const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+    // a part in a card or sheet only minds the words of that card: the page behind it is not in its way
+    const room = (own && layer(stage)) || document.body
+    const tw = document.createTreeWalker(room, NodeFilter.SHOW_TEXT)
     let n: Node | null
     while ((n = tw.nextNode())) {
       const e = n.parentElement
@@ -196,7 +231,7 @@ export function startScene(stage: HTMLElement, own: Element | null = null): Wait
       g.selectNodeContents(n)
       for (const r of g.getClientRects()) add(r)
     }
-    document.querySelectorAll('a,button,input,select,[role="button"],[role="tab"]').forEach((e) => {
+    room.querySelectorAll('a,button,input,select,[role="button"],[role="tab"]').forEach((e) => {
       if (e === emblem || e.closest('.wt-retry,.toast') || !seen(e)) return
       add(e.getBoundingClientRect())
     })
@@ -204,6 +239,13 @@ export function startScene(stage: HTMLElement, own: Element | null = null): Wait
   }
 
   function layout() {
+    measure()
+    // the name is dim only while there is a scene to light it: a part that is not on screen (a closed tab's
+    // panel) leaves its name alone
+    if (own && !lampOn && litParts.get(own) === me) own.toggleAttribute('data-waiting', !!G)
+  }
+
+  function measure() {
     svg.replaceChildren()
     G = null
     const S = stage.getBoundingClientRect()
@@ -237,7 +279,7 @@ export function startScene(stage: HTMLElement, own: Element | null = null): Wait
     const limit = bar ? bar.getBoundingClientRect().top - 2 : VH - 6
     // a part's floor is its own, wherever the screen ends; the layer is in the part and moves with it
     const floorY = own ? S.bottom - 12 : Math.min(S.bottom - 12, limit - 16)
-    if (own) {
+    if (inPart) {
       S0 = [S.left, S.top]
       svg.style.transform = `translate(${f1(-S.left)}px, ${f1(-S.top)}px)`
     }
@@ -547,7 +589,8 @@ export function startScene(stage: HTMLElement, own: Element | null = null): Wait
     cancelAnimationFrame(raf)
     cancelAnimationFrame(relayRaf)
     window.removeEventListener('resize', relay)
-    window.removeEventListener('scroll', relay)
+    window.removeEventListener('scroll', relay, inner)
+    clearTimeout(settled)
     sized?.disconnect()
     switchOn()
     svg.remove()
@@ -585,8 +628,11 @@ export function startScene(stage: HTMLElement, own: Element | null = null): Wait
   layout()
   render(now())
   window.addEventListener('resize', relay)
-  // a part's layer moves with the part; it is measured again only when the part changes size
-  if (!own) window.addEventListener('scroll', relay, { passive: true })
+  // a layer in its part moves with the part, and is measured again only when the part changes size. One over
+  // the screen follows every scroll, the card's own too, and is measured once more when the card has opened
+  const inner = !!own && !inPart
+  if (!inPart) window.addEventListener('scroll', relay, { passive: true, capture: inner })
+  const settled = inner ? window.setTimeout(relay, 260) : undefined
   const sized = own && typeof ResizeObserver === 'function' ? new ResizeObserver(relay) : null
   sized?.observe(stage)
   document.fonts?.ready.then(relay).catch(() => {})
@@ -598,11 +644,11 @@ export function startScene(stage: HTMLElement, own: Element | null = null): Wait
       const t = performance.now() - t0
       // nothing drawn yet (a quick load), nothing to finish (no motion asked for, or a failed wait): the light just comes on
       if (calm || failed || !G || t < ST[0]) return end()
-      if (own) {
+      if (own) named = own.textContent?.trim() ?? ''
+      if (inPart) {
         // the part is about to be replaced by what it waited for: the lines step out onto the page, where they
         // stand, and finish there
         const r = stage.getBoundingClientRect()
-        named = own.textContent?.trim() ?? ''
         svg.style.transform = `translate(${f1(r.left + window.scrollX - S0[0])}px, ${f1(r.top + window.scrollY - S0[1])}px)`
         svg.style.zIndex = String(over(stage) + 1)
         document.body.append(svg)
