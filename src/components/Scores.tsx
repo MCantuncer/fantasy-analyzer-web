@@ -25,7 +25,7 @@ import { BOX_CATS, floorKnown, nextSort, sortLines, splitFloor, splitStarters } 
 import { OnCourtGlyph, OnCourtRing } from './OnCourtRing'
 import { BenchBreak, StarterNote } from './StartersSplit'
 import type { BoxSort } from '../lib/boxSort'
-import { ScoresWeek } from './ScoresWeek'
+import { AllNbaGames, ScoresWeek } from './ScoresWeek'
 import { GameTime, emberOf } from './GameTime'
 import { timeLeftLine } from '../lib/gameClock'
 import { PlayerLink } from './PlayerCard'
@@ -176,7 +176,8 @@ export function Scores({ leagueId, season, teamId, teams, creds, matchup }: Prop
     }
   }
   const abbrev = new Map(teams.map((t) => [t.id, t.abbrev]))
-  const upcoming = new Map((data.week ?? []).flatMap((d) => d.games.map((f) => [f.id, f.my_players] as const)))
+  const week = data.week ?? []
+  const upcoming = new Map(week.flatMap((d) => d.games.map((f) => [f.id, f.my_players] as const)))
   const mineByGame = new Map(data.games.map((g) => [g.id, myPlayersIn(g, teamId, upcoming.get(g.id) ?? [])]))
   const mineGames = data.games.filter((g) => mineByGame.get(g.id)!.length > 0)
   const players = new Set([...mineByGame.values()].flatMap((ps) => ps.map((p) => p.player_id))).size
@@ -270,17 +271,21 @@ export function Scores({ leagueId, season, teamId, teams, creds, matchup }: Prop
         )}
       </div>
 
-      {!pending && (
-        <ScoresOnCourt
-          games={data.games}
-          upcoming={upcoming}
-          teamId={teamId}
-          sides={{ you: sides.you, rival: sides.rival && rivalId != null ? { ...sides.rival, id: rivalId } : null }}
-        />
-      )}
+      {/* Under the night: who is on court, and what is still to play. With one day left the week is a
+          short list and stands beside the sheet; with more it is a grid of days and follows it. */}
+      <div className="sc-under" data-beside={week.length === 1 ? '' : undefined}>
+        {!pending && (
+          <ScoresOnCourt
+            games={data.games}
+            upcoming={upcoming}
+            teamId={teamId}
+            sides={{ you: sides.you, rival: sides.rival && rivalId != null ? { ...sides.rival, id: rivalId } : null }}
+          />
+        )}
+        {week.length > 0 && <ScoresWeek week={week} onPick={pickDay} />}
+      </div>
 
-      {/* The rest of the week sits below tonight's games and box score, not between them. */}
-      {data.week && data.week.length > 0 && <ScoresWeek week={data.week} onPick={pickDay} />}
+      {week.length > 0 && <AllNbaGames week={week} onPick={pickDay} />}
 
       <ScoresHow />
     </div>

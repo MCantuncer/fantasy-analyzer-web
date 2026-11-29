@@ -135,6 +135,24 @@
   }
 }
 
+/* Under the night: the sheet, and what is still to play. Side by side only when the week is down to a list. */
+.sc-under {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+  min-width: 0;
+  margin-top: 16px;
+}
+.sc-under:empty {
+  display: none;
+}
+@media (min-width: 1100px) {
+  .sc-under[data-beside]:has(> .oc):has(> .sw) {
+    grid-template-columns: minmax(0, 1fr) 300px;
+    align-items: start;
+  }
+}
+
 /* ---------- Game Night: game cards ----------
    A game you or your rival have players in lifts off the page and carries the owner mark (your crest
    and count, theirs). Logos sit plain: the club-colour halo behind them read as nightclub light (Can,
