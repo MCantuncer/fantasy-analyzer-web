@@ -77,6 +77,9 @@ export interface TonightMatchup {
   opponentName: string
 }
 
+/** How often Scores asks again while a game is on; matches the server's LIVE_BOX_TTL. */
+const LIVE_REFRESH_MS = 15_000
+
 export function Scores({ leagueId, season, teamId, teams, creds, matchup }: Props) {
   const [day, setDay] = useState<number | null>(null)
   const [root, setRoot] = useState<HTMLDivElement | null>(null)
@@ -100,10 +103,11 @@ export function Scores({ leagueId, season, teamId, teams, creds, matchup }: Prop
     queryKey: ['scores', ...key],
     queryFn: () => fetchScores(leagueId, season, day, teamId, creds),
     retry: 1,
-    staleTime: 30_000,
+    staleTime: 10_000,
     placeholderData: keepPreviousData,
-    // While a game is on, follow it; ESPN's numbers move about once a minute.
-    refetchInterval: (q) => (q.state.data?.live ? 60_000 : false),
+    // While a game is on, follow it: the server reads ESPN's live box every 15 seconds, so ask as often.
+    // Only while the page is in view (a hidden tab stops), and not at all once every game is over.
+    refetchInterval: (q) => (q.state.data?.live ? LIVE_REFRESH_MS : false),
   })
   const sits = useQuery({
     queryKey: ['score-sits', leagueId, season, teamId, creds?.swid ?? null],

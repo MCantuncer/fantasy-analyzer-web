@@ -1148,7 +1148,6 @@
 .cz-seg button:focus-visible,
 .cz-star:focus-visible,
 .cz-con:focus-visible,
-.cz-row-btn:focus-visible,
 .cz-turn:focus-visible,
 .cz-touch:focus-visible,
 .cz-mark:focus-visible,
@@ -1766,8 +1765,8 @@
 .cz-row.is-dim {
   opacity: 0.55;
 }
-.cz-row-btn {
-  width: 100%;
+.cz-row-main {
+  position: relative;
   display: grid;
   grid-template-columns:
     40px minmax(0, 1.2fr) minmax(0, 0.7fr) minmax(0, 1.4fr)
@@ -1775,13 +1774,37 @@
   gap: 14px;
   align-items: center;
   padding: 12px 16px;
+}
+/* The caret is the row's toggle; its hit area stretches over the whole row, so a tap anywhere
+   opens or closes the reasons. His face and name sit above that layer and open his card. */
+.cz-row-tog {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  padding: 0;
   border: 0;
-  border-radius: var(--radius);
   background: transparent;
   color: inherit;
-  font: inherit;
-  text-align: left;
   cursor: pointer;
+}
+.cz-row-tog::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius);
+}
+.cz-row-tog:focus-visible {
+  outline: none;
+}
+.cz-row-tog:focus-visible::after {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.cz-row-main .pc-link {
+  position: relative;
+  z-index: 1;
 }
 .cz-row-who,
 .cz-row-line {
@@ -2614,16 +2637,16 @@ body.cz-sheet-open {
   .cz-stage {
     grid-template-columns: minmax(0, 1fr);
   }
-  .cz-row-btn {
+  .cz-row-main {
     grid-template-columns: 40px minmax(0, 1fr) minmax(0, 0.8fr) 18px;
   }
-  .cz-row-btn .cz-fills {
+  .cz-row-main .cz-fills {
     grid-column: 2 / 4;
   }
-  .cz-row-btn .cz-row-chips {
+  .cz-row-main .cz-row-chips {
     grid-column: 2 / 4;
   }
-  .cz-row-btn .cz-caret {
+  .cz-row-main .cz-row-tog {
     grid-row: 1;
     grid-column: 4;
   }
@@ -2762,18 +2785,31 @@ body.cz-sheet-open {
   .cz-counts dd {
     font-size: 22px;
   }
-  .cz-row-btn {
+  .cz-row-main {
     grid-template-columns: 40px minmax(0, 1fr) 18px;
     gap: 10px 12px;
     padding: 12px;
   }
-  .cz-row-btn .cz-row-line,
-  .cz-row-btn .cz-fills,
-  .cz-row-btn .cz-row-chips {
+  .cz-row-main .cz-row-line,
+  .cz-row-main .cz-fills,
+  .cz-row-main .cz-row-chips {
     grid-column: 2 / 4;
   }
-  .cz-row-btn .cz-caret {
+  .cz-row-main .cz-row-tog {
     grid-column: 3;
+  }
+  /* his name opens his card: a bigger tap target without moving the line */
+  .cz-bc-who h3 .pc-link {
+    display: inline-block;
+    vertical-align: top;
+    padding: 8px 0;
+    margin: -8px 0;
+  }
+  .cz-row-who .pc-link {
+    display: inline-block;
+    vertical-align: top;
+    padding: 4px 0;
+    margin: -4px 0;
   }
   .cz-drawer ul,
   .cz-drawer p {

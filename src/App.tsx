@@ -255,10 +255,10 @@ export default function App() {
     return { ...o, my_team_id: pickedTeamId, teams: o.teams.map((t) => ({ ...t, mine: t.id === pickedTeamId })) }
   }, [overview.data, pickedTeamId])
   const ref = overview.data ? { leagueId: overview.data.league_id, season: overview.data.season } : null
-  // Our Estimates sits outside a league, but a player's card is league-scoped (who has him, moves):
-  // it opens in the league this account manages a team in, else the first one saved.
+  // Our Estimates and Crazy 1 sit outside a league, but a player's card is league-scoped (who has
+  // him, moves): it opens in the league this account manages a team in, else the first one saved.
   const cardHome =
-    signedIn && !selection && admin === 'estimates'
+    signedIn && !selection && (admin === 'estimates' || admin === 'crazy')
       ? (me.data?.leagues.find((l) => l.team_id != null) ?? me.data?.leagues[0] ?? null)
       : null
   const cardHomeView = useQuery({

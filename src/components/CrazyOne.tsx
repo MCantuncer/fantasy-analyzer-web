@@ -905,13 +905,19 @@ function Result({ b, big }: { b: CrazyBoom; big?: boolean }) {
 function BoomCard({ call, booms, onPick }: { call: CrazyBoom; booms: CrazyBoom[]; onPick: (id: string) => void }) {
   const mine = booms.filter((b) => b.player === call.player && b.game_id === call.game_id)
   const gap = gapOf(call)
+  const who = { id: call.player, name: call.name }
   return (
     <aside className="cz-card cz-boom-card" id="cz-card" aria-label={`Boom call: ${call.name}`} aria-live="polite">
       <span className="cz-eyebrow">Boom call</span>
       <div className="cz-bc-who">
-        <PlayerHead player={{ id: call.player, name: call.name }} size={48} team={call.team} />
+        {/* His name opens his card (underlines on hover); the face beside it opens it too. */}
+        <PlayerLink player={who} decorative>
+          <PlayerHead player={who} size={48} team={call.team} />
+        </PlayerLink>
         <div>
-          <h3>{call.name}</h3>
+          <h3>
+            <PlayerLink player={who} />
+          </h3>
           <p>
             {call.team} {call.home ? 'vs' : '@'} {call.opponent} · Tip <span className="num">{clock(call.tip)}</span>
           </p>
@@ -986,24 +992,22 @@ function BoomRow({ b, ctx }: { b: CrazyBoom; ctx: Ctx }) {
   const [open, setOpen] = useState(false)
   const id = callId(b)
   const look = callLook(id, b.game_id, ctx)
+  const who = { id: b.player, name: b.name }
   return (
     <li
       className={`cz-row${open ? ' is-open' : ''}${look}`}
       onPointerEnter={() => ctx.setLight((l) => ({ ...l, call: id }))}
       onPointerLeave={() => ctx.setLight((l) => ({ ...l, call: null }))}
     >
-      <button
-        type="button"
-        className="cz-row-btn"
-        aria-expanded={open}
-        onClick={() => {
-          setOpen(!open)
-          ctx.pick(id)
-        }}
-      >
-        <PlayerHead player={{ id: b.player, name: b.name }} size={40} team={b.team} />
+      {/* The toggle's hit area stretches over the whole row; his face and name sit above it and open his card. */}
+      <div className="cz-row-main">
+        <PlayerLink player={who} decorative>
+          <PlayerHead player={who} size={40} team={b.team} />
+        </PlayerLink>
         <span className="cz-row-who">
-          <b>{b.name}</b>
+          <b>
+            <PlayerLink player={who} />
+          </b>
           <small>
             {b.team} {b.home ? 'vs' : '@'} {b.opponent} · <span className="num">{clock(b.tip)}</span>
           </small>
@@ -1023,8 +1027,19 @@ function BoomRow({ b, ctx }: { b: CrazyBoom; ctx: Ctx }) {
           ))}
           <Result b={b} />
         </span>
-        <CaretDown className="cz-caret" size={18} aria-hidden="true" />
-      </button>
+        <button
+          type="button"
+          className="cz-row-tog"
+          aria-expanded={open}
+          aria-label={`${b.name} · ${STAT_WORD[b.stat]} line ${b.line.toFixed(1)}, boom ${b.bar}+`}
+          onClick={() => {
+            setOpen(!open)
+            ctx.pick(id)
+          }}
+        >
+          <CaretDown className="cz-caret" size={18} aria-hidden="true" />
+        </button>
+      </div>
       <div className="cz-drawer">
         <div>
           {b.beliefs.length === 0 ? (
