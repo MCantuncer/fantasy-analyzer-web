@@ -8,12 +8,6 @@
   min-width: 0;
 }
 
-.fr-bone {
-  display: block;
-  border-radius: var(--radius);
-  margin-top: 12px;
-}
-
 /* ---- Team name with crest; yours ends in a gold "You" tag ---- */
 .fr-tn {
   display: inline-flex;
