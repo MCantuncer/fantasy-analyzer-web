@@ -123,9 +123,6 @@
 }
 
 .pp-rank {
-  padding: 1px 8px;
-  border-radius: 999px;
-  background: var(--surface-2);
   color: var(--text-2);
   font-size: 12px;
   font-weight: 600;
@@ -198,28 +195,22 @@
 
 /* The turn: the conversation flips to their side. */
 .pp-turn {
-  position: relative;
-  z-index: 1;
   display: flex;
   justify-content: center;
-  margin: 12px 0 -14px;
+  margin: 14px 0 8px;
 }
 
 .pp-turn-pill {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 5px 14px 5px 8px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--raised);
   color: var(--text-2);
   font-size: 12px;
   font-weight: 600;
 }
 
 .pp-tray {
-  padding: 22px 12px 2px;
+  padding: 12px 12px 2px;
   border-radius: var(--radius);
   background: var(--pp-tray);
   box-shadow: var(--pp-tray-inset);
@@ -250,6 +241,6 @@
   }
 
   .pp-tray {
-    padding: 24px 16px 4px;
+    padding: 14px 16px 4px;
   }
 }
