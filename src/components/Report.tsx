@@ -211,7 +211,15 @@ export function Report({
 
   return (
     <FeedbackContext.Provider value={feedbackScope}>
-      <div className="stack" style={{ gap: 24 }} role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
+      {/* One room per section: it arrives when you enter it (Trade Park's two modes are the same room). */}
+      <div
+        key={tab === 'trade-for' ? 'park' : tab}
+        className="stack rise"
+        style={{ gap: 24 }}
+        role="tabpanel"
+        id={`panel-${tab}`}
+        aria-labelledby={`tab-${tab}`}
+      >
         {tab === 'moves' && (
           <div className="mv-page">
             {reworking && <UntouchableWorking players={keptNow} />}

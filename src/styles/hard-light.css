@@ -82,6 +82,23 @@
   animation: none;
 }
 
+/* Arrival: what a page brings in rises into place once, as it appears. That is when you enter the room, or the
+   instant the last shot of its wait switches the lamp on (lib/waitingScene holds it until that make). A room
+   that still holds its page's wait has not arrived yet. --d places a part later in the page's order.
+   Nothing is kept once it is in place, so sheets and cards opened inside stay fixed to the screen. */
+@media (prefers-reduced-motion: no-preference) {
+  .rise:not(:has(> .wt:not(.wt-part))) {
+    animation: arrive-rise 500ms var(--arrive) var(--d, 0ms) backwards;
+  }
+}
+
+@keyframes arrive-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
 /* Everything is linked (lib/linked): pointing at one thing keeps it lit everywhere it lives, and the other
    keyed things step back. A thing that holds something lit stays; inside a thing that stepped back, nothing
    steps back twice. */
