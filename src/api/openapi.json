@@ -8994,6 +8994,18 @@
             "type": "string",
             "title": "Team"
           },
+          "game_id": {
+            "type": "integer",
+            "title": "Game Id"
+          },
+          "opponent": {
+            "type": "string",
+            "title": "Opponent"
+          },
+          "home": {
+            "type": "boolean",
+            "title": "Home"
+          },
           "stat": {
             "type": "string",
             "enum": [
@@ -9002,9 +9014,37 @@
             ],
             "title": "Stat"
           },
+          "line": {
+            "type": "number",
+            "title": "Line",
+            "description": "Our line (Live's, as the line log saved it)"
+          },
+          "bar": {
+            "type": "integer",
+            "title": "Bar",
+            "description": "What counted as a boom"
+          },
           "ours": {
             "type": "number",
-            "title": "Ours"
+            "title": "Ours",
+            "description": "Our chance he got to the bar"
+          },
+          "crazy": {
+            "type": "number",
+            "title": "Crazy",
+            "description": "Crazy One's chance"
+          },
+          "got": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Got",
+            "description": "What he got"
           },
           "boom": {
             "type": "boolean",
@@ -9016,11 +9056,18 @@
           "player",
           "name",
           "team",
+          "game_id",
+          "opponent",
+          "home",
           "stat",
+          "line",
+          "bar",
           "ours",
+          "crazy",
           "boom"
         ],
-        "title": "CrazyBoomPick"
+        "title": "CrazyBoomPick",
+        "description": "One settled boom call, with what it needed and what he did, for the record's mark detail."
       },
       "CrazyBoomRecord": {
         "properties": {
@@ -10730,6 +10777,12 @@
             "description": "In his team's starting five",
             "default": false
           },
+          "position": {
+            "type": "string",
+            "title": "Position",
+            "description": "His main position (PG, SG, SF, PF or C); empty when unknown",
+            "default": ""
+          },
           "on_court": {
             "anyOf": [
               {
@@ -10741,12 +10794,6 @@
             ],
             "title": "On Court",
             "description": "On the floor right now; set only while the game is live and ESPN says"
-          },
-          "position": {
-            "type": "string",
-            "title": "Position",
-            "description": "His main position (PG, SG, SF, PF or C); empty when unknown",
-            "default": ""
           }
         },
         "type": "object",
