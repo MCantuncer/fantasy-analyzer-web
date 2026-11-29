@@ -58,7 +58,7 @@ function night(games: CompareGame[]): BookCompare {
 
 function mount(data: BookCompare, onHealth?: () => void) {
   vi.spyOn(globalThis, 'fetch').mockImplementation(async (url) =>
-    String(url).includes('/api/book-compare/record')
+    String(url).includes('/api/book-compare/record') || String(url).includes('/api/book-compare/kupons')
       ? new Response('{}', { status: 404 })
       : new Response(JSON.stringify(data), { headers: { 'Content-Type': 'application/json' } }),
   )

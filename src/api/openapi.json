@@ -968,6 +968,160 @@
         }
       }
     },
+    "/api/book-compare/kupons": {
+      "post": {
+        "summary": "Kupon Versions",
+        "description": "Anyone signed in (Our Estimates): every Kupon the engine built on a night, oldest first, each\nwith when it was built, what was on offer then and how it did; once the 23:30 Istanbul cut has\npassed, the ones the last pass saved are marked (app/kupons.py sift). Comparison only.",
+        "operationId": "kupon_versions_api_book_compare_kupons_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookLinesRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KuponNight"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Payment Required"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/book-compare/kupons/record": {
+      "post": {
+        "summary": "Kupon Record",
+        "description": "Anyone signed in (Our Estimates): every settled Kupon of the latest saved nights with when it\nwas built and what it had, for the record by time and by stock (app/kupons.py record_rows).",
+        "operationId": "kupon_record_api_book_compare_kupons_record_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookRecordRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KuponRecord"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Payment Required"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/book-compare/lost": {
       "post": {
         "summary": "Lost Log",
@@ -1008,6 +1162,83 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/LostLog"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Payment Required"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/book-compare/ledger": {
+      "post": {
+        "summary": "Reason Ledger",
+        "description": "Anyone signed in (Our Estimates): each reason behind our lines scored on the bets where it put\nus against iddaa, over the latest saved nights, and which reasons lost their trust (app/ledger.py:\nCan 2026-11-29, \"earn the disagreement\"). The book only picks the bets; it never moves a number.",
+        "operationId": "reason_ledger_api_book_compare_ledger_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LedgerRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ledger"
                 }
               }
             }
@@ -8541,7 +8772,19 @@
               }
             ],
             "title": "Ours",
-            "description": "Our chance from our line (five replayed seasons); None without a line"
+            "description": "Our chance from our line (five replayed seasons), less what reasons that lost their trust put there (app/ledger.py); None without a line"
+          },
+          "alone": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alone",
+            "description": "Our chance from our line as it is, before any reason was muted"
           },
           "value": {
             "anyOf": [
@@ -11881,6 +12124,526 @@
         ],
         "title": "KeepersSave"
       },
+      "KuponLeg": {
+        "properties": {
+          "game_id": {
+            "type": "integer",
+            "title": "Game Id"
+          },
+          "player_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Player Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "team": {
+            "type": "string",
+            "title": "Team",
+            "description": "NBA team abbreviation"
+          },
+          "stat": {
+            "type": "string",
+            "title": "Stat",
+            "description": "pts, reb, ast, stl, blk or three_pm"
+          },
+          "n": {
+            "type": "integer",
+            "title": "N",
+            "description": "The rung: n or more"
+          },
+          "odd": {
+            "type": "number",
+            "title": "Odd",
+            "description": "iddaa's odds when the Kupon was built"
+          },
+          "ours": {
+            "type": "number",
+            "title": "Ours",
+            "description": "Our chance when the Kupon was built"
+          },
+          "tip": {
+            "type": "string",
+            "title": "Tip"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "won",
+                  "lost",
+                  "void"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result",
+            "description": "void: he sat out (iddaa counts 1.00)"
+          },
+          "actual": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actual"
+          }
+        },
+        "type": "object",
+        "required": [
+          "game_id",
+          "player_id",
+          "name",
+          "team",
+          "stat",
+          "n",
+          "odd",
+          "ours",
+          "tip",
+          "result",
+          "actual"
+        ],
+        "title": "KuponLeg"
+      },
+      "KuponNight": {
+        "properties": {
+          "season": {
+            "type": "integer",
+            "title": "Season"
+          },
+          "day": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Day"
+          },
+          "date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "days": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Days",
+            "description": "Nights with saved Kupons"
+          },
+          "first_tip": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Tip"
+          },
+          "cut": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cut",
+            "description": "23:30 Istanbul on the night, or the first tip when sooner"
+          },
+          "versions": {
+            "items": {
+              "$ref": "#/components/schemas/KuponVersion"
+            },
+            "type": "array",
+            "title": "Versions",
+            "description": "Every version built, oldest first"
+          }
+        },
+        "type": "object",
+        "required": [
+          "season",
+          "day",
+          "date",
+          "days",
+          "first_tip",
+          "cut",
+          "versions"
+        ],
+        "title": "KuponNight"
+      },
+      "KuponRecord": {
+        "properties": {
+          "season": {
+            "type": "integer",
+            "title": "Season"
+          },
+          "nights": {
+            "type": "integer",
+            "title": "Nights",
+            "description": "Nights read"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/KuponRow"
+            },
+            "type": "array",
+            "title": "Rows",
+            "description": "Every settled Kupon with a slip of its own (twins left out)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "season",
+          "nights",
+          "rows"
+        ],
+        "title": "KuponRecord"
+      },
+      "KuponRow": {
+        "properties": {
+          "day": {
+            "type": "integer",
+            "title": "Day"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "safe",
+              "players",
+              "surprise"
+            ],
+            "title": "Kind"
+          },
+          "at": {
+            "type": "string",
+            "title": "At"
+          },
+          "to_first_tip": {
+            "type": "number",
+            "title": "To First Tip",
+            "description": "Hours from when it was built to the night's first tip"
+          },
+          "to_cut": {
+            "type": "number",
+            "title": "To Cut",
+            "description": "Hours from when it was built to the cut (negative: after it)"
+          },
+          "stock": {
+            "$ref": "#/components/schemas/KuponStock"
+          },
+          "legs": {
+            "type": "integer",
+            "title": "Legs"
+          },
+          "odds": {
+            "type": "number",
+            "title": "Odds"
+          },
+          "chance": {
+            "type": "number",
+            "title": "Chance",
+            "description": "What we said"
+          },
+          "result": {
+            "type": "string",
+            "enum": [
+              "won",
+              "lost"
+            ],
+            "title": "Result"
+          },
+          "paid": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paid"
+          },
+          "saved": {
+            "type": "boolean",
+            "title": "Saved"
+          }
+        },
+        "type": "object",
+        "required": [
+          "day",
+          "kind",
+          "at",
+          "to_first_tip",
+          "to_cut",
+          "stock",
+          "legs",
+          "odds",
+          "chance",
+          "result",
+          "paid",
+          "saved"
+        ],
+        "title": "KuponRow"
+      },
+      "KuponStock": {
+        "properties": {
+          "games": {
+            "type": "integer",
+            "title": "Games",
+            "description": "Games on the night"
+          },
+          "open": {
+            "type": "integer",
+            "title": "Open",
+            "description": "Games not yet started when the Kupon was built"
+          },
+          "priced": {
+            "type": "integer",
+            "title": "Priced",
+            "description": "Open games with player bets posted"
+          },
+          "players": {
+            "type": "integer",
+            "title": "Players",
+            "description": "Players with a priced rung"
+          },
+          "rungs": {
+            "type": "integer",
+            "title": "Rungs",
+            "description": "Priced rungs the engine could pick from"
+          }
+        },
+        "type": "object",
+        "required": [
+          "games",
+          "open",
+          "priced",
+          "players",
+          "rungs"
+        ],
+        "title": "KuponStock"
+      },
+      "KuponVersion": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id",
+            "description": "Order on the night, from 1"
+          },
+          "at": {
+            "type": "string",
+            "title": "At",
+            "description": "When the engine built it, ISO"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "safe",
+              "players",
+              "surprise"
+            ],
+            "title": "Kind"
+          },
+          "rank": {
+            "type": "integer",
+            "title": "Rank",
+            "description": "0 = the kind's best Kupon at its look; 1, 2 = Highest Confidence's next likeliest ones",
+            "default": 0
+          },
+          "why": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "waiting",
+                  "short",
+                  "untrusted"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Why",
+            "description": "No slip: waiting = no player bets posted yet, short = the night can't fill it, untrusted = not from picks whose price is fair for our chance (Highest Confidence)"
+          },
+          "same": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Same",
+            "description": "An earlier kind with exactly the same picks at this look"
+          },
+          "stock": {
+            "$ref": "#/components/schemas/KuponStock"
+          },
+          "legs": {
+            "items": {
+              "$ref": "#/components/schemas/KuponLeg"
+            },
+            "type": "array",
+            "title": "Legs"
+          },
+          "odds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Odds",
+            "description": "Total odds as built"
+          },
+          "chance": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chance",
+            "description": "Our chance as built: every leg's multiplied"
+          },
+          "locks": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locks",
+            "description": "Its first pick's tip-off: it can't be placed after this"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "won",
+                  "lost"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result"
+          },
+          "paid": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paid",
+            "description": "What a won Kupon paid on (void legs at 1.00)"
+          },
+          "saved": {
+            "type": "boolean",
+            "title": "Saved",
+            "description": "Saved by the last pass at the cut: one of the night's Kupons that count"
+          },
+          "left_out": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "gone",
+                  "odds",
+                  "chance",
+                  "doubt",
+                  "far",
+                  "untrusted",
+                  "weaker",
+                  "copy",
+                  "full"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Left Out",
+            "description": "Why the last pass left it out: a pick off the board, its odds or chance fell, an injury tag, the book reads a player far lower, a Highest Confidence pick no longer worth its price, weaker than its kind's best, a near copy of a saved one, or enough saved"
+          },
+          "now": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Now",
+            "description": "[total odds, our chance] on the numbers of the last pass"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "at",
+          "kind",
+          "why",
+          "same",
+          "stock",
+          "legs",
+          "odds",
+          "chance",
+          "locks",
+          "result",
+          "paid",
+          "saved",
+          "left_out",
+          "now"
+        ],
+        "title": "KuponVersion"
+      },
       "LeagueOverview": {
         "properties": {
           "league_id": {
@@ -12160,6 +12923,148 @@
           "supported"
         ],
         "title": "LeagueSummary"
+      },
+      "Ledger": {
+        "properties": {
+          "season": {
+            "type": "integer",
+            "title": "Season"
+          },
+          "nights": {
+            "type": "integer",
+            "title": "Nights",
+            "description": "Saved nights read"
+          },
+          "muted": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Muted",
+            "description": "Reasons that lost their trust: they no longer move a bet's chance"
+          },
+          "reasons": {
+            "items": {
+              "$ref": "#/components/schemas/LedgerReason"
+            },
+            "type": "array",
+            "title": "Reasons"
+          }
+        },
+        "type": "object",
+        "required": [
+          "season",
+          "nights",
+          "muted",
+          "reasons"
+        ],
+        "title": "Ledger"
+      },
+      "LedgerReason": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "title": "Kind",
+            "description": "The reason's kind (build reasons, e.g. teammates_out, starting_five), or trees"
+          },
+          "bets": {
+            "type": "integer",
+            "title": "Bets",
+            "description": "Settled rungs where it pushed our chance away from iddaa's by 3+ points"
+          },
+          "lines": {
+            "type": "integer",
+            "title": "Lines",
+            "description": "Player lines (player, stat, night) behind those rungs"
+          },
+          "nights": {
+            "type": "integer",
+            "title": "Nights"
+          },
+          "above": {
+            "type": "integer",
+            "title": "Above",
+            "description": "Of the bets, how many had our chance above iddaa's"
+          },
+          "said": {
+            "type": "number",
+            "title": "Said",
+            "description": "Our average chance on them, before any muting"
+          },
+          "book": {
+            "type": "number",
+            "title": "Book",
+            "description": "iddaa's average chance, margin out"
+          },
+          "without": {
+            "type": "number",
+            "title": "Without",
+            "description": "Our average chance had this reason not moved the line"
+          },
+          "landed": {
+            "type": "number",
+            "title": "Landed",
+            "description": "How often they landed"
+          },
+          "score_with": {
+            "type": "number",
+            "title": "Score With",
+            "description": "Brier score of our chance with it (lower is better)"
+          },
+          "score_without": {
+            "type": "number",
+            "title": "Score Without",
+            "description": "Brier score of our chance without it"
+          },
+          "verdict": {
+            "type": "string",
+            "title": "Verdict",
+            "description": "too_few, losing (without it scores better in both halves of its nights: muted), earning or mixed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "bets",
+          "lines",
+          "nights",
+          "above",
+          "said",
+          "book",
+          "without",
+          "landed",
+          "score_with",
+          "score_without",
+          "verdict"
+        ],
+        "title": "LedgerReason",
+        "description": "One reason behind our lines, scored on the bets where it put us against iddaa (app/ledger.py)."
+      },
+      "LedgerRequest": {
+        "properties": {
+          "season": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Season",
+            "description": "ESPN season (the year it ends); the current one when unset"
+          },
+          "nights": {
+            "type": "integer",
+            "maximum": 120.0,
+            "minimum": 1.0,
+            "title": "Nights",
+            "description": "How many of the latest saved nights",
+            "default": 30
+          }
+        },
+        "type": "object",
+        "title": "LedgerRequest"
       },
       "LineupDay": {
         "properties": {

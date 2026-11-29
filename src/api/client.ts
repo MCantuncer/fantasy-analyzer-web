@@ -392,6 +392,17 @@ export function fetchBookRecord(nights?: number) {
   return post<BookRecord>('/api/book-compare/record', nights == null ? {} : { nights })
 }
 
+/** Every Kupon the engine built on a night, oldest first; once the cut has passed, the last pass's saved ones
+ *  and why it left the rest out (api #256, #257). */
+export function fetchKuponNight(day: number) {
+  return post<components['schemas']['KuponNight']>('/api/book-compare/kupons', { day })
+}
+
+/** One row per settled Kupon over the latest saved nights: for the record by time and by stock. */
+export function fetchKuponRecord(nights?: number) {
+  return post<components['schemas']['KuponRecord']>('/api/book-compare/kupons/record', nights == null ? {} : { nights })
+}
+
 /** Admins only: daily visitors, page views and account totals. */
 export function fetchUsage(days: number) {
   return post<UsageReport>('/api/admin/usage', { days })
