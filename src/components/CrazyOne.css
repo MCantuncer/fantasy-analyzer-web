@@ -2369,7 +2369,8 @@ body.cz-sheet-open {
   background: var(--text);
 }
 /* The point he reached wears his verdict, the same mark as the strip above, drawn large: the ringed ball, or the
-   halo over the x (lifted so the x, not the halo, sits on the line). A disc of the panel cuts it out of the track. */
+   halo over the x (lifted so the x, not the halo, sits on the line). A disc of the panel cuts the ball out of the
+   track; the x is drawn straight on the line. */
 .cz-md-track .dot {
   top: 50%;
   width: 20px;
@@ -2384,6 +2385,9 @@ body.cz-sheet-open {
   top: 50%;
   overflow: visible;
   transform: translate(-50%, calc(-50% - 0.9px));
+}
+.cz-md.is-miss .cz-md-track .dot {
+  background: none;
 }
 .cz-md.is-miss .cz-md-track .dot .cz-vd {
   transform: translate(-50%, calc(-50% - 7.9px));
