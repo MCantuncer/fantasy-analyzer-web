@@ -288,7 +288,8 @@ describe('CrazyOne', () => {
   it('pulls a call open for its reasons, and lists the filter’s calls only', async () => {
     fetchMock.mockResolvedValue(data())
     show()
-    const row = await screen.findByRole('button', { name: /Anthony Edwards.*PTS line/ })
+    fireEvent.click(await screen.findByRole('button', { name: /^3 moonshots/ }))
+    const row = screen.getByRole('button', { name: /Anthony Edwards.*PTS line/ })
     expect(row.getAttribute('aria-expanded')).toBe('false')
     fireEvent.click(row)
     expect(row.getAttribute('aria-expanded')).toBe('true')
@@ -296,6 +297,36 @@ describe('CrazyOne', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Rebounds' }))
     expect(screen.queryByRole('button', { name: /Anthony Edwards.*PTS line/ })).toBeNull()
     expect(screen.getByRole('button', { name: /Rudy Gobert.*REB line/ })).toBeTruthy()
+  })
+
+  it('keeps his moonshots folded into the mark and the count, opens them, and folds them back from the title', async () => {
+    fetchMock.mockResolvedValue(data({ booms: [rudy, ant, { ...antReb, crazy: 0.061 }] }))
+    show()
+    const strip = await screen.findByRole('button', { name: '3 moonshots; on 2 I lean past Our call' })
+    expect(strip.getAttribute('aria-expanded')).toBe('false')
+    expect(strip.textContent).toContain('3')
+    expect(screen.queryByRole('button', { name: /Anthony Edwards.*PTS line/ })).toBeNull()
+
+    fireEvent.click(strip)
+    const title = screen.getByRole('button', { name: /Moonshots I’m taking/ })
+    expect(title.getAttribute('aria-expanded')).toBe('true')
+    expect(screen.queryByRole('button', { name: /^3 moonshots/ })).toBeNull()
+    // the ones he leans on come first with how far, in the row's own whole points; an echo of Our call reads as one
+    const rows = [...document.querySelectorAll('.cz-ms-open .cz-row')]
+    expect(rows.map((r) => r.querySelector('.cz-row-who b')!.textContent)).toEqual([
+      'Anthony Edwards',
+      'Rudy Gobert',
+      'Anthony Edwards',
+    ])
+    expect(rows[0].querySelector('.cz-gap')!.textContent).toBe('+3 points over Our call')
+    expect(rows[1].querySelector('.cz-gap')!.textContent).toBe('+1 points over Our call')
+    expect(rows[2].classList.contains('is-quiet')).toBe(true)
+    expect(rows[2].textContent).toContain('Our call = Crazy 1')
+    expect(rows[2].querySelector('.cz-gap')!.textContent).toBe('')
+
+    fireEvent.click(title)
+    expect(screen.getByRole('button', { name: /^3 moonshots/ }).getAttribute('aria-expanded')).toBe('false')
+    expect(screen.queryByRole('button', { name: /Anthony Edwards.*PTS line/ })).toBeNull()
   })
 
   it('opens his card from his name and face, in the moonshot card, a call row and a read mark', async () => {
@@ -315,6 +346,7 @@ describe('CrazyOne', () => {
     expect(open).toHaveBeenCalledTimes(2)
 
     // in a row, his name opens the card and leaves the row shut; the row's toggle still opens it
+    fireEvent.click(screen.getByRole('button', { name: /^3 moonshots/ }))
     const toggle = screen.getByRole('button', { name: /Rudy Gobert.*REB line/ })
     const row = toggle.closest('li')!
     fireEvent.click(within(row).getByRole('button', { name: 'Rudy Gobert' }))
