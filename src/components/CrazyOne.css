@@ -2905,7 +2905,7 @@ body.cz-sheet-open {
   font-weight: 700;
   color: var(--cz-ink-strong);
 }
-.cz-ms-pill .cz-arc {
+.cz-ms-pill .cz-fly-mark {
   margin-bottom: 2px;
 }
 .cz-ms-h:hover .cz-ms-pill {
@@ -2915,6 +2915,10 @@ body.cz-sheet-open {
 .cz-fly {
   display: inline-flex;
 }
+/* the mark's box is exactly its drawing, so a flight from one size to the other lands without a correction */
+.cz-fly-mark .cz-arc {
+  margin-bottom: 0;
+}
 .cz-ghost .head {
   width: 100% !important;
   height: 100% !important;
@@ -2922,6 +2926,7 @@ body.cz-sheet-open {
 .cz-ghost .cz-arc {
   width: 100%;
   height: 100%;
+  margin: 0;
 }
 .cz-ghost.num {
   display: block;
@@ -2957,7 +2962,7 @@ body.cz-sheet-open {
   align-items: flex-end;
   gap: 10px;
 }
-.cz-strip-mark .cz-arc {
+.cz-strip-mark .cz-fly-mark {
   margin-bottom: 8px;
 }
 .cz-strip-mark .cz-arc path {
