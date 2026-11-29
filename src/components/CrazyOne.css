@@ -3582,7 +3582,7 @@ body.cz-sheet-open {
     padding-left: 18px;
   }
   .cz-bs-tally .is-all > span {
-    max-width: 6.5em;
+    max-width: 5em;
   }
 }
 @media (max-width: 719px) {
