@@ -5268,6 +5268,11 @@ export interface components {
              */
             reb: number;
             /**
+             * Ast
+             * @default 0
+             */
+            ast: number;
+            /**
              * Stl
              * @default 0
              */
