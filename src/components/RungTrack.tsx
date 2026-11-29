@@ -1,3 +1,4 @@
+import { Binoculars } from '@phosphor-icons/react'
 import type { CSSProperties, ReactNode } from 'react'
 import { MIN_ODD, STAT_NAME, STAT_UNIT, odds } from '../lib/iddaaCompare'
 import type { Line } from '../lib/iddaaCompare'
@@ -9,6 +10,8 @@ import {
   price,
   rungLabel,
   rungWinner,
+  shownChance,
+  shownValue,
   signed2,
 } from '../lib/valueRungs'
 import './RungTrack.css'
@@ -121,6 +124,7 @@ export function RungLadder({ line: l }: { line: Line }) {
         {had === 0 && rule(true)}
         {rungs.map((r, i) => {
           const w = rungWinner(r)
+          const v = shownValue(r)
           return (
             <FragmentRow key={r.n} before={had === i && i > 0 ? rule(false) : null}>
               <tr aria-label={rungLabel(r, unit)}>
@@ -129,7 +133,7 @@ export function RungLadder({ line: l }: { line: Line }) {
                 </th>
                 <td className="o">{odds(r.odd)}</td>
                 <td className="t">
-                  <RungTrack ours={r.ours} book={r.book} odd={r.odd} small />
+                  <RungTrack ours={shownChance(r)} book={r.book} odd={r.odd} small />
                 </td>
                 {settled && (
                   <td className={`mk ${r.hit ? 'ok' : r.hit === false ? 'no' : ''}`}>
@@ -137,7 +141,10 @@ export function RungLadder({ line: l }: { line: Line }) {
                     <span className="sr-only">{r.hit == null ? '' : r.hit ? 'Landed' : 'Missed'}</span>
                   </td>
                 )}
-                <td className={`v${(r.value ?? 0) > 0 ? ' up' : ''}`}>{r.value == null ? '–' : signed2(r.value)}</td>
+                <td className={`v${(v ?? 0) > 0 ? ' up' : ''}`}>
+                  {r.stretched != null && <Binoculars className="vr-watch" size={10} weight="bold" aria-hidden="true" />}
+                  {v == null ? '–' : signed2(v)}
+                </td>
                 {settled && (
                   <td className="cl">
                     {w === 'ours' ? <ShapeOurs /> : w === 'book' ? <ShapeBook /> : w === 'tie' ? '=' : ''}

@@ -69,6 +69,9 @@ export interface CompareRung {
   ours: number | null
   value: number | null
   hit: boolean | null
+  /** On rungs ours gives 3% or less: ours with the moonshot watch's shift for his night (shown on the
+   *  ladder; value, Kupons and the value picks keep ours). */
+  stretched?: number | null
   /** For each of build.worlds, in its order: our chance if he plays and if he sits. */
   worlds?: [number, number][]
 }
