@@ -1,19 +1,35 @@
 /* A page waiting for its data (wt-): the stage it stands on, the one fact a long wait says, and the scene
    drawn over the page by lib/waitingScene. The lamp it shoots at is the open section's (SectionNav.css,
-   styles/phone/bottom-bar.css); the room's light is in styles/hard-light.css. */
+   styles/phone/bottom-bar.css), or the COURT mark when no section is open; the room's light is in
+   styles/hard-light.css. */
 
 .wt {
   position: relative;
   min-height: clamp(280px, calc(100dvh - 250px), 520px);
 }
 
-/* A stage with no section open over it (My leagues while the account loads): the same centred column the
-   list will take, with its own lamp hung over it. */
+/* A stage with no section open over it (the account loading): it stands under the COURT mark in the header,
+   which is the lamp its shots go into. */
 .wt.wt-solo {
   width: 100%;
   max-width: 640px;
   min-height: 340px;
-  margin: 0 auto;
+}
+
+/* Its fact stands under the floor: the air over the stage is all flight, up to the mark. */
+.wt.wt-solo .wt-fact {
+  top: 100%;
+}
+
+/* While that stage waits the mark is dim, and every shot that goes in lights it (--lk, lib/waitingScene). */
+:root[data-wait='mark'] .topbar .brand .court-mark {
+  opacity: calc(0.5 + 0.5 * var(--lk, 0));
+  filter: drop-shadow(0 0 calc(9px * var(--lk, 0)) rgb(var(--lamp) / calc(0.75 * var(--lk, 0))));
+}
+
+:root[data-theme='light'][data-wait='mark'] .topbar .brand .court-mark {
+  opacity: calc(0.4 + 0.6 * var(--lk, 0));
+  filter: none;
 }
 
 /* The one real fact of a long wait. It is laid over the stage, so nothing moves when it comes or goes. */
@@ -142,23 +158,9 @@
   opacity: 0;
 }
 
-/* A stage with no section tab over it hangs a lamp of its own. */
-.wt-lamp {
-  stroke: rgb(var(--lamp) / calc(0.5 + 0.45 * var(--lk, 0)));
-  stroke-width: 2;
-  stroke-linecap: round;
-  filter: drop-shadow(0 0 calc(2px + 6px * var(--lk, 0)) rgb(var(--lamp) / calc(0.3 + 0.5 * var(--lk, 0))));
-}
-
 :root[data-theme='light'] .wt-ball,
 :root[data-theme='light'] .wt-glow {
   fill: var(--text);
-}
-
-:root[data-theme='light'] .wt-lamp {
-  stroke: var(--text);
-  opacity: calc(0.3 + 0.7 * var(--lk, 0));
-  filter: none;
 }
 
 @media (max-width: 640px) {
