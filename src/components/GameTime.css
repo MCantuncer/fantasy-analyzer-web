@@ -128,16 +128,14 @@
   color: var(--text);
   letter-spacing: -0.02em;
 }
+/* Clutch time: the word in gold beside the clock, no pill. */
 .gt-clutch {
   align-self: center;
-  margin-left: 2px;
-  padding: 3px 7px;
-  border-radius: var(--radius-tag);
-  font-size: 12px;
-  font-weight: 650;
+  margin-left: 4px;
+  font-size: 13px;
+  font-weight: 700;
   line-height: 1.1;
   color: var(--gold-text);
-  background: var(--gold-soft);
 }
 .gt-word {
   font-size: 15px;
@@ -290,16 +288,6 @@
   .sc-ember[data-tick][data-ember='run'] > .sc-burn::before {
     animation: none;
   }
-}
-
-/* Tags that sit on a burning card get an opaque ground, so the glow can't thin their contrast. */
-.sc-ember .badge-you,
-.sc-ember .gt-clutch {
-  background: color-mix(in srgb, var(--gold) 13%, var(--surface));
-}
-:root[data-theme='light'] .sc-ember .badge-you,
-:root[data-theme='light'] .sc-ember .gt-clutch {
-  background: var(--gold-soft);
 }
 
 /* A game outside your matchup keeps its "Not in your matchup" note, unless a Clutch tag needs the room
