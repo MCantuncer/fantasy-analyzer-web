@@ -1205,7 +1205,7 @@ button.ic-sr-only {
   flex: none;
   width: 40px;
   height: 24px;
-  border-radius: 999px;
+  border-radius: var(--radius-tag);
   background: var(--raised);
   box-shadow: var(--recess);
   transition: background 160ms ease;
@@ -1217,7 +1217,7 @@ button.ic-sr-only {
   left: 3px;
   width: 18px;
   height: 18px;
-  border-radius: 50%;
+  border-radius: 4px;
   background: var(--muted);
   transition:
     transform 160ms ease,
