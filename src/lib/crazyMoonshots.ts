@@ -1,4 +1,4 @@
-import type { CrazyMoonshot, CrazyMoonshots } from '../api/client'
+import type { CrazyMoonshot, CrazyMoonshots, CrazyWatch, CrazyWatchTally } from '../api/client'
 
 /** Moonshots I missed (Crazy 1's World): every number Our chance gave 3% or less, as a grid of stat rows by
  *  night and a short list of the least likely. Pure placement and words; the page draws them. */
@@ -21,6 +21,11 @@ export const HIS_STATS: ReadonlySet<MoonStat> = new Set(['pts', 'reb'])
 export const MAX_NIGHTS = 42
 /** Rows in the list under the grid. */
 export const LIST_SIZE = 6
+/** The grid's Tonight column, in nights' widths, when the watch has flagged tonight's lines. */
+export const TONIGHT_COLS = 2.4
+/** Rings a stat's row shows in the Tonight column at most (its likeliest), and rows the watch list shows. */
+export const WATCH_RINGS = 5
+export const WATCH_SIZE = 6
 
 /** One moonshot's identity: a player's stat on a night. */
 export const moonKey = (m: Pick<CrazyMoonshot, 'day' | 'player' | 'stat'>) => `${m.day}:${m.player}:${m.stat}`
@@ -165,10 +170,10 @@ export interface MoonDot {
 
 /** Where every moonshot sits: its night's column, its stat's row; a night's few in one cell spread down the row
  *  (likelier first, so the big dot is never hidden under small ones) and side to side when crowded. */
-export function gridLayout(rows: CrazyMoonshot[], days: number[], dates: string[], size: GridSize) {
+export function gridLayout(rows: CrazyMoonshot[], days: number[], dates: string[], size: GridSize, tonight = false) {
   const { width, rowH, gap = 6 } = size
   const n = Math.max(days.length, 1)
-  const cw = width / n
+  const cw = width / (n + (tonight ? TONIGHT_COLS : 0))
   const rowY = (i: number) => (i < 2 ? i * rowH : 2 * rowH + gap + (i - 2) * rowH)
   const rMax = Math.min(8, cw * 0.6)
   const col = new Map(days.map((d, i) => [d, i]))
@@ -202,9 +207,11 @@ export function gridLayout(rows: CrazyMoonshot[], days: number[], dates: string[
     weeks.push(c * cw)
     const x = (c + 0.5) * cw
     const last = ticks[ticks.length - 1]
+    if (tonight && x > width - 72) return // "Tonight" sits there
     if (!last || x - last.x >= 42) ticks.push({ x, text: shortDate(dates[c]) })
   })
-  return { dots, cw, rowY, height: rowY(6), weeks, ticks }
+  const tonightX = tonight ? (n + TONIGHT_COLS / 2) * cw : null
+  return { dots, cw, rowY, height: rowY(6), weeks, ticks, tonightX, rMax }
 }
 
 export type MoonGrid = ReturnType<typeof gridLayout>
@@ -229,4 +236,51 @@ export function nearestDot(grid: MoonGrid, px: number, py: number, rowH: number)
     }
   }
   return best && bd < grid.cw * 2 + 10 ? best : null
+}
+
+export type WatchStat = CrazyWatch['stat']
+
+/** The watch's flags in the Tonight column: a stat's likeliest, side by side across its row's middle, as many
+ *  as the column holds (one on a phone). */
+export function watchRings(watch: CrazyWatch[], grid: MoonGrid, rowH: number, n = WATCH_RINGS) {
+  if (grid.tonightX == null) return []
+  const out: { w: CrazyWatch; x: number; y: number; r: number }[] = []
+  const r = Math.max(3.2, Math.min(5, grid.rMax * 0.6))
+  const step = 2 * r + 3
+  const fits = Math.max(1, Math.min(n, Math.floor((TONIGHT_COLS * grid.cw - 8) / step)))
+  ;(['pts', 'reb'] as WatchStat[]).forEach((stat) => {
+    const row = MOON_STATS.indexOf(stat)
+    const list = watch
+      .filter((w) => w.stat === stat)
+      .sort((a, b) => b.chance - a.chance)
+      .slice(0, fits)
+    const y = grid.rowY(row) + rowH / 2
+    list.forEach((w, j) => out.push({ w, x: grid.tonightX! + (j - (list.length - 1) / 2) * step, y, r }))
+  })
+  return out
+}
+
+/** Tonight's flags the list shows: the watch's likeliest first. */
+export function topWatch(watch: CrazyWatch[], n = WATCH_SIZE): CrazyWatch[] {
+  return watch
+    .slice()
+    .sort((a, b) => b.chance - a.chance || a.player - b.player)
+    .slice(0, n)
+}
+
+/** The scale a watch row draws its two chances on: 0 to the next whole percent past the list's highest, at
+ *  least 6%, so Our chance and the watch's sit apart at a glance. */
+export function watchScale(watch: CrazyWatch[]): number {
+  const top = Math.max(0, ...watch.map((w) => w.chance))
+  return Math.max(0.06, Math.ceil(top * 100 + 0.5) / 100)
+}
+
+/** The watch's settled record in plain numbers: what it said, what happened, out of how many. */
+export function watchRecord(t: CrazyWatchTally) {
+  return {
+    said: t.said,
+    happened: t.picks ? t.hits / t.picks : 0,
+    ours: t.ours,
+    text: `${t.hits} of ${t.picks}`,
+  }
 }
