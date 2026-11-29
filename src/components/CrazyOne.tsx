@@ -20,12 +20,20 @@ import {
   X,
 } from '@phosphor-icons/react'
 import type { Icon } from '@phosphor-icons/react'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import type { Dispatch, ReactNode, SetStateAction } from 'react'
-import { fetchCrazyOne } from '../api/client'
+import type { Dispatch, MouseEvent as ReactMouseEvent, ReactNode, SetStateAction } from 'react'
+import { fetchCrazyMoonshots, fetchCrazyOne } from '../api/client'
 import { useMoonLook } from '../lib/useMoonLook'
-import type { CrazyBoom, CrazyBoomRecord, CrazyGame, CrazyOne as CrazyData, CrazyRecord } from '../api/client'
+import type {
+  CrazyBoom,
+  CrazyBoomRecord,
+  CrazyGame,
+  CrazyMoonshot,
+  CrazyMoonshots,
+  CrazyOne as CrazyData,
+  CrazyRecord,
+} from '../api/client'
 import {
   BOOM_BELIEFS,
   BOOM_WORDS,
@@ -75,6 +83,25 @@ import {
   totals,
   trackAt,
 } from '../lib/crazyOne'
+import {
+  HIS_STATS,
+  MOON_LABEL,
+  MOON_STATS,
+  alsoOf,
+  chanceText,
+  gridLayout,
+  minutesRate,
+  moonKey,
+  moonWindow,
+  nearestDot,
+  rangeText,
+  shortDate,
+  signedInt,
+  tallies,
+  topMoons,
+  withPicked,
+} from '../lib/crazyMoonshots'
+import type { MoonStat } from '../lib/crazyMoonshots'
 import { useEscapeLayer } from '../lib/escapeStack'
 import { clock } from '../lib/iddaaCompare'
 import { useSwipeToClose } from '../lib/swipeToClose'
@@ -290,6 +317,8 @@ function World({ data, onDay }: { data: CrazyData; onDay: (d: number) => void })
         </div>
         <GameRecord r={data.record} />
       </section>
+
+      <Moonshots />
     </>
   )
 }
@@ -1604,5 +1633,459 @@ function GameRecord({ r }: { r: CrazyRecord }) {
         </ul>
       )}
     </details>
+  )
+}
+
+/** His pen's ring (ringOf) drawn round a point: turned its own way, then stretched to rx × ry. */
+function ringAt(seed: string, cx: number, cy: number, rx: number, ry: number): string {
+  const ring = ringOf(seed)
+  const a = (ring.turn * Math.PI) / 180
+  const cos = Math.cos(a)
+  const sin = Math.sin(a)
+  let k = 0
+  let px = 0
+  return ring.d.replace(/-?\d+(?:\.\d+)?/g, (v) => {
+    const n = parseFloat(v)
+    if (k++ % 2 === 0) {
+      px = n
+      return ''
+    }
+    const dx = px - 10
+    const dy = n - 10.2
+    const x = cx + ((dx * cos - dy * sin) * rx) / 7
+    const y = cy + ((dx * sin + dy * cos) * ry) / 7
+    return `${x.toFixed(1)} ${y.toFixed(1)}`
+  })
+}
+
+/** His ring round a number: the pen's loop stretched over the number's box. */
+function NumberRing({ seed }: { seed: string }) {
+  return (
+    <svg viewBox="0 0 20 20" preserveAspectRatio="none" aria-hidden="true">
+      <path className="cz-pen" d={ringAt(seed, 10, 10.2, 8.4, 8)} pathLength={1} />
+    </svg>
+  )
+}
+
+/** Moonshots I missed: every number Our chance gave 3% or less, by stat and night. His two stats sit lit in his
+ *  ink, the four he never calls on one dark slab, and the few he called carry his pen's ring. Under it, the
+ *  least likely of them, each split into the minutes he got and what he did with them. */
+function Moonshots() {
+  const q = useQuery({
+    queryKey: ['crazy-one-moonshots'],
+    queryFn: fetchCrazyMoonshots,
+    staleTime: 10 * 60_000,
+    retry: (n, err) => !upgradeRequired(err) && n < 3,
+  })
+  if (q.data && !q.data.days.length) return null
+  if (q.data) return <MoonLedger data={q.data} />
+  return (
+    <section className="cz-sec cz-bs" aria-labelledby="cz-moon" aria-busy={q.isPending}>
+      <header className="cz-sec-h">
+        <h2 id="cz-moon">Moonshots I missed</h2>
+      </header>
+      {q.isPending ? (
+        <div className="cz-bs-sk cz-sk" />
+      ) : (
+        <p className="cz-muted">Couldn’t load my missed moonshots.</p>
+      )}
+    </section>
+  )
+}
+
+function MoonLedger({ data }: { data: CrazyMoonshots }) {
+  const win = useMemo(() => moonWindow(data), [data])
+  const tally = useMemo(() => tallies(win.rows), [win])
+  const dateOf = useMemo(() => new Map(win.days.map((d, i) => [d, win.dates[i] ?? ''])), [win])
+  const [stat, setStat] = useState<MoonStat | null>(null)
+  const [sel, setSel] = useState<string | null>(null)
+  const [fresh, setFresh] = useState<{ m: CrazyMoonshot; n: number } | null>(null)
+  const [hov, setHov] = useState<string | null>(null)
+  const [size, setSize] = useState({ width: 0, rowH: 48 })
+  const [seen, setSeen] = useState(false)
+  const ledger = useRef<HTMLDivElement>(null)
+  const map = useRef<HTMLDivElement>(null)
+  const list = useRef<HTMLOListElement>(null)
+
+  useLayoutEffect(() => {
+    const el = map.current
+    const box = ledger.current
+    if (!el || !box) return
+    const measure = () => {
+      const rowH = parseFloat(getComputedStyle(box).getPropertyValue('--row')) || 48
+      const width = el.clientWidth
+      setSize((s) => (Math.abs(s.width - width) > 1 || s.rowH !== rowH ? { width, rowH } : s))
+    }
+    measure()
+    if (typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+  // the grid fills in once it's on screen
+  useEffect(() => {
+    const el = ledger.current
+    if (!el || typeof IntersectionObserver === 'undefined') return setSeen(true)
+    const io = new IntersectionObserver(
+      (es) => {
+        if (es.some((e) => e.isIntersecting)) {
+          setSeen(true)
+          io.disconnect()
+        }
+      },
+      { threshold: 0.25 },
+    )
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+  // a dot picked in the grid drops its row in on top of the list: bring it into view when it isn't
+  useEffect(() => {
+    const li = fresh && list.current?.firstElementChild
+    if (!li) return
+    const r = li.getBoundingClientRect()
+    if (r.top < 0 || r.bottom > window.innerHeight) li.scrollIntoView?.({ behavior: smooth(), block: 'nearest' })
+  }, [fresh])
+
+  const grid = useMemo(() => (size.width > 0 ? gridLayout(win.rows, win.days, win.dates, size) : null), [win, size])
+  const shown = withPicked(topMoons(win.rows, stat), fresh?.m ?? null)
+  const dotOf = (key: string | null) => (key && grid ? (grid.dots.find((d) => d.key === key) ?? null) : null)
+  const picked = dotOf(sel)
+  const hovered = hov !== sel ? dotOf(hov) : null
+  const range = rangeText(win.dates)
+
+  const pickStat = (s: MoonStat) => {
+    setStat(stat === s ? null : s)
+    setSel(null)
+    setFresh(null)
+  }
+  const fromGrid = (m: CrazyMoonshot) => {
+    if (stat && m.stat !== stat) setStat(null)
+    setSel(moonKey(m))
+    setFresh((f) => ({ m, n: (f?.n ?? 0) + 1 }))
+    setHov(null)
+  }
+  const tapGrid = (e: ReactMouseEvent<HTMLDivElement>) => {
+    if (!grid || !map.current) return
+    const b = map.current.getBoundingClientRect()
+    const d = nearestDot(grid, e.clientX - b.left, e.clientY - b.top, size.rowH)
+    if (d) fromGrid(d.m)
+  }
+  const cls = (s: MoonStat, i: number) =>
+    HIS_STATS.has(s)
+      ? `is-lit${i === 0 ? ' is-top' : ''}${i === 1 ? ' is-end' : ''}`
+      : `is-blind${i === 2 ? ' is-top' : ''}${i === MOON_STATS.length - 1 ? ' is-end' : ''}`
+  const blind = (row: number) => !HIS_STATS.has(MOON_STATS[row])
+  const axH = 26
+
+  return (
+    <section
+      className={`cz-sec cz-bs${seen ? ' is-in' : ' is-wait'}${stat ? ' has-stat' : ''}`}
+      aria-labelledby="cz-moon"
+    >
+      <header className="cz-sec-h">
+        <h2 id="cz-moon">Moonshots I missed</h2>
+        {range && (
+          <p>
+            <span className="num">{range}</span>
+          </p>
+        )}
+      </header>
+      <div className="cz-bs-top">
+        <div className="cz-bs-tally">
+          <div>
+            <b className="num">{tally.all.count}</b>
+            <span>moonshots</span>
+          </div>
+          <div className="is-cz">
+            <b className="num">
+              {tally.all.called}
+              <NumberRing seed="moonshots-called" />
+            </b>
+            <span>I called</span>
+          </div>
+        </div>
+        <div className="cz-bs-key" aria-hidden="true">
+          <b>Our chance</b>
+          {[
+            [5, '3%'],
+            [9, '1%'],
+            [15, '<0.1%'],
+          ].map(([px, t]) => (
+            <span key={t}>
+              <i style={{ width: px, height: px }} />
+              <span className="num">{t}</span>
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <div className="cz-bs-ledger" ref={ledger}>
+        <div className="cz-bs-labels">
+          {MOON_STATS.map((s, i) => (
+            <Fragment key={s}>
+              {i === 2 && <div />}
+              <button
+                type="button"
+                className={`cz-bs-lab ${cls(s, i)}`}
+                aria-pressed={stat === s}
+                onClick={() => pickStat(s)}
+              >
+                <span>{MOON_LABEL[s]}</span>
+              </button>
+            </Fragment>
+          ))}
+        </div>
+        <div className="cz-bs-map" ref={map} onClick={tapGrid}>
+          {grid && (
+            <svg
+              viewBox={`0 0 ${size.width} ${grid.height + axH}`}
+              height={grid.height + axH}
+              role="img"
+              aria-label={`${tally.all.count} moonshots by stat and night${range ? `, ${range}` : ''}; I called ${tally.all.called}`}
+            >
+              <rect className="cz-bs-band-lit" x="0" y="0" width={size.width} height={2 * size.rowH} />
+              <rect
+                className="cz-bs-band-blind"
+                x="0"
+                y={grid.rowY(2)}
+                width={size.width}
+                height={grid.height - grid.rowY(2)}
+              />
+              {grid.weeks.map((x) => (
+                <Fragment key={x}>
+                  <line className="cz-bs-wk" x1={x} x2={x} y1={0} y2={2 * size.rowH} />
+                  <line className="cz-bs-wk in-b" x1={x} x2={x} y1={grid.rowY(2)} y2={grid.height} />
+                </Fragment>
+              ))}
+              <rect
+                className={`cz-bs-col${picked ? ' is-on' : ''}`}
+                x={picked ? picked.col * grid.cw : 0}
+                y={-4}
+                width={grid.cw}
+                height={grid.height + 8}
+                rx={Math.min(6, grid.cw / 2)}
+              />
+              {MOON_STATS.map((s, row) => (
+                <g key={s} className={`cz-bs-row${blind(row) ? ' in-blind' : ''}${stat === s ? ' is-on' : ''}`}>
+                  {grid.dots
+                    .filter((d) => d.row === row)
+                    .map((d) => (
+                      <circle
+                        key={d.key}
+                        className={`cz-bs-dot${d.key === sel ? ' is-sel' : ''}`}
+                        cx={d.x.toFixed(1)}
+                        cy={d.y.toFixed(1)}
+                        r={d.r.toFixed(2)}
+                        style={{
+                          ['--d' as string]: `${Math.round((d.col / Math.max(1, win.days.length)) * 380 + row * 22)}ms`,
+                        }}
+                      />
+                    ))}
+                </g>
+              ))}
+              {grid.dots
+                .filter((d) => d.m.called)
+                .map((d) => (
+                  <g key={d.key} className={`cz-bs-rg${stat && stat !== d.m.stat ? ' is-dim' : ''}`}>
+                    <path
+                      className="cz-pen cz-bs-ring"
+                      pathLength={1}
+                      style={{
+                        ['--pd' as string]: `${Math.round(560 + (d.col / Math.max(1, win.days.length)) * 380)}ms`,
+                      }}
+                      d={ringAt(d.key, d.x, d.y, d.r + 5, d.r + 4.5)}
+                    />
+                  </g>
+                ))}
+              {picked && (
+                <circle
+                  key={`g${picked.key}`}
+                  className={`cz-bs-glow${blind(picked.row) ? ' in-blind' : ''}`}
+                  cx={picked.x}
+                  cy={picked.y}
+                  r={(picked.r * 1.3 + 7).toFixed(1)}
+                />
+              )}
+              {hovered && (
+                <g key={`h${hovered.key}`} className={`cz-bs-halo${blind(hovered.row) ? ' in-blind' : ''}`}>
+                  <circle cx={hovered.x} cy={hovered.y} r={(hovered.r + 9).toFixed(1)} />
+                </g>
+              )}
+              {grid.ticks.map((t) => (
+                <text key={t.x} className="cz-bs-ax" x={t.x} y={grid.height + 18} textAnchor="middle">
+                  {t.text}
+                </text>
+              ))}
+            </svg>
+          )}
+        </div>
+        <div className="cz-bs-tals">
+          {MOON_STATS.map((s, i) => (
+            <Fragment key={s}>
+              {i === 2 && <div />}
+              <div className={`cz-bs-tal ${cls(s, i)}`}>
+                <span className="sr-only">
+                  {MOON_LABEL[s]}: I called {tally.by[s].called} of {tally.by[s].count}
+                </span>
+                <b className="num" aria-hidden="true">
+                  {tally.by[s].called}
+                </b>
+                <span className="num" aria-hidden="true">
+                  /{tally.by[s].count}
+                </span>
+              </div>
+            </Fragment>
+          ))}
+        </div>
+      </div>
+
+      {shown.length > 0 && (
+        <>
+          <div className="cz-gw-cols" aria-hidden="true">
+            <span />
+            <span />
+            <span>Our line → got</span>
+            <span>Minutes × rate per minute</span>
+            <span>Our chance</span>
+            <span />
+          </div>
+          <ol className="cz-gw-list" ref={list}>
+            {shown.map((m, k) => {
+              const key = moonKey(m)
+              const isNew = fresh != null && k === 0 && moonKey(fresh.m) === key
+              return (
+                <MoonRow
+                  key={isNew ? `${key}#${fresh.n}` : key}
+                  m={m}
+                  also={alsoOf(m, win.rows)}
+                  date={shortDate(dateOf.get(m.day))}
+                  order={k}
+                  isNew={isNew}
+                  current={sel === key}
+                  hovered={hov === key}
+                  onPick={() => setSel(sel === key ? null : key)}
+                  onHover={(on) => setHov((h) => (on ? key : h === key ? null : h))}
+                />
+              )
+            })}
+          </ol>
+        </>
+      )}
+    </section>
+  )
+}
+
+/** One moonshot: who, Our line and what he got, the jump split into minutes and rate, and Our chance of it. */
+function MoonRow({
+  m,
+  also,
+  date,
+  order,
+  isNew,
+  current,
+  hovered,
+  onPick,
+  onHover,
+}: {
+  m: CrazyMoonshot
+  also: CrazyMoonshot | null
+  date: string
+  order: number
+  isNew: boolean
+  current: boolean
+  hovered: boolean
+  onPick: () => void
+  onHover: (on: boolean) => void
+}) {
+  const who = { id: m.player, name: m.name }
+  const st = MOON_LABEL[m.stat]
+  const split = minutesRate(m)
+  const delay = isNew ? 0 : order * 30
+  return (
+    <li
+      className={`cz-gw-row${m.called ? ' is-cz' : ''}${isNew ? ' is-new' : ''}${hovered ? ' is-hov' : ''}`}
+      aria-current={current || undefined}
+      style={{ animationDelay: `${delay}ms`, ['--bd' as string]: `${isNew ? 160 : delay}ms` }}
+      onPointerEnter={() => onHover(true)}
+      onPointerLeave={() => onHover(false)}
+    >
+      <button
+        type="button"
+        className="cz-gw-pick"
+        aria-pressed={current}
+        aria-label={`${m.name}, ${st} ${Math.round(m.got)}: show in the grid`}
+        onClick={onPick}
+        onFocus={() => onHover(true)}
+        onBlur={() => onHover(false)}
+      />
+      <span className="cz-gw-face">
+        <PlayerLink player={who} decorative>
+          <PlayerHead player={who} size={32} team={m.team} />
+        </PlayerLink>
+      </span>
+      <div className="cz-gw-who">
+        <PlayerLink player={who} />
+        <p>
+          {m.team} v {m.opponent}
+          {date && (
+            <>
+              {' · '}
+              <span className="num">{date}</span>
+            </>
+          )}
+        </p>
+      </div>
+      <div className="cz-gw-num">
+        <div className="cz-gw-line">
+          <span className="cz-gw-st">{st}</span>
+          <span className="num cz-gw-ol">{m.line.toFixed(1)}</span>
+          <span aria-hidden="true">→</span>
+          <span className="sr-only">, got</span>
+          <span className="num cz-gw-got">
+            {Math.round(m.got)}
+            {m.called && <NumberRing seed={moonKey(m)} />}
+          </span>
+        </div>
+        {also && (
+          <span className="cz-gw-also">
+            {MOON_LABEL[also.stat]} <span className="num">{also.line.toFixed(1)}</span>
+            <span aria-hidden="true"> → </span>
+            <span className="sr-only">, got </span>
+            <span className="num">{Math.round(also.got)}</span>
+          </span>
+        )}
+      </div>
+      <div className="cz-gw-why">
+        <div
+          className="cz-gw-bar"
+          style={{
+            ['--mn' as string]: `${(split.mn * 100).toFixed(1)}%`,
+            ['--rt' as string]: `${(split.rt * 100).toFixed(1)}%`,
+          }}
+          aria-hidden="true"
+        >
+          <i className="cz-gw-mn" />
+          <i className="cz-gw-rt" />
+        </div>
+        <div className="cz-gw-key">
+          <span>
+            <i className="cz-gw-k cz-gw-mn" aria-hidden="true" />
+            <span className="num">
+              {split.from} → {split.to}
+            </span>{' '}
+            min <b className="num">{signedInt(split.delta)}</b>
+          </span>
+          <span>
+            <i className="cz-gw-k cz-gw-rt" aria-hidden="true" />
+            per min <b className="num">×{split.rateFactor.toFixed(1)}</b>
+          </span>
+        </div>
+      </div>
+      <div className="cz-gw-chance num">
+        <span className="sr-only">Our chance </span>
+        {chanceText(m.chance)}
+      </div>
+      <div className="cz-gw-call">{m.called ? 'I called it' : <span className="sr-only">Not called</span>}</div>
+    </li>
   )
 }
