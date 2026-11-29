@@ -1,0 +1,68 @@
+/* The house's pen (pen-): ring, underline, correction, arc. Drawn once, last, in one stroke each. */
+
+.pen {
+  position: relative;
+  display: inline-block;
+}
+
+.pen-ink {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.pen-ink path {
+  fill: none;
+  stroke: var(--pen);
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  animation: pen-draw 400ms var(--stroke) var(--pen-delay, 0ms) both;
+}
+
+.pen-underline .pen-ink path {
+  stroke-width: 2.1;
+}
+
+/* The word a correction puts in: the pen's own hand, a little off level, written after the stroke. */
+.pen-word {
+  position: absolute;
+  left: 100%;
+  bottom: 62%;
+  margin-left: 2px;
+  color: var(--pen);
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 14px;
+  white-space: nowrap;
+  transform: rotate(-4deg);
+  transform-origin: 0 100%;
+  animation: pen-word 220ms ease-out calc(var(--pen-delay, 0ms) + 320ms) both;
+}
+
+@keyframes pen-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes pen-word {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pen-ink path,
+  .pen-word {
+    animation: none;
+  }
+}
