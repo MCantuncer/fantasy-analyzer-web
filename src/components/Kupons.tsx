@@ -1,5 +1,5 @@
 import { CaretRight, Check, Clock, Lightning, LinkSimple, ShieldCheck, Ticket, User, X } from '@phosphor-icons/react'
-import { useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties, FocusEvent, PointerEvent, ReactNode } from 'react'
 import { WHY_NOT, couponsOf, fmtOdds, legWhy, whyNot } from '../lib/coupons'
 import type { Coupon, CouponKind, CouponSlot, CouponSpec, Leg } from '../lib/coupons'
@@ -13,6 +13,9 @@ import { happenedOf, worldOf } from '../lib/kuponWorlds'
 import { useMediaQuery } from '../lib/useMediaQuery'
 import { Chance } from './EstimateBits'
 import { KuponStack } from './KuponStack'
+import { KuponRecordView, NightHistory, SlipState } from './KuponNight'
+import { leadsOf, slotOf } from '../lib/kuponNight'
+import type { KuponNight, KuponRecord, Lead } from '../lib/kuponNight'
 import { RivalsTab } from './RivalsTab'
 import { WhyPanel, WorldLine } from './WhyWorlds'
 import { PlayerInline, PlayerList } from './PlayerInline'
@@ -29,19 +32,85 @@ export type OpenMatch = (gameId: number, side: 'away' | 'home') => void
 /** Under this the rail turns into the stack: three slips in a row are too narrow below 900px. */
 const STACK = '(max-width: 899px)'
 
-export function Kupons({ data, lines, onMatch }: { data: BookCompare; lines: Line[]; onMatch?: OpenMatch }) {
+export function Kupons({
+  data,
+  lines,
+  onMatch,
+  night = null,
+  record = null,
+}: {
+  data: BookCompare
+  lines: Line[]
+  onMatch?: OpenMatch
+  /** Every Kupon the server built tonight (POST /api/book-compare/kupons); null: the slips are built here. */
+  night?: KuponNight | null
+  /** One row per settled Kupon over the last nights (POST /api/book-compare/kupons/record). */
+  record?: KuponRecord | null
+}) {
   const phone = useMediaQuery(STACK)
   const [lit, setLit] = useState<{ group: CouponKind; leg: string | null } | null>(null)
   // The copy whose seal is pointed at or focused: a dotted line runs from it to its original's mark.
   const [point, setPoint] = useState<{ from: CouponKind; to: CouponKind } | null>(null)
-  const slots = useMemo(() => couponsOf(lines), [lines])
+  // The night as the server kept it (Can 2026-11-29): before the cut each slip is the kind's latest version, not
+  // fixed yet; once the last pass has run, the Kupons it saved (1 to 3 a kind), the one shown picked on the slip.
+  const kept = night && night.day === data.day && Array.isArray(night.versions) && night.versions.length > 0 ? night : null
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    if (!kept) return
+    const t = window.setInterval(() => setNow(Date.now()), 60_000)
+    return () => window.clearInterval(t)
+  }, [kept])
+  const [pick, setPick] = useState<Partial<Record<CouponKind, number>>>({})
+  const leads = useMemo(() => (kept ? leadsOf(kept, now) : null), [kept, now])
+  const atOf = (l: Lead) => Math.min(pick[l.kind] ?? l.pick, Math.max(0, l.versions.length - 1))
+  const slots = useMemo(() => {
+    if (!leads) return couponsOf(lines)
+    const shownAt = (k: string) => {
+      const l = leads.find((x) => x.kind === k)
+      return l ? l.versions[atOf(l)]?.at : undefined
+    }
+    return leads.map((l) => {
+      const v = l.versions[atOf(l)] ?? null
+      const slot = slotOf(l.kind, v, lines, data.games)
+      // a carbon copy only while its original shows the same look; else its picks are printed in full
+      if (v && slot.same && shownAt(slot.same) !== v.at) slot.same = null
+      return slot
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [leads, lines, data.games, pick])
   const shots = useMemo(() => whyNot(lines), [lines])
   // Three slips while game bets are out (lib/coupons GAME_LEGS). With them back there are four, and
   // while Matches Only has the same picks as Highest Confidence one slip holds both (Can 2026-11-22),
   // so the rail drops to three and Surprise still ends it.
   const twin = slots.find((s) => s.spec.kind === 'matches' && s.same === 'safe') ?? null
   const shown = twin ? slots.filter((s) => s !== twin) : slots
-  if (!slots.some((s) => s.coupon)) return null
+  if (!kept && !slots.some((s) => s.coupon)) return null
+  /** A saved Kupon picked on a slip: it slides in from the side of its time. */
+  const turn = (kind: CouponKind, to: number) => {
+    const l = leads?.find((x) => x.kind === kind)
+    if (!l) return
+    const was = atOf(l)
+    if (to === was) return
+    setPick((p) => ({ ...p, [kind]: to }))
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+    requestAnimationFrame(() =>
+      document.querySelectorAll<HTMLElement>(`#ic-ku-${kind} .ic-ku-mid, #ic-ku-${kind} .ic-ku-picks`).forEach((el) =>
+        el.animate?.(
+          [
+            { opacity: 0, transform: `translateX(${to > was ? 16 : -16}px)` },
+            { opacity: 1, transform: 'none' },
+          ],
+          { duration: 260, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' },
+        ),
+      ),
+    )
+  }
+  const stateOf = (kind: CouponKind): ReactNode => {
+    const l = leads?.find((x) => x.kind === kind)
+    if (!l || !kept) return null
+    return <SlipState lead={l} at={atOf(l)} cut={kept.cut} title={COUPON_TITLE[kind]} onPick={(i) => turn(kind, i)} />
+  }
+  const none = (kind: CouponKind) => !!leads?.find((x) => x.kind === kind && x.fixed && !x.versions.length)
 
   const latest = data.day === data.days[data.days.length - 1]
   const final = data.games.length > 0 && data.games.every((g) => g.status === 'final')
@@ -67,7 +136,17 @@ export function Kupons({ data, lines, onMatch }: { data: BookCompare; lines: Lin
     h.focus({ preventScroll: true })
   }
   const slip = (s: CouponSlot, hidden: boolean): ReactNode => {
-    if (!s.coupon) return <QuietSlip key={s.spec.kind} slot={s} left={latest && !final ? left : null} hidden={hidden} />
+    if (!s.coupon)
+      return (
+        <QuietSlip
+          key={s.spec.kind}
+          slot={s}
+          left={latest && !final ? left : null}
+          hidden={hidden}
+          state={stateOf(s.spec.kind)}
+          cut={none(s.spec.kind) ? kept?.cut ?? null : null}
+        />
+      )
     const group = groupOf(s)
     const at = shown.indexOf(s)
     const orig = s.same ? slots.find((o) => o.spec.kind === s.same)!.spec : null
@@ -97,6 +176,7 @@ export function Kupons({ data, lines, onMatch }: { data: BookCompare; lines: Lin
         }
         onMatch={onMatch}
         hidden={hidden}
+        state={stateOf(s.spec.kind)}
       />
     )
   }
@@ -121,6 +201,8 @@ export function Kupons({ data, lines, onMatch }: { data: BookCompare; lines: Lin
           {point && <PointLine from={point.from} to={point.to} />}
         </div>
       )}
+      {kept && <NightHistory night={kept} now={now} live={!final} phone={phone} />}
+      {record && Array.isArray(record.rows) && record.rows.length > 0 && <KuponRecordView record={record} phone={phone} />}
       {shots.length > 0 && <WhyNot legs={shots} onMatch={onMatch} />}
     </section>
   )
@@ -141,6 +223,7 @@ function Ico({ k, size = 20, bold = false }: { k: CouponKind; size?: number; bol
 }
 
 const MARKET: Record<string, string> = { WIN: 'Match result', MAR: 'Handicap', TOT: 'Total points' }
+const COUPON_TITLE: Record<CouponKind, string> = { safe: 'Highest Confidence', players: 'Players Only', matches: 'Matches Only', surprise: 'Surprise' }
 const pctOf = (v: number) => Math.round(v * 100)
 const lastName = (name: string) => name.split(' ').slice(1).join(' ') || name
 
@@ -188,6 +271,7 @@ function KuponSlip({
   onPoint,
   onMatch,
   hidden = false,
+  state = null,
 }: {
   slot: CouponSlot
   coupon: Coupon
@@ -216,6 +300,8 @@ function KuponSlip({
   onMatch?: OpenMatch
   /** Tucked behind the front slip in the phone stack. */
   hidden?: boolean
+  /** When the shown Kupon was built and whether it is fixed: its saved times once the pass has run (KuponNight). */
+  state?: ReactNode
 }) {
   const { spec } = slot
   const n = c.legs.length
@@ -277,6 +363,7 @@ function KuponSlip({
             </span>
           </h3>
         )}
+        {state}
         {also && !done && (
           <p className="ic-ku-same">
             <LinkSimple size={14} aria-hidden="true" />
@@ -535,9 +622,22 @@ function PointLine({ from, to }: { from: CouponKind; to: CouponKind }) {
 }
 
 /** A Kupon the night can't fill: a quiet slip with the reason. */
-function QuietSlip({ slot, left, hidden = false }: { slot: CouponSlot; left: number | null; hidden?: boolean }) {
+function QuietSlip({
+  slot,
+  left,
+  hidden = false,
+  state = null,
+  cut = null,
+}: {
+  slot: CouponSlot
+  left: number | null
+  hidden?: boolean
+  state?: ReactNode
+  /** The last pass saved none of this kind: the cut it ran at. */
+  cut?: string | null
+}) {
   const { spec } = slot
-  const wait = slot.why === 'waiting'
+  const wait = slot.why === 'waiting' && cut == null
   // "Needs 3 games, one pick each" only when that is the reason: too few games still to come.
   const few = !wait && spec.perGame == null && left != null && left < spec.min
   return (
@@ -549,6 +649,7 @@ function QuietSlip({ slot, left, hidden = false }: { slot: CouponSlot; left: num
             {spec.title}
           </span>
         </h3>
+        {state}
         <span className="ic-ku-n">
           {wait ? (
             <>
@@ -560,7 +661,11 @@ function QuietSlip({ slot, left, hidden = false }: { slot: CouponSlot; left: num
         </span>
       </div>
       <p className="ic-ku-qp">
-        {wait ? (
+        {cut != null ? (
+          <>
+            None saved at <span className="num">{clock(cut)}</span>
+          </>
+        ) : wait ? (
           <>
             Player bets usually come in after <span className="num">19:00</span>
           </>
@@ -571,6 +676,8 @@ function QuietSlip({ slot, left, hidden = false }: { slot: CouponSlot; left: num
               <span className="num">{left}</span> {left === 1 ? 'is' : 'are'} left tonight.
             </span>
           </>
+        ) : slot.why === 'untrusted' ? (
+          'No picks at a fair price'
         ) : (
           <>
             The picks can't reach total odds of about <span className="num">{fmtOdds(spec.target)}</span>.

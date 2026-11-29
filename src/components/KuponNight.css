@@ -1,0 +1,906 @@
+/* Every Kupon of the night in one place (KuponNight.tsx, Can 2026-11-29). Prefixes: kn- (a slip's state, the
+   night strip and grid), kr- (the Kupon record). Ink-neutral; green and coral only for how a Kupon did, gold only
+   for Now. Pen touches (--text, round caps) only as accents: a ring round a saved tick, a strike through what is
+   out, a line under a new pick. */
+
+/* ---------- on a slip: built when, and the saved ones ---------- */
+.kn-state {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 0 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--text-2);
+}
+.kn-state svg {
+  flex: none;
+  color: var(--muted);
+}
+.kn-state .t {
+  font-weight: 600;
+  color: var(--text);
+}
+.kn-state .till {
+  color: var(--muted);
+}
+.kn-state.is-fixed svg {
+  color: var(--text-2);
+}
+
+.kn-tray {
+  display: grid;
+  grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr));
+  gap: 4px;
+  margin: 8px -72px 2px 0; /* the head keeps room for the pick count on the right; the tray takes the width */
+  padding: 4px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+  box-shadow: var(--recess);
+}
+button.kn-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 1px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--text-2);
+  text-align: left;
+  font-weight: 500;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
+}
+button.kn-tab:hover {
+  color: var(--text);
+  background: color-mix(in srgb, var(--text) 4%, transparent);
+}
+button.kn-tab[aria-selected='true'] {
+  background-color: var(--ic-slip);
+  background-image: radial-gradient(120% 90% at 0% 0%, var(--ic-slip-light), transparent 70%);
+  box-shadow: var(--lift);
+  color: var(--text);
+}
+button.kn-tab:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+.kn-tab .r1 {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+}
+.kn-tab .r1 > svg:first-child {
+  color: var(--muted);
+}
+.kn-tab[aria-selected='true'] .r1 > svg:first-child {
+  color: var(--text-2);
+}
+.kn-tab .r2 {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.kn-tab[aria-selected='true'] .r2 {
+  color: var(--text-2);
+}
+.res.ok {
+  color: var(--good);
+}
+.res.no {
+  color: var(--bad);
+}
+
+/* the record's kinds: the same tabs as the night's on phones, left-aligned and sized to their words on desktop */
+.kr-kinds {
+  margin: 4px 0 8px;
+}
+@media (min-width: 900px) {
+  .kn-kinds.kr-kinds {
+    display: inline-grid;
+    grid-template-columns: repeat(3, auto);
+  }
+  .kn-kinds.kr-kinds button {
+    flex-direction: row;
+    gap: 6px;
+    min-height: 38px;
+    padding: 0 14px;
+    font-size: 13px;
+  }
+}
+
+/* the Carbon Copy seal, small: the original's mark cut out of an ink disc */
+.kn-seal {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--cc-ink, var(--text-2));
+  color: var(--ic-slip);
+}
+.kn-seal .kn-ico {
+  color: inherit;
+}
+
+/* ---------- the night, shut: a strip of ticks and the count ---------- */
+.kn {
+  position: relative;
+  margin-top: 20px;
+}
+.kn-h {
+  margin: 0;
+  font: inherit;
+}
+button.kn-strip {
+  display: flex;
+  align-items: center;
+  gap: 12px 20px;
+  width: min(100%, 760px);
+  min-height: 76px;
+  padding: 12px 20px 12px 22px;
+  border: 0;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--text) 4%, transparent);
+  box-shadow: var(--recess);
+  color: var(--text);
+  text-align: left;
+  font-weight: 400;
+  transition:
+    background-color 180ms ease,
+    box-shadow 180ms ease;
+}
+button.kn-strip:hover {
+  background: color-mix(in srgb, var(--text) 6.5%, transparent);
+}
+button.kn-strip:focus-visible,
+button.kn-head:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.kn-strip .cv,
+.kn-head .cv {
+  flex: none;
+  margin-left: auto;
+  color: var(--muted);
+}
+
+.kn-strip .kn-count {
+  flex: none;
+}
+/* the night, shut */
+.kn-ticks {
+  position: relative;
+  flex: 1 1 260px;
+  max-width: 340px;
+  height: 58px;
+  margin-left: 8px;
+}
+.kn-tl {
+  position: absolute;
+  inset: 0 0 16px;
+}
+/* one line: solid up to Now, faint ahead of it */
+.kn-line {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 1.5px;
+  border-radius: 1px;
+  background: var(--text-2);
+}
+.kn-line.ahead {
+  right: 0;
+  width: auto;
+  background: var(--divider);
+}
+.kn-dot {
+  display: block;
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  margin: 0 0 -3px -3px;
+  border-radius: 50%;
+  background-color: var(--text-2);
+}
+.kn-dot.is-saved {
+  background-color: var(--text);
+}
+.kn-dot.is-out {
+  opacity: 0.4;
+}
+.kn-dot.is-late {
+  background-color: var(--faint);
+}
+.kn-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 15px;
+  height: 15px;
+  margin: -7.5px 0 0 -7.5px;
+  overflow: visible;
+  pointer-events: none;
+}
+.kn-ring path {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.kn-cutrule,
+.kn-nowrule {
+  position: absolute;
+  top: 2px;
+  bottom: -4px;
+  width: 1.5px;
+  margin-left: -0.75px;
+  border-radius: 1px;
+  background: var(--text);
+}
+.kn-nowrule {
+  background: var(--gold-text);
+}
+.kn-cutlab,
+.kn-nowlab {
+  position: absolute;
+  bottom: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  transform: translateX(-50%);
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--text-2);
+}
+.kn-nowlab {
+  color: var(--gold-text);
+}
+/* "6 saved" wears the same ringed dot as the saved ones on the line */
+.kn-count .sv .kn-dot {
+  position: relative;
+  margin: 0 5px 0 2px;
+}
+.kn-count {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  min-width: 0;
+}
+.kn-count .n {
+  font-size: 30px;
+  line-height: 34px;
+  font-weight: 600;
+  color: var(--text);
+}
+.kn-count .w {
+  font-size: 14px;
+  color: var(--text-2);
+}
+.kn-count i {
+  font-style: italic;
+}
+.kn-count .sv,
+.kn-count .wn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.kn-count .sv b,
+.kn-count .wn b {
+  color: var(--text);
+}
+.kn-count .sv svg {
+  align-self: center;
+  color: var(--text-2);
+}
+.kn-count .wn svg {
+  align-self: center;
+  color: var(--good);
+}
+
+/* ---------- open: the header folds it back ---------- */
+button.kn-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  margin-left: -12px;
+  padding: 4px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--text);
+  font-weight: 400;
+}
+button.kn-head:hover {
+  background: color-mix(in srgb, var(--text) 4%, transparent);
+}
+.kn-head .kn-count .n {
+  font-size: 20px;
+  line-height: 26px;
+}
+.kn-body {
+  margin-top: 8px;
+}
+
+/* ---------- the grid: a row per look, a column per kind ---------- */
+.kn-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.kn-table thead th {
+  padding: 0 0 8px;
+  text-align: left;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+.kn-col-at {
+  width: 108px;
+}
+.kn-table.is-one .kn-col-at {
+  width: 80px;
+}
+/* phones: the kind tabs name the column; the head stays for screen readers only */
+.kn-thead-sr th {
+  height: 0;
+  padding: 0;
+  overflow: hidden;
+  font-size: 0;
+  line-height: 0;
+}
+.kn-thead-sr th > * {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.kn-table .kh {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-left: 8px;
+}
+.kn-ico {
+  flex: none;
+  color: var(--text-2);
+}
+
+.kn-at {
+  padding: 12px 12px 12px 0;
+  vertical-align: top;
+  text-align: left;
+  font-weight: 400;
+}
+.kn-at .t {
+  display: block;
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 600;
+  color: var(--text);
+}
+.kn-st {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  margin-top: 3px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--muted);
+}
+.kn-st .num {
+  color: var(--text-2);
+}
+.kn-c {
+  position: relative;
+  padding: 4px 8px 4px 0;
+  vertical-align: top;
+}
+/* a kind's lane: it runs down from its first version, through the looks where it didn't change */
+.kn-c.lane::before {
+  content: '';
+  position: absolute;
+  left: 18px;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--divider);
+}
+.kn-v + .kn-v {
+  margin-top: 6px;
+}
+.kn-v {
+  position: relative;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  padding: 8px 12px 10px 0;
+  border-radius: 14px;
+}
+.kn-v.is-saved {
+  background-color: var(--ic-slip);
+  background-image: radial-gradient(120% 90% at 0% 0%, var(--ic-slip-light), transparent 65%);
+  box-shadow: var(--lift);
+}
+.kn-v > .kn-dot {
+  position: relative;
+  grid-column: 1;
+  justify-self: center;
+  width: 9px;
+  height: 9px;
+  margin: 6.5px 0 0;
+  left: auto;
+  z-index: 1;
+  box-shadow: 0 0 0 3px var(--bg);
+}
+.kn-v.is-saved > .kn-dot {
+  background-color: var(--text);
+  box-shadow: none;
+}
+.kn-v > .kn-dot .kn-ring {
+  width: 23px;
+  height: 23px;
+  margin: -11.5px 0 0 -11.5px;
+}
+.kn-vb {
+  min-width: 0;
+}
+.kn-vh {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 22px;
+}
+.kn-vh .lk {
+  flex: none;
+  color: var(--text-2);
+}
+.kn-vh .nums {
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+}
+.kn-vh .none {
+  color: var(--muted);
+}
+.kn-vh .drift {
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.kn-vh .res {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: 600;
+}
+.kn-v.is-late .nums {
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+/* left out by the last pass: the numbers struck in pen, the reason written beside them */
+.kn-vh .struck {
+  position: relative;
+  display: inline-block;
+}
+.kn-vh .struck .nums {
+  font-weight: 500;
+  color: var(--muted);
+}
+.kn-strike {
+  position: absolute;
+  left: -3px;
+  top: 50%;
+  width: calc(100% + 6px);
+  height: 12px;
+  margin-top: -6px;
+  overflow: visible;
+  pointer-events: none;
+}
+.kn-strike path {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.kn-why {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+}
+.kn-v.is-out > .kn-dot {
+  opacity: 0.4;
+}
+.kn-v.is-late > .kn-dot {
+  background-color: var(--faint);
+}
+.kn-v.is-out .kn-picks {
+  opacity: 0.72;
+}
+
+.kn-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  line-height: 22px;
+}
+.kn-p {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.kn-p .pk {
+  position: relative;
+  white-space: nowrap;
+}
+.kn-p .bet {
+  font-size: 12px;
+  color: var(--text-2);
+}
+.kn-p.is-dropped .pk {
+  color: var(--muted);
+}
+.kn-p.is-dropped .pin .head,
+.kn-p.is-dropped .pin .pc-link-face {
+  opacity: 0.5;
+}
+.kn-p .kn-strike {
+  left: 22px;
+  width: calc(100% - 20px);
+}
+.kn-under {
+  position: absolute;
+  left: 24px;
+  bottom: -3px;
+  width: calc(100% - 24px);
+  height: 7px;
+  overflow: visible;
+  pointer-events: none;
+}
+.kn-under path {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* lines across: the cut (ink), the first tip (hairline), Now (gold) */
+.kn-mark th {
+  padding: 6px 12px 6px 0;
+  text-align: left;
+  font-weight: 400;
+}
+.kn-mark .lab {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+}
+.kn-mark .lab .w {
+  font-weight: 500;
+}
+.kn-mark td {
+  padding: 0 8px 0 0;
+  vertical-align: middle;
+}
+.kn-mark .rule {
+  display: block;
+  height: 1.5px;
+  border-radius: 1px;
+  background: var(--text);
+  transform-origin: left center;
+}
+.kn-mark.is-tip .lab {
+  color: var(--text-2);
+}
+.kn-mark.is-tip .lab .w {
+  color: var(--muted);
+}
+.kn-mark.is-tip .rule {
+  height: 1px;
+  background: var(--faint);
+}
+.kn-mark.is-now .lab {
+  color: var(--gold-text);
+}
+.kn-mark.is-now .rule {
+  background: var(--gold-text); /* the text gold: 3:1 and more on both themes */
+}
+
+/* phones: one kind at a time, picked from the tabs; the time keeps its column */
+.kn-kinds {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  margin: 4px 0 12px;
+  padding: 4px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+  box-shadow: var(--recess);
+}
+.kn-kinds button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: 52px;
+  padding: 6px 4px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--text-2);
+  font-size: 12px;
+  line-height: 15px;
+  text-align: center;
+}
+.kn-kinds button[aria-selected='true'] {
+  background-color: var(--ic-slip);
+  box-shadow: var(--lift);
+  color: var(--text);
+}
+.kn-kinds button[aria-selected='true'] .kn-ico {
+  color: var(--text);
+}
+.kn-kinds button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+.kn-table.is-one .kn-at {
+  padding-right: 8px;
+}
+.kn-table.is-one .kn-c {
+  padding-right: 0;
+}
+.kn-table.is-one .kn-mark td {
+  padding-right: 0;
+}
+@media (max-width: 899px) {
+  button.kn-strip {
+    flex-wrap: wrap;
+    width: 100%;
+    padding: 14px 16px 12px;
+  }
+  .kn-strip .kn-count {
+    flex: 1 1 auto;
+  }
+  .kn-ticks {
+    flex: 1 1 100%;
+    max-width: none;
+    margin: 0;
+    order: 1;
+  }
+}
+
+/* ---------- the Kupon record ---------- */
+.kr {
+  margin-top: 36px;
+}
+.kr i {
+  font-style: italic;
+}
+.kr-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-bottom: 8px;
+}
+.kr-head h3 {
+  margin: 0;
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: 600;
+}
+.kr-sub {
+  font-size: 13px;
+  color: var(--muted);
+}
+.kr-seg {
+  display: inline-grid;
+  grid-auto-flow: column;
+  gap: 2px;
+  margin-left: auto;
+  padding: 3px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+  box-shadow: var(--recess);
+}
+.kr-seg button {
+  min-height: 38px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--text-2);
+  font-size: 13px;
+}
+.kr-seg button[aria-selected='true'] {
+  background-color: var(--ic-slip);
+  box-shadow: var(--lift);
+  color: var(--text);
+}
+.kr-seg button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+@media (pointer: coarse) {
+  .kr-seg button {
+    min-height: 44px;
+  }
+}
+
+.kr-row {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) minmax(0, 1.6fr) 96px 110px;
+  align-items: baseline;
+  column-gap: 16px;
+  row-gap: 4px;
+  padding: 12px 0;
+  border-top: 1px solid var(--divider);
+  font-size: 14px;
+  line-height: 20px;
+}
+.c-band {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-weight: 600;
+  color: var(--text);
+}
+.c-band > svg {
+  flex: none;
+  color: var(--text-2);
+}
+.c-band .bl {
+  min-width: 0;
+}
+@media (max-width: 899px) {
+  .kr-seg {
+    margin-left: 0;
+    width: 100%;
+    grid-template-columns: 1fr 1fr;
+  }
+  .kr-seg button {
+    min-height: 44px;
+  }
+}
+
+.c-sums {
+  color: var(--text-2);
+}
+.c-sums b {
+  font-weight: 600;
+  color: var(--text);
+}
+.c-sums .dot {
+  color: var(--faint);
+}
+.kr-row.is-up .c-sums b.won,
+.kr-row.is-up .c-u b {
+  color: var(--good);
+}
+.kr-row.is-down .c-sums b.won,
+.kr-row.is-down .c-u b {
+  color: var(--bad);
+}
+.c-n {
+  color: var(--muted);
+  font-size: 13px;
+}
+.c-u {
+  color: var(--muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.c-u b {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+.kr-row.is-saved {
+  border-top: 1.5px solid var(--text-2);
+}
+/* the record on a phone: the band and its units, then the words, then how many */
+@media (max-width: 899px) {
+  .kr-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'band u'
+      'sums sums'
+      'n n';
+    padding: 14px 0;
+  }
+  .kr-row .c-band {
+    grid-area: band;
+  }
+  .kr-row .c-u {
+    grid-area: u;
+  }
+  .kr-row .c-sums {
+    grid-area: sums;
+  }
+  .kr-row .c-n {
+    grid-area: n;
+  }
+}
+
+/* in a cell: saved, and a twin of the kind beside it, in words */
+.kn-vh .sv,
+.kn-vh .tw {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+.kn-vh .tw {
+  font-weight: 500;
+  color: var(--text-2);
+}
+/* the same pick, lit across every version of the night */
+.kn-p.lit .pk {
+  color: var(--text);
+}
+.kn-p.lit {
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--focus) 16%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 16%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button.kn-tab,
+  button.kn-strip {
+    transition: none;
+  }
+}
+@media (pointer: coarse) {
+  .kn-kinds.kr-kinds button {
+    min-height: 44px;
+  }
+}
