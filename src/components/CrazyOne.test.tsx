@@ -216,7 +216,7 @@ describe('CrazyOne', () => {
     try {
       fetchMock.mockResolvedValue(data())
       show()
-      await screen.findByText('Two players I think blow past their line tonight.')
+      await screen.findByText('Two players I see going off tonight.')
       const face = document.querySelector('.cz-face')!
       const moon = face.querySelector('g')!
       expect(moon.getAttribute('transform')).toBe('rotate(-42.00 66 66)')
@@ -230,13 +230,13 @@ describe('CrazyOne', () => {
   it('opens on tonight’s sky with the likeliest boom in the card, in its own voice', async () => {
     fetchMock.mockResolvedValue(data())
     show()
-    expect(await screen.findByText('Two players I think blow past their line tonight.')).toBeTruthy()
+    expect(await screen.findByText('Two players I see going off tonight.')).toBeTruthy()
     expect(screen.getByText('Crazy 1’s call, not Our call')).toBeTruthy()
-    const card = screen.getByRole('complementary', { name: 'Boom call: Anthony Edwards' })
-    expect(card.textContent).toContain('Boom 40+')
+    const card = screen.getByRole('complementary', { name: 'Moonshot: Anthony Edwards' })
+    expect(card.textContent).toContain('Goes off 40+')
     expect(card.textContent).toContain('Hot hand. 33.3 points a game over his last 3, on a 26.4 line.')
     expect(card.textContent).toContain('+3.0 points of chance more than Our call')
-    const sky = screen.getByRole('region', { name: 'Tonight’s sky of boom calls' })
+    const sky = screen.getByRole('region', { name: 'Tonight’s sky of moonshots' })
     expect(within(sky).getAllByRole('button', { name: /Our chance/ })).toHaveLength(3)
   })
 
@@ -244,13 +244,13 @@ describe('CrazyOne', () => {
     fetchMock.mockResolvedValue(data())
     show()
     fireEvent.click(await screen.findByRole('button', { name: /^Rudy Gobert, REB 18\+/ }))
-    const card = screen.getByRole('complementary', { name: 'Boom call: Rudy Gobert' })
+    const card = screen.getByRole('complementary', { name: 'Moonshot: Rudy Gobert' })
     expect(card.textContent).toContain('He had 19 rebounds in one of his last 10.')
     expect(within(card).queryByRole('group', { name: 'Stat' })).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: /^Anthony Edwards, REB 11\+/ }))
-    const both = screen.getByRole('complementary', { name: 'Boom call: Anthony Edwards' })
+    const both = screen.getByRole('complementary', { name: 'Moonshot: Anthony Edwards' })
     fireEvent.click(within(both).getByRole('button', { name: 'PTS' }))
-    expect(screen.getByRole('complementary').textContent).toContain('Boom 40+')
+    expect(screen.getByRole('complementary').textContent).toContain('Goes off 40+')
   })
 
   it('settles a call in his own face: told you when it went way over, he behaved when it didn’t', async () => {
@@ -263,11 +263,11 @@ describe('CrazyOne', () => {
       }),
     )
     show()
-    const card = await screen.findByRole('complementary', { name: 'Boom call: Anthony Edwards' })
+    const card = await screen.findByRole('complementary', { name: 'Moonshot: Anthony Edwards' })
     expect(card.textContent).toContain('Told you · 44 PTS')
     expect(card.querySelector('.cz-vd.is-told')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: /^Rudy Gobert, REB 18\+.*he behaved$/ }))
-    const miss = screen.getByRole('complementary', { name: 'Boom call: Rudy Gobert' })
+    const miss = screen.getByRole('complementary', { name: 'Moonshot: Rudy Gobert' })
     expect(miss.textContent).toContain('He behaved · 9 REB')
     expect(miss.querySelector('.cz-vd.is-angel')).toBeTruthy()
   })
@@ -298,12 +298,12 @@ describe('CrazyOne', () => {
     expect(screen.getByRole('button', { name: /Rudy Gobert.*REB line/ })).toBeTruthy()
   })
 
-  it('opens his card from his name and face, in the boom card, a call row and a read mark', async () => {
+  it('opens his card from his name and face, in the moonshot card, a call row and a read mark', async () => {
     const open = vi.fn()
     act(() => setPlayerCardHost({ open, prefetch: () => {} }))
     fetchMock.mockResolvedValue(data())
     show()
-    const card = await screen.findByRole('complementary', { name: 'Boom call: Anthony Edwards' })
+    const card = await screen.findByRole('complementary', { name: 'Moonshot: Anthony Edwards' })
     const name = within(card).getByRole('button', { name: 'Anthony Edwards' })
     expect(name.closest('h3')).not.toBeNull()
     fireEvent.click(name)
@@ -331,7 +331,7 @@ describe('CrazyOne', () => {
   it('keeps names plain outside a league, where there is no card to open', async () => {
     fetchMock.mockResolvedValue(data())
     show()
-    const card = await screen.findByRole('complementary', { name: 'Boom call: Anthony Edwards' })
+    const card = await screen.findByRole('complementary', { name: 'Moonshot: Anthony Edwards' })
     expect(within(card).queryByRole('button', { name: 'Anthony Edwards' })).toBeNull()
     expect(within(card).getByRole('heading', { name: 'Anthony Edwards' })).toBeTruthy()
   })
@@ -394,27 +394,27 @@ describe('CrazyOne', () => {
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 
-  it('counts booms caught, filters the marks and reads one, and says it is too early', async () => {
+  it('counts moonshots that went off, filters the marks and reads one, and says it is too early', async () => {
     fetchMock.mockResolvedValue(data())
     show()
     const marks = await screen.findAllByRole('button', { name: /: (told you|he behaved)$/ })
     expect(marks).toHaveLength(3)
-    fireEvent.click(screen.getByRole('button', { name: 'Misses' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Behaved' }))
     expect(screen.getAllByRole('button', { name: /: (told you|he behaved)$/ })).toHaveLength(2)
     fireEvent.click(screen.getByRole('button', { name: 'All', pressed: false }))
     // the newest call is open from the start; a tap opens another, drawn on one scale with both chances
     expect(screen.getByRole('button', { name: 'Coby White PTS: told you' }).getAttribute('aria-pressed')).toBe('true')
     const first = screen.getByRole('region', { name: 'Coby White, PTS' })
-    expect(within(first).getByRole('img', { name: 'PTS: Our line 19.4, boom 30+, he got 33' })).toBeTruthy()
+    expect(within(first).getByRole('img', { name: 'PTS: Our line 19.4, goes off 30+, he got 33' })).toBeTruthy()
     expect(within(first).getByText('Told you')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Jalen Duren REB: he behaved' }))
     const read = screen.getByRole('region', { name: 'Jalen Duren, REB' })
-    expect(within(read).getByRole('img', { name: 'REB: Our line 11.2, boom 18+, he got 12' })).toBeTruthy()
+    expect(within(read).getByRole('img', { name: 'REB: Our line 11.2, goes off 18+, he got 12' })).toBeTruthy()
     expect(within(read).getByText('He behaved')).toBeTruthy()
     expect(within(read).getByText('DET @ IND · Night')).toBeTruthy()
     expect(within(read).getByText('8%')).toBeTruthy()
     expect(within(read).getByText('9%')).toBeTruthy()
-    expect(screen.getByText(/Too early: the range still crosses zero, so what I caught/)).toBeTruthy()
+    expect(screen.getByText(/Too early: the range still crosses zero, so what went off/)).toBeTruthy()
   })
 
   it('shows an empty night and the way back', async () => {
@@ -422,7 +422,7 @@ describe('CrazyOne', () => {
       data({ games: [], days: [], day: null, booms: [], boom_record: null, record: { ...data().record, games: 0 } }),
     )
     const back = show()
-    expect(await screen.findByText('No boom calls for this night.')).toBeTruthy()
+    expect(await screen.findByText('No moonshots for this night.')).toBeTruthy()
     expect(screen.getByText(/No settled calls yet/)).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Back to Our Estimates' }))
     expect(back).toHaveBeenCalled()
@@ -453,7 +453,7 @@ describe('CrazyOne', () => {
     expect(await screen.findByText(`Not yet. My eye opens at ${tenThirty}.`)).toBeTruthy()
     expect(document.querySelector('.cz-face.is-asleep .lid')).toBeTruthy()
     expect(screen.getByText('Sat 28 Nov')).toBeTruthy()
-    expect(screen.queryByRole('region', { name: 'Tonight’s sky of boom calls' })).toBeNull() // never an empty chart
+    expect(screen.queryByRole('region', { name: 'Tonight’s sky of moonshots' })).toBeNull() // never an empty chart
     // no empty sky: his moon rises toward the minute his calls land, the games wait under it by tip
     expect(screen.getByRole('region', { name: `My calls land at ${tenThirty}` })).toBeTruthy()
     const slateList = screen.getByRole('list', { name: 'Tonight’s games by tip' })
@@ -462,7 +462,7 @@ describe('CrazyOne', () => {
         .getAllByRole('listitem')
         .map((li) => li.getAttribute('aria-label')),
     ).toEqual([expect.stringContaining(' at '), expect.stringContaining(' at ')])
-    expect(screen.queryByText('boom calls')).toBeNull() // no row of zeros
+    expect(screen.queryByText('moonshots')).toBeNull() // no row of zeros
     expect(document.getElementById('cz-card')).toBeNull()
   })
 

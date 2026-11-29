@@ -226,7 +226,7 @@ function World({ data, onDay }: { data: CrazyData; onDay: (d: number) => void })
                 <dd className="num">{Math.max(data.games.length, data.slate?.length ?? 0)}</dd>
               </div>
               <div className="is-cz">
-                <dt>boom calls</dt>
+                <dt>moonshots</dt>
                 <dd className="num">{booms.length}</dd>
               </div>
               <div>
@@ -250,7 +250,7 @@ function World({ data, onDay }: { data: CrazyData; onDay: (d: number) => void })
               <BoomCard call={current} booms={booms} onPick={(id) => pick(id)} />
             ) : (
               <aside className="cz-card cz-boom-card cz-empty" id="cz-card">
-                <p>No boom calls this night. Pick another night, or read what I believe below.</p>
+                <p>No moonshots this night. Pick another night, or read what I believe below.</p>
               </aside>
             )}
           </div>
@@ -260,7 +260,7 @@ function World({ data, onDay }: { data: CrazyData; onDay: (d: number) => void })
       {calls.length > 0 && (
         <section className="cz-sec" aria-labelledby="cz-calls">
           <div className="cz-sec-h">
-            <h2 id="cz-calls">Booms I’m calling</h2>
+            <h2 id="cz-calls">Moonshots I’m taking</h2>
           </div>
           <ol className="cz-rows">
             {calls.map((b) => (
@@ -281,7 +281,7 @@ function World({ data, onDay }: { data: CrazyData; onDay: (d: number) => void })
 
       <section className="cz-sec" aria-labelledby="cz-rec">
         <div className="cz-sec-h">
-          <h2 id="cz-rec">My record: booms caught</h2>
+          <h2 id="cz-rec">My record: moonshots</h2>
           <p>Every call I made, misses included, against what Our chance expected of the same calls.</p>
         </div>
         <div className="cz-rec">
@@ -660,11 +660,11 @@ function Sky({
     Math.round((floor + i * 0.05) * 100),
   )
   return (
-    <section className="cz-sky-wrap" id="cz-sky" aria-label="Tonight’s sky of boom calls">
+    <section className="cz-sky-wrap" id="cz-sky" aria-label="Tonight’s sky of moonshots">
       <div className="cz-sky-head">
         <p className="cz-key" aria-hidden="true">
           <span>
-            <i className="cz-mk cz-mk-star" /> My boom chance
+            <i className="cz-mk cz-mk-star" /> My chance he goes off
           </span>
           <span>
             <i className="cz-mk cz-mk-ours" /> Our chance
@@ -907,8 +907,14 @@ function BoomCard({ call, booms, onPick }: { call: CrazyBoom; booms: CrazyBoom[]
   const gap = gapOf(call)
   const who = { id: call.player, name: call.name }
   return (
-    <aside className="cz-card cz-boom-card" id="cz-card" aria-label={`Boom call: ${call.name}`} aria-live="polite">
-      <span className="cz-eyebrow">Boom call</span>
+    <aside className="cz-card cz-boom-card" id="cz-card" aria-label={`Moonshot: ${call.name}`} aria-live="polite">
+      <span className="cz-eyebrow cz-moonshot">
+        Moonshot
+        <svg className="cz-arc" width="30" height="16" viewBox="0 0 30 16" aria-hidden="true">
+          <path d="M2 14.5C7 3.5 17 0.5 24.5 6.2" pathLength={1} />
+          <circle cx="26" cy="7.6" r="3" />
+        </svg>
+      </span>
       <div className="cz-bc-who">
         {/* His name opens his card (underlines on hover); the face beside it opens it too. */}
         <PlayerLink player={who} decorative>
@@ -937,7 +943,7 @@ function BoomCard({ call, booms, onPick }: { call: CrazyBoom; booms: CrazyBoom[]
           {STAT_WORD[call.stat]} line <b className="num">{call.line.toFixed(1)}</b>
         </span>
         <span>
-          Boom <b className="num">{call.bar}+</b>
+          Goes off <b className="num">{call.bar}+</b>
         </span>
       </p>
       <Fills key={callId(call)} ours={call.ours} crazy={call.crazy} grow />
@@ -1016,7 +1022,7 @@ function BoomRow({ b, ctx }: { b: CrazyBoom; ctx: Ctx }) {
           <small>
             {STAT_WORD[b.stat]} line <span className="num">{b.line.toFixed(1)}</span>
           </small>
-          <b className="num">Boom {b.bar}+</b>
+          <b className="num">Goes off {b.bar}+</b>
         </span>
         <Fills ours={b.ours} crazy={b.crazy} />
         <span className="cz-row-chips">
@@ -1031,7 +1037,7 @@ function BoomRow({ b, ctx }: { b: CrazyBoom; ctx: Ctx }) {
           type="button"
           className="cz-row-tog"
           aria-expanded={open}
-          aria-label={`${b.name} · ${STAT_WORD[b.stat]} line ${b.line.toFixed(1)}, boom ${b.bar}+`}
+          aria-label={`${b.name} · ${STAT_WORD[b.stat]} line ${b.line.toFixed(1)}, goes off ${b.bar}+`}
           onClick={() => {
             setOpen(!open)
             ctx.pick(id)
@@ -1126,7 +1132,7 @@ function Beliefs({ booms, games, ctx }: { booms: CrazyBoom[]; games: CrazyGame[]
             front={<SeasonBars b={b} stat={mainStat(b)} />}
             back={
               <div className="cz-back-seasons">
-                <p className="cz-back-h">Booms over expected, among its top fifth</p>
+                <p className="cz-back-h">Go-off nights over expected, among its top fifth</p>
                 <SeasonTable b={b} />
               </div>
             }
@@ -1380,17 +1386,17 @@ function BoomTally({ r }: { r: CrazyBoomRecord | null | undefined }) {
       <div className="cz-tally-head">
         <div className="cz-tally">
           <div>
-            <span className="num is-cz">{r?.caught ?? 0}</span>booms caught
+            <span className="num is-cz">{r?.caught ?? 0}</span>went off
           </div>
           <div>
-            <span className="num">{r?.picks ?? 0}</span>calls
+            <span className="num">{r?.picks ?? 0}</span>shots
           </div>
         </div>
         {all.length > 0 && (
           <div className="cz-seg" role="group" aria-label="Show calls">
             {(['all', 'boom', 'miss'] as const).map((o) => (
               <button key={o} type="button" aria-pressed={only === o} onClick={() => setOnly(o)}>
-                {o === 'all' ? 'All' : o === 'boom' ? 'Booms' : 'Misses'}
+                {o === 'all' ? 'All' : o === 'boom' ? 'Went Off' : 'Behaved'}
               </button>
             ))}
           </div>
@@ -1464,7 +1470,7 @@ function MarkDetail({ m, tail }: { m: Mark; tail: number | null }) {
       <div
         className="cz-md-ruler"
         role="img"
-        aria-label={`${stat}: Our line ${m.line.toFixed(1)}, boom ${m.bar}+, he got ${got}`}
+        aria-label={`${stat}: Our line ${m.line.toFixed(1)}, goes off ${m.bar}+, he got ${got}`}
       >
         <span className="cz-md-land" style={{ left: at(m.bar) }}>
           <b className="num">{m.bar}+</b>
@@ -1508,7 +1514,7 @@ function LuckOrLead({ r }: { r: CrazyBoomRecord | null | undefined }) {
           <div
             className="cz-vs"
             role="img"
-            aria-label={`Our chance expected ${r.expected.toFixed(1)} booms, I caught ${r.caught}`}
+            aria-label={`Our chance expected ${r.expected.toFixed(1)} to go off, ${r.caught} went off`}
           >
             <span className="rail" />
             <span className="pt ours" style={{ left: `${(r.expected / reach) * 100}%` }}>
@@ -1518,7 +1524,7 @@ function LuckOrLead({ r }: { r: CrazyBoomRecord | null | undefined }) {
             </span>
             <span className="pt cz" style={{ left: `${(r.caught / reach) * 100}%` }}>
               <span className="lb">
-                Caught <b className="num">{r.caught}</b>
+                Went off <b className="num">{r.caught}</b>
               </span>
             </span>
           </div>
@@ -1528,7 +1534,7 @@ function LuckOrLead({ r }: { r: CrazyBoomRecord | null | undefined }) {
         <div
           className="cz-range"
           role="img"
-          aria-label={`Booms over Our chance a night ${signed(r.edge ?? 0, 2)}, range ${signed(r.edge_low ?? 0, 2)} to ${signed(r.edge_high ?? 0, 2)}`}
+          aria-label={`Moonshots that went off over Our chance a night ${signed(r.edge ?? 0, 2)}, range ${signed(r.edge_low ?? 0, 2)} to ${signed(r.edge_high ?? 0, 2)}`}
         >
           <span
             className="bar"
@@ -1553,7 +1559,7 @@ function LuckOrLead({ r }: { r: CrazyBoomRecord | null | undefined }) {
       <p className={`cz-verdict is-${state}`}>
         <Info size={16} aria-hidden="true" />
         {state === 'empty'
-          ? 'Once my calls settle, this weighs what I caught against what Our chance expected.'
+          ? 'Once my moonshots settle, this weighs what went off against what Our chance expected.'
           : BOOM_WORDS[state]}
       </p>
     </div>
