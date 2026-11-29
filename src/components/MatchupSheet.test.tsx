@@ -151,8 +151,9 @@ describe('MatchupSheet', () => {
     expect(screen.getByRole('img', { name: /Today 2 won, 5 lost, 2 tied\. Week 4–4–1\./ })).toBeTruthy()
     expect(screen.getByText('Live')).toBeTruthy()
     expect(screen.getByRole('region', { name: 'Your players' })).toBeTruthy()
-    // The sheet draws the score and the categories itself: no second score or tiles from the lineup.
-    expect(document.querySelector('.tm-score, .tm-tiles')).toBeNull()
+    // The sheet draws the score and the categories itself: the lineup under it is one team's stat sheet.
+    expect(screen.getAllByRole('table')).toHaveLength(1)
+    expect(screen.getByRole('table', { name: 'Your starters today' })).toBeTruthy()
   })
 
   it('the strip has nine labelled categories, close on the four the week can still flip', () => {

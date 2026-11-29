@@ -9,3 +9,8 @@ export type StatColumn = (typeof STAT_COLUMNS)[number]
 
 /** The nine categories in the same order, for lists of category results. */
 export const CATEGORY_ORDER = ['FG%', 'FT%', '3PM', 'REB', 'AST', 'STL', 'BLK', 'TO', 'PTS'] as const
+
+/** The scoring category a stat column counts toward (shooting counts toward its percentage); minutes count toward none. */
+export function statCategory(c: StatColumn): (typeof CATEGORY_ORDER)[number] | null {
+  return c === 'MIN' ? null : c === 'FG' ? 'FG%' : c === 'FT' ? 'FT%' : c
+}

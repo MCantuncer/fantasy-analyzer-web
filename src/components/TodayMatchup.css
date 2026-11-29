@@ -1,14 +1,7 @@
-/* Your matchup → Today ("Ledger"): the day's score and 9 categories on top, then every player in both
-   lineups, yours on the LEFT and theirs on the RIGHT at every width, the bench quieter under each.
-   Gold = you, live and focus; green/coral = outcomes (tiles, grades, OUT); --warn = left on the bench.
-   tm- prefix. The player rows (field, rows, totals, bench) are Quiet Field, in QuietField.css. */
-
-.tm {
-  --tm-outline: color-mix(in srgb, var(--text) 9%, transparent);
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
+/* Your matchup → Today: the lineup (lu- prefix), one team at a time on the stat sheet. The starters' totals
+   stand on a wall cut by who brought each number; light falls from it on whoever has played, and Now is the
+   edge of that light. Under Now: who is still to come, who gives nothing today, and the bench. No card: it
+   stands on the page. Phones first; wider layouts are container queries on the lineup itself. */
 
 .lo-view {
   min-width: 168px;
@@ -19,65 +12,46 @@
   padding: 0 14px;
 }
 
-/* ---------- Status line ---------- */
-
-/* ---------- Day score: crest · You · 3–6–0 · Lakers · crest ---------- */
-
-/* ---------- Left on the bench: one --warn edge and a label. No glow, no fill, not gold. ---------- */
-button.tm-flag {
+.lu {
+  container: lu / inline-size;
   display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  min-height: 44px;
-  margin-top: 12px;
-  padding: 8px 12px;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: var(--raised);
-  box-shadow: inset 2px 0 0 var(--warn);
-  color: var(--text);
-  font-size: 13px;
-  font-weight: 400;
-  line-height: 1.35;
-  text-align: left;
-}
-
-.tm-flag-text {
-  flex: 1;
+  flex-direction: column;
   min-width: 0;
+  margin-top: 26px;
 }
 
-.tm-flag-lab {
-  display: block;
-  font-size: 10px;
+/* ---------- Head: the name, what the day is doing, whose lineup ---------- */
+.lu-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+}
+
+.lu-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  margin: 0;
+  font-size: 22px;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--warn);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
 }
 
-button.tm-flag svg {
-  flex: none;
-  color: var(--text-2);
+.lu-title small {
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--muted);
 }
 
-/* ---------- The 9 categories: 3×3 on phones, one row from 760 ---------- */
-
-/* ---------- The team switch: one team at a time, as in the Scores box score ---------- */
-.tm-bar {
-  position: sticky;
-  /* under the site's top bar (TodayMatchup measures it), not behind it */
-  top: var(--tm-top, 0px);
-  z-index: 5;
-  margin: 12px -16px 4px;
-  padding: 6px 12px;
-  background: color-mix(in srgb, var(--surface) 94%, transparent);
-  backdrop-filter: blur(8px);
-  border-block: 1px solid var(--border);
+.lu-seg {
+  flex: 1 0 100%;
 }
 
-.tm-seg.segmented button {
+.lu-seg.segmented button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -90,66 +64,473 @@ button.tm-flag svg {
   white-space: nowrap;
 }
 
-/* The same segmented pill as Today / Week: the crest carries the team, no team-colour underline. */
-.tm-seg-name {
+/* a long team name takes a second line in its half of the switch; it is never cut */
+.lu-seg-name {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 1.15;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
-/* ---------- One team's players: the rows themselves are Quiet Field (QuietField.css). ---------- */
-.tm-col {
+/* One team's lineup: the box the pen draws in. */
+.lu-team {
+  position: relative;
+  margin-top: 10px;
+  padding-bottom: 8px;
+}
+
+/* ---------- The sheet ---------- */
+.lu-sheet .ss-h,
+.lu-sheet .ss-r,
+.lu-wall {
+  padding-inline: 10px;
+}
+
+.lu-gl {
+  margin-left: auto;
+  padding-right: 10px;
+}
+
+/* Face, name and day are one button that opens his card. */
+.lu button.lu-pick {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 11px;
+  flex: 0 1 auto;
+  min-width: 0;
+  min-height: 44px;
+  text-align: left;
+}
+
+.lu-face {
+  display: inline-flex;
+  flex: none;
+}
+
+.lu-sheet .ss-nm small,
+.lu-nm small {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 6px;
+}
+
+.lu-slot {
+  font-weight: 500;
+}
+
+.lu-out {
+  font-weight: 650;
+  color: var(--bad);
+}
+
+/* His game is on: the clock in gold, a full dot while he is on the floor and a hollow one while he sits. */
+.lu-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  color: var(--gold-text);
+}
+
+.lu-live i {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+
+.lu-live i.sitting {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--gold);
+}
+
+.lu-gr {
+  margin-left: auto;
+  padding-left: 8px;
+  font-size: 15px;
+  font-style: normal;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.lu-tot.ss-r {
+  min-height: 52px;
+  box-shadow: none;
+}
+
+.lu-tot .ss-c {
+  font-size: 15px;
+}
+
+/* The wall: a dark edge, and on it the light of each starter's share of the number above. */
+.lu-wall {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1.5fr) repeat(6, minmax(0, 1fr))
+    minmax(0, 1.1fr);
+  align-items: stretch;
+  height: 3px;
+}
+
+.lu-wall::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 1px;
+  height: 1px;
+  background: var(--wall-edge);
+}
+
+.lu-wall > span:first-child {
+  display: none;
+}
+
+.lu-ws {
+  position: relative;
+  display: flex;
+  gap: 3px;
+  margin: 0 3px;
+}
+
+.lu-ws.none {
+  background: var(--wall-edge);
+}
+
+.lu-ws i {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 3px;
+  background: rgb(var(--lamp));
+  box-shadow: 0 0 9px rgb(var(--lamp) / 0.45);
+  transform-origin: 0 50%;
+}
+
+/* a share that is still growing ends in gold */
+.lu-ws i.live::after {
+  content: '';
+  position: absolute;
+  right: -2px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  margin-top: -3.5px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+
+:root[data-theme='light'] .lu-ws i {
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--wall-edge);
+}
+
+/* Who has played stands in the light that falls from the wall. */
+.lu-lit {
+  position: relative;
+}
+
+/* the light and the floor it falls on are one layer, so the floor is never there without its light */
+.lu-lit::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform-origin: 50% 0;
+  background:
+    linear-gradient(180deg, rgb(var(--lamp) / calc(0.13 * var(--lamp-a))), rgb(var(--lamp) / calc(0.025 * var(--lamp-a)))),
+    linear-gradient(var(--floor), var(--floor));
+}
+
+.lu-lit .ss-r {
+  position: relative;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--divider) 60%, transparent);
+}
+
+.lu-lit .ss-r:first-child,
+.lu-now + .ss-r {
+  box-shadow: none;
+}
+
+/* Now: the edge of that light, with the time on it. */
+.lu-now {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 0;
+}
+
+.lu-now b {
+  flex: none;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--text-2);
+}
+
+.lu-now:has([data-state='live']) b {
+  color: var(--gold-text);
+}
+
+.lu-now .nowline.lying {
+  flex: 1;
+  width: auto;
+}
+
+.lu-soon.ss-r {
+  min-height: 50px;
+}
+
+/* ---------- Under the sheet: who gives nothing today, and the bench ---------- */
+.lu-under {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 0 10px;
+}
+
+.lu-grp {
+  min-width: 0;
+}
+
+.lu-cap {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  padding: 22px 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.lu-cap .num {
+  font-weight: 500;
+}
+
+.lu-rest {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lu-r {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 48px;
+  border-top: 1px solid var(--border);
+}
+
+.lu .lu-r button.lu-pick {
+  gap: 10px;
+  flex: 1 1 auto;
+}
+
+/* a long name wraps, it is never cut */
+.lu-nm {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  margin: 0 -8px;
+  line-height: 1.28;
 }
 
-/* ---------- Loading: the switch in place, the stage its rows will stand on ---------- */
-.tm-loading {
-  margin-top: 12px;
+.lu-nm b {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
 }
 
-/* Nothing scrolls under the switch yet, so it is not pinned and has no veil: the shots reach it. */
-.tm-loading .tm-bar {
-  position: static;
-  z-index: auto;
-  background: none;
-  backdrop-filter: none;
+.lu-nm small {
+  font-size: 12.5px;
+  color: var(--muted);
 }
 
-/* Your side is lit by its own fill; a glow would be cut square by the name's own box. */
-.tm-loading [data-waiting] {
-  text-shadow: none;
+.lu-r.lu-empty .lu-nm b {
+  font-weight: 500;
+  color: var(--muted);
 }
 
-.tm-loading .tm-seg.segmented button {
+.lu-hole {
+  display: block;
+  box-sizing: border-box;
+  width: 26px;
+  height: 26px;
+  border: 1.5px solid var(--ghost);
+  border-radius: 34%;
+}
+
+/* The seat the left-out player fits: last of its group and turned to face the bench. */
+.lu-r.lu-seat {
+  order: 9;
+  grid-column: 2;
+  flex-direction: row-reverse;
+  gap: 17px;
+  padding-right: 9px;
+  text-align: right;
+}
+
+.lu .lu-r.lu-seat button.lu-pick {
+  flex-direction: row-reverse;
+  gap: 17px;
+  text-align: right;
+}
+
+.lu-r.lu-seat .lu-nm {
+  align-items: flex-end;
+}
+
+.lu-r.lu-seat .lu-nm small {
+  justify-content: flex-end;
+}
+
+/* A bench player who played anyway: his line counted for nothing, so it is said in full. */
+.lu-lob {
+  grid-column: 1 / -1;
+  padding: 3px 0 14px;
+  border-top: 1px solid var(--border);
+}
+
+.lu-lob .lu-r {
+  border-top: 0;
+}
+
+.lu-lob .lu-nm b {
+  font-weight: 650;
+  color: var(--text);
+}
+
+.lu-pts {
+  margin-left: auto;
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.lu-pts small {
+  margin-left: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.lu-line {
+  margin: 0;
+  padding-left: 36px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+/* ---------- Loading: the head in place, the stage its rows will stand on ---------- */
+.lu-loading .lu-seg.segmented button {
   cursor: default;
 }
 
-.tm-wait {
+/* Your side is lit by its own fill; a glow would be cut square by the name's own box. */
+.lu-loading [data-waiting] {
+  text-shadow: none;
+}
+
+.lu-wait {
   --part-h: 380px;
 }
 
-/* ---------- 760 and up: the 9 tiles in one row, the score bigger ---------- */
-@media (min-width: 760px) {
-  button.tm-flag {
-    width: auto;
-    max-width: 640px;
-    margin-inline: auto;
+/* ---------- Arrival: the wall's shares grow, the light falls, then Now is drawn (NowLine) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .lu-ws i {
+    animation: arrive-grow 420ms var(--arrive) 160ms backwards;
   }
 
-  .tm-bar {
-    margin-inline: -20px;
-    padding-inline: 20px;
+  .lu-lit::before {
+    animation: arrive-fall 560ms var(--arrive) backwards;
+  }
+}
+
+@keyframes arrive-fall {
+  from {
+    opacity: 0;
+    transform: scaleY(0);
+  }
+}
+
+/* ---------- Wider: the switch beside the title, the sheet's own columns under the wall ---------- */
+@container lu (min-width: 560px) {
+  .lu-seg {
+    flex: 0 1 auto;
+    margin-left: auto;
   }
 
-  .tm-seg.segmented {
-    max-width: 520px;
-    margin-inline: auto;
+  .lu-seg.segmented button {
+    padding: 0 16px;
+  }
+}
+
+@container lu (min-width: 641px) {
+  .lu-sheet .ss-h,
+  .lu-sheet .ss-r,
+  .lu-wall {
+    padding-inline: 12px 8px;
   }
 
-  .tm-col {
-    margin: 0;
+  .lu-wall {
+    grid-template-columns: var(--ss-nm) var(--ss-cols);
+  }
+
+  .lu-wall > span:first-child {
+    display: block;
+  }
+
+  .lu-ws {
+    margin: 0 7px;
+  }
+
+  .lu-tot .ss-c {
+    font-size: 17px;
+  }
+
+  .lu-under {
+    padding: 0 12px;
+  }
+
+  .lu-cap {
+    padding-top: 24px;
+  }
+
+  .lu-rest {
+    column-gap: 24px;
+  }
+
+  .lu-nm b {
+    font-size: 14.5px;
+  }
+}
+
+/* Two groups side by side: the seat stands first in its group's second column, next to the bench. */
+@container lu (min-width: 900px) {
+  .lu-under {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 104px;
+    align-items: start;
+  }
+
+  .lu-r.lu-seat {
+    order: 0;
+    grid-row: 1;
+  }
+
+  /* room for a live clock and score on one line under the name */
+  .lu-sheet {
+    --ss-nm: 276px;
   }
 }
