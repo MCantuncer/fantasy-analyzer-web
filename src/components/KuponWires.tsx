@@ -1,9 +1,9 @@
 import { Target } from '@phosphor-icons/react'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import type { CSSProperties } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { fmtOdds } from '../lib/coupons'
 import type { Coupon, CouponSlot } from '../lib/coupons'
-import { PICK_KINDS, phaseOf, showGame, useStagedGame } from '../lib/gameStage'
+import { PICK_KINDS, bestEdge, edgeTag, phaseOf, showGame, useStagedGame } from '../lib/gameStage'
 import { clock } from '../lib/iddaaCompare'
 import type { CompareGame, Line } from '../lib/iddaaCompare'
 import { gameMarks, nowColumn, tipOrder, wireBet, wireNote, wireOf } from '../lib/kuponWires'
@@ -21,7 +21,18 @@ import './KuponWires.css'
  *  pick that lost it. Under them, each game's own picks. A game's name puts it on the Game picks stage, and
  *  the lamp's light falls down its column. Narrow screens keep the row of games alone: the slips below hold
  *  the picks by name. */
-export function KuponWires({ games, lines, slots }: { games: CompareGame[]; lines: Line[]; slots: CouponSlot[] }) {
+export function KuponWires({
+  games,
+  lines,
+  slots,
+  picksNote = null,
+}: {
+  games: CompareGame[]
+  lines: Line[]
+  slots: CouponSlot[]
+  /** The night over the game picks, said under the foot row's name ("17 bets · 4 no bet"). */
+  picksNote?: ReactNode
+}) {
   // the phases are read once a minute, so Now steps on without a reload
   const [now, setNow] = useState(() => new Date())
   useEffect(() => {
@@ -74,7 +85,7 @@ export function KuponWires({ games, lines, slots }: { games: CompareGame[]; line
         {slots.map((s) => (
           <WireRow key={s.spec.kind} slot={s} games={order} now={now} ring={s.spec.kind === called} />
         ))}
-        <PicksRow games={order} lines={lines} now={now} />
+        <PicksRow games={order} lines={lines} now={now} note={picksNote} />
         {order.slice(1).map((g, i) => (
           <i key={g.game_id} className="kw-rule" style={{ '--kw-i': i + 1 } as CSSProperties} aria-hidden="true" />
         ))}
@@ -285,25 +296,28 @@ function Track({ wire: picks, segs, kupon, ring }: { wire: WirePick[]; segs: Ret
 const shortName = (name: string) => name.split(' ').slice(1).join(' ') || name
 
 /** The foot of the board: each game's own picks, one mark a bet, and a small one for a quarter bet with value. */
-function PicksRow({ games, lines, now }: { games: CompareGame[]; lines: Line[]; now: Date }) {
+function PicksRow({ games, lines, now, note }: { games: CompareGame[]; lines: Line[]; now: Date; note: ReactNode }) {
   const cells = games.map((g) => {
     const bets = PICK_KINDS.flatMap(([stat]) => lines.filter((l) => l.kind === 'game' && l.game.game_id === g.game_id && l.stat === stat && l.barem))
     const marks = gameMarks(g, bets, now)
     const quarters = (g.quarters ?? []).filter(isEdge)
     const settled = marks.filter((m) => m === 'hit' || m === 'miss').length
-    return { g, marks, quarters, settled, won: marks.filter((m) => m === 'hit').length }
+    // the best quarter value still open (the number the list of matches used to tag a game with)
+    const edge = phaseOf(g, now) === 'final' ? null : bestEdge(g.quarters)
+    return { g, marks, quarters, settled, won: marks.filter((m) => m === 'hit').length, edge }
   })
-  if (!cells.some((c) => c.marks.length + c.quarters.length > 0)) return null
+  if (!note && !cells.some((c) => c.marks.length + c.quarters.length > 0)) return null
   return (
     <div className="kw-row kw-gp" role="group" aria-label="Game picks">
       <div className="kw-nm">
         <Target className="ic-ku-ico" size={20} aria-hidden="true" />
         <div>
           <b>Game picks</b>
+          {note && <span className="kw-note">{note}</span>}
         </div>
       </div>
       <div className="kw-cells">
-        {cells.map(({ g, marks, quarters, settled, won }) => {
+        {cells.map(({ g, marks, quarters, settled, won, edge }) => {
           const n = marks.length + quarters.length
           return (
             <span key={g.game_id} className="kw-cell" {...linked(`game:${g.game_id}`)}>
@@ -322,6 +336,11 @@ function PicksRow({ games, lines, now }: { games: CompareGame[]; lines: Line[]; 
                       {g.away} @ {g.home}:{' '}
                     </span>
                     {settled > 0 && settled === marks.length ? `${won} of ${settled}` : `${n} ${n === 1 ? 'bet' : 'bets'}`}
+                    {edge != null && (
+                      <b className="kw-edge">
+                        <span className="sr-only">, best quarter value</span> {edgeTag(edge)}
+                      </b>
+                    )}
                   </span>
                 </>
               )}

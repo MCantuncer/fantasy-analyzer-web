@@ -21,6 +21,7 @@ import {
   writeGameParam,
 } from '../lib/gameStage'
 import type { Phase } from '../lib/gameStage'
+import { tipOrder } from '../lib/kuponWires'
 import { isEdge, pickSide } from '../lib/quarterBets'
 import { kuponKey } from '../lib/coupons'
 import { useEscapeLayer } from '../lib/escapeStack'
@@ -673,7 +674,8 @@ export function GameSlate({
     return () => window.clearInterval(t)
   }, [])
   const groups = useMemo(() => slateGroups(games, now), [games, now])
-  const order = useMemo(() => groups.flatMap((s) => s.games), [groups])
+  // ‹ › and "Game 4 of 9" walk the night in tip order, the order of the wires' columns
+  const order = useMemo(() => tipOrder(games), [games])
   const [asked, setAsked] = useState<number | null>(readGameParam)
   const chosen = chosenGame(order, asked, now)
   const at = Math.max(
