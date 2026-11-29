@@ -12,10 +12,12 @@ import './styles/game-night.css'
 import './styles/hard-light.css'
 import './styles/phone'
 import { watchErrors } from './lib/errorReport'
+import { startLinking } from './lib/linked'
 import { applyTheme, loadTheme } from './lib/theme'
 
 applyTheme(loadTheme())
 watchErrors()
+startLinking()
 
 const queryClient = new QueryClient()
 
