@@ -20,7 +20,7 @@ import {
   X,
 } from '@phosphor-icons/react'
 import type { Icon } from '@phosphor-icons/react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { Dispatch, ReactNode, SetStateAction } from 'react'
 import { fetchCrazyOne } from '../api/client'
@@ -80,6 +80,7 @@ import { clock } from '../lib/iddaaCompare'
 import { useSwipeToClose } from '../lib/swipeToClose'
 import { upgradeRequired } from '../lib/plans'
 import { useFeature } from '../lib/pro'
+import { PlayerLink } from './PlayerCard'
 import { PlayerHead, TeamLogo } from './PlayerHead'
 import { ProInside } from './ProInside'
 import './CrazyDoor.css'
@@ -1339,13 +1340,26 @@ function SeasonTable({ b }: { b: BoomBelief }) {
   )
 }
 
-/** One mark per settled call, lit when it boomed; tap one to read it. */
+/** One mark per settled call, lit when it boomed; tap one to read it. One is always open, and the detail
+    points up at it. */
 function BoomTally({ r }: { r: CrazyBoomRecord | null | undefined }) {
   const [only, setOnly] = useState<'all' | 'boom' | 'miss'>('all')
   const [read, setRead] = useState<string | null>(null)
   const all = marks(r)
   const kept = all.filter((m) => only === 'all' || (only === 'boom') === m.boom)
-  const open = all.find((m) => m.key === read)
+  const open = kept.find((m) => m.key === read) ?? kept[0]
+  const row = useRef<HTMLUListElement>(null)
+  const [tail, setTail] = useState<number | null>(null)
+  useLayoutEffect(() => {
+    const place = () => {
+      const ul = row.current
+      const b = ul?.querySelector<HTMLElement>('.cz-mark[aria-pressed="true"]')
+      setTail(ul && b ? b.offsetLeft - ul.offsetLeft + b.offsetWidth / 2 : null)
+    }
+    place()
+    window.addEventListener('resize', place)
+    return () => window.removeEventListener('resize', place)
+  }, [open?.key, only])
   return (
     <div className="cz-card cz-tally-card">
       <div className="cz-tally-head">
@@ -1371,35 +1385,94 @@ function BoomTally({ r }: { r: CrazyBoomRecord | null | undefined }) {
         <p className="cz-muted">{BOOM_WORDS.empty}</p>
       ) : (
         <>
-          <ul className="cz-marks">
+          <ul className="cz-marks" ref={row}>
             {kept.map((m) => (
               <li key={m.key}>
                 <button
                   type="button"
                   className={`cz-mark ${m.boom ? 'boom' : 'miss'}`}
                   aria-label={`${m.name} ${STAT_WORD[m.stat]}: ${m.boom ? 'told you' : 'he behaved'}`}
-                  aria-pressed={read === m.key}
-                  onClick={() => setRead(read === m.key ? null : m.key)}
+                  aria-pressed={open?.key === m.key}
+                  onClick={() => setRead(m.key)}
                 >
                   <Verdict hit={m.boom} size={24} seed={m.key} />
                 </button>
               </li>
             ))}
           </ul>
-          <p className="cz-mark-read" aria-live="polite">
-            {open ? (
-              <>
-                <b>{open.name}</b> {STAT_WORD[open.stat]}, {open.team}:{' '}
-                {open.boom ? 'went way over: told you' : 'he behaved'} (Our chance said{' '}
-                <span className="num">{pct(open.ours)}</span>)
-              </>
-            ) : (
-              'Tap a mark to read the call. A smirk went way over; a scowl behaved.'
-            )}
-          </p>
+          {open && <MarkDetail m={open} tail={tail} />}
         </>
       )}
     </div>
+  )
+}
+
+type Mark = ReturnType<typeof marks>[number]
+
+/** The picked call as one picture. One ruler from zero: Our line is a notch, his boom bar opens a
+    territory to the right, and what the player got rides the ruler as a big number, landing inside the
+    territory or short of it, and the point he reached carries his verdict mark: the ringed ball or the halo and x. Under it, both chances as the boom card draws them. */
+function MarkDetail({ m, tail }: { m: Mark; tail: number | null }) {
+  const got = m.got ?? 0
+  const top = Math.max(m.bar * 1.4, got * 1.18, 1)
+  const at = (v: number) => `${Math.min(100, (v / top) * 100)}%`
+  // the number stays on its side of the boom bar's edge: inside his ground on a boom, short of it when he behaved
+  const gotAt = m.boom
+    ? `clamp(calc(${at(m.bar)} + 32px), ${at(got)}, calc(100% - 30px))`
+    : `clamp(30px, ${at(got)}, calc(${at(m.bar)} - 32px))`
+  const who = { id: m.player, name: m.name }
+  const stat = STAT_WORD[m.stat]
+  return (
+    <section
+      className={`cz-md ${m.boom ? 'is-boom' : 'is-miss'}`}
+      style={tail == null ? undefined : { ['--tail' as string]: `${tail}px` }}
+      aria-live="polite"
+      aria-label={`${m.name}, ${stat}`}
+    >
+      <header className="cz-md-who">
+        <PlayerLink player={who} decorative>
+          <PlayerHead player={who} size={48} team={m.team} />
+        </PlayerLink>
+        <div className="cz-md-id">
+          <span className="cz-md-name">
+            <PlayerLink player={who} />
+          </span>
+          <small>
+            {m.team} {m.home ? 'vs' : '@'} {m.opponent} · Night <span className="num">{m.day}</span>
+          </small>
+        </div>
+        <span key={m.key} className="cz-md-say">
+          {m.boom ? 'Told you' : 'He behaved'}
+        </span>
+      </header>
+
+      <div
+        className="cz-md-ruler"
+        role="img"
+        aria-label={`${stat}: Our line ${m.line.toFixed(1)}, boom ${m.bar}+, he got ${got}`}
+      >
+        <span className="cz-md-land" style={{ left: at(m.bar) }}>
+          <b className="num">{m.bar}+</b>
+        </span>
+        <span className="cz-md-got" style={{ left: gotAt }}>
+          <b className="num">{got}</b>
+        </span>
+        <span className="cz-md-track">
+          <i className="past" style={{ width: at(Math.min(m.line, got)) }} />
+          <i className="run" style={{ left: at(Math.min(m.line, got)), width: at(Math.max(0, got - m.line)) }} />
+          <i className="dot" style={{ left: at(got) }}>
+            <Verdict key={m.key} hit={m.boom} size={44} seed={m.key} />
+          </i>
+        </span>
+        <span className="cz-md-notch" style={{ left: at(m.line) }}>
+          <b className="num">{m.line.toFixed(1)}</b>
+          <small>Our line</small>
+        </span>
+        <span className="cz-md-stat">{stat}</span>
+      </div>
+
+      <Fills key={m.key} ours={m.ours} crazy={m.crazy} grow />
+    </section>
   )
 }
 
