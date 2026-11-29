@@ -10,6 +10,8 @@
  *
  *  It is drawn by hand on a layer over the page, in the screen's own coordinates, so it can cross from the
  *  page into the bars and can finish after the part that asked for it has gone: data is never held back.
+ *  What the page brings in is in the document at once; only its rise (styles/hard-light.css) waits for the
+ *  shot in the air, a quarter second at most, so the make is the first instant of the arrival.
  *
  *  A part inside a page that already stands (My Players, the trade list) waits the same way at its own size:
  *  its lamp is its own name, and its scene is drawn inside the part, so it scrolls and stacks with it. Where
