@@ -30,11 +30,17 @@ export interface CouponSpec {
    *  so multiplying the chances stays honest: two different players, or the total beside a winner or
    *  handicap pick. Never a game line with a player from that game, never winner with handicap. */
   perGame?: number
+  /** Only legs whose price is worth it by our chance: chance x odds of at least 1 (Can 2026-11-29, "never
+   *  fill Highest Confidence if not trusted enough"). Nov 22-28: iddaa's short player bets (odds 1.80 or
+   *  less) needed 65.5% and landed 48.1%; the legs that sank the Nov 28 Highest Confidence (Claxton 6+ reb
+   *  60% at 1.45, VanVleet 5+ ast 64% at 1.40, Sion James 6+ pts 58% at 1.60) were all under their price.
+   *  With too few such legs the slip stays empty (why 'untrusted'); it never falls back. */
+  trusted?: boolean
 }
 
 /** Safest to boldest, the order the page shows them in. */
 export const COUPONS: CouponSpec[] = [
-  { kind: 'safe', title: 'Highest Confidence', target: 4.5, lo: 4, hi: 5.5, min: 3, max: 5, only: null, perGame: 2 },
+  { kind: 'safe', title: 'Highest Confidence', target: 4.5, lo: 4, hi: 5.5, min: 3, max: 5, only: null, perGame: 2, trusted: true },
   { kind: 'players', title: 'Players Only', target: 4.5, lo: 4, hi: 5.5, min: 2, max: 5, only: 'player', perGame: 2 },
   { kind: 'matches', title: 'Matches Only', target: 4.5, lo: 4, hi: 5.5, min: 2, max: 5, only: 'game', perGame: 2 },
   // Surprise: 15+ at 10%+ when it can, a likelier 12-15 when that is the better bet (Can 2026-11-22)
@@ -197,13 +203,15 @@ export const subject = (c: Leg) => (c.kind === 'player' ? `p:${c.line.name}` : c
 /** A second pick from a game only when it barely moves with the first (see perGame). */
 export const fits = (c: Leg, taken: Leg[]) => taken.every((t) => t.kind === c.kind && subject(t) !== subject(c))
 
-function likeliest(pool: Leg[], spec: CouponSpec): Leg[] | null {
+function likeliest(pool: Leg[], spec: CouponSpec, avoid?: (set: Leg[]) => boolean): Leg[] | null {
   const perGame = spec.perGame ?? 1
   // one group per game, or per subject when a game may give more than one pick
   const groupOf = (c: Leg) => (perGame > 1 ? `${c.gameId}:${subject(c)}` : String(c.gameId))
   const byGroup = new Map<string, Leg[]>()
   for (const c of pool) byGroup.set(groupOf(c), [...(byGroup.get(groupOf(c)) ?? []), c])
-  const groups = [...byGroup.values()].map(frontier).sort((a, b) => b[0].chance - a[0].chance)
+  // with sets to avoid, a beaten pick may be the one that makes a new set, so every pick stays in
+  const keep = avoid ? (cs: Leg[]) => [...cs].sort((a, b) => b.chance - a.chance || b.odd - a.odd) : frontier
+  const groups = [...byGroup.values()].map(keep).sort((a, b) => b[0].chance - a[0].chance)
   const logHi = Math.log(spec.hi)
   const logLo = Math.log(spec.lo)
   const logT = Math.log(spec.target)
@@ -215,7 +223,7 @@ function likeliest(pool: Leg[], spec: CouponSpec): Leg[] | null {
   const used = new Map<number, Leg[]>() // picks taken from each game
   const walk = (gi: number, logP: number, logO: number) => {
     if (++steps > BUDGET) return
-    if (pick.length >= spec.min && logO >= logLo - 1e-9) {
+    if (pick.length >= spec.min && logO >= logLo - 1e-9 && !avoid?.(pick)) {
       const miss = Math.abs(logO - logT)
       if (logP > bestP + 1e-9 || (Math.abs(logP - bestP) <= 1e-9 && miss < bestMiss)) {
         best = [...pick]
@@ -264,11 +272,41 @@ export function couponOf(spec: CouponSpec, legs: Leg[]): Coupon {
   }
 }
 
+/** A leg whose odds pay at least what our chance says they should (chance x odds >= 1). */
+export const worthIt = (l: Pick<Leg, 'chance' | 'odd'>) => l.chance * l.odd >= 1
+
+/** How many Kupons of a trusted kind a night may show (Can 2026-11-29: "2-3 Highest Confidence"). */
+export const TRUSTED_SETS = 3
+
+/** Two sets are near copies when all but one pick is the same (the server's 23:30 pass uses the same). */
+const nearCopy = (a: Leg[], b: Leg[]) => {
+  const ids = new Set(b.map((l) => l.id))
+  return a.filter((l) => !ids.has(l.id)).length <= 1 && b.length - a.filter((l) => ids.has(l.id)).length <= 1
+}
+
+/** Up to ``n`` sets for one spec, likeliest first: the best set (bestSet), then each next likeliest set
+ *  in range that is not a near copy of one already kept. For specs without aimFrom (Highest Confidence). */
+export function bestSets(pool: Leg[], spec: CouponSpec, n: number): Leg[][] {
+  const first = bestSet(pool, spec)
+  const kept: Leg[][] = first ? [first] : []
+  while (first && kept.length < n) {
+    const next = floored(
+      likeliest(pool, spec, (set) => kept.some((k) => nearCopy(k, set))),
+      spec,
+    )
+    if (!next) break
+    kept.push(next)
+  }
+  return kept
+}
+
 export interface CouponSlot {
   spec: CouponSpec
   coupon: Coupon | null
-  /** waiting: no player bets posted yet; short: the night can't fill it; untrusted (server Kupons): no
-   *  Highest Confidence from picks priced fair for our chance. */
+  /** More Kupons of a trusted kind, likeliest first after ``coupon`` (none for other kinds). */
+  alts: Coupon[]
+  /** waiting: no player bets posted yet; short: the night can't fill it; untrusted: it could, but too few
+   *  legs are worth their price to fill a trusted kind. */
   why: 'waiting' | 'short' | 'untrusted' | null
   /** The kind of an earlier coupon with exactly the same picks (Matches Only before player bets). */
   same: CouponKind | null
@@ -281,11 +319,23 @@ export function couponsOf(lines: Line[], games = GAME_LEGS): CouponSlot[] {
   const pool = candidates(lines, games)
   const players = pool.some((c) => c.kind === 'player')
   const out: CouponSlot[] = COUPONS.filter((spec) => games || spec.only !== 'game').map((spec) => {
-    const mine = spec.only ? pool.filter((c) => c.kind === spec.only) : pool
+    const kind = spec.only ? pool.filter((c) => c.kind === spec.only) : pool
     // with no game bets a Kupon is player bets only, so each waits for them
-    if ((spec.only === 'player' || !games) && !players) return { spec, coupon: null, why: 'waiting', same: null }
-    const set = bestSet(mine, spec)
-    return { spec, coupon: set ? couponOf(spec, set) : null, why: set ? null : 'short', same: null }
+    if ((spec.only === 'player' || !games) && !players)
+      return { spec, coupon: null, alts: [], why: 'waiting', same: null }
+    if (spec.trusted) {
+      const [set, ...more] = bestSets(kind.filter(worthIt), spec, TRUSTED_SETS)
+      return {
+        spec,
+        coupon: set ? couponOf(spec, set) : null,
+        alts: more.map((m) => couponOf(spec, m)),
+        // untrusted only when the whole pool could have filled it: otherwise the night is just short
+        why: set ? null : bestSet(kind, spec) ? 'untrusted' : 'short',
+        same: null,
+      }
+    }
+    const set = bestSet(kind, spec)
+    return { spec, coupon: set ? couponOf(spec, set) : null, alts: [], why: set ? null : 'short', same: null }
   })
   const key = (c: Coupon) => c.legs.map((l) => l.id).join('|')
   out.forEach((slot, i) => {

@@ -134,6 +134,21 @@ describe("Tonight's Kupons", () => {
     expect(show(night()).container.innerHTML).toBe('')
   })
 
+  it('leaves Highest Confidence empty when too few bets are worth their price, the others still fill', () => {
+    gameBets.on = false
+    const data = night()
+    const cheap = (name: string, id: number, team: string): ComparePlayer => ({
+      ...scorer(name, id, team),
+      rungs: [{ n: 12, odd: 1.6, book: 0.55, ours: 0.55, value: null, hit: null }], // 0.88: under its price
+    })
+    data.games = data.games.map((g, i) => (i > 0 ? { ...g, players: [cheap(`P${i}`, 80 + i, g.home)] } : g))
+    const { container } = show(data)
+    const safe = container.querySelector('#ic-ku-safe') as HTMLElement
+    expect(safe).toHaveClass('quiet')
+    expect(within(safe).getByText('Too few bets tonight are worth their price.')).toBeInTheDocument()
+    expect(container.querySelector('#ic-ku-players')).not.toHaveClass('quiet')
+  })
+
   it('writes the sum under the total odds and shows the probability beside it', () => {
     const { container } = show(night())
     const slip = container.querySelector('#ic-ku-safe') as HTMLElement

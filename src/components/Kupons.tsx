@@ -669,6 +669,9 @@ function QuietSlip({
           <>
             Player bets usually come in after <span className="num">19:00</span>
           </>
+        ) : slot.why === 'untrusted' ? (
+          // Can 2026-11-29: never fill Highest Confidence with legs that are not worth their price
+          <>Too few bets tonight are worth their price.</>
         ) : few ? (
           <>
             Needs <span className="num">{spec.min}</span> games, one pick each.{' '}
@@ -676,8 +679,6 @@ function QuietSlip({
               <span className="num">{left}</span> {left === 1 ? 'is' : 'are'} left tonight.
             </span>
           </>
-        ) : slot.why === 'untrusted' ? (
-          'No picks at a fair price'
         ) : (
           <>
             The picks can't reach total odds of about <span className="num">{fmtOdds(spec.target)}</span>.
