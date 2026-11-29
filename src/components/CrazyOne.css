@@ -153,8 +153,10 @@
 }
 /* the edit happens once, after the room opens: the stroke is drawn, then his word drops in */
 @media (prefers-reduced-motion: no-preference) {
+  /* a gap longer than the path: with a plain dasharray of 1, the next dash starts right at the path's end,
+     and its round cap shows as a lone ink dot until the strike begins */
   .cz-proof path {
-    stroke-dasharray: 1;
+    stroke-dasharray: 1 2;
     animation: cz-strike 420ms 820ms cubic-bezier(0.6, 0, 0.3, 1) both;
   }
   .cz-proof ins {
@@ -815,7 +817,7 @@
     animation: cz-land 380ms 800ms cubic-bezier(0.2, 0.8, 0.2, 1.4) both;
   }
   .cz-res.is-big .cz-vd .r {
-    stroke-dasharray: 1;
+    stroke-dasharray: 1 2;
     animation: cz-strike 420ms 900ms cubic-bezier(0.6, 0, 0.3, 1) both;
   }
   .cz-res.is-big .cz-vd .h {
