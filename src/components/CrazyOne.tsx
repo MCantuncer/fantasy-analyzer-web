@@ -31,6 +31,8 @@ import type {
   CrazyGame,
   CrazyMoonshot,
   CrazyMoonshots,
+  CrazyWatch,
+  CrazyWatchTally,
   CrazyOne as CrazyData,
   CrazyRecord,
 } from '../api/client'
@@ -99,7 +101,11 @@ import {
   signedInt,
   tallies,
   topMoons,
+  topWatch,
   triedIn,
+  watchRecord,
+  watchRings,
+  watchScale,
   withPicked,
 } from '../lib/crazyMoonshots'
 import type { MoonStat } from '../lib/crazyMoonshots'
@@ -2114,7 +2120,13 @@ function MoonLedger({ data, record }: { data: CrazyMoonshots; record?: CrazyBoom
     if (r.top < 0 || r.bottom > window.innerHeight) li.scrollIntoView?.({ behavior: smooth(), block: 'nearest' })
   }, [fresh])
 
-  const grid = useMemo(() => (size.width > 0 ? gridLayout(win.rows, win.days, win.dates, size) : null), [win, size])
+  const watch = useMemo(() => data.watch ?? [], [data])
+  const tonight = data.watch_day != null && watch.length > 0
+  const grid = useMemo(
+    () => (size.width > 0 ? gridLayout(win.rows, win.days, win.dates, size, tonight) : null),
+    [win, size, tonight],
+  )
+  const rings = grid ? watchRings(watch, grid, size.rowH) : []
   const shown = withPicked(topMoons(win.rows, stat), fresh?.m ?? null)
   const dotOf = (key: string | null) => (key && grid ? (grid.dots.find((d) => d.key === key) ?? null) : null)
   const picked = dotOf(sel)
@@ -2276,6 +2288,41 @@ function MoonLedger({ data, record }: { data: CrazyMoonshots; record?: CrazyBoom
                     />
                   </g>
                 ))}
+              {grid.dots
+                .filter((d) => d.m.watched)
+                .map((d) => (
+                  <circle
+                    key={`w${d.key}`}
+                    className={`cz-bs-wd${stat && stat !== d.m.stat ? ' is-dim' : ''}`}
+                    cx={d.x.toFixed(1)}
+                    cy={d.y.toFixed(1)}
+                    r={(d.r + 2.5).toFixed(2)}
+                  />
+                ))}
+              {grid.tonightX != null && (
+                <g className="cz-bs-tn">
+                  <line
+                    className="cz-bs-tn-edge"
+                    x1={win.days.length * grid.cw}
+                    x2={win.days.length * grid.cw}
+                    y1={0}
+                    y2={2 * size.rowH}
+                  />
+                  {rings.map(({ w, x, y, r }, i) => (
+                    <circle
+                      key={`${w.player}:${w.stat}`}
+                      className={`cz-bs-watch${stat && stat !== w.stat ? ' is-dim' : ''}`}
+                      cx={x.toFixed(1)}
+                      cy={y.toFixed(1)}
+                      r={r.toFixed(2)}
+                      style={{ ['--d' as string]: `${700 + i * 40}ms` }}
+                    />
+                  ))}
+                  <text className="cz-bs-ax is-tn" x={size.width} y={grid.height + 18} textAnchor="end">
+                    Tonight
+                  </text>
+                </g>
+              )}
               {picked && (
                 <circle
                   key={`g${picked.key}`}
@@ -2318,6 +2365,10 @@ function MoonLedger({ data, record }: { data: CrazyMoonshots; record?: CrazyBoom
         </div>
       </div>
 
+      {(tonight || (data.watch_record?.length ?? 0) > 0) && (
+        <WatchTonight watch={tonight ? watch : []} record={data.watch_record ?? []} date={shortDate(data.watch_date)} />
+      )}
+
       {shown.length > 0 && (
         <>
           <div className="cz-gw-cols" aria-hidden="true">
@@ -2351,6 +2402,112 @@ function MoonLedger({ data, record }: { data: CrazyMoonshots; record?: CrazyBoom
         </>
       )}
     </section>
+  )
+}
+
+/** The moonshot watch: tonight's lines with more room in the far tail than Our chance gives them, each with the
+ *  number and both chances on one scale, and how its settled picks went (said against happened). */
+function WatchTonight({ watch, record, date }: { watch: CrazyWatch[]; record: CrazyWatchTally[]; date: string }) {
+  const rows = topWatch(watch)
+  const max = watchScale(rows)
+  const at = (p: number) => `${Math.min(100, (p / max) * 100).toFixed(1)}%`
+  return (
+    <div className="cz-mw" role="group" aria-labelledby="cz-mw-h">
+      <div className="cz-mw-head">
+        <h3 id="cz-mw-h">
+          {rows.length > 0 ? 'Tonight' : 'Moonshot watch'}
+          {rows.length > 0 && date && <span className="num">{date}</span>}
+        </h3>
+        {record.length > 0 && (
+          <dl className="cz-mw-rec">
+            {record.map((t) => {
+              const r = watchRecord(t)
+              return (
+                <div key={t.stat}>
+                  <dt>{MOON_LABEL[t.stat]}</dt>
+                  <dd>
+                    <span>said</span> <b className="num">{chanceText(r.said)}</b>
+                  </dd>
+                  <dd>
+                    <span>happened</span> <b className="num">{chanceText(r.happened)}</b>
+                  </dd>
+                  <dd className="num cz-mw-n">{r.text}</dd>
+                </div>
+              )
+            })}
+          </dl>
+        )}
+      </div>
+      {rows.length > 0 && (
+        <>
+          <div className="cz-mw-cols" aria-hidden="true">
+            <span />
+            <span />
+            <span />
+            <span className="cz-mw-k">
+              <i className="cz-mw-ours" />
+              Our chance
+              <i className="cz-mw-dot" />
+              Watch
+            </span>
+          </div>
+          <ol className="cz-mw-list">
+            {rows.map((w, k) => {
+              const who = { id: w.player, name: w.name }
+              return (
+                <li key={`${w.player}:${w.stat}`} className="cz-mw-row" style={{ animationDelay: `${k * 30}ms` }}>
+                  <span className="cz-gw-face">
+                    <PlayerLink player={who} decorative>
+                      <PlayerHead player={who} size={28} team={w.team} />
+                    </PlayerLink>
+                  </span>
+                  <div className="cz-gw-who">
+                    <PlayerLink player={who} />
+                    <p>
+                      {w.team} {w.home ? 'v' : '@'} {w.opponent}
+                    </p>
+                  </div>
+                  <div className="cz-mw-bar">
+                    <span className="cz-gw-st">{MOON_LABEL[w.stat]}</span>
+                    <b className="num">{w.bar}+</b>
+                    <span className="sr-only">, our line {w.line.toFixed(1)}</span>
+                  </div>
+                  <div className="cz-mw-scale">
+                    <div className="cz-mw-track" aria-hidden="true">
+                      {w.ours != null && (
+                        <>
+                          <i
+                            className="cz-mw-gap"
+                            style={{ left: at(w.ours), width: `calc(${at(w.chance)} - ${at(w.ours)})` }}
+                          />
+                          <i className="cz-mw-ours" style={{ left: at(w.ours) }} />
+                        </>
+                      )}
+                      <i className="cz-mw-dot" style={{ left: at(w.chance) }} />
+                    </div>
+                    <div className="cz-mw-nums">
+                      {w.ours != null && (
+                        <span className="num cz-mw-o" style={{ left: at(w.ours) }}>
+                          <span className="sr-only">Our chance </span>
+                          {chanceText(w.ours)}
+                        </span>
+                      )}
+                      <span
+                        className={`num cz-mw-w${w.chance / max > 0.86 ? ' is-end' : ''}`}
+                        style={{ left: at(w.chance) }}
+                      >
+                        <span className="sr-only">, watch </span>
+                        {chanceText(w.chance)}
+                      </span>
+                    </div>
+                  </div>
+                </li>
+              )
+            })}
+          </ol>
+        </>
+      )}
+    </div>
   )
 }
 

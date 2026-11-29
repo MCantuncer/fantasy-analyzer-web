@@ -3064,6 +3064,12 @@ export interface components {
              * @description Among Crazy One's boom calls that night for this stat
              */
             called: boolean;
+            /**
+             * Watched
+             * @description On the moonshot watch that night (this stat)
+             * @default false
+             */
+            watched: boolean;
         };
         /**
          * CrazyMoonshots
@@ -3090,6 +3096,26 @@ export interface components {
             boom_from?: number | null;
             /** Moonshots */
             moonshots: components["schemas"]["CrazyMoonshot"][];
+            /**
+             * Watch Day
+             * @description The night the watch below is for (not yet settled)
+             */
+            watch_day?: number | null;
+            /**
+             * Watch Date
+             * @description That night's New York date (ISO)
+             */
+            watch_date?: string | null;
+            /**
+             * Watch
+             * @description That night's flags, the watch's chance first
+             */
+            watch?: components["schemas"]["CrazyWatch"][];
+            /**
+             * Watch Record
+             * @description The watch's settled flags so far, points then rebounds
+             */
+            watch_record?: components["schemas"]["CrazyWatchTally"][];
         };
         /** CrazyMoonshotsRequest */
         CrazyMoonshotsRequest: {
@@ -3208,6 +3234,83 @@ export interface components {
             home: string;
             /** Tip */
             tip: string;
+        };
+        /**
+         * CrazyWatch
+         * @description A line the moonshot watch flagged at tip-off: more room for ``bar`` than Our chance gives it.
+         */
+        CrazyWatch: {
+            /** Day */
+            day: number;
+            /** Game Id */
+            game_id?: number | null;
+            /** Player */
+            player: number;
+            /** Name */
+            name: string;
+            /** Team */
+            team: string;
+            /** Opponent */
+            opponent: string;
+            /** Home */
+            home: boolean;
+            /**
+             * Stat
+             * @enum {string}
+             */
+            stat: "pts" | "reb";
+            /**
+             * Bar
+             * @description The number: the smallest Our chance gave 3% or less on the line before the trees
+             */
+            bar: number;
+            /**
+             * Chance
+             * @description The watch's chance of getting the bar or more
+             */
+            chance: number;
+            /**
+             * Ours
+             * @description Our chance of the bar on his line at tip-off
+             */
+            ours: number | null;
+            /**
+             * Line
+             * @description Our line at tip-off
+             */
+            line: number;
+            /**
+             * Got
+             * @description What he got; None until settled or if he didn't play
+             */
+            got?: number | null;
+        };
+        /**
+         * CrazyWatchTally
+         * @description The watch's settled flags for one stat: said (its average chance) against happened.
+         */
+        CrazyWatchTally: {
+            /**
+             * Stat
+             * @enum {string}
+             */
+            stat: "pts" | "reb";
+            /** Nights */
+            nights: number;
+            /** Picks */
+            picks: number;
+            /** Hits */
+            hits: number;
+            /**
+             * Said
+             * @description The watch's average chance over these picks
+             */
+            said: number;
+            /**
+             * Ours
+             * @description Our chance's average over the same picks
+             */
+            ours: number;
         };
         /** CrowdedDay */
         CrowdedDay: {
