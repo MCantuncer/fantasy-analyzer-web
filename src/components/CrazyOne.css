@@ -3532,3 +3532,362 @@ body.cz-sheet-open {
     gap: 4px 14px;
   }
 }
+
+/* ── Night strip: Moonshots I'm taking, shut as a tally, open as its rows ─────────────────────────── */
+.cz-ms-h {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 44px;
+  margin: -6px -10px;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.cz-ms-h:hover {
+  background: var(--cz-ink-soft);
+}
+.cz-ms-h:focus-visible,
+.cz-strip:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+/* open, the strip lives folded in the header: the same mark and count, small */
+.cz-ms-pill {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 6px;
+  padding: 5px 12px 5px 10px;
+  border: 1px solid var(--cz-edge);
+  border-radius: 999px;
+  background: var(--cz-wall-2);
+}
+.cz-ms-pill b {
+  font-size: 17px;
+  line-height: 20px;
+  font-weight: 700;
+  color: var(--cz-ink-strong);
+}
+.cz-ms-pill .cz-fly-mark {
+  margin-bottom: 2px;
+}
+.cz-ms-h:hover .cz-ms-pill {
+  border-color: var(--cz-ink);
+}
+.cz-fly-mark,
+.cz-fly {
+  display: inline-flex;
+}
+/* the mark's box is exactly its drawing, so a flight from one size to the other lands without a correction */
+.cz-fly-mark .cz-arc {
+  margin-bottom: 0;
+}
+.cz-ghost .head {
+  width: 100% !important;
+  height: 100% !important;
+}
+.cz-ghost .cz-arc {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+.cz-ghost.num {
+  display: block;
+  line-height: 1;
+}
+
+/* Shut: one flat strip. The mark and the count, then who is in there: the calls he leans past Our call on, ringed
+   in his ink, then the ones where he only echoes it, small and faded. */
+.cz-strip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px 28px;
+  justify-content: flex-start;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 88px;
+  padding: 16px 22px;
+  border: 1px solid var(--cz-edge);
+  border-radius: var(--radius);
+  background: var(--cz-wall);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.cz-strip:hover {
+  border-color: var(--cz-ink);
+  background: var(--cz-wall-2);
+}
+.cz-strip-mark {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+.cz-strip-mark .cz-fly-mark {
+  margin-bottom: 8px;
+}
+.cz-strip-mark .cz-arc path {
+  stroke-width: 1.2;
+}
+.cz-strip-mark b {
+  font-size: 44px;
+  line-height: 44px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--cz-ink-strong);
+}
+.cz-strip-w {
+  padding-bottom: 5px;
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--text);
+}
+.cz-strip-faces {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  min-width: 0;
+}
+/* a big night wraps its faces onto another line instead of running out of the strip */
+.cz-strip-lean,
+.cz-strip-echo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  row-gap: 8px;
+  min-width: 0;
+  padding-left: 4px;
+}
+.cz-strip-lean .cz-fly {
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 2px var(--cz-wall),
+    0 0 0 3.5px var(--cz-ink);
+}
+.cz-strip-lean .cz-fly + .cz-fly {
+  margin-left: -5px;
+}
+.cz-strip-echo .cz-fly {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--cz-wall);
+  overflow: hidden;
+  opacity: 0.48;
+}
+.cz-strip-echo .cz-fly .head {
+  width: 30px !important;
+  height: 30px !important;
+}
+.cz-strip-echo .cz-fly + .cz-fly {
+  margin-left: -11px;
+}
+.cz-strip:hover .cz-strip-lean .cz-fly + .cz-fly {
+  margin-left: -2px;
+}
+.cz-strip:hover .cz-strip-echo .cz-fly + .cz-fly {
+  margin-left: -6px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cz-strip-lean .cz-fly,
+  .cz-strip-echo .cz-fly {
+    transition: margin-left 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+}
+
+/* Open: a calmer list. Leans keep both fills and say how far he leans; echoes shrink to one quiet line. */
+.cz-ms-body {
+  position: relative;
+}
+.cz-ms-old {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  pointer-events: none;
+}
+.cz-ms-open,
+.cz-ms-old {
+  display: grid;
+  gap: 18px;
+}
+.cz-ms .cz-row-main {
+  grid-template-columns:
+    40px minmax(0, 1.2fr) minmax(0, 0.7fr) minmax(0, 1.4fr)
+    56px minmax(0, 1fr) 18px;
+}
+.cz-gap {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 3px;
+  justify-self: start;
+  font-size: 17px;
+  font-weight: 650;
+  color: var(--cz-ink-strong);
+}
+.cz-gap .cz-arc {
+  margin-bottom: 9px;
+}
+.cz-rows.is-echo {
+  gap: 0;
+  border: 1px solid var(--cz-edge);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--cz-wall) 50%, var(--cz-room));
+}
+.cz-rows.is-echo .cz-row {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.cz-rows.is-echo .cz-row + .cz-row {
+  border-top: 1px dashed var(--cz-edge);
+}
+.cz-rows.is-echo .cz-row.is-lit {
+  background: var(--cz-ink-soft);
+}
+.cz-rows.is-echo .cz-row-main {
+  padding: 8px 16px;
+  min-height: 52px;
+}
+.cz-row.is-quiet .cz-fly {
+  justify-self: center;
+  opacity: 0.6;
+}
+.cz-row.is-quiet .cz-row-who b {
+  font-size: 14px;
+  font-weight: 550;
+  color: var(--text-2);
+}
+.cz-row.is-quiet .cz-row-who small,
+.cz-row.is-quiet .cz-row-line small {
+  font-size: 12px;
+}
+.cz-row.is-quiet .cz-row-line b {
+  font-size: 13.5px;
+  font-weight: 550;
+  color: var(--text-2);
+}
+.cz-row.is-quiet .cz-chip {
+  opacity: 0.7;
+  font-size: 12.5px;
+  padding-block: 2px;
+}
+.cz-row.is-quiet .cz-drawer ul,
+.cz-row.is-quiet .cz-drawer p {
+  padding-left: 72px;
+}
+.cz-echo {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 40px;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.cz-echo .lab i {
+  font-style: normal;
+  color: var(--text-2);
+}
+.cz-echo .is-cz {
+  color: var(--cz-ink);
+}
+.cz-echo .bar {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--cz-room);
+  overflow: hidden;
+}
+.cz-echo .fill {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--text-2), var(--cz-ink));
+  opacity: 0.6;
+}
+.cz-echo .v {
+  text-align: right;
+  font-weight: 600;
+  color: var(--text-2);
+}
+@media (max-width: 1023px) {
+  .cz-ms .cz-row-main {
+    grid-template-columns: 40px minmax(0, 1fr) auto 18px;
+  }
+  .cz-ms .cz-row-main .cz-row-line {
+    grid-column: 2 / 3;
+  }
+  .cz-ms .cz-row-main .cz-fills,
+  .cz-ms .cz-row-main .cz-echo,
+  .cz-ms .cz-row-main .cz-row-chips {
+    grid-column: 2 / 5;
+  }
+  .cz-ms .cz-row-main .cz-gap {
+    grid-row: 1;
+    grid-column: 3;
+  }
+  .cz-ms .cz-row-main .cz-row-tog {
+    grid-row: 1;
+    grid-column: 4;
+  }
+}
+@media (max-width: 719px) {
+  .cz-strip {
+    width: 100%;
+    gap: 12px;
+    padding: 14px 16px;
+  }
+  .cz-strip-mark b {
+    font-size: 38px;
+    line-height: 40px;
+  }
+  .cz-strip-faces {
+    gap: 12px;
+  }
+  .cz-strip-lean .cz-fly .head {
+    width: 36px !important;
+    height: 36px !important;
+  }
+  .cz-strip-echo .cz-fly,
+  .cz-strip-echo .cz-fly .head {
+    width: 26px !important;
+    height: 26px !important;
+  }
+  .cz-ms .cz-row-main {
+    grid-template-columns: 40px minmax(0, 1fr) auto 18px;
+    gap: 8px 12px;
+  }
+  .cz-ms .cz-row-main .cz-row-line,
+  .cz-ms .cz-row-main .cz-fills,
+  .cz-ms .cz-row-main .cz-echo,
+  .cz-ms .cz-row-main .cz-row-chips {
+    grid-column: 2 / 5;
+  }
+  .cz-rows.is-echo .cz-row-main {
+    padding: 10px 12px;
+  }
+  .cz-row.is-quiet .cz-row-chips {
+    display: none;
+  }
+  .cz-row.is-quiet .cz-row-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 10px;
+  }
+  .cz-row.is-quiet .cz-drawer ul,
+  .cz-row.is-quiet .cz-drawer p {
+    padding-left: 64px;
+  }
+  .cz-ms-h {
+    gap: 10px;
+  }
+}
