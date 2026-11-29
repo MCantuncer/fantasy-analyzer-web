@@ -130,6 +130,7 @@ export function IddaaCompare({ onBack, onHealth, onCrazy, searchLeague = null }:
   const [how, setHow] = useState(false)
   // the page head's spot for search: the night below fills it (it holds the night's lines)
   const [searchSlot, setSearchSlot] = useState<HTMLDivElement | null>(null)
+  const [figSlot, setFigSlot] = useState<HTMLDivElement | null>(null)
   if (!allowed || ended) return <ProInside ended={ended} onBack={onBack} />
   const howButton = (where: 'wide' | 'phone') => (
     <button
@@ -151,9 +152,14 @@ export function IddaaCompare({ onBack, onHealth, onCrazy, searchLeague = null }:
           <button type="button" className="ic-ib ic-back" aria-label="Back" title="Back" onClick={onBack}>
             <ArrowLeft size={22} aria-hidden="true" />
           </button>
-          <h1 className="page-title" data-wait-lamp="">
-            Our Estimates
-          </h1>
+          <div className="ic-head-t">
+            <h1 className="page-title" data-wait-lamp="">
+              Our Estimates
+            </h1>
+            {data && <NightMeta data={data} />}
+          </div>
+          {/* how the night's Kupons stand: the slips below fill it (they hold the Kupons) */}
+          {data && <div className="ic-figs" ref={setFigSlot} />}
           <div className="ic-head-btns">
             {howButton('wide')}
             {onHealth && (
@@ -164,11 +170,10 @@ export function IddaaCompare({ onBack, onHealth, onCrazy, searchLeague = null }:
             )}
             {onCrazy && <CrazyDoor onOpen={onCrazy} />}
           </div>
+          {howButton('phone')}
         </div>
         <div className="ic-head-r2">
           {data && <NightTabs data={data} onDay={setDay} />}
-          {howButton('phone')}
-          {data && <NightMeta data={data} />}
           {data && data.games.length > 0 && <div className="ic-sr-slot" ref={setSearchSlot} />}
         </div>
       </div>
@@ -182,7 +187,14 @@ export function IddaaCompare({ onBack, onHealth, onCrazy, searchLeague = null }:
           </section>
         )}
         {data ? (
-          <Night data={data} onDay={setDay} key={data.day ?? 0} searchSlot={searchSlot} searchLeague={searchLeague} />
+          <Night
+            data={data}
+            onDay={setDay}
+            key={data.day ?? 0}
+            searchSlot={searchSlot}
+            figSlot={figSlot}
+            searchLeague={searchLeague}
+          />
         ) : (
           // Without a night the running record still shows (it reads its own record).
           <OurRecord data={null} />
@@ -201,11 +213,13 @@ function Night({
   data,
   onDay,
   searchSlot,
+  figSlot,
   searchLeague,
 }: {
   data: BookCompare
   onDay: (d: number) => void
   searchSlot: HTMLElement | null
+  figSlot: HTMLElement | null
   searchLeague: SearchLeague | null
 }) {
   const [stat, setStat] = useState<Stat | 'ALL'>('ALL')
@@ -316,7 +330,14 @@ function Night({
           setOpen(null)
         }}
       />
-      <Kupons data={data} lines={lines} onMatch={openForm} night={kuponNight ?? null} record={kuponRecord ?? null} />
+      <Kupons
+        data={data}
+        lines={lines}
+        onMatch={openForm}
+        night={kuponNight ?? null}
+        record={kuponRecord ?? null}
+        figures={figSlot}
+      />
       <GamePicks data={data} lines={lines} onCard={setCard} />
       {data.games.length === 0 ? (
         <div className="ic-sheet">
@@ -390,7 +411,7 @@ function ringSpot(el: HTMLElement | null) {
   window.setTimeout(() => el.classList.remove('ic-flash'), 1900)
 }
 
-/** The nights, in the head's second row. */
+/** The nights, in the head's second row: the open one carries the lamp's line, on the head's rule. */
 function NightTabs({ data, onDay }: { data: BookCompare; onDay: (d: number) => void }) {
   const latest = data.days[data.days.length - 1]
   const settled = data.games.length > 0 && data.games.every((g) => g.status === 'final')
@@ -429,7 +450,7 @@ function NightTabs({ data, onDay }: { data: BookCompare; onDay: (d: number) => v
   )
 }
 
-/** One meta line beside the night tabs: "1 live · 3 up next · Next tip 01:00", in the slate's own words
+/** The night's state, one line under the page's name: "1 live · 3 up next · Next tip 01:00", in the slate's own words
  *  (Live, Up next) so the two never disagree; "First tip" until any game has tipped. The last look at iddaa is the foot's. */
 function NightMeta({ data }: { data: BookCompare }) {
   const n = data.games.length
