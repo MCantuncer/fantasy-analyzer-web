@@ -1,8 +1,9 @@
 import { createContext, useContext, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
+import { ArrowDown, ArrowUp } from '@phosphor-icons/react'
 import { catKey, linked } from '../lib/linked'
 import { ratio } from '../lib/scores'
 import type { StatLine } from '../lib/statLine'
-import { STAT_COLUMNS, statCategory } from '../lib/statOrder'
+import { STAT_COLUMNS, statCategory, type StatColumn } from '../lib/statOrder'
 import './StatSheet.css'
 
 /*
@@ -18,32 +19,60 @@ const GAME_MINUTES = 48
 /** Whether this sheet has the owner column (a box score does, your own lineup does not). */
 const OwnColumn = createContext(false)
 
+/** The column the sheet is sorted by, if any: its figures stand in full ink down the sheet. */
+const LitColumn = createContext<StatColumn | null>(null)
+
+/** A sheet whose stat names sort it: the column it is sorted by, which way, and what a tap on a name does. */
+export interface SheetSort {
+  column: StatColumn | null
+  dir: 'desc' | 'asc'
+  onSort: (column: StatColumn) => void
+  /** The button's title: "Sort by rebounds". */
+  title?: (column: StatColumn) => string
+}
+
 export function StatSheet({
   label,
   own = false,
+  lit = null,
   className = '',
   children,
 }: {
   /** What the table is, for screen readers: "Your lineup tonight". */
   label: string
   own?: boolean
+  /** The column the rows are sorted by. */
+  lit?: StatColumn | null
   className?: string
   children: ReactNode
 }) {
   return (
     <OwnColumn.Provider value={own}>
-      <div className={`ss${own ? ' ss-own' : ''}${className ? ` ${className}` : ''}`} role="table" aria-label={label}>
-        {children}
-      </div>
+      <LitColumn.Provider value={lit}>
+        <div className={`ss${own ? ' ss-own' : ''}${className ? ` ${className}` : ''}`} role="table" aria-label={label}>
+          {children}
+        </div>
+      </LitColumn.Provider>
     </OwnColumn.Provider>
   )
 }
 
 /**
  * The column names. `lead` and `own` name the first two columns where the page wants them named. `linked`
- * ties each stat's name to its category everywhere on the page (minutes are no category).
+ * ties each stat's name to its category everywhere on the page (minutes are no category). With `sort`, each
+ * stat's name is a button that sorts the sheet by it.
  */
-export function StatHead({ lead, own, linked: tied = false }: { lead?: ReactNode; own?: ReactNode; linked?: boolean }) {
+export function StatHead({
+  lead,
+  own,
+  linked: tied = false,
+  sort,
+}: {
+  lead?: ReactNode
+  own?: ReactNode
+  linked?: boolean
+  sort?: SheetSort
+}) {
   const hasOwn = useContext(OwnColumn)
   return (
     <div className="ss-h" role="row">
@@ -57,9 +86,28 @@ export function StatHead({ lead, own, linked: tied = false }: { lead?: ReactNode
       )}
       {STAT_COLUMNS.map((c) => {
         const category = tied ? statCategory(c) : null
+        const on = sort?.column === c
         return (
-          <span key={c} className={c === 'MIN' ? 'ss-c ss-min' : 'ss-c'} role="columnheader" {...(category ? linked(catKey(category)) : {})}>
-            {c}
+          <span
+            key={c}
+            className={c === 'MIN' ? 'ss-c ss-min' : `ss-c${on ? ' ss-lit' : ''}`}
+            role="columnheader"
+            aria-sort={on ? (sort.dir === 'desc' ? 'descending' : 'ascending') : undefined}
+            {...(category ? linked(catKey(category)) : {})}
+          >
+            {sort && c !== 'MIN' ? (
+              <button type="button" className="ss-sort" title={sort.title?.(c)} onClick={() => sort.onSort(c)}>
+                {c}
+                {on &&
+                  (sort.dir === 'desc' ? (
+                    <ArrowDown size={10} weight="bold" aria-hidden="true" />
+                  ) : (
+                    <ArrowUp size={10} weight="bold" aria-hidden="true" />
+                  ))}
+              </button>
+            ) : (
+              c
+            )}
           </span>
         )
       })}
@@ -101,10 +149,11 @@ export function StatRow({
   style?: CSSProperties
 } & Omit<HTMLAttributes<HTMLDivElement>, 'role' | 'children'>) {
   const hasOwn = useContext(OwnColumn)
+  const lit = useContext(LitColumn)
   const l = line
   const cls = ['ss-r', total && 'ss-tot', !l && 'ss-nostat', className].filter(Boolean).join(' ')
-  const cell = (key: string, zero: boolean, main: ReactNode, under?: ReactNode, extra = '') => (
-    <span key={key} className={`ss-c num${zero ? ' ss-z' : ''}${extra}`} role="cell">
+  const cell = (key: StatColumn, zero: boolean, main: ReactNode, under?: ReactNode, extra = '') => (
+    <span key={key} className={`ss-c num${zero ? ' ss-z' : ''}${key === lit ? ' ss-lit' : ''}${extra}`} role="cell">
       {main}
       {under}
     </span>
