@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { COUPONS, bestSet, bookFar, candidates, couponOf, couponsOf, fmtOdds, legWhy, legWords, pays, whyNot } from './coupons'
+import { COUPONS, TRUSTED_SETS, bestSet, bestSets, bookFar, candidates, couponOf, couponsOf, fmtOdds, legWhy, legWords, pays, whyNot, worthIt } from './coupons'
 import type { Leg } from './coupons'
 import { linesOf } from './iddaaCompare'
 import type { BookCompare, CompareGame, CompareMarket, ComparePlayer, Line } from './iddaaCompare'
@@ -195,6 +195,52 @@ describe('ready-made coupons', () => {
     expect(inGame1).toEqual(['tot', 'win']) // the total beside the winner is fine
     expect(inGame1).not.toEqual(['mar', 'win']) // never winner with handicap
     expect(inGame1.some((id) => id === 'jok') && inGame1.length === 2).toBe(false) // never a line with its player
+  })
+
+  it('Highest Confidence takes only legs worth their price, and stays empty rather than fall back', () => {
+    expect(worthIt({ chance: 0.69, odd: 1.45 })).toBe(true) // 1.0005
+    expect(worthIt({ chance: 0.6, odd: 1.45 })).toBe(false) // Claxton 6+ reb, Nov 28: 0.87
+    expect(COUPONS.filter((c) => c.trusted).map((c) => c.kind)).toEqual(['safe'])
+    // Nov 28's shape: likely legs, every one under its price
+    const under = SIX().map((g, i) =>
+      i < 3 ? { ...g, players: [scorer(`P${i}`, g.home, [[10, 1.45, 0.6], [12, 1.6, 0.58], [14, 1.9, 0.45]])] } : g,
+    )
+    const slots = couponsOf(linesOf(night(under), NOW))
+    const safe = slots.find((s) => s.spec.kind === 'safe')!
+    expect([safe.coupon, safe.alts, safe.why]).toEqual([null, [], 'untrusted'])
+    const players = slots.find((s) => s.spec.kind === 'players')!
+    expect(players.coupon).not.toBeNull() // the other Kupons keep the whole pool
+    expect(players.same).toBeNull() // never read as a copy of an empty Highest Confidence
+    // the usual night: every Highest Confidence leg pays at least what our chance says
+    const [usual] = couponsOf(linesOf(night(SIX()), NOW))
+    expect(usual.coupon!.legs.every(worthIt)).toBe(true)
+  })
+
+  it('shows up to three Highest Confidence Kupons, likeliest first, never a near copy', () => {
+    const leg = (id: number, odd: number, chance: number) => ({ id: String(id), gameId: id, odd, chance }) as never
+    const safe = COUPONS.find((c) => c.kind === 'safe')!
+    const pool = [
+      leg(1, 1.6, 0.66),
+      leg(2, 1.6, 0.65),
+      leg(3, 1.7, 0.62),
+      leg(4, 1.7, 0.61),
+      leg(5, 1.8, 0.58),
+      leg(6, 1.8, 0.57),
+      leg(7, 1.9, 0.55),
+    ]
+    const sets = bestSets(pool, safe, TRUSTED_SETS)
+    expect(sets).toHaveLength(3)
+    const chance = (x: { chance: number }[]) => x.reduce((a, l) => a * l.chance, 1)
+    expect(chance(sets[0])).toBeGreaterThanOrEqual(chance(sets[1]))
+    expect(chance(sets[1])).toBeGreaterThanOrEqual(chance(sets[2]))
+    const ids = sets.map((x) => new Set(x.map((l: { id: string }) => l.id)))
+    for (let a = 0; a < 3; a++)
+      for (let b = a + 1; b < 3; b++) {
+        const shared = [...ids[a]].filter((id) => ids[b].has(id)).length
+        expect(Math.min(ids[a].size, ids[b].size) - shared).toBeGreaterThanOrEqual(2 - Math.abs(ids[a].size - ids[b].size))
+      }
+    expect(sets[0]).toEqual(bestSet(pool, safe)) // the first is always the one it showed before
+    expect(bestSets(pool.slice(0, 3), safe, TRUSTED_SETS)).toHaveLength(1) // three legs make one set only
   })
 
   it('settles: a lost leg sinks the coupon, a player who sat out counts 1.00', () => {
