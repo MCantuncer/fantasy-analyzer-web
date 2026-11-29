@@ -202,7 +202,7 @@
   white-space: nowrap;
 }
 
-/* Close this week, can flip: the label and a small ≈ ("nearly equal") in front of its top-left,
+/* Close this week, can flip: the label and a small ≈ ("nearly equal") centred on top of it,
    set in the label's own type and one gold, so they read as one mark. No word; the title and the
    screen-reader text say it in words. --gold-text is the readable gold in both themes. */
 .cs-pl.cs-close {
@@ -213,8 +213,9 @@
 .cs-pl.cs-close::before {
   content: '≈';
   position: absolute;
-  top: -0.28em;
-  right: calc(100% - 0.17em);
+  bottom: calc(100% - 0.3em);
+  left: 50%;
+  translate: -50% 0;
   font-size: 0.95em;
   font-weight: 800;
   line-height: 1;
