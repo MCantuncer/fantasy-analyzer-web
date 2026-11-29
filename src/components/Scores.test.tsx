@@ -221,7 +221,74 @@ describe('Scores', () => {
     expect(screen.getByRole('button', { name: 'Houston Rockets' }).style.getPropertyValue('--tl')).not.toBe('')
   })
 
-  it('marks the players on the court in a live box score, and nothing when ESPN has no say', async () => {
+  it('rings the five on the floor, lists them first as a lineup, and lets you turn that off', async () => {
+    const at: Record<number, [boolean, string]> = {
+      1: [true, 'C'],
+      2: [true, 'SF'],
+      3: [false, 'PF'],
+      31: [true, 'PG'],
+      32: [true, 'SG'],
+      33: [true, 'PF'],
+    }
+    const extra = [
+      line({ player_id: 31, name: 'Fred VanVleet', minutes: 14 }),
+      line({ player_id: 32, name: 'Reed Sheppard', minutes: 12 }),
+      line({ player_id: 33, name: 'Jabari Smith Jr.', minutes: 16 }),
+    ]
+    const live = {
+      ...DAY,
+      live: true,
+      games: [
+        {
+          ...DAY.games[0],
+          status: 'live',
+          clock: 'Q2 3:41',
+          lines: [...DAY.games[0].lines, ...extra].map((l) => ({
+            ...l,
+            minutes: l.player_id === 3 ? 0 : l.minutes,
+            on_court: at[l.player_id]?.[0] ?? null,
+            position: at[l.player_id]?.[1] ?? 'C',
+          })),
+        },
+      ],
+    }
+    mockApi({ '/api/scores': () => live })
+    renderScores()
+    fireEvent.click(await screen.findByRole('button', { name: /HOU/ }))
+    const box = screen.getAllByRole('table').find((t) => t.classList.contains('box')) as HTMLElement
+    const key = within(box).getByRole('button', { name: 'On court' })
+    expect(key).toHaveAttribute('aria-pressed', 'true')
+
+    // Five first, on by default while the game is on: the five PG to C, then the Bench cut and the rest.
+    const [five, rest] = box.querySelectorAll('tbody')
+    const who = ['Fred VanVleet', 'Reed Sheppard', 'Amen Thompson', 'Jabari Smith Jr.', 'Alperen Sengun', 'Tari Eason']
+    const names = (b: Element) =>
+      [...b.querySelectorAll('tr:not(.sc-bench-break) > th')].map((th) => who.find((n) => th.textContent!.includes(n)))
+    expect(names(five)).toEqual(['Fred VanVleet', 'Reed Sheppard', 'Amen Thompson', 'Jabari Smith Jr.', 'Alperen Sengun'])
+    expect(rest).toHaveTextContent('Bench1')
+    expect(names(rest)).toEqual(['Tari Eason'])
+
+    const sengun = within(box).getByRole('row', { name: /Alperen Sengun/ })
+    expect(sengun).toHaveClass('sc-on')
+    expect(sengun).not.toHaveClass('sc-on-in') // already on the floor when the box opened: no draw-in
+    expect(sengun.querySelector('.sc-ring')).not.toBeNull()
+    expect(sengun.querySelector('.sc-pos')).toHaveTextContent('C')
+    expect(sengun).toHaveTextContent('On the court, C')
+    const tari = within(box).getByRole('row', { name: /Tari Eason/ })
+    expect(tari).toHaveClass('sc-off', 'sc-dnp')
+    expect(tari.querySelector('.sc-ring')).toBeNull()
+
+    // Off: the game's own order comes back, the rings stay, and the choice is remembered.
+    fireEvent.click(key)
+    expect(key).toHaveAttribute('aria-pressed', 'false')
+    expect(localStorage.getItem('sc-floor')).toBe('off')
+    expect(box.querySelectorAll('tbody')).toHaveLength(1)
+    expect(within(box).getByRole('row', { name: /Alperen Sengun/ }).querySelector('.sc-ring')).not.toBeNull()
+    fireEvent.click(key)
+    expect(localStorage.getItem('sc-floor')).toBeNull()
+  })
+
+  it('shows nothing about the floor unless ESPN names exactly five', async () => {
     const on = (id: number) => (id === 1 ? true : id === 2 ? false : null)
     const live = {
       ...DAY,
@@ -239,16 +306,9 @@ describe('Scores', () => {
     renderScores()
     fireEvent.click(await screen.findByRole('button', { name: /HOU/ }))
     const box = screen.getAllByRole('table').find((t) => t.classList.contains('box')) as HTMLElement
-    const sengun = within(box).getByRole('row', { name: /Alperen Sengun/ })
-    expect(sengun).toHaveClass('sc-on')
-    expect(sengun).not.toHaveClass('sc-on-in') // already on the floor when the box opened: no draw-in
-    expect(sengun).toHaveTextContent('On the court')
-    for (const name of [/Amen Thompson/, /Tari Eason/]) {
-      const row = within(box).getByRole('row', { name })
-      expect(row).not.toHaveClass('sc-on')
-      expect(row).not.toHaveTextContent('On the court')
-    }
-    expect(box.querySelector('.sc-oc-key')).toHaveTextContent('On court')
+    expect(box.querySelector('.sc-oc-key')).toBeNull()
+    expect(box.querySelector('.sc-ring, tr.sc-on, tr.sc-off')).toBeNull()
+    expect(box).not.toHaveTextContent('On the court')
   })
 
   it('shows no on-court key when no player of the team carries the flag', async () => {
