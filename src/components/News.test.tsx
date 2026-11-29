@@ -8,6 +8,11 @@ const TEAMS = [
   { id: 3, abbrev: 'KEA' },
   { id: 8, abbrev: 'KVK' },
 ]
+// The clock sits at mid-afternoon: stories a couple of hours old must stay under "Today" even when the suite runs
+// just after midnight.
+const AFTERNOON = new Date()
+AFTERNOON.setHours(15, 0, 0, 0)
+vi.useFakeTimers({ toFake: ['Date'], now: AFTERNOON })
 const NOW = new Date()
 const hoursAgo = (h: number) => new Date(NOW.getTime() - h * 3_600_000).toISOString()
 
