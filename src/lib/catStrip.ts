@@ -28,7 +28,7 @@ export interface PairCell {
   /** The top figure for each side, or null when there isn't one yet (shown as "–"). */
   a: number | null
   b: number | null
-  /** The small figure under each side (this week, in the Today view), or null when there's no sub row. */
+  /** The small figure under each side (the week under today, or today under the week), or null when there's no sub row. */
   aSub: number | null
   bSub: number | null
   /** Who leads on the top figures. 'none' when there are no figures or nobody has played yet. */
@@ -45,12 +45,15 @@ export interface PairOptions {
   /** Which figures sit on top and drive the bars. */
   top: 'today' | 'week'
   /** The small figures under each side, or none. */
-  sub?: 'week' | null
+  sub?: 'today' | 'week' | null
   /** Where "close" comes from: the week, or null for no close flags (Scores' tonight-only strip). */
   closeFrom?: 'week' | null
 }
 
 const ORDER: readonly string[] = CATEGORY_ORDER
+
+/** TO is drawn flipped (fewer turnovers is the win), so its label says which way is good. */
+export const statLabel = (stat: string) => (stat === 'TO' ? 'TO↓' : stat)
 
 /** The categories a strip shows: the site's order first, then anything else in the order given. */
 export function stripCategories(stats: readonly string[]): string[] {
@@ -122,9 +125,9 @@ export const pairFigure = (stat: string, v: number | null) => (v == null ? '–'
 /**
  * The whole reading of one category for screen readers, e.g. "FG%: you .500, Bastards .429, you
  * lead. Week .509 to .476. Close this week, can flip". ``names`` are how each side is spoken
- * ("you" for your own team).
+ * ("you" for your own team); ``sub`` names the small figures ("Week", or "Today" under the week).
  */
-export function pairLabel(cell: PairCell, names: { a: string; b: string }): string {
+export function pairLabel(cell: PairCell, names: { a: string; b: string }, sub = 'Week'): string {
   const { stat } = cell
   const fig = (v: number | null) => pairFigure(stat, v)
   const head =
@@ -133,9 +136,9 @@ export function pairLabel(cell: PairCell, names: { a: string; b: string }): stri
       : `${stat}: ${names.a} ${fig(cell.a)}, ${names.b} ${fig(cell.b)}, ${
           cell.leader === 'tie' ? 'tied' : `${cell.leader === 'a' ? names.a : names.b} lead`
         }`
-  const week = cell.aSub != null && cell.bSub != null ? `. Week ${fig(cell.aSub)} to ${fig(cell.bSub)}` : ''
+  const under = cell.aSub != null && cell.bSub != null ? `. ${sub} ${fig(cell.aSub)} to ${fig(cell.bSub)}` : ''
   const close = cell.close ? '. Close this week, can flip' : ''
-  return head + week + close
+  return head + under + close
 }
 
 /** One category in CatStrip's `rank` variant (League builds): which way the bar points, how far, its tone. */

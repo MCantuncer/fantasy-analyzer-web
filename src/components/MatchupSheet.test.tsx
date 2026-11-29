@@ -163,14 +163,38 @@ describe('MatchupSheet', () => {
     expect(close.map((li) => li.getAttribute('aria-label')!.split(':')[0])).toEqual(['FT%', 'AST', 'STL', 'TO'])
   })
 
-  it('marks your team with a "You" tag after your full name, not a badge on the crest', () => {
-    sheet()
-    const full = document.querySelector('.lsb-full')!
-    expect(full.querySelector('.youtag')?.textContent).toBe('You')
-    // The short name already says You, so it carries no tag; the scoreboard crest carries no badge.
-    expect(document.querySelector('.lsb-short')?.textContent).toBe('You')
+  it('marks your team with a "You" tag beside its season, once', () => {
+    sheet({ a: { ...KA, standing: '22–23–0 · 6th' } })
+    const seat = document.querySelector('.stg-id')!
+    expect(seat.querySelector('.stg-nm')!.textContent).toBe('Kucukesat Aspavas')
+    expect(seat.querySelector('.stg-rc')!.textContent).toBe('You22–23–0 · 6th')
     expect(document.querySelectorAll('.youtag')).toHaveLength(1)
-    expect(document.querySelector('.lsb-crest .yourcrest-me')).toBeNull()
+  })
+
+  it('the light comes through the wall of whoever leads, as far as the lead, with the margin at its edge', () => {
+    sheet({ view: 'week' })
+    const lane = (stat: string) => items().find((li) => li.getAttribute('aria-label')!.startsWith(`${stat}:`))!
+    // REB 225 to 181: you lead by a fifth of the bigger number, so the light is at the far wall.
+    expect(lane('REB').dataset.lead).toBe('a')
+    expect(Number(lane('REB').style.getPropertyValue('--stg-a'))).toBeCloseTo(0.978, 3)
+    expect(lane('REB').style.getPropertyValue('--stg-b')).toBe('0')
+    expect(lane('REB').querySelector('.stg-mg')!.textContent).toBe('+44')
+    // TO 62 to 69: fewer wins, so the lead is yours and the plain difference reads −7.
+    expect(lane('TO').dataset.lead).toBe('a')
+    expect(lane('TO').querySelector('.stg-mg')!.textContent).toBe('−7')
+    expect(lane('FT%').dataset.lead).toBe('b')
+    expect(lane('FT%').querySelector('.stg-mg')!.textContent).toBe('−.002')
+    expect(lane('STL').dataset.lead).toBe('tie')
+    expect(lane('STL').querySelector('.stg-mg')!.textContent).toBe('=')
+  })
+
+  it('counts what is left and what is close, and the close count lights the close lanes', () => {
+    sheet({ view: 'week' })
+    const counts = [...document.querySelectorAll('.stg-counts li')]
+    expect(counts.map((li) => li.textContent)).toEqual(['21your games left', '22their games left', '4close'])
+    expect(counts[2].getAttribute('data-h')).toBe('close')
+    const close = items().filter((li) => li.getAttribute('data-k')!.split(' ').includes('close'))
+    expect(close.map((li) => li.getAttribute('data-h'))).toEqual(['cat:FT%', 'cat:AST', 'cat:STL', 'cat:TO'])
   })
 
   it('Week: the week score on top, today under it, and the week extras instead of the lineup', () => {
@@ -178,14 +202,15 @@ describe('MatchupSheet', () => {
     expect(screen.getByRole('img', { name: /This week 4 won, 4 lost, 1 tied\. Today 2–5–2\./ })).toBeTruthy()
     expect(screen.getByText('Projected final')).toBeTruthy()
     expect(screen.queryByRole('region', { name: 'Your players' })).toBeNull()
-    expect(screen.getByText('21', { selector: 'b' }).parentElement!.textContent).toBe('21 games left')
+    // The week drives the light, and today's figures sit under the week's.
+    expect(items()[0].getAttribute('aria-label')).toBe('FG%: you .509, Bastards .476, you lead. Today .500 to .429')
   })
 
-  it("someone else's matchup: week only, neutral bars, no badge", () => {
+  it("someone else's matchup: week only, no side taken, no badge", () => {
     sheet({ title: 'Matchup of the week', mine: false, view: 'week', canToday: false, today: null, myId: null })
     expect(screen.queryByRole('group', { name: 'Today or the whole week' })).toBeNull()
-    expect(document.querySelector('.cs-help, .cs-hurt')).toBeNull()
-    expect(document.querySelectorAll('.cs-neu').length).toBeGreaterThan(0)
+    expect(document.querySelector('.stg.mine')).toBeNull()
+    expect(document.querySelector('.stg-counts')!.textContent).toBe("21Aspavas' games left22Bastards' games left4close")
     expect(screen.queryByRole('img', { name: 'your team' })).toBeNull()
     expect(document.querySelector('.youtag')).toBeNull()
   })
