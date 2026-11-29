@@ -138,3 +138,18 @@ export function nickname(name: string) {
   if (words.length < 2) return name
   return /trail/i.test(words[words.length - 2]) ? words.slice(-2).join(' ') : words[words.length - 1]
 }
+
+/** The board's three groups (Can, 2026-11-29, Rundown): live games first, then the ones still to tip, then finals. */
+export type GameGroup = 'live' | 'next' | 'final'
+export const GROUP_WORD: Record<GameGroup, string> = { live: 'Live', next: 'Up next', final: 'Final' }
+
+/**
+ * The night split by state, in the order Live, Up next, Final, keeping the incoming order inside each
+ * group (your matchup's games first). Only groups with games are returned. A game moves only when its
+ * status changes: a scheduled game past its tip time stays in Up next.
+ */
+export function groupGames(games: Game[]): { group: GameGroup; games: Game[] }[] {
+  const by: Record<GameGroup, Game[]> = { live: [], next: [], final: [] }
+  for (const g of games) by[g.status === 'live' ? 'live' : g.status === 'final' ? 'final' : 'next'].push(g)
+  return (['live', 'next', 'final'] as const).filter((k) => by[k].length).map((group) => ({ group, games: by[group] }))
+}
