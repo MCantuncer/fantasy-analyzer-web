@@ -1588,11 +1588,12 @@
 }
 .cz-star-lb {
   position: absolute;
-  bottom: calc(100% - 6px + var(--lift, 0px));
+  bottom: calc(100% - 6px + var(--lift, 0px) + var(--stack, 0px));
   left: 50%;
   display: grid;
   justify-items: center;
-  transform: translateX(-50%);
+  /* --nx and --stack: set by unclash() so two names never overlap */
+  transform: translateX(calc(-50% + var(--nx, 0px)));
   white-space: nowrap;
   font-size: 12px;
   font-weight: 600;
