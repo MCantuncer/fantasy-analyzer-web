@@ -67,14 +67,14 @@ describe('boom calls', () => {
     const b = call({ player: 2, crazy: 0.2, stat: 'reb' })
     expect(shown([a, b], 'all').map((x) => x.player)).toEqual([2, 1])
     expect(shown([a, b], 'pts').map((x) => x.player)).toEqual([1])
-    expect(boomVoice([a, b])).toBe('Two players I think blow past their line tonight.')
+    expect(boomVoice([a, b])).toBe('Two players I see going off tonight.')
     expect(
       boomVoice([
         { ...a, boom: true, got: 30 },
         { ...b, boom: false, got: 4 },
       ]),
-    ).toBe('1 of my 2 calls went way over.')
-    expect(boomVoice([])).toMatch(/No boom calls/)
+    ).toBe('1 of my 2 moonshots went off.')
+    expect(boomVoice([])).toMatch(/No moonshots/)
   })
 
   it('places games on the horizon in tip order and spreads a game’s calls', () => {
