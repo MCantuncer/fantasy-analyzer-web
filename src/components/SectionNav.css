@@ -1,4 +1,5 @@
-/* Front Office section tabs: icon + label, a thin ink underline under the open one. */
+/* Section tabs: icon + label. The open one carries the lamp, the line of light its page is lit from
+   (Hard Light, styles/hard-light.css). */
 .topbar .sn-tabs {
   gap: 2px;
   padding-top: 0;
@@ -34,7 +35,20 @@
   bottom: 0;
   height: 2px;
   border-radius: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(var(--lamp) / 0.95) 18%,
+    rgb(var(--lamp) / 0.95) 82%,
+    transparent
+  );
+  box-shadow: 0 0 12px rgb(var(--lamp) / 0.35);
+}
+
+/* On cream, light can't read as a line: the lamp is ink. */
+:root[data-theme='light'] .topbar .sn-tabs .tab[aria-selected='true']::after {
   background: var(--text);
+  box-shadow: none;
 }
 
 .topbar .sn-tabs .tab:focus-visible {

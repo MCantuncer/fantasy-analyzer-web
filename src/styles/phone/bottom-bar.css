@@ -46,8 +46,27 @@
   }
 
   .sn-item[aria-current='page'] {
+    position: relative;
     color: var(--text);
     font-weight: 650;
+  }
+
+  /* The lamp: the line of light over your section (Hard Light). Ink on cream. */
+  .sn-item[aria-current='page']::before {
+    content: '';
+    position: absolute;
+    top: -6px;
+    left: 22%;
+    right: 22%;
+    height: 2px;
+    border-radius: 2px;
+    background: rgb(var(--lamp) / 0.95);
+    box-shadow: 0 0 12px rgb(var(--lamp) / 0.35);
+  }
+
+  :root[data-theme='light'] .sn-item[aria-current='page']::before {
+    background: var(--text);
+    box-shadow: none;
   }
 
   .sn-more {
