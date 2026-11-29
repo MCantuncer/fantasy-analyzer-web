@@ -8,7 +8,7 @@ import { clock } from './iddaaCompare'
    marks. */
 
 export type BoomStat = CrazyBoom['stat']
-export type BoomBeliefKey = 'hot' | 'swings' | 'minutes' | 'done_it'
+export type BoomBeliefKey = 'watch' | 'hot' | 'swings' | 'minutes' | 'done_it'
 export type Filter = 'all' | BoomStat
 
 /** Seasons of the blind replay, oldest first; the last is this season so far. */
@@ -24,9 +24,27 @@ export interface BoomBelief {
   /** Booms seen over booms Our chance expected, among the players highest on this belief (the top
    *  fifth), each season of SEASONS. Points and rebounds where it was believed for that stat. */
   seasons: Partial<Record<BoomStat, readonly number[]>>
+  /** What the seasons count, when not booms among the top fifth. */
+  measure?: string
 }
 
+/** The moonshot watch picks his calls since Nov 29 2026 (api app/booms.py watch_picks): its trees
+ *  (api app/analysis/moonwatch.py) beat his beliefs on this season's moonshots, 14 landed of 308 calls
+ *  against 7 of 306. The four beliefs after it no longer pick calls. */
+export const WATCH = 'watch'
+
 export const BOOM_BELIEFS: BoomBelief[] = [
+  {
+    key: 'watch',
+    name: 'Moonshot watch',
+    creed: 'Hundreds of signs before tip, read together, find the few nights with more room at the top than his line shows.',
+    held: 'More moonshots than Our chance said in 8 of 8 seasons, points and rebounds',
+    measure: 'Moonshots over expected, among its top 5%',
+    seasons: {
+      pts: [1.68, 1.74, 1.39, 1.57, 1.41, 2.11],
+      reb: [1.58, 1.46, 1.88, 1.92, 2.0, 0.92],
+    },
+  },
   {
     key: 'hot',
     name: 'Hot hand',
@@ -90,9 +108,14 @@ export function gapOf(b: Pick<CrazyBoom, 'ours' | 'crazy'>): number {
 }
 
 /** One belief behind a call, in plain words from what the player did. */
-export function whyWords(belief: { belief: string; value: number }, call: Pick<CrazyBoom, 'line'>): string {
+export function whyWords(
+  belief: { belief: string; value: number },
+  call: Pick<CrazyBoom, 'line' | 'stat'>,
+): string {
   const v = belief.value
   switch (belief.belief) {
+    case 'watch':
+      return `One of tonight’s five ${STAT_LONG[call.stat]} lines with the most room at the top.`
     case 'hot':
       return `${v.toFixed(1)} points a game over his last 3, on a ${call.line.toFixed(1)} line.`
     case 'swings':
@@ -104,6 +127,11 @@ export function whyWords(belief: { belief: string; value: number }, call: Pick<C
     default:
       return ''
   }
+}
+
+/** Whether the night's calls came from the moonshot watch. */
+export function watchNight(booms: Pick<CrazyBoom, 'beliefs'>[]): boolean {
+  return booms.some((b) => b.beliefs.some((x) => x.belief === WATCH))
 }
 
 /** The calls the filter keeps, most likely boom first. */

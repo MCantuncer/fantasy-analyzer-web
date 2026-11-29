@@ -1276,6 +1276,83 @@
         }
       }
     },
+    "/api/book-compare/steady-gap": {
+      "post": {
+        "summary": "Steady Gap",
+        "description": "Anyone signed in (Our Estimates): the saved nights read with each player's usual gap to iddaa\npulled back to the book (app/steadygap.py: Can 2026-11-29, \"Record it forward\"), beside what we\nsaid and what landed. Comparison only: no line, chance or Kupon moves.",
+        "operationId": "steady_gap_api_book_compare_steady_gap_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SteadyGapRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SteadyGap"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "402": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Payment Required"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/admin/errors/resolve": {
       "post": {
         "summary": "Resolve Error",
@@ -9173,7 +9250,7 @@
           "bar": {
             "type": "integer",
             "title": "Bar",
-            "description": "What counts as a boom: points 1.5x and 8 over, rebounds 1.6x and 5 over"
+            "description": "What counts: the moonshot bar (Our chance 3% or less) for a watch call, else a boom: points 1.5x and 8 over, rebounds 1.6x and 5 over"
           },
           "ours": {
             "type": "number",
@@ -9244,15 +9321,16 @@
               "hot",
               "swings",
               "minutes",
-              "done_it"
+              "done_it",
+              "watch"
             ],
             "title": "Belief",
-            "description": "hot hand, wild swings, minutes rollercoaster, done it lately (app/booms.py)"
+            "description": "hot hand, wild swings, minutes rollercoaster, done it lately, or the moonshot watch that picks his calls since 2026-11-29 (app/booms.py)"
           },
           "value": {
             "type": "number",
             "title": "Value",
-            "description": "What he did: hot, points a game over his last 3; swings, his points' spread over his last 10; minutes, his minutes' spread; done_it, his best rebound game of his last 10"
+            "description": "What he did: hot, points a game over his last 3; swings, his points' spread over his last 10; minutes, his minutes' spread; done_it, his best rebound game of his last 10; watch, the watch's chance of the bar"
           },
           "push": {
             "type": "number",
@@ -21038,6 +21116,320 @@
           "swing"
         ],
         "title": "StatMiss"
+      },
+      "SteadyGap": {
+        "properties": {
+          "season": {
+            "type": "integer",
+            "title": "Season"
+          },
+          "nights": {
+            "type": "integer",
+            "title": "Nights",
+            "description": "Saved nights read"
+          },
+          "first_blind_day": {
+            "type": "integer",
+            "title": "First Blind Day",
+            "description": "The first night after the study; only these nights judge it"
+          },
+          "study": {
+            "$ref": "#/components/schemas/SteadyGapSplit",
+            "description": "Nights the finding came from (Nov 22-28)"
+          },
+          "since": {
+            "$ref": "#/components/schemas/SteadyGapSplit",
+            "description": "Nights since the study"
+          },
+          "verdict": {
+            "type": "string",
+            "title": "Verdict",
+            "description": "too_few, pull_wins (the pulled chance scores better in both halves of the nights since), ours_wins or mixed"
+          },
+          "players": {
+            "items": {
+              "$ref": "#/components/schemas/SteadyGapPlayer"
+            },
+            "type": "array",
+            "title": "Players",
+            "description": "Players the engine liked on the most nights since, at most 15"
+          }
+        },
+        "type": "object",
+        "required": [
+          "season",
+          "nights",
+          "first_blind_day",
+          "study",
+          "since",
+          "verdict",
+          "players"
+        ],
+        "title": "SteadyGap",
+        "description": "The steady gap recorded forward (app/steadygap.py): judged only on nights from first_blind_day."
+      },
+      "SteadyGapPlayer": {
+        "properties": {
+          "bets": {
+            "type": "integer",
+            "title": "Bets"
+          },
+          "nights": {
+            "type": "integer",
+            "title": "Nights"
+          },
+          "said": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Said",
+            "description": "Our average chance, as stated"
+          },
+          "pulled": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pulled",
+            "description": "Our average chance with the player's usual gap to iddaa pulled back"
+          },
+          "book": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Book",
+            "description": "iddaa's average chance, margin out"
+          },
+          "landed": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Landed",
+            "description": "How often they landed"
+          },
+          "score_said": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score Said",
+            "description": "Brier score of our chance (lower is better)"
+          },
+          "score_pulled": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score Pulled",
+            "description": "Brier score of the pulled chance"
+          },
+          "player_id": {
+            "type": "integer",
+            "title": "Player Id"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "usual": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Usual",
+            "description": "His latest usual gap per stat: our line less iddaa's, from earlier nights"
+          }
+        },
+        "type": "object",
+        "required": [
+          "bets",
+          "nights",
+          "said",
+          "pulled",
+          "book",
+          "landed",
+          "score_said",
+          "score_pulled",
+          "player_id",
+          "name",
+          "usual"
+        ],
+        "title": "SteadyGapPlayer"
+      },
+      "SteadyGapRequest": {
+        "properties": {
+          "season": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Season",
+            "description": "ESPN season (the year it ends); the current one when unset"
+          },
+          "nights": {
+            "type": "integer",
+            "maximum": 120.0,
+            "minimum": 1.0,
+            "title": "Nights",
+            "description": "How many of the latest saved nights",
+            "default": 60
+          }
+        },
+        "type": "object",
+        "title": "SteadyGapRequest"
+      },
+      "SteadyGapSplit": {
+        "properties": {
+          "all": {
+            "$ref": "#/components/schemas/SteadyGapTally",
+            "description": "Every settled rung of a player with an earlier saved night"
+          },
+          "liked": {
+            "$ref": "#/components/schemas/SteadyGapTally",
+            "description": "Rungs at Kupon odds (1.34-2.10) with our chance 3+ points above iddaa's"
+          }
+        },
+        "type": "object",
+        "required": [
+          "all",
+          "liked"
+        ],
+        "title": "SteadyGapSplit"
+      },
+      "SteadyGapTally": {
+        "properties": {
+          "bets": {
+            "type": "integer",
+            "title": "Bets"
+          },
+          "nights": {
+            "type": "integer",
+            "title": "Nights"
+          },
+          "said": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Said",
+            "description": "Our average chance, as stated"
+          },
+          "pulled": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pulled",
+            "description": "Our average chance with the player's usual gap to iddaa pulled back"
+          },
+          "book": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Book",
+            "description": "iddaa's average chance, margin out"
+          },
+          "landed": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Landed",
+            "description": "How often they landed"
+          },
+          "score_said": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score Said",
+            "description": "Brier score of our chance (lower is better)"
+          },
+          "score_pulled": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score Pulled",
+            "description": "Brier score of the pulled chance"
+          }
+        },
+        "type": "object",
+        "required": [
+          "bets",
+          "nights",
+          "said",
+          "pulled",
+          "book",
+          "landed",
+          "score_said",
+          "score_pulled"
+        ],
+        "title": "SteadyGapTally",
+        "description": "Settled rungs read two ways: our chance as said, and with the player's usual gap pulled back to the book."
       },
       "StyleCategory": {
         "properties": {

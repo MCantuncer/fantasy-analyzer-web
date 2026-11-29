@@ -4,6 +4,7 @@ import {
   ArrowCounterClockwise,
   ArrowLeft,
   ArrowUUpLeft,
+  Binoculars,
   CaretDown,
   CaretLeft,
   CaretRight,
@@ -60,7 +61,9 @@ import {
   surpriseTag,
   surprises,
   touches,
+  watchNight,
   whyWords,
+  WATCH,
 } from '../lib/crazyBooms'
 import type { BoomBelief, BoomStat, Filter, Star } from '../lib/crazyBooms'
 import type { Myth, MythKind } from '../lib/crazyOne'
@@ -351,6 +354,7 @@ function callLook(id: string, gid: number, ctx: Ctx): string {
 }
 
 const BELIEF_ICON: Record<string, Icon> = {
+  watch: Binoculars,
   hot: Fire,
   swings: Waveform,
   minutes: Clock,
@@ -1558,6 +1562,7 @@ function Breaks({ games, ctx }: { games: CrazyGame[]; ctx: Ctx }) {
 /** Each belief as a card with two sides: the creed and who it touches tonight, and its seasons. */
 function Beliefs({ booms, games, ctx }: { booms: CrazyBoom[]; games: CrazyGame[]; ctx: Ctx }) {
   const [myths, setMyths] = useState<MythKind | null>(null)
+  const watching = watchNight(booms)
   return (
     <>
       <div className="cz-bel-row">
@@ -1574,11 +1579,12 @@ function Beliefs({ booms, games, ctx }: { booms: CrazyBoom[]; games: CrazyGame[]
             held={b.held}
             n={touchCount(b.key, booms, games)}
             unit="call"
+            idle={watching && b.key !== WATCH ? 'The watch calls now' : undefined}
             ctx={ctx}
             front={<SeasonBars b={b} stat={mainStat(b)} />}
             back={
               <div className="cz-back-seasons">
-                <p className="cz-back-h">Go-off nights over expected, among its top fifth</p>
+                <p className="cz-back-h">{b.measure ?? 'Go-off nights over expected, among its top fifth'}</p>
                 <SeasonTable b={b} />
               </div>
             }
@@ -1695,6 +1701,7 @@ function BeliefCard({
   held,
   n,
   unit,
+  idle,
   ctx,
   front,
   back,
@@ -1705,6 +1712,8 @@ function BeliefCard({
   held: string
   n: number
   unit: 'call' | 'game'
+  /** Its foot when it touches nothing tonight, if not "Not in play tonight". */
+  idle?: string
   ctx: Ctx
   front: ReactNode
   back: ReactNode
@@ -1740,7 +1749,7 @@ function BeliefCard({
             {unit === 'call' ? (n === 1 ? 'call' : 'calls') : n === 1 ? 'game' : 'games'} tonight
           </button>
         ) : (
-          <span className="cz-muted">Not in play tonight</span>
+          <span className="cz-muted">{idle ?? 'Not in play tonight'}</span>
         )}
         <button type="button" className="cz-turn" aria-pressed={turned} onClick={() => setTurned(!turned)}>
           <ArrowCounterClockwise size={14} aria-hidden="true" />
