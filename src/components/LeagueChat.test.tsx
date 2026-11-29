@@ -170,16 +170,14 @@ describe('LeagueChat states', () => {
     )
   }
 
-  it('loads as the wire: a spine, a day bone and four line bones, with no cards', async () => {
+  it('waits without grey boxes or cards: one status line for screen readers', async () => {
     vi.mocked(fetchFeed).mockImplementation(() => new Promise(() => {}))
     const { container } = renderFeed()
-    const sk = container.querySelector('.sk-feed')!
-    expect(sk.getAttribute('aria-busy')).toBe('true')
-    expect(within(sk as HTMLElement).getByRole('status').textContent).toBe('Loading the league feed')
-    expect(sk.querySelectorAll('.sk-wire-day')).toHaveLength(1)
-    expect(sk.querySelectorAll('.sk-wire-line')).toHaveLength(4)
-    expect(sk.querySelectorAll('.sk-wire-line .sk-wire-node')).toHaveLength(4)
-    expect(sk.querySelector('.card')).toBeNull()
+    const stage = container.querySelector('.wt')!
+    expect(stage.getAttribute('aria-busy')).toBe('true')
+    expect(within(stage as HTMLElement).getByRole('status').textContent).toBe('Loading the league feed')
+    expect(container.querySelector('.sk-bone')).toBeNull()
+    expect(container.querySelector('.card')).toBeNull()
   })
 
   it("shows a quiet block, not a red card, when the feed never loaded, and tries again", async () => {

@@ -1,5 +1,6 @@
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Bone, ScoresSkeleton } from './Skeleton'
+import { Bone } from './Skeleton'
+import { Waiting } from './Waiting'
 import {
   Fragment,
   useCallback,
@@ -143,7 +144,7 @@ export function Scores({ leagueId, season, teamId, teams, creds, matchup }: Prop
   }, [full, qc, leagueId, season, teamId, creds])
 
   if (!current && !fallback) {
-    if (gamesQ.isLoading || scores.isLoading) return <ScoresSkeleton />
+    if (gamesQ.isLoading || scores.isLoading) return <Waiting label="Loading the scoreboard" />
   }
   const base = current ?? fallback
   if (!base) {

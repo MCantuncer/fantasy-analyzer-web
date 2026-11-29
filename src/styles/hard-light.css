@@ -74,6 +74,14 @@
   }
 }
 
+/* Waiting (components/Waiting): the room's light is not on yet. Each shot that goes into the lamp throws a
+   little of it (--wk, set by lib/waitingScene); when the data is in, the light opens as it does on entering. */
+:root[data-wait] .room::before {
+  --room-open: 40deg;
+  opacity: var(--wk, 0);
+  animation: none;
+}
+
 /* Phones have no tab above the page: the lamp is the line over your section in the bottom bar. */
 @media (max-width: 640px) {
   .room::before {

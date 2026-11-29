@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { NewsSkeleton } from './Skeleton'
+import { Waiting } from './Waiting'
 import { useEffect, useState } from 'react'
 import { CaretDown, Eye, Pulse, SealCheck, TrendUp } from '@phosphor-icons/react'
 import { fetchInjuryImpact, fetchNews } from '../api/client'
@@ -66,7 +66,7 @@ export function News({ leagueId, season, myTeamId, teams, creds }: Props) {
     return () => window.clearInterval(t)
   }, [])
 
-  if (news.isLoading) return <NewsSkeleton />
+  if (news.isLoading) return <Waiting label="Loading NBA news" />
   // A failed refresh keeps the stories on screen; only news that never loaded shows the error card.
   if (!news.data) {
     return (
