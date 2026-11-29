@@ -134,6 +134,8 @@ const over = (e: Element) => {
 
 /** The scene the lamp is listening to: the newest one on screen. */
 let lit: object | null = null
+/** The same for a part's own name: the newest scene aimed at it. */
+const litParts = new WeakMap<Element, object>()
 
 export function startScene(stage: HTMLElement, own: Element | null = null): WaitingScene {
   if (typeof SVGPathElement === 'undefined' || typeof SVGPathElement.prototype.getTotalLength !== 'function') {
@@ -148,6 +150,7 @@ export function startScene(stage: HTMLElement, own: Element | null = null): Wait
   if (own) {
     // a part's scene lives in the part, and only its own name listens
     stage.append(svg)
+    litParts.set(own, me)
     own.setAttribute('data-waiting', '')
   } else {
     document.body.append(svg)
@@ -515,7 +518,7 @@ export function startScene(stage: HTMLElement, own: Element | null = null): Wait
     } else {
       G.miss.style.opacity = '0'
     }
-    if (own && !lampOn) (own as HTMLElement).style.setProperty('--lk', (lk * lk).toFixed(3))
+    if (own && !lampOn && litParts.get(own) === me) (own as HTMLElement).style.setProperty('--lk', (lk * lk).toFixed(3))
     if (lit === me && !lampOn) {
       root.style.setProperty('--lk', (lk * lk).toFixed(3))
       root.style.setProperty('--wk', wk.toFixed(3))
@@ -526,7 +529,8 @@ export function startScene(stage: HTMLElement, own: Element | null = null): Wait
   function switchOn() {
     if (lampOn) return
     lampOn = true
-    if (own) {
+    if (own && litParts.get(own) === me) {
+      litParts.delete(own)
       own.removeAttribute('data-waiting')
       ;(own as HTMLElement).style.removeProperty('--lk')
     }
@@ -557,10 +561,11 @@ export function startScene(stage: HTMLElement, own: Element | null = null): Wait
     if (land && t > land.th + 1100) return end()
     if (named !== null) {
       // a part that left with its whole page (another section was opened) takes its lines with it: they finish
-      // only where the part's name still stands
+      // only where the part's name still stands, and only if no newer wait is aimed at that name
       const was = named
       named = null
-      const stands = (h: Element) => h.textContent?.trim() === was && seen(h)
+      const mine = (h: Element) => (h === own ? litParts.get(h) === me || !litParts.has(h) : !h.hasAttribute('data-waiting'))
+      const stands = (h: Element) => h.textContent?.trim() === was && !!seen(h) && mine(h)
       if (!own || !(stands(own) || [...document.querySelectorAll('h1,h2,h3,[data-part-lamp]')].some(stands))) return end()
     }
     render(t)
