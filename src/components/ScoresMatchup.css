@@ -1,0 +1,149 @@
+/* Scores, the night in your matchup (sm-): one ledger. A category is a line: yours, the margin signed for
+   you, theirs. The leading side is in full ink; the margin wears the colour of who it helps. */
+
+.sm {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 18px 18px 14px;
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+.sm-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.sm-score {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 12px 0 0;
+}
+.sm-big {
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.sm-big i {
+  margin: 0 0.04em;
+  font-size: 0.62em;
+  font-style: normal;
+  font-weight: 300;
+  vertical-align: 0.22em;
+  color: var(--muted);
+}
+.sm-verdict {
+  font-size: 15px;
+  font-weight: 650;
+}
+.sm-verdict.W {
+  color: var(--good);
+}
+.sm-verdict.L {
+  color: var(--bad);
+}
+.sm-wait {
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* The ledger: category, yours, margin, theirs. */
+.sm-ledger {
+  margin-top: 12px;
+}
+.sm-row {
+  display: grid;
+  grid-template-columns: minmax(48px, 1fr) 64px 64px 64px;
+  align-items: center;
+  min-height: 36px;
+  border-top: 1px solid var(--divider);
+  font-size: 14px;
+  transition: opacity 180ms var(--arrive);
+}
+.sm:not(.versus) .sm-row {
+  grid-template-columns: minmax(48px, 1fr) 64px;
+}
+.sm-row > * {
+  text-align: right;
+}
+.sm-row > .sm-cat {
+  text-align: left;
+  font-size: 12.5px;
+  letter-spacing: 0.02em;
+  color: var(--text-2);
+}
+.sm-head {
+  min-height: 44px;
+  border-top: 0;
+}
+.sm-head > span {
+  display: flex;
+  justify-content: flex-end;
+}
+.sm-you,
+.sm-them {
+  color: var(--text-2);
+}
+.sm-row[data-lead='you'] .sm-you,
+.sm-row[data-lead='them'] .sm-them {
+  color: var(--text);
+  font-weight: 700;
+}
+.sm:not(.versus) .sm-you {
+  color: var(--text);
+  font-weight: 650;
+}
+.sm-d {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.sm-row[data-lead='you'] .sm-d {
+  color: var(--help);
+}
+.sm-row[data-lead='them'] .sm-d {
+  color: var(--hurt);
+}
+
+.sm-lead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--divider);
+  font-size: 13.5px;
+  line-height: 18px;
+  color: var(--text-2);
+}
+.sm-lead .head {
+  flex: none;
+}
+.sm-lead .pc-link {
+  color: var(--text);
+  font-weight: 650;
+}
+
+/* ---------- Arriving: the ledger's lines come down in order ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .sm {
+    animation: arrive-rise 460ms var(--arrive) 160ms backwards;
+  }
+  .sm-row:not(.sm-head) > .num {
+    animation: arrive-rise 380ms var(--arrive) backwards;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm-row {
+    transition: none;
+  }
+}

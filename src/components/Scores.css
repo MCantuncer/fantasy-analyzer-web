@@ -56,7 +56,7 @@
 /* Games first: the cards are up at once and the numbers fill in. While a new day loads,
    the last one stays on screen, a little faded, instead of going back to grey blocks. */
 .scores.scores-switching .game-grid,
-.scores.scores-switching .sc-tonight {
+.scores.scores-switching .sm {
   opacity: 0.55;
   transition: opacity 0.2s ease;
 }
@@ -106,7 +106,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .scores.scores-switching .game-grid,
-  .scores.scores-switching .sc-tonight,
+  .scores.scores-switching .sm,
   .game-card .team-row .score,
   .card .box tbody {
     transition: none;
@@ -114,175 +114,24 @@
   }
 }
 
-/* ---------- Tonight in your matchup: League's line score sheet (sc-tn-) ----------
-   One surface with your house light in the near corner and the rival's crest light in the far one.
-   The night's count and verdict, then CatStrip pair with tonight's figures, then the top performer.
-   Wide screens: the count and performer on the left, the strip on the right. */
-.sc-tonight {
+/* ---------- The night and your matchup ----------
+   On a wide screen the matchup's ledger stands beside the night's clock and stays in view while the
+   lanes scroll; anywhere narrower it follows the night. */
+.sc-night {
   display: grid;
-  grid-template-areas: 'title' 'score' 'strip' 'lead';
-  gap: 12px;
-  min-width: 0;
-  padding: 16px 16px 14px;
-  border-radius: 18px;
-  background: var(--surface);
-  box-shadow: var(--lift);
-}
-
-.sc-tonight.versus {
-  background:
-    radial-gradient(
-      ellipse 60% 320px at 100% 0%,
-      color-mix(in srgb, var(--rival, var(--accent)) var(--rival-a), transparent),
-      transparent 70%
-    ),
-    radial-gradient(ellipse 60% 320px at 0% 0%, var(--house), transparent 70%), var(--surface);
-}
-
-.sc-tn-title {
-  grid-area: title;
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  margin: 0;
-  font-size: 17px;
-  font-weight: 650;
-  line-height: 1.3;
-}
-
-.sc-tn-title svg {
-  flex: none;
-  width: 20px;
-  height: 20px;
-  margin-top: 1px;
-  color: var(--text-2);
-}
-
-.sc-tn-vs {
-  font-weight: 500;
-  color: var(--text-2);
-}
-
-.sc-tn-score {
-  grid-area: score;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin: 0;
-}
-
-/* "2–5–2" with the digits in ink and the dashes light, as on League's sheet. */
-.sc-tn-big {
-  font-size: 48px;
-  font-weight: 700;
-  line-height: 0.95;
-  letter-spacing: -0.02em;
-  color: var(--text);
-  white-space: nowrap;
-}
-
-.sc-tn-big i {
-  margin: 0 0.04em;
-  font-size: 0.62em;
-  font-style: normal;
-  font-weight: 300;
-  vertical-align: 0.22em;
-  color: var(--muted);
-}
-
-.sc-tn-verdict {
-  font-size: 16px;
-  font-weight: 650;
-  color: var(--text);
-}
-
-.sc-tn-verdict.W {
-  color: var(--good);
-}
-
-.sc-tn-verdict.L {
-  color: var(--bad);
-}
-
-.sc-tn-wait {
-  grid-area: score;
-  margin: 0;
-  font-size: 14px;
-  color: var(--muted);
-}
-
-.sc-tn-strip {
-  grid-area: strip;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
   min-width: 0;
 }
-
-.sc-tn-lead {
-  grid-area: lead;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0;
-  font-size: 15px;
-  color: var(--text-2);
-}
-
-.sc-tn-lead a,
-.sc-tn-lead .pc-link {
-  color: var(--text);
-  font-weight: 600;
-}
-
-/* Your row alone, before your rival has played: label over figure, one column per category. */
-.sc-tn-solo {
-  display: grid;
-  grid-template-columns: repeat(9, minmax(0, 1fr));
-  gap: 6px 2px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.sc-tn-solo li {
-  display: grid;
-  justify-items: center;
-  gap: 6px;
-}
-
-.sc-tn-cat {
-  font-size: 11.5px;
-  font-weight: 650;
-  color: var(--text-2);
-}
-
-.sc-tn-solo b {
-  font-size: 15px;
-  font-weight: 650;
-  color: var(--text);
-}
-
-@media (min-width: 900px) {
-  .sc-tonight {
-    grid-template-columns: minmax(280px, 380px) minmax(0, 1fr);
-    grid-template-rows: auto auto 1fr;
-    grid-template-areas:
-      'title strip'
-      'score strip'
-      'lead strip';
-    column-gap: 32px;
-    row-gap: 10px;
-    padding: 20px 24px;
+@media (min-width: 1100px) {
+  .sc-night:has(> .sm) {
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 32px;
+    align-items: start;
   }
-
-  .sc-tn-strip {
-    align-self: center;
-  }
-
-  .sc-tn-lead {
-    align-self: end;
-  }
-
-  .sc-tn-solo b {
-    font-size: 19px;
+  .sc-night > .sm {
+    position: sticky;
+    top: calc(var(--sc-bar, 111px) + var(--sc-pin, 48px) + 16px);
   }
 }
 
