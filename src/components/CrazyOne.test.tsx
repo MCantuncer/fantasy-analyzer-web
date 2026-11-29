@@ -1,8 +1,9 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { fetchCrazyOne } from '../api/client'
 import type { CrazyBoom, CrazyBoomRecord, CrazyGame, CrazyOne as CrazyData } from '../api/client'
+import { setPlayerCardHost } from '../lib/playerCard'
 import { CrazyDoor } from './CrazyDoor'
 import { CrazyOne } from './CrazyOne'
 
@@ -12,6 +13,7 @@ const fetchMock = vi.mocked(fetchCrazyOne)
 afterEach(() => {
   cleanup()
   fetchMock.mockReset()
+  setPlayerCardHost(null)
 })
 
 const okc: CrazyGame = {
@@ -91,15 +93,59 @@ const booked: CrazyBoomRecord = {
       caught: 1,
       expected: 0.2,
       picks: [
-        { player: 1, name: 'Coby White', team: 'CHI', stat: 'pts', ours: 0.12, boom: true },
-        { player: 2, name: 'Jalen Duren', team: 'DET', stat: 'reb', ours: 0.08, boom: false },
+        {
+          player: 1,
+          name: 'Coby White',
+          team: 'CHI',
+          game_id: 7,
+          opponent: 'CHA',
+          home: true,
+          stat: 'pts',
+          line: 19.4,
+          bar: 30,
+          ours: 0.12,
+          crazy: 0.15,
+          got: 33,
+          boom: true,
+        },
+        {
+          player: 2,
+          name: 'Jalen Duren',
+          team: 'DET',
+          game_id: 8,
+          opponent: 'IND',
+          home: false,
+          stat: 'reb',
+          line: 11.2,
+          bar: 18,
+          ours: 0.08,
+          crazy: 0.09,
+          got: 12,
+          boom: false,
+        },
       ],
     },
     {
       day: 35,
       caught: 0,
       expected: 0.1,
-      picks: [{ player: 3, name: 'Naz Reid', team: 'MIN', stat: 'pts', ours: 0.1, boom: false }],
+      picks: [
+        {
+          player: 3,
+          name: 'Naz Reid',
+          team: 'MIN',
+          game_id: 9,
+          opponent: 'UTAH',
+          home: true,
+          stat: 'pts',
+          line: 14,
+          bar: 22,
+          ours: 0.1,
+          crazy: 0.12,
+          got: 9,
+          boom: false,
+        },
+      ],
     },
   ],
 }
@@ -252,6 +298,44 @@ describe('CrazyOne', () => {
     expect(screen.getByRole('button', { name: /Rudy Gobert.*REB line/ })).toBeTruthy()
   })
 
+  it('opens his card from his name and face, in the moonshot card, a call row and a read mark', async () => {
+    const open = vi.fn()
+    act(() => setPlayerCardHost({ open, prefetch: () => {} }))
+    fetchMock.mockResolvedValue(data())
+    show()
+    const card = await screen.findByRole('complementary', { name: 'Moonshot: Anthony Edwards' })
+    const name = within(card).getByRole('button', { name: 'Anthony Edwards' })
+    expect(name.closest('h3')).not.toBeNull()
+    fireEvent.click(name)
+    expect(open).toHaveBeenLastCalledWith({ id: 4594268, name: 'Anthony Edwards' })
+    // the face is the name's quiet twin: it opens the same card, out of the tab order
+    const face = card.querySelector('.pc-link-face')!
+    expect(face.getAttribute('tabindex')).toBe('-1')
+    fireEvent.click(face)
+    expect(open).toHaveBeenCalledTimes(2)
+
+    // in a row, his name opens the card and leaves the row shut; the row's toggle still opens it
+    const toggle = screen.getByRole('button', { name: /Rudy Gobert.*REB line/ })
+    const row = toggle.closest('li')!
+    fireEvent.click(within(row).getByRole('button', { name: 'Rudy Gobert' }))
+    expect(open).toHaveBeenLastCalledWith({ id: 3032976, name: 'Rudy Gobert' })
+    expect(toggle.getAttribute('aria-expanded')).toBe('false')
+    fireEvent.click(toggle)
+    expect(toggle.getAttribute('aria-expanded')).toBe('true')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Coby White PTS: told you' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Coby White' }))
+    expect(open).toHaveBeenLastCalledWith({ id: 1, name: 'Coby White' })
+  })
+
+  it('keeps names plain outside a league, where there is no card to open', async () => {
+    fetchMock.mockResolvedValue(data())
+    show()
+    const card = await screen.findByRole('complementary', { name: 'Moonshot: Anthony Edwards' })
+    expect(within(card).queryByRole('button', { name: 'Anthony Edwards' })).toBeNull()
+    expect(within(card).getByRole('heading', { name: 'Anthony Edwards' })).toBeTruthy()
+  })
+
   it('lists the games that could break and the ones it leaves to Our call, with hits in words', async () => {
     fetchMock.mockResolvedValue(data())
     show()
@@ -318,8 +402,18 @@ describe('CrazyOne', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Behaved' }))
     expect(screen.getAllByRole('button', { name: /: (told you|he behaved)$/ })).toHaveLength(2)
     fireEvent.click(screen.getByRole('button', { name: 'All', pressed: false }))
-    fireEvent.click(screen.getByRole('button', { name: 'Coby White PTS: told you' }))
-    expect(screen.getByText(/went off: told you/).textContent).toContain('Our chance said 12%')
+    // the newest call is open from the start; a tap opens another, drawn on one scale with both chances
+    expect(screen.getByRole('button', { name: 'Coby White PTS: told you' }).getAttribute('aria-pressed')).toBe('true')
+    const first = screen.getByRole('region', { name: 'Coby White, PTS' })
+    expect(within(first).getByRole('img', { name: 'PTS: Our line 19.4, goes off 30+, he got 33' })).toBeTruthy()
+    expect(within(first).getByText('Told you')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Jalen Duren REB: he behaved' }))
+    const read = screen.getByRole('region', { name: 'Jalen Duren, REB' })
+    expect(within(read).getByRole('img', { name: 'REB: Our line 11.2, goes off 18+, he got 12' })).toBeTruthy()
+    expect(within(read).getByText('He behaved')).toBeTruthy()
+    expect(within(read).getByText('DET @ IND · Night')).toBeTruthy()
+    expect(within(read).getByText('8%')).toBeTruthy()
+    expect(within(read).getByText('9%')).toBeTruthy()
     expect(screen.getByText(/Too early: the range still crosses zero, so what went off/)).toBeTruthy()
   })
 
