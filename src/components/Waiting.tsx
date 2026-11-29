@@ -76,3 +76,32 @@ export function Waiting({ label, className = '' }: { label: string; className?: 
     </div>
   )
 }
+
+/**
+ * A part of a page that already stands, waiting for its own data (My Players, the trade list): the same scene
+ * at the part's size. Its lamp is the part's own name, the nearest `data-part-lamp` round it: the name is dim
+ * while it waits, every make lights it, and the last one is ringed. With no name to aim at, nothing is drawn.
+ * The part that shows it says it is busy; `label` is for a part that has no other words for it.
+ */
+export function WaitingPart({ label, className = '' }: { label?: string; className?: string }) {
+  const stage = useRef<HTMLDivElement>(null)
+
+  useLayoutEffect(() => {
+    const el = stage.current
+    let lamp: Element | null = null
+    for (let p = el?.parentElement; p && !lamp; p = p.parentElement) lamp = p.querySelector('[data-part-lamp]')
+    if (!el || !lamp) return
+    const s = startScene(el, lamp)
+    return () => s.land()
+  }, [])
+
+  return (
+    <div ref={stage} className={`wt wt-part ${className}`}>
+      {label && (
+        <span className="sr-only" role="status">
+          {label}
+        </span>
+      )}
+    </div>
+  )
+}
