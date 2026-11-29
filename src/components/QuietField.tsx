@@ -315,10 +315,11 @@ export function Row({
   // Out with his team playing: the game is on, but he isn't.
   const out = !l && OUT.has(r.spot.injury_status)
   const live = r.state === 'live' && !out
-  // Live: filled gold while he's on the floor, hollow while he sits. The words say the rest.
-  const mark: Mark | null = live ? (l?.on_court === false ? 'sitting' : 'oncourt') : null
+  // Live: filled gold while he's on the floor, hollow while he sits. No line yet: he hasn't checked in.
+  const mark: Mark | null = live ? (!l || l.on_court === false ? 'sitting' : 'oncourt') : null
   const avg = r.spot.season_avg
-  const card = !!l && l.minutes > 0
+  // His game is on: he has a line like everyone else in it, zeros until he gets on the board.
+  const card = live || (!!l && l.minutes > 0)
   const usual = !card && showUsual && r.state === 'later' && !!avg && !quiet
   const noteNode = card
     ? null
@@ -416,7 +417,7 @@ export function Row({
             </PlayerLink>
           </span>
           {card ? (
-            <StatCells line={l!} drivers={drivers} minDelta={minD} />
+            <StatCells line={l ?? NOTHING_YET} drivers={drivers} minDelta={minD} />
           ) : (
             <span className={`tm-note${noteWide ? ' tm-note-wide' : ''}`}>{noteNode}</span>
           )}
@@ -432,6 +433,24 @@ export function Row({
 }
 
 type Drive = 'up' | 'down'
+
+/** A live game's line for someone who hasn't checked in yet. */
+const NOTHING_YET: Totals = {
+  played: 0,
+  on: 0,
+  min: 0,
+  fgm: 0,
+  fga: 0,
+  ftm: 0,
+  fta: 0,
+  tpm: 0,
+  reb: 0,
+  ast: 0,
+  stl: 0,
+  blk: 0,
+  to: 0,
+  pts: 0,
+}
 
 type Mark = 'oncourt' | 'sitting'
 const MARK_WORD: Record<Mark, string> = {
