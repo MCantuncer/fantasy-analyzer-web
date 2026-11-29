@@ -268,7 +268,7 @@ button.ng-locked {
   min-height: 34px;
   padding: 0 14px 0 10px;
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   background: var(--raised);
   box-shadow: var(--shadow);
   font-size: 13.5px;
