@@ -1,6 +1,5 @@
 /* Scores page: the "All 15 | Mine 6" lens that replaced the "Only games with my players" checkbox.
-   The picked half sits on a raised card with one warm pool of light under it; the selected day
-   in the strip keeps the indigo border, so it stays the loudest thing in the bar. */
+   The picked half sits on a raised card with one warm pool of light under it. */
 .sl-lens {
   --sl-hair: rgb(248 241 232 / 0.1);
   --sl-lift: 0 1px 2px rgb(0 0 0 / 0.35);
@@ -108,37 +107,6 @@
   outline-offset: 2px;
 }
 
-/* The line under the bar: "6 of 15 games · 9 of your players in action". */
-.sl-summary {
-  margin: 0;
-  font-size: 13px;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.sl-summary b {
-  color: var(--accent-text);
-  font-weight: 600;
-}
-
-.sl-short {
-  display: none;
-}
-
-/* A game's box score is open: the line fades out in place (its room kept, so nothing below moves)
-   and fades back as the box folds. Times match the box's 300ms open and 220ms close. */
-.sl-summary {
-  transition: opacity 220ms ease-out;
-}
-
-.sl-summary.sl-away {
-  opacity: 0;
-  visibility: hidden;
-  transition:
-    opacity 180ms ease-in,
-    visibility 0s linear 180ms;
-}
-
 /* Mine with no games that day. */
 .card.sl-empty {
   display: grid;
@@ -157,30 +125,10 @@
   font-weight: 600;
 }
 
-/* Phones: the lens and a short summary share their own row under the day picker. */
-@media (max-width: 640px) {
-  .sl-row {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    width: 100%;
-  }
-
-  .sl-long {
-    display: none;
-  }
-
-  .sl-short {
-    display: inline;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .sl-lit,
   .sl-lens .sl-seg,
-  .sl-n,
-  .sl-summary,
-  .sl-summary.sl-away {
+  .sl-n {
     transition: none;
   }
 }

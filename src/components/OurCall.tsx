@@ -1,5 +1,5 @@
 import type { Game } from '../api/client'
-import { band, percent, pick, tally, timesInTen, verdict } from '../lib/ourCall'
+import { band, percent, pick, timesInTen, verdict } from '../lib/ourCall'
 import { nickname } from '../lib/scores'
 import './OurCall.css'
 
@@ -39,22 +39,6 @@ export function CallSentence({ game }: { game: Game }) {
   else if (v)
     text += ` ${v.called ? 'Called the winner' : 'Missed the winner'}. Off by at most ${v.off} points for either team.`
   return <span className="sr-only">{text}</span>
-}
-
-/** Our calls on the summary row, once a final with a call lands: "Our calls tonight 1 of 1 right ·
-    15 pts off a team". Past days read "Our calls". What "Our call" means lives in How this works. */
-export function CallTally({ games, today }: { games: Game[]; today: boolean }) {
-  const t = tally(games)
-  if (!t) return null
-  return (
-    <span className="call-tally">
-      {today ? 'Our calls tonight' : 'Our calls'}{' '}
-      <b className="num">
-        {t.right} of {t.finals}
-      </b>{' '}
-      right <span className="dot">·</span> <b className="num">{t.avg}</b> pts off a team
-    </span>
-  )
 }
 
 /** The box score's band: our call drawn large in outline on its plate, the real score below in solid ink. */
