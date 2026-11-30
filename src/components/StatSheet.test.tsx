@@ -95,6 +95,43 @@ describe('the stat sheet', () => {
     expect(screen.getByRole('button', { name: 'AST' })).toHaveAttribute('title', 'Sort by AST')
   })
 
+  it('runs words across the stat columns for someone with no figures', () => {
+    const { container } = render(
+      <StatSheet label="Lineup">
+        <StatRow who="K. George" line={null} note="next Mon @ CHA" />
+        <StatRow who="B. Bench" line={LINE} note="never shown beside figures" />
+      </StatSheet>,
+    )
+    const [idle, played] = container.querySelectorAll<HTMLElement>('.ss-r')
+    expect(idle.className).toBe('ss-r ss-nostat ss-words')
+    expect(within(idle).getAllByRole('cell').map((c) => c.textContent)).toEqual(['next Mon @ CHA'])
+    expect(idle.querySelector('.ss-note')).not.toBeNull()
+    expect(played.querySelector('.ss-note')).toBeNull()
+    expect(within(played).getAllByRole('cell')).toHaveLength(10)
+  })
+
+  it("marks the figures that moved a night's grade and prints minutes against his average", () => {
+    const { container } = render(
+      <StatSheet label="Lineup">
+        <StatRow
+          who="K. George"
+          line={{ ...LINE, tpm: 0 }}
+          drives={new Map([['FT', 'up'], ['FG', 'down'], ['3PM', 'down']])}
+          minDelta={-6}
+        />
+        <StatRow who="B. Bench" line={LINE} minDelta={0} />
+      </StatSheet>,
+    )
+    const [a, b] = container.querySelectorAll<HTMLElement>('.ss-r')
+    expect(a.querySelector('.ss-drv-up')!.textContent).toBe('9/10.900, helped most')
+    expect([...a.querySelectorAll('.ss-drv-down')].map((c) => c.textContent)).toEqual(['2/8.250, hurt most', '0, hurt most'])
+    // a zero that moved the grade keeps its ink
+    expect(a.querySelector('.ss-drv.ss-z')).toBeNull()
+    expect(a.querySelector('.ss-md')!.textContent).toBe('−6 minutes against his average')
+    expect(b.querySelector('.ss-md')!.textContent).toBe('±0 minutes against his average')
+    expect(b.querySelector('.ss-drv')).toBeNull()
+  })
+
   it('reads a game line and a lineup total the same way', () => {
     const rest = { fgm: 1, fga: 2, ftm: 3, fta: 4, tpm: 5, reb: 6, ast: 7, stl: 8, blk: 9, to: 10, pts: 11 }
     expect(statLine({ ...rest, minutes: 22 } as never).min).toBe(22)
