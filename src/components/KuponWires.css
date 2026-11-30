@@ -151,6 +151,20 @@
   color: var(--muted);
 }
 
+.kw-nm .kw-note {
+  display: block;
+  line-height: 1.3;
+}
+
+.kw-nm .kw-note b {
+  display: inline;
+  font-size: inherit;
+  font-weight: 600;
+  line-height: inherit;
+  color: var(--text-2);
+  white-space: normal;
+}
+
 .kw-tot {
   line-height: 1.15;
   text-align: right;
@@ -364,6 +378,16 @@
   min-width: 0;
   font-size: 12.5px;
   color: var(--muted);
+}
+
+/* a game's best quarter value, in ink (never gold) */
+.kw-edge {
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.kw[data-tight] .kw-edge {
+  display: none;
 }
 
 .kw-ms {

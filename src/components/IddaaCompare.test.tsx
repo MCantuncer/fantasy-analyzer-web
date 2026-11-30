@@ -225,6 +225,10 @@ describe('Game picks', () => {
     const section = (await screen.findByRole('heading', { level: 2, name: 'Game picks' })).closest('section')!
     const wires = screen.getByRole('region', { name: "Kupons across the night's games" })
     const head = (name: RegExp) => within(wires).getByRole('button', { name })
+    // the wires' foot row carries the night's count too (the section's own head is for narrow screens)
+    expect(within(wires).getByRole('group', { name: 'Game picks' }).querySelector('.kw-note')!.textContent).toBe(
+      section.querySelector('.ic-gp-sm')!.textContent,
+    )
     expect(head(/IND at NY/)).toHaveAttribute('aria-pressed', 'true')
     expect(head(/XYZ at NY/)).toHaveAttribute('aria-pressed', 'false')
     fireEvent.click(head(/XYZ at NY/))
