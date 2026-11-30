@@ -26,14 +26,21 @@ export interface EntryFrom {
 }
 
 let navAt = Number.NEGATIVE_INFINITY
+let navTop = true
 let navFrom: EntryFrom | null = null
 
 /**
- * Call when the visitor asks for another page; the next URL write gets its own history entry.
- * ``from`` names the page (and part) whose link asked, for the way back.
+ * Call when the visitor asks for another page; the next URL write gets its own history entry and
+ * the new page opens at its top (a page that lands on something scrolls there after that).
+ * `keepScroll` leaves the scroll alone, for a switch made from inside the page itself. ``from``
+ * names the page (and part) whose link asked, for the way back.
  */
-export function markNavigation({ from = null }: { from?: EntryFrom | null } = {}) {
+export function markNavigation({
+  keepScroll = false,
+  from = null,
+}: { keepScroll?: boolean; from?: EntryFrom | null } = {}) {
   navAt = Date.now()
+  navTop = !keepScroll
   navFrom = from
 }
 
@@ -100,6 +107,7 @@ export function writePageUrl(url: string) {
     const state = window.history.state
     window.history.replaceState({ ...(state && typeof state === 'object' ? state : {}), scrollY: window.scrollY }, '')
     window.history.pushState(from ? { from: { ...from, url: here } } : null, '', url)
+    if (navTop) window.scrollTo({ top: 0 })
     changed()
     return
   }

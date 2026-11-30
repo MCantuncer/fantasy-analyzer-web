@@ -109,7 +109,7 @@ export function MatchupSheet({
   /** The week's last day ("Sun 29"), on the plan. */
   through?: string | null
   /** Opens the plan's pickup in Moves. */
-  onSeeMove?: () => void
+  onSeeMove?: (playerId: number) => void
 }) {
   const line = today ? todayLine(today) : null
   const isToday = view === 'today'

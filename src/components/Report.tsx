@@ -10,7 +10,7 @@ import { LeagueChat } from './LeagueChat'
 import { LeagueOverview } from './LeagueOverview'
 import { News } from './News'
 import { SeasonBand } from './Outlook'
-import { Pickups } from './Pickups'
+import { Pickups, type PickupLanding } from './Pickups'
 import { Roster } from './Roster'
 import { Scores } from './Scores'
 import { tonightMatchup } from '../lib/league'
@@ -137,6 +137,12 @@ export function Report({
   )
   // Bumped by openCheck, so a check that is already open starts again on the new deal.
   const [checkOpened, setCheckOpened] = useState(0)
+  // A pickup another page sent us to (the Game plan's arrow): FA Targets lands on its row.
+  const [landOn, setLandOn] = useState<PickupLanding | null>(null)
+  // Once Moves is left, coming back (a tab, browser Back) isn't a landing.
+  useEffect(() => {
+    if (tab !== 'moves') setLandOn(null)
+  }, [tab])
 
   // Trade feedback and saved rules belong to the verified manager: a team picked before the ESPN
   // check gets the same moves without them.
@@ -288,6 +294,7 @@ export function Report({
                   teams={report.league.teams.length}
                   week={report.week}
                   today={{ leagueId: report.league.id, season: report.league.season, teamId: report.team_id, creds }}
+                  land={landOn}
                 />
               </div>
             </div>
@@ -351,7 +358,11 @@ export function Report({
                 onFilm={onFilm}
                 onCheckTrade={(teamId) => openCheck({ ...EMPTY_DEAL, partner: teamId })}
                 pickups={report.pickups}
-                onSeeMove={() => (onJump ?? onTab)('moves', 'Game plan')}
+                onSeeMove={(id) => {
+                  setLandOn({ id, n: (landOn?.n ?? 0) + 1 })
+                  if (onJump) onJump('moves', 'Game plan')
+                  else onTab('moves')
+                }}
               />
             ) : (
               <Season rows={report.season} myTeamId={report.team_id} playoffTeams={report.league.playoff_teams} />
