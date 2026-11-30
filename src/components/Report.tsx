@@ -364,6 +364,7 @@ export function Report({
             leagueId={report.league.id}
             season={report.league.season}
             myTeamId={report.team_id}
+            opponentId={overview ? (tonightMatchup(overview, report.team_id)?.opponentId ?? null) : null}
             teams={report.league.teams}
             creds={creds}
           />

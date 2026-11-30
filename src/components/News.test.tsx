@@ -176,14 +176,14 @@ const IMPACT: InjuryImpact = {
   track_record: 'Checked on 202 past absences.',
 }
 
-function renderNews(myTeamId: number | null = 3) {
+function renderNews(myTeamId: number | null = 3, opponentId: number | null = null) {
   vi.spyOn(globalThis, 'fetch').mockImplementation((input) => {
     const body = String(input).includes('/api/injury-impact') ? IMPACT : PAGE
     return Promise.resolve(new Response(JSON.stringify(body)))
   })
   return render(
     <QueryClientProvider client={new QueryClient()}>
-      <News leagueId={1} season={2027} myTeamId={myTeamId} teams={TEAMS} creds={null} />
+      <News leagueId={1} season={2027} myTeamId={myTeamId} opponentId={opponentId} teams={TEAMS} creds={null} />
     </QueryClientProvider>,
   )
 }
@@ -229,6 +229,37 @@ describe('News', () => {
     expect(kea.querySelector('.news-owner-dot')).not.toBeNull()
     expect(dm).not.toHaveAttribute('data-mine')
     expect(screen.getByText('+10.3%')).toBeInTheDocument()
+  })
+
+  it("lights a face only if he is yours or this week's opponent's; everyone else stands in the shade", async () => {
+    renderNews(3, 8)
+    const feed = await screen.findByRole('region', { name: 'Stories' })
+    const faceOf = (headline: string) =>
+      (within(feed).getByText(headline).closest('article') as HTMLElement).querySelector('.news-face') as HTMLElement
+    // this week's opponent: lit, and his owner's code says so
+    const jw = faceOf('Jalen Williams fractures ankle, out indefinitely')
+    expect(jw).not.toHaveAttribute('data-shade')
+    const kvk = within(jw.closest('article') as HTMLElement).getByTitle("This week's opponent")
+    expect(kvk).toHaveTextContent("KVK, this week's opponent")
+    // yours: lit
+    expect(faceOf('Davion Mitchell drawing trade interest')).not.toHaveAttribute('data-shade')
+    // nobody's and other managers': in the shade
+    const shaded = [...feed.querySelectorAll('.news-face[data-shade]')]
+    expect(shaded.length).toBeGreaterThan(0)
+    expect(shaded.length).toBe(feed.querySelectorAll('.news-face').length - 2)
+  })
+
+  it('shades the other managers when the week has no opponent yet, and nobody before the team is verified', async () => {
+    const first = renderNews(3)
+    const feed = await screen.findByRole('region', { name: 'Stories' })
+    const jw = within(feed).getByText('Jalen Williams fractures ankle, out indefinitely').closest('article') as HTMLElement
+    expect(jw.querySelector('.news-face')).toHaveAttribute('data-shade')
+    expect(within(jw).getByText('KVK')).not.toHaveAttribute('title')
+    first.unmount()
+    renderNews(null)
+    const open = await screen.findByRole('region', { name: 'Stories' })
+    expect(open.querySelectorAll('.news-face').length).toBeGreaterThan(0)
+    expect(open.querySelectorAll('.news-face[data-shade]')).toHaveLength(0)
   })
 
   it('folds the sources into one quiet line with word states and no dots', async () => {
