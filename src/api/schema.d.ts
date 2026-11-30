@@ -3928,6 +3928,8 @@ export interface components {
              * @description Everyone who played, most minutes first
              */
             lines: components["schemas"]["GameLine"][];
+            /** @description Points by quarter once the game has started; None before tip-off, on the games-first answer, or when ESPN's scoreboard gives none */
+            quarters?: components["schemas"]["GameQuarters"] | null;
             /** @description Our call for the score; None before the box is built. Pro */
             call?: components["schemas"]["GameCall"] | null;
         };
@@ -4016,6 +4018,16 @@ export interface components {
             score?: components["schemas"]["GameScore"] | null;
             /** @description His line in garbage time (4th quarter, lead of 25+ with 12-9 min left, 20+ with 9-6, 10+ under 6, two or fewer starters on the floor); all zeros when he had none; none when his line couldn't be rebuilt from the plays exactly */
             garbage?: components["schemas"]["GameStats"] | null;
+        };
+        /** GameQuarters */
+        GameQuarters: {
+            /**
+             * Away
+             * @description Points in each regulation quarter so far, the one in progress included (four at most; overtime is the score less these)
+             */
+            away: number[];
+            /** Home */
+            home: number[];
         };
         /** GameScore */
         GameScore: {

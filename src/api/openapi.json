@@ -11418,6 +11418,17 @@
             "title": "Lines",
             "description": "Everyone who played, most minutes first"
           },
+          "quarters": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GameQuarters"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Points by quarter once the game has started; None before tip-off, on the games-first answer, or when ESPN's scoreboard gives none"
+          },
           "call": {
             "anyOf": [
               {
@@ -11616,6 +11627,31 @@
         "type": "object",
         "title": "GameNote",
         "description": "What ESPN's play-by-play adds to one finished game of his."
+      },
+      "GameQuarters": {
+        "properties": {
+          "away": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Away",
+            "description": "Points in each regulation quarter so far, the one in progress included (four at most; overtime is the score less these)"
+          },
+          "home": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Home"
+          }
+        },
+        "type": "object",
+        "required": [
+          "away",
+          "home"
+        ],
+        "title": "GameQuarters"
       },
       "GameScore": {
         "properties": {

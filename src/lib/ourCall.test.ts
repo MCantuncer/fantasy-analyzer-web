@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import type { Game } from '../api/client'
-import { band, firstFinal, percent, pick, shortNick, tally, timesInTen, verdict } from './ourCall'
+import { band, percent, pick, tally, timesInTen, verdict } from './ourCall'
 
 function game(status: Game['status'], scores: [number | null, number | null], call: [number, number, number] | null) {
   return {
@@ -45,12 +45,5 @@ describe('our call', () => {
   it('puts the % in plain numbers', () => {
     expect(timesInTen(59, true)).toBe(6)
     expect(timesInTen(63, false)).toBe(4)
-    expect(shortNick('Timberwolves')).toBe('Wolves')
-    expect(shortNick('Magic')).toBe('Magic')
-  })
-
-  it('draws a verdict once', () => {
-    expect(firstFinal(7)).toBe(true)
-    expect(firstFinal(7)).toBe(false)
   })
 })
