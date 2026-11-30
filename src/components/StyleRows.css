@@ -56,6 +56,14 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* The name opens the team's card and still ends in an ellipsis. */
+.sr-name b .tl {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .sr-row.mine .sr-name b {
   font-weight: 700;
 }

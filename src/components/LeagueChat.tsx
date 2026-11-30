@@ -58,6 +58,7 @@ import { pct } from '../lib/format'
 import { teamColours } from '../lib/league'
 import './LeagueChat.css'
 import { PlayerHead } from './PlayerHead'
+import { TeamLink } from './TeamLink'
 import { TeamCrest } from './TeamCrest'
 import { YouTag } from './YouTag'
 import { PlayerLink } from './PlayerCard'
@@ -366,7 +367,7 @@ function FaabList({ teams, budget, myTeamId, colours }: FaabProps) {
             <li key={t.id} className={t.id === myTeamId ? 'feed-faab-row is-me' : 'feed-faab-row'}>
               <TeamCrest name={t.name} colour={colours.get(t.id)} size={20} />
               <span className="feed-faab-name">
-                <span className="feed-faab-team">{t.name}</span>
+                <TeamLink teamId={t.id} className="feed-faab-team">{t.name}</TeamLink>
                 {t.id === myTeamId && <YouTag />}
               </span>
               <span className="feed-faab-amt num">${spent}</span>
@@ -749,7 +750,7 @@ function FeedLine({ item, ctx, act }: { item: FeedItem; ctx: Ctx; act?: ReactNod
   return (
     <div className={ctx.link ? 'feed-row has-act' : 'feed-row'}>
       <span className="feed-team">
-        <span className="feed-team-name">{teamName(ctx.teams, item.team_id)}</span>
+        <TeamLink teamId={item.team_id} className="feed-team-name">{teamName(ctx.teams, item.team_id)}</TeamLink>
         {ctx.link?.teamId === item.team_id && <YouTag />}
       </span>
       <span className="feed-players">
@@ -836,7 +837,9 @@ function Trade({ item, ctx }: { item: FeedItem; ctx: Ctx }) {
             <span className="feed-side-head">
               <TeamCrest name={teamName(ctx.teams, s.teamId)} colour={ctx.colours.get(s.teamId)} size={20} />
               <span className="feed-side-team">
-                <b>{teamName(ctx.teams, s.teamId)}</b>
+                <b>
+                  <TeamLink teamId={s.teamId}>{teamName(ctx.teams, s.teamId)}</TeamLink>
+                </b>
                 {ctx.link?.teamId === s.teamId && <YouTag />} get
               </span>
             </span>
@@ -924,7 +927,7 @@ function Post({ item, ctx }: { item: FeedItem; ctx: Ctx }) {
     <article className="chat-msg">
       <header className="chat-msg-head">
         <span className="chat-msg-team">
-          <span className="feed-team-name">{teamName(ctx.teams, item.team_id)}</span>
+          <TeamLink teamId={item.team_id} className="feed-team-name">{teamName(ctx.teams, item.team_id)}</TeamLink>
           {mine && <YouTag />}
         </span>
         <span className="chat-kind">
@@ -1077,7 +1080,7 @@ function Reply({ item, ctx }: { item: FeedItem; ctx: Ctx }) {
       <TeamCrest name={name} colour={ctx.colours.get(item.team_id)} size={20} />
       <div className="chat-reply-body">
         <div className="chat-reply-who">
-          <span className="feed-team-name">{name}</span>
+          <TeamLink teamId={item.team_id} className="feed-team-name">{name}</TeamLink>
           {mine && <YouTag />}
           <time className="num" dateTime={item.at}>
             {timeLabel(item.at)}

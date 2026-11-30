@@ -9,6 +9,7 @@ import type { WeekPlan } from '../lib/weekPlan'
 import { GamePlan, GamePlanWaiting } from './GamePlan'
 import type { SheetSide } from './MatchupSheet'
 import { PenArc } from './Pen'
+import { TeamLink } from './TeamLink'
 import { TeamCrest } from './TeamCrest'
 import { YouTag } from './YouTag'
 import './MatchupStage.css'
@@ -33,7 +34,9 @@ function Seat({ side, mine, theirs = false }: { side: SheetSide; mine: boolean; 
     <div className={`stg-id${theirs ? ' theirs' : ''}`}>
       <TeamCrest name={side.name} colour={side.colour} size={38} />
       <span className="stg-who">
-        <b className="stg-nm">{side.name}</b>
+        <b className="stg-nm">
+          <TeamLink teamId={side.id}>{side.name}</TeamLink>
+        </b>
         {(mine || side.standing) && (
           <span className="stg-rc">
             {mine && <YouTag />}

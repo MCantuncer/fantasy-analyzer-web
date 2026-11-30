@@ -3,6 +3,7 @@ import type { TeamBuild } from '../api/client'
 import { stripCategories } from '../lib/catStrip'
 import { teamColours } from '../lib/league'
 import { CatStripRank, CatStripRankHead } from './CatStripRank'
+import { TeamLink } from './TeamLink'
 import { TeamCrest } from './TeamCrest'
 import { YouTag } from './YouTag'
 import './Builds.css'
@@ -50,7 +51,9 @@ export function Builds({
             <li key={b.team_id} className={`bd-g bd-r${mine ? ' mine' : ''}`}>
               <span className="bd-tm">
                 <TeamCrest name={b.team_name} colour={colours.get(b.team_id)} size={22} />
-                <span className="bd-nm">{b.team_name}</span>
+                <TeamLink teamId={b.team_id} className="bd-nm">
+                  {b.team_name}
+                </TeamLink>
                 {mine && <YouTag />}
               </span>
               <CatStripRank

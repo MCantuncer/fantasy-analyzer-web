@@ -31,6 +31,7 @@ import { Delta } from './OddsChange'
 import { PlayerHead } from './PlayerHead'
 import { PlayerLink } from './PlayerCard'
 import { Spinner } from './Spinner'
+import { TeamLink } from './TeamLink'
 import { TeamCrest } from './TeamCrest'
 import { YouTag } from './YouTag'
 import './NewsSince.css'
@@ -372,7 +373,9 @@ export function NewsSince({
                         <div className="ns-team-name">
                           <TeamCrest name={g.team.name} colour={colours.get(g.team.id)} size={26} />
                           <span>
-                            <span className="ns-team-title">{g.team.name}</span>
+                            <TeamLink teamId={g.team.id} className="ns-team-title">
+                              {g.team.name}
+                            </TeamLink>
                             <span className="small muted">
                               {g.items.length} {g.items.length === 1 ? 'move' : 'moves'}
                             </span>
