@@ -185,7 +185,7 @@
   white-space: nowrap;
 }
 
-/* Streak: weeks in a row, green while winning, red while losing. */
+/* Streak the NBA way (W2, L11): green while winning, red while losing. */
 .mg-tile .mg-run-w {
   color: var(--good);
 }
@@ -194,9 +194,11 @@
   color: var(--bad);
 }
 
-.mg-tile .mg-run small {
-  margin-left: 2px;
-  font-size: 0.8em;
+.mg-tile .mg-run .mg-run-v {
+  display: inline;
+  margin: 0;
+  font-size: inherit;
+  color: inherit;
 }
 
 .mg-now {

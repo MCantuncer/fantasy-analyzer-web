@@ -350,12 +350,18 @@ function Facts({
           <div className="mg-tile">
             <dt className="sr-only">Streak</dt>
             <dd>
-              <b className={`num mg-run ${run > 0 ? 'mg-run-w' : 'mg-run-l'}`}>
-                {Math.abs(run)}
-                <small aria-hidden="true">{run > 0 ? 'W' : 'L'}</small>
-                <span className="sr-only">{run > 0 ? ' won' : ' lost'}</span>
+              <b
+                className={`num mg-run ${run > 0 ? 'mg-run-w' : 'mg-run-l'}`}
+                title={`${run > 0 ? 'Won' : 'Lost'} ${Math.abs(run)} in a row`}
+              >
+                <span className="mg-run-v" aria-hidden="true">
+                  {run > 0 ? 'W' : 'L'}
+                  {Math.abs(run)}
+                </span>
+                <span className="sr-only">
+                  {run > 0 ? 'Won' : 'Lost'} {Math.abs(run)} in a row
+                </span>
               </b>
-              <span>in a row</span>
             </dd>
           </div>
         )}
