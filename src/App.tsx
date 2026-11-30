@@ -67,7 +67,8 @@ import { CHECK_PARAM } from './lib/tradeCheck'
 import { SCOUT_PARAM, scoutOf, scoutWanted } from './lib/sample'
 import { GAME_PARAM } from './lib/gameStage'
 import { FOLLOW_PARAM } from './lib/nightFile'
-import { markNavigation, restoreScroll, writePageUrl } from './lib/pageHistory'
+import { markNavigation, restoreScroll, useEntryFrom, writePageUrl } from './lib/pageHistory'
+import { Doorlight } from './components/Doorlight'
 
 interface Selection {
   leagueId: number
@@ -443,6 +444,16 @@ export default function App() {
     wasFirstRun.current = firstRun
   }, [firstRun, report])
 
+  // A link inside the page on screen opens another one: the new entry remembers where it came
+  // from (and the part of the page the link sat in), so Doorlight can lead back.
+  function jumpTo(t: string, section?: string) {
+    if (t === activeTab) return
+    const page = ALL_TABS.find((x) => x.id === activeTab)?.label
+    markNavigation({ from: page ? { page, section, tab: activeTab } : null })
+    putTab(t)
+  }
+  const cameFrom = useEntryFrom()
+
   function openVerify(teamId: number | null = null) {
     setVerifyTeam(teamId)
     setVerifying(true)
@@ -682,6 +693,7 @@ export default function App() {
               onManage={goHome}
             />
           )}
+          <Doorlight />
           <div className="topbar-actions">
             {scouting && joining === null && (
               <button type="button" className="secondary smp-analyze" onClick={() => setJoining('signup')}>
@@ -706,7 +718,7 @@ export default function App() {
               </button>
             )}
             {analysis.isPending && seated && (
-              <AnalysisPill progress={shownProgress} onClick={() => setTab('moves')} />
+              <AnalysisPill progress={shownProgress} onClick={() => jumpTo('moves')} />
             )}
             {report && myTeamId && activeTab !== 'chat' && !analysis.isPending && (
               <button
@@ -755,6 +767,7 @@ export default function App() {
             sections={browseTabs}
             active={activeTab}
             onSelect={setTab}
+            ember={cameFrom?.tab}
             tabsRef={tabsRef}
             trailing={ref && <PlayerSearchKey />}
             barTrailing={ref && <PlayerSearchBarKey />}
@@ -1055,6 +1068,7 @@ export default function App() {
               overview={seatOverview ?? null}
               onVerify={verified ? undefined : () => openVerify(myTeamId)}
               onTab={(t) => setTab(t)}
+              onJump={jumpTo}
               film={film}
               onFilm={setFilm}
               tradesStatus={{ progress: shownProgress, running: analysis.isPending }}
@@ -1094,7 +1108,7 @@ export default function App() {
       {readyToast && (
         <ReadyToast
           onView={() => {
-            setTab('moves')
+            jumpTo('moves')
             setReadyToast(false)
           }}
           onDismiss={() => setReadyToast(false)}
