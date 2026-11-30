@@ -1258,10 +1258,10 @@
   }
 }
 
-/* ---- with the wires on screen (KuponWires.css, 960px and up): their row of games is the way to pick one,
+/* ---- with the wires on screen (KuponWires.css, 1100px and up): their row of games is the way to pick one,
    so the slate steps aside and the card takes the page's width, the game's own bets beside its quarter
    bets. ---- */
-@media (min-width: 960px) {
+@media (min-width: 1100px) {
   .ic-gs {
     display: block;
   }

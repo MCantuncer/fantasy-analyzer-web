@@ -92,8 +92,8 @@ interface Props {
 const PAGE = 12
 const PAGE_PHONE = 8
 const PHONE = '(max-width: 719px)'
-/** Under this the Kupon wires have no room for their words (KuponWires.css): the slips follow the games. */
-const NARROW = '(max-width: 959px)'
+/** Under this the board stacks each game's stub (KuponWires.css): the slips come first, then the games. */
+const NARROW = '(max-width: 1099px)'
 
 /** True at phone widths, following the window as it resizes. */
 function usePhone() {
@@ -335,15 +335,15 @@ function Night({
           setOpen(null)
         }}
       />
-      {/* The page's order (Hard Light): the wires, the game on stage, our record, the slips, then where we
-          and the book disagree and the tools. With no room for the wires' words the slips follow the games. */}
+      {/* The page's order (Hard Light): the board, the game on stage, our record, the slips, then where we
+          and the book disagree and the tools. With the board stacked the slips come first, then the games. */}
+      {narrow && kupons}
       <KuponWires
         games={data.games}
         lines={lines}
         slots={slips.shown}
         picksNote={picked.length > 0 ? <PicksNote games={picked} lines={lines} /> : null}
       />
-      {narrow && kupons}
       {data.games.length === 0 && (
         <div className="ic-sheet">
           <Empty data={data} onDay={onDay} />
