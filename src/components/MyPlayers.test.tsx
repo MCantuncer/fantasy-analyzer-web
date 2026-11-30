@@ -83,8 +83,9 @@ function renderIt() {
   )
 }
 
+/** His row, found by the last name his initial name ends with ("J. Tatum"). */
 const rowOf = async (name: string) =>
-  (await screen.findAllByText(name)).map((e) => e.closest('.tm-row')).find(Boolean) as HTMLElement
+  (await screen.findAllByText(new RegExp(`^[A-Z]\\. ${name}$`))).map((e) => e.closest('.tm-row')).find(Boolean) as HTMLElement
 
 describe('MyPlayers', () => {
   afterEach(() => {
@@ -96,9 +97,9 @@ describe('MyPlayers', () => {
     mockApi()
     renderIt()
     const tatum = await rowOf('Tatum')
-    const starters = [...document.querySelectorAll('ol[aria-label="Starters"] .tm-row')]
+    const starters = [...document.querySelectorAll('[role="rowgroup"][aria-label="Starters"] .tm-row')]
     expect(starters.map((r) => r.querySelector('.tm-slot')?.textContent)).toEqual(['SF', 'C', 'UTIL'])
-    expect(starters.map((r) => r.querySelector('.tm-short')?.textContent)).toEqual(['Tatum', 'Mara', 'Bey'])
+    expect(starters.map((r) => r.querySelector('.tm-nm')?.textContent)).toEqual(['J. Tatum', 'A. Mara', 'S. Bey'])
     expect(tatum).toHaveClass('tm-livex', 'tm-card')
     expect(within(tatum).getByText('Q4 4:12')).toBeInTheDocument()
     expect(within(tatum).getByText('27')).toBeInTheDocument()
@@ -106,9 +107,10 @@ describe('MyPlayers', () => {
     // Mara tips later: the tip-off and where, then what he usually brings.
     const mara = await rowOf('Mara')
     expect(mara).toHaveTextContent(/@ POR/)
-    // The bench sits off the field, with no slot.
+    // The bench is a sheet of its own, with no slot.
     const braun = await rowOf('Braun')
-    expect(braun.closest('.tm-field')).toBeNull()
+    expect(braun.closest('[aria-label="Starters"]')).toBeNull()
+    expect(braun.closest('[role="table"]')).toHaveAttribute('aria-label', expect.stringMatching(/^Bench/))
     expect(braun.querySelector('.tm-slot')).toBeNull()
     const status = document.querySelector('.mp-status-line')!
     expect(status).toHaveTextContent(/^1 live · 1 to come · 1 idle · next tip .+, /)
@@ -145,7 +147,7 @@ describe('MyPlayers', () => {
     expect(tatum.querySelector('.tm-mk.sitting')).toBeNull()
   })
 
-  it('grades a finished line in the spine, marks what moved it, and shows minutes against his average', async () => {
+  it('grades a finished line beside the name, marks what moved it, and shows minutes against his average', async () => {
     const final: ScoreDay = {
       ...LIVE,
       live: false,
@@ -192,11 +194,11 @@ describe('MyPlayers', () => {
     expect(tatum).toHaveClass('tm-final', 'tm-g-mid', 'tm-card')
     expect(tatum.querySelector('.tm-who > .tm-grade')).toHaveAttribute('aria-label', 'grade B−')
     // The carets carry their meaning for screen readers.
-    const up = tatum.querySelector('.tm-drv-up')!
-    expect(up).toHaveTextContent(/^FG 15\/20, helped most/)
-    expect(tatum.querySelector('.tm-drv-down')).toHaveTextContent(/^FT 6\/11, hurt most/)
+    const up = tatum.querySelector('.ss-drv-up')!
+    expect(up).toHaveTextContent(/^15\/20\s*\.750, helped most$/)
+    expect(tatum.querySelector('.ss-drv-down')).toHaveTextContent(/^6\/11\s*\.545, hurt most$/)
     // 41 minutes against a 33.6 average: +7 under MIN.
-    expect(tatum.querySelector('.tm-md')).toHaveTextContent('+7 minutes against his average')
+    expect(tatum.querySelector('.ss-md')).toHaveTextContent('+7 minutes against his average')
   })
 
   it('gives a live line no letter, no carets and no minutes delta', async () => {
@@ -204,8 +206,8 @@ describe('MyPlayers', () => {
     renderIt()
     const tatum = await rowOf('Tatum')
     expect(tatum.querySelector('.tm-grade')).toBeNull()
-    expect(tatum.querySelector('.tm-drv')).toBeNull()
-    expect(tatum.querySelector('.tm-md')).toBeNull()
+    expect(tatum.querySelector('.ss-drv')).toBeNull()
+    expect(tatum.querySelector('.ss-md')).toBeNull()
   })
 
   it("names each player's own side: Mara with OKC, Gafford with DAL", async () => {
@@ -245,12 +247,12 @@ describe('MyPlayers', () => {
     const mara = await rowOf('Mara')
     expect(mara.querySelector('.tm-l1 .tm-tag')).toHaveTextContent('OUT')
     expect(mara.querySelector('.tm-st')).toHaveTextContent('Not playing · OKC 55–76')
-    expect(mara.querySelector('.tm-stats')).toBeNull()
+    expect(within(mara).queryAllByRole('cell').every((c) => c.classList.contains('ss-note'))).toBe(true)
     expect((await rowOf('Gafford')).querySelector('.tm-st')).toHaveTextContent('DAL 23–24')
     expect(document.querySelector('.mp-status-line')).toHaveTextContent(/^1 live · 1 out$/)
   })
 
-  it('shows no zeros, no column head and no pager before the first tip', async () => {
+  it('shows no zeros and no column head before the first tip', async () => {
     const before: ScoreDay = { ...LIVE, live: false, games: LIVE.games.map((g) => ({ ...g, status: 'scheduled', clock: null, lines: [] })) }
     vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
       const path = new URL(String(input), 'http://x').pathname
@@ -258,9 +260,8 @@ describe('MyPlayers', () => {
     })
     renderIt()
     await rowOf('Tatum')
-    expect(document.querySelector('.tm-stats')).toBeNull()
-    expect(document.querySelector('.tm-colhead')).toBeNull()
-    expect(screen.queryByRole('button', { name: 'More stats' })).toBeNull()
+    expect(document.querySelector('.ss-c')).toBeNull()
+    expect(screen.queryByRole('columnheader')).toBeNull()
     expect(document.querySelector('.tm-tot-note')).toHaveTextContent(/^Nothing yet · first tip /)
     expect(document.querySelector('.mp-status-line')).toHaveTextContent(/^2 to come · 1 idle · first tip /)
   })

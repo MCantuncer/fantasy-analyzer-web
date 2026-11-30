@@ -42,11 +42,11 @@ import {
   wordLate,
 } from '../lib/myPlayers'
 import type { Fill, GameCall, PlayerRow, RowCall, StatusCounts, Swap } from '../lib/myPlayers'
-import { shortNames } from '../lib/todayMatchup'
 import { longDayLabel, tipOff } from '../lib/scores'
+import { nightGrade } from '../lib/nightGrade'
 import { NowLine } from './NowLine'
 import { PlayerLink } from './PlayerCard'
-import { ColumnHead, EmptyRow, Field, Row, Slide, Totals, TotalsBeforeTip } from './QuietField'
+import { EmptyRow, Field, Row, Rows, Slide, Totals, TotalsBeforeTip } from './QuietField'
 import type { RowExtras } from './QuietField'
 import { WaitingPart } from './Waiting'
 import './MyPlayers.css'
@@ -154,10 +154,9 @@ export function MyPlayers({ leagueId, season, teamId, creds }: Props) {
   const ctx: RowCtx = { past, now, day: lineup.data.day, week: lineup.data.week ?? [], call, marks: callMarks(call), espn }
   const trayOpen = call ? (callOpen ?? (call.verdict === 'now' || inWordWindow(call, now))) : false
   const tray: Tray = { id: 'mp-call', open: trayOpen, toggle: () => setCallOpen(!trayOpen) }
-  // Phones: last names, told apart only within your own roster ("George", not "K. George").
-  const names = shortNames(rows.map((r) => r.spot.name))
-  // Before any starter has played a minute there are no figures: no column head, no pager, no zeros.
+  // Before any starter has played a minute there are no figures: no column head, no zeros.
   const pretip = !starters.some((r) => r.line && r.line.minutes > 0)
+  const graded = starters.some((r) => r.state === 'final' && nightGrade(r.line))
   const whyOf = (r: PlayerRow) => ({
     open: whyOpen.has(r.spot.player_id),
     toggle: () =>
@@ -168,7 +167,7 @@ export function MyPlayers({ leagueId, season, teamId, creds }: Props) {
       }),
   })
   const row = (r: PlayerRow, opts: { bench?: boolean; quiet?: boolean } = {}) => (
-    <Row key={r.spot.player_id} row={r} names={names} {...opts} {...extrasFor(r, ctx, whyOf(r), !!opts.bench)} />
+    <Row key={r.spot.player_id} row={r} {...opts} {...extrasFor(r, ctx, whyOf(r), !!opts.bench)} />
   )
 
   return (
@@ -223,52 +222,43 @@ export function MyPlayers({ leagueId, season, teamId, creds }: Props) {
         </div>
       )}
 
-      {/* Quiet Field, as on Today: the starters and their total on one soft field, the bench and IR on
-          the bare page. Slot, face and name stay pinned on phones while the figures slide. */}
+      {/* The lineup on the stat sheet: the starters and their total, then the bench and the IR, each group
+          on the same ten columns. On a phone the figures sit under the name: nothing slides. */}
       <div className="tm mp-lineup">
-        <Slide pager={!pretip} head={<StatusLine c={status} past={past} now={now} />}>
-          <>
-            {!pretip && <ColumnHead />}
-            <Field>
-              <ol className="tm-list" aria-label="Starters">
-                {starters.map((r) => row(r))}
-                {open.map((slot, k) => (
-                  <EmptyRow key={`open-${slot}-${k}`} slot={slot} />
-                ))}
-              </ol>
-              {totals.played > 0 ? (
-                <Totals totals={totals} label={past ? "Starters' total" : 'Starters so far'} />
-              ) : (
-                <TotalsBeforeTip firstTip={past ? null : status.nextTip} label={past ? "Starters' total" : 'Starters so far'} />
+        <Slide head={<StatusLine c={status} past={past} now={now} />}>
+          <Field label={past ? 'Your starters that day' : 'Your starters today'} head={!pretip} graded={graded}>
+            <Rows label="Starters">
+              {starters.map((r) => row(r))}
+              {open.map((slot, k) => (
+                <EmptyRow key={`open-${slot}-${k}`} slot={slot} />
+              ))}
+            </Rows>
+            {totals.played > 0 ? (
+              <Totals totals={totals} label={past ? "Starters' total" : 'Starters so far'} />
+            ) : (
+              <TotalsBeforeTip firstTip={past ? null : status.nextTip} label={past ? "Starters' total" : 'Starters so far'} />
+            )}
+          </Field>
+          {bench.length > 0 && (
+            <>
+              <h3 className="tm-sub">Bench</h3>
+              {benchPlays.length > 0 && (
+                <Field label="Bench">{benchPlays.map((r) => row(r, { bench: true }))}</Field>
               )}
-            </Field>
-            {bench.length > 0 && (
-              <>
-                <h3 className="tm-sub">Bench</h3>
-                {benchPlays.length > 0 && (
-                  <ol className="tm-list tm-bench" aria-label="Bench">
-                    {benchPlays.map((r) => row(r, { bench: true }))}
-                  </ol>
-                )}
-                {benchIdle.length > 0 && (
-                  <>
-                    <p className="tm-sublab">No game</p>
-                    <ol className="tm-list tm-bench" aria-label="Bench, no game">
-                      {benchIdle.map((r) => row(r, { bench: true, quiet: true }))}
-                    </ol>
-                  </>
-                )}
-              </>
-            )}
-            {ir.length > 0 && (
-              <>
-                <h4 className="tm-sublab">IR</h4>
-                <ol className="tm-list tm-bench" aria-label="IR">
-                  {ir.map((r) => row(r, { bench: true, quiet: true }))}
-                </ol>
-              </>
-            )}
-          </>
+              {benchIdle.length > 0 && (
+                <>
+                  <p className="tm-sublab">No game</p>
+                  <Field label="Bench, no game">{benchIdle.map((r) => row(r, { bench: true, quiet: true }))}</Field>
+                </>
+              )}
+            </>
+          )}
+          {ir.length > 0 && (
+            <>
+              <h4 className="tm-sublab">IR</h4>
+              <Field label="IR">{ir.map((r) => row(r, { bench: true, quiet: true }))}</Field>
+            </>
+          )}
         </Slide>
         {leftOut && leftOut.line && (
           <p className="mp-left-out small">

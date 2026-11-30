@@ -1,4 +1,4 @@
-import { useContext, useMemo, useState, type ReactNode } from 'react'
+import { useContext, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import {
   ArrowDownLeft,
   ArrowUpRight,
@@ -442,6 +442,7 @@ export function TradeItem({
     <li
       id={id}
       className={['mvt-item', open && 'open', keptOut.length > 0 && 'mvt-kept'].filter(Boolean).join(' ')}
+      style={{ '--i': (rank ?? 1) - 1 } as CSSProperties}
       {...lives(...lifted(t.category_changes))}
     >
       {/* The row is a box, not a button, so the names inside can open player cards. The Details button

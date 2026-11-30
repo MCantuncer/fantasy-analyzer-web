@@ -26,6 +26,7 @@ import { PlayerInline } from './PlayerInline'
 import { HeadStack, PlayerHead } from './PlayerHead'
 import { TeamCrest } from './TeamCrest'
 import { EndLabel, OddsPlate, TheirSide, TradeTable, Wants, type CrestTeam } from './TradeTable'
+import { WaitingPart } from './Waiting'
 import { AcceptChance } from './AcceptChance'
 import './TradeFor.css'
 
@@ -391,16 +392,24 @@ export function TradeFor({ report, keep, creds, onCheck }: Props) {
               }
             />
           ) : target.isError ? undefined : (
-            <span className="tt-skel" style={{ height: 112 }} aria-hidden="true" />
+            // the strip's place, kept while the offers are built
+            <div className="tf-strip-hold" aria-hidden="true" />
           )
         }
         give={
           <>
             <EndLabel end="give">
-              {data && (
+              {data ? (
                 <span className="tt-label num">
                   {data.offers.length} of {MAX_OFFERS} offers
                 </span>
+              ) : (
+                // where the count will stand: the lamp the waiting scene's shots go into, clear of his owner's block
+                !target.isError && (
+                  <span className="tt-label" data-part-lamp="">
+                    Offers
+                  </span>
+                )
               )}
             </EndLabel>
             <div className="tf-owner">
@@ -440,11 +449,7 @@ export function TradeFor({ report, keep, creds, onCheck }: Props) {
                 </div>
               </div>
             ) : !data ? (
-              <div className="tf-loading" aria-hidden="true">
-                <span className="tt-skel" style={{ height: 22, width: '60%' }} />
-                <span className="tt-skel" style={{ height: 136 }} />
-                <span className="tt-skel" style={{ height: 200 }} />
-              </div>
+              <WaitingPart className="tf-wait" />
             ) : (
               <div className="tf-offers tt-fade">
                 {!offer ? (
