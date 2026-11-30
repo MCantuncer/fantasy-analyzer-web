@@ -217,7 +217,7 @@ export default function App() {
   const [pendingInput, setPendingInput] = useState('')
   const [scoutId, putScoutId] = useState<number | null>(() => scoutWanted())
   const setScoutId = useCallback((id: number | null) => {
-    markNavigation()
+    markNavigation({ keepScroll: true }) // picked from the list on the sample page itself
     putScoutId(id)
   }, [])
   const sample = useQuery({

@@ -7,10 +7,16 @@
 const NAV_WINDOW_MS = 1000
 
 let navAt = Number.NEGATIVE_INFINITY
+let navTop = true
 
-/** Call when the visitor asks for another page; the next URL write gets its own history entry. */
-export function markNavigation() {
+/**
+ * Call when the visitor asks for another page; the next URL write gets its own history entry and
+ * the new page opens at its top (a page that lands on something scrolls there after that).
+ * `keepScroll` leaves the scroll alone, for a switch made from inside the page itself.
+ */
+export function markNavigation({ keepScroll = false }: { keepScroll?: boolean } = {}) {
   navAt = Date.now()
+  navTop = !keepScroll
 }
 
 /** The scroll position saved with a history entry when the visitor left it, or null. */
@@ -34,6 +40,7 @@ export function writePageUrl(url: string) {
     const state = window.history.state
     window.history.replaceState({ ...(state && typeof state === 'object' ? state : {}), scrollY: window.scrollY }, '')
     window.history.pushState(null, '', url)
+    if (navTop) window.scrollTo({ top: 0 })
     return
   }
   window.history.replaceState(window.history.state, '', url)
