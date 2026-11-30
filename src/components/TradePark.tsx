@@ -39,6 +39,7 @@ import { PlayerLink } from './PlayerCard'
 import { PlayerInline, PlayerList } from './PlayerInline'
 import { TeamCrest } from './TeamCrest'
 import { EndLabel, OddsPlate, TheirSide, TradeTable, Wants } from './TradeTable'
+import { WaitingPart } from './Waiting'
 import './TradePark.css'
 import { shortValue, useRoundValues, valueTitle } from '../lib/tradeValue'
 
@@ -443,16 +444,13 @@ export function TradePark({ report, keep, creds, picks, onPicks, onCheck }: Prop
   } else if (!data) {
     get = (
       <>
-        <EndLabel end="get" />
-        <p className="park-note">
-          Checking {teams.length} rosters for {whoLinks}
-        </p>
-        <div className="park-loading" aria-hidden="true">
-          <span className="tt-skel" style={{ height: 48, width: '60%' }} />
-          <span className="tt-skel" style={{ height: 64 }} />
-          <span className="tt-skel" style={{ height: 136 }} />
-          <span className="tt-skel" style={{ height: 160 }} />
-        </div>
+        {/* what is being checked sits at the far end of the head, clear of the shots into "You get" */}
+        <EndLabel end="get" lamp>
+          <span className="park-note">
+            Checking {teams.length} rosters for {whoLinks}
+          </span>
+        </EndLabel>
+        <WaitingPart className="park-wait" />
       </>
     )
   } else {
