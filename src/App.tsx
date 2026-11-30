@@ -67,8 +67,8 @@ import { CHECK_PARAM } from './lib/tradeCheck'
 import { SCOUT_PARAM, scoutOf, scoutWanted } from './lib/sample'
 import { GAME_PARAM } from './lib/gameStage'
 import { FOLLOW_PARAM } from './lib/nightFile'
-import { markNavigation, restoreScroll, useEntryFrom, writePageUrl } from './lib/pageHistory'
-import { Doorlight } from './components/Doorlight'
+import { markNavigation, restoreScroll, useEntryFrom, writePageUrl, type EntryFrom } from './lib/pageHistory'
+import { Doorlight, type DoorParent } from './components/Doorlight'
 
 interface Selection {
   leagueId: number
@@ -100,6 +100,12 @@ const linkedReset = readResetToken()
 /** The pages that stand in for My leagues: Our Estimates and Crazy 1's World (anyone signed in) and Site health (admins). */
 type AdminView = '' | 'health' | 'estimates' | 'crazy'
 const ADMIN_VIEWS: AdminView[] = ['health', 'estimates', 'crazy']
+/** Their names on a door back to them. */
+const ADMIN_PAGE: Record<Exclude<AdminView, ''>, string> = {
+  health: 'Site health',
+  estimates: 'Our Estimates',
+  crazy: 'Crazy 1’s World',
+}
 
 function readUrl(): {
   selection: Selection | null
@@ -187,8 +193,12 @@ export default function App() {
     markNavigation()
     putVerifying(v)
   }, [])
+  // The page on screen as a door elsewhere would name it (kept current below, read by the setters).
+  const here = useRef<EntryFrom | null>(null)
+  const filmOpen = useRef(initial.film !== undefined)
   const setFilm = useCallback((f: number | null | undefined) => {
-    markNavigation()
+    // Opening Film Room is a link from the page you're on; stepping its weeks is not.
+    markNavigation({ from: f !== undefined && !filmOpen.current ? here.current : null })
     putFilm(f)
   }, [])
   const [theme, setTheme] = useState<Theme>(() => loadTheme())
@@ -209,7 +219,7 @@ export default function App() {
   // Our Estimates, or Site health for admins, stands in for My leagues while it is open.
   const [admin, putAdmin] = useState<AdminView>(initial.admin)
   const setAdmin = useCallback((a: AdminView) => {
-    markNavigation()
+    markNavigation({ from: a ? here.current : null })
     putAdmin(a)
   }, [])
   // Signed out: the sample league, scouting one team. A door opens the join sheet over it.
@@ -453,6 +463,27 @@ export default function App() {
     putTab(t)
   }
   const cameFrom = useEntryFrom()
+  filmOpen.current = film !== undefined
+  here.current = admin
+    ? { page: ADMIN_PAGE[admin] }
+    : selection && film !== undefined
+      ? { page: 'Film Room' }
+      : selection
+        ? { page: ALL_TABS.find((x) => x.id === activeTab)?.label ?? 'League', tab: activeTab }
+        : { page: 'My leagues' }
+  // Pages with a home of their own keep a door to it when no link brought you.
+  const doorHome: DoorParent | null =
+    selection && film !== undefined && !verifying
+      ? {
+          page: 'League',
+          href: `?league=${selection.leagueId}${selection.season ? `&season=${selection.season}` : ''}&tab=${activeTab}`,
+          onGo: () => setFilm(undefined),
+        }
+      : !selection && admin === 'estimates'
+        ? { page: 'My leagues', href: '/', onGo: goHome }
+        : !selection && admin === 'crazy'
+          ? { page: 'Our Estimates', href: '/?view=estimates', onGo: () => setAdmin('estimates') }
+          : null
 
   function openVerify(teamId: number | null = null) {
     setVerifyTeam(teamId)
@@ -693,7 +724,7 @@ export default function App() {
               onManage={goHome}
             />
           )}
-          <Doorlight />
+          <Doorlight parent={doorHome} />
           <div className="topbar-actions">
             {scouting && joining === null && (
               <button type="button" className="secondary smp-analyze" onClick={() => setJoining('signup')}>

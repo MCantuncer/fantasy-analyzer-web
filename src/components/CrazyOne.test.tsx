@@ -468,15 +468,15 @@ describe('CrazyOne', () => {
     await waitFor(() => expect(container.querySelector('.cz-ld')).toBeNull())
   })
 
-  it('shows an empty night and the way back', async () => {
+  it('shows an empty night', async () => {
     fetchMock.mockResolvedValue(
       data({ games: [], days: [], day: null, booms: [], boom_record: null, record: { ...data().record, games: 0 } }),
     )
-    const back = show()
+    show()
     expect(await screen.findByText('No moonshots for this night.')).toBeTruthy()
     expect(screen.getByText(/No settled calls yet/)).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: 'Back to Our Estimates' }))
-    expect(back).toHaveBeenCalled()
+    // the way back to Our Estimates is the site's Doorlight, not a button of the World's own
+    expect(screen.queryByRole('button', { name: /Our Estimates/ })).toBeNull()
   })
 
   it('opens on tonight before his first call: silent, eyes shut, no empty chart', async () => {
