@@ -34,7 +34,8 @@ export function GamePlan({
   /** The week's last day, "Sun 29". */
   through?: string | null
   /** Opens the pickup where its timing and the way to make it live (Moves). */
-  onSeeMove?: () => void
+  /** Opens Moves on this pickup (the player's id). */
+  onSeeMove?: (playerId: number) => void
 }) {
   const { stat, now, add } = plan
   const margin = now ? now.mine - now.theirs : null
@@ -123,7 +124,7 @@ export function GamePlan({
           </span>
           <b className="gp-v num help">{addsText(add.adds)}</b>
           {onSeeMove && (
-            <button type="button" className="gp-go" onClick={onSeeMove} aria-label="See the move" title="See the move">
+            <button type="button" className="gp-go" onClick={() => onSeeMove(add.idea.add.id)} aria-label="See the move" title="See the move">
               <ArrowRight size={18} weight="bold" aria-hidden="true" />
             </button>
           )}

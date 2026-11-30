@@ -309,3 +309,58 @@ describe('Pickups rows (Quiet Lead)', () => {
     expect(container.querySelector('.fa-empty')?.textContent).toBe('No free agent improves your team right now.')
   })
 })
+
+describe('Pickups landing', () => {
+  const many = Array.from(
+    { length: 7 },
+    (_, i) => ({ ...pickup, add: ref(10 + i, `Free Agent ${i + 1}`) }) as PickupIdea,
+  )
+
+  it('marks and focuses the row another page sent you to, then lets go', async () => {
+    vi.useFakeTimers()
+    const scrolled: Element[] = []
+    Element.prototype.scrollIntoView = function (this: Element) {
+      scrolled.push(this)
+    }
+    const { container } = render(<Pickups pickups={many} faab={50} land={{ id: 13, n: 1 }} />)
+    await act(async () => vi.advanceTimersToNextFrame())
+    const row = container.querySelector('[data-pickup="13"]')
+    expect(row).toHaveClass('fa-landed')
+    expect(document.activeElement).toBe(row)
+    // the 4th row is past the named rows: it scrolls to the row itself
+    expect(scrolled).toEqual([row])
+    await act(async () => vi.advanceTimersByTime(1600))
+    expect(row).not.toHaveClass('fa-landed')
+    vi.useRealTimers()
+  })
+
+  it('opens the fold for a player past the first five, and names the list for one near the top', async () => {
+    vi.useFakeTimers()
+    const scrolled: Element[] = []
+    Element.prototype.scrollIntoView = function (this: Element) {
+      scrolled.push(this)
+    }
+    const { container, rerender } = render(<Pickups pickups={many} faab={50} land={{ id: 16, n: 1 }} />)
+    await act(async () => vi.advanceTimersToNextFrame())
+    expect(container.querySelectorAll('.fa-item')).toHaveLength(7)
+    expect(container.querySelector('[data-pickup="16"]')).toHaveClass('fa-landed')
+    rerender(
+      <QueryClientProvider client={clients[clients.length - 1]}>
+        <Pickups pickups={many} faab={50} land={{ id: 10, n: 2 }} />
+      </QueryClientProvider>,
+    )
+    await act(async () => vi.advanceTimersToNextFrame())
+    expect(scrolled.at(-1)).toBe(container.querySelector('.pickups-panel'))
+    expect(container.querySelector('[data-pickup="10"]')).toHaveClass('fa-landed')
+    vi.useRealTimers()
+  })
+
+  it('lands on the list without a mark when the player is gone', async () => {
+    vi.useFakeTimers()
+    Element.prototype.scrollIntoView = () => {}
+    const { container } = render(<Pickups pickups={many} faab={50} land={{ id: 99, n: 1 }} />)
+    await act(async () => vi.advanceTimersToNextFrame())
+    expect(container.querySelector('.fa-landed')).toBeNull()
+    vi.useRealTimers()
+  })
+})

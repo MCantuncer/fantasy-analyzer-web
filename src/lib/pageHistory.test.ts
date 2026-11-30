@@ -1,7 +1,12 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { markNavigation, savedScroll, writePageUrl } from './pageHistory'
 
 describe('pageHistory', () => {
+  const scrollTo = vi.fn()
+  beforeEach(() => {
+    scrollTo.mockClear()
+    window.scrollTo = scrollTo as unknown as typeof window.scrollTo
+  })
   afterEach(() => window.history.replaceState(null, '', '/'))
 
   it('gives a page the visitor moved to its own entry, so Back returns to the one before', () => {
@@ -11,6 +16,15 @@ describe('pageHistory', () => {
     writePageUrl('?league=1&tab=moves')
     expect(window.history.length).toBe(before + 1)
     expect(window.location.search).toBe('?league=1&tab=moves')
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0 })
+  })
+
+  it('leaves the scroll alone for a switch made inside the page', () => {
+    window.history.replaceState(null, '', '/?scout=1')
+    markNavigation({ keepScroll: true })
+    writePageUrl('?scout=2')
+    expect(window.location.search).toBe('?scout=2')
+    expect(scrollTo).not.toHaveBeenCalled()
   })
 
   it('edits the entry in place when nobody asked for another page', () => {

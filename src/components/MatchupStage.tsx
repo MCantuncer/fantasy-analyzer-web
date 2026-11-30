@@ -167,7 +167,7 @@ export function MatchupStage({
   planPending?: boolean
   /** The week's last day ("Sun 29"), on the plan. */
   through?: string | null
-  onSeeMove?: () => void
+  onSeeMove?: (playerId: number) => void
 }) {
   const isToday = view === 'today'
   const day = line?.rec ?? { wins: 0, losses: 0, ties: 0 }
