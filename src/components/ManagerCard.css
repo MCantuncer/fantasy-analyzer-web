@@ -1,0 +1,1308 @@
+/* The team & manager card ("Advance Scout"): a fantasy team, opened from any team name. A sibling of the
+   player card: a panel over the page on wide screens, a bottom sheet on phones. Prefix mg-. */
+
+.mg-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.mg-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgb(5 8 14 / 0.6);
+  animation: mg-fade 240ms ease-out both;
+}
+
+.mg-sheet {
+  --mc-bar: 84px;
+  --mc-pad: 24px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(820px, 100%);
+  max-height: min(90vh, 920px);
+  max-height: min(90dvh, 920px);
+  overflow: hidden;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.5);
+  transform-origin: 50% 0;
+  transition: transform 300ms var(--arrive);
+  animation: mg-rise 460ms var(--arrive) both;
+}
+
+/* A player card on top: this one steps back and dims. */
+.mg-sheet::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  background: rgb(5 8 14 / 0.5);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms ease-out;
+}
+
+.mg-sheet.mg-under {
+  transform: scale(0.965);
+}
+
+.mg-sheet.mg-under::after {
+  opacity: 1;
+}
+
+.mg-scroll {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+}
+
+.mg-grab {
+  display: none;
+}
+
+/* Bar: crest, manager and name, close. Sticky, so close never slides under anything. */
+.mg-bar {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 14px;
+  min-height: var(--mc-bar);
+  padding: 18px 16px 10px var(--mc-pad);
+  background: var(--surface);
+}
+
+.mg-crest {
+  display: inline-flex;
+  animation: mg-land 320ms var(--land) 200ms both;
+}
+
+.mg-who {
+  min-width: 0;
+}
+
+.mg-mgr {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-2);
+  font-size: 15px;
+  line-height: 20px;
+}
+
+.mg-name {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.mg-name:focus {
+  outline: none;
+}
+
+.mg-close {
+  align-self: start;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, var(--text) 30%, transparent);
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.mg-close:hover {
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+}
+
+.mg-layer button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Facts: four figures with their unit, then this week. */
+.mg-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 14px 36px;
+  padding: 6px var(--mc-pad) 18px;
+  animation: mg-up 460ms var(--arrive) 240ms both;
+}
+
+.mg-tiles {
+  display: flex;
+  gap: 28px;
+  margin: 0;
+}
+
+.mg-tile dd {
+  margin: 0;
+}
+
+.mg-tile b {
+  display: block;
+  font-family: var(--font-num);
+  font-size: 21px;
+  font-weight: 650;
+  line-height: 26px;
+  white-space: nowrap;
+}
+
+.mg-tile b small,
+.mg-rk small,
+.mg-fo-v small {
+  font-size: 0.62em;
+  font-weight: 600;
+  margin-left: 1px;
+}
+
+.mg-tile span {
+  display: block;
+  margin-top: 2px;
+  font-size: 12.5px;
+  line-height: 16px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.mg-now {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  min-height: 44px;
+  margin: 0 0 0 auto;
+  font-size: 15px;
+  color: var(--text-2);
+}
+
+.mg-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+
+.mg-sc {
+  color: var(--text);
+  font-weight: 650;
+}
+
+/* Another team inside the card: its crest and name; a tap opens its card. */
+.mg-tlink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mg-tlink:hover span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Tabs: sticky under the bar; the lamp hangs under the open one. */
+.mg-tabs {
+  position: sticky;
+  top: var(--mc-bar);
+  z-index: 5;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 8px var(--mc-pad);
+  background: var(--surface);
+  border-bottom: 1px solid var(--divider);
+}
+
+.mg-tab {
+  position: relative;
+  min-height: 44px;
+  border: 0;
+  border-radius: var(--radius-sm, 12px);
+  background: transparent;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 550;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.mg-tab[aria-selected="true"] {
+  color: var(--text);
+  font-weight: 650;
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+
+.mg-lamp {
+  position: absolute;
+  left: 32%;
+  right: 32%;
+  bottom: -9px;
+  height: 2px;
+  border-radius: 1px;
+  background: rgb(var(--lamp));
+  box-shadow: 0 0 10px rgb(var(--lamp) / 0.6);
+  opacity: 0;
+}
+
+:root[data-theme="light"] .mg-lamp {
+  background: var(--text);
+  box-shadow: none;
+}
+
+.mg-tab[aria-selected="true"] .mg-lamp {
+  opacity: 1;
+  animation: mg-lampon 300ms ease-out 380ms both;
+}
+
+.mg-panel {
+  position: relative;
+  padding: 20px var(--mc-pad) 32px;
+  animation: mg-fade 240ms ease-out both;
+}
+
+.mg-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 220px;
+  pointer-events: none;
+  background: radial-gradient(
+    120px 150px at var(--mc-tab-x, 17%) 0,
+    rgb(var(--lamp) / calc(0.06 * var(--lamp-a))),
+    rgb(var(--lamp) / 0)
+  );
+}
+
+.mg-panel[data-tab="rotation"] {
+  --mc-tab-x: 50%;
+}
+
+.mg-panel[data-tab="office"] {
+  --mc-tab-x: 83%;
+}
+
+.mg-panel h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.mg-error {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  color: var(--text-2);
+}
+
+.mg-error p {
+  margin: 0;
+}
+
+.mg-quiet {
+  min-height: 120px;
+  margin: 0;
+}
+
+/* ---------- Scouting: the stage, our trade idea, the weeks ---------- */
+.mg-scout {
+  display: grid;
+  gap: 28px;
+}
+
+.mg-stage {
+  --side: 52px;
+  --code: 52px;
+  --lane: 44px;
+  position: relative;
+}
+
+.mg-st-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  padding: 0 calc((var(--side) - 26px) / 2);
+  margin-bottom: 8px;
+}
+
+.mg-solo .mg-st-head {
+  justify-content: flex-start;
+}
+
+.mg-lane {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--side) 3px 1fr 3px var(--side);
+  width: 100%;
+  height: var(--lane);
+  margin: 0 0 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+  transition: opacity 180ms var(--arrive);
+}
+
+.mg-lane:last-child {
+  margin-bottom: 0;
+}
+
+.mg-side {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  line-height: 1.05;
+}
+
+.mg-side.mg-a {
+  align-items: flex-end;
+  padding-right: 9px;
+}
+
+.mg-side.mg-b {
+  align-items: flex-start;
+  padding-left: 9px;
+}
+
+.mg-rk {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+.mg-rk.mg-own {
+  color: var(--text);
+  font-weight: 750;
+}
+
+.mg-rk.mg-punt {
+  color: var(--muted);
+  font-weight: 450;
+}
+
+.mg-tot {
+  margin-top: 3px;
+  font-size: 12.5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.mg-wall {
+  position: relative;
+  background: var(--wall-edge);
+}
+
+/* Your wall: a 1px gold line. */
+.mg-wall-b {
+  background: transparent;
+}
+
+.mg-wall-b::before {
+  content: "";
+  position: absolute;
+  left: 1px;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--gold);
+}
+
+/* The opening the light comes through. */
+.mg-wall::after {
+  content: "";
+  position: absolute;
+  inset: 28% 0;
+  background: rgb(var(--lamp));
+  box-shadow: 0 0 10px rgb(var(--lamp) / 0.5);
+  opacity: 0;
+}
+
+:root[data-theme="light"] .mg-wall::after {
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--wall-edge);
+}
+
+.mg-lane[data-lead="a"] .mg-wall-a::after,
+.mg-lane[data-lead="b"] .mg-wall-b::after {
+  opacity: 1;
+  animation: mg-fade 300ms ease-out calc(400ms + var(--i) * 40ms) both;
+}
+
+.mg-fl {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr var(--code) 1fr;
+  background: var(--floor);
+  transition: background-color 180ms;
+}
+
+.mg-code {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.mg-half {
+  position: relative;
+}
+
+.mg-shaft {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: calc(var(--s) * (100% - 6px));
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgb(var(--lamp) / calc(0.5 * var(--lamp-a))),
+    rgb(var(--lamp) / calc(0.2 * var(--lamp-a))) 28px,
+    rgb(var(--lamp) / calc(0.1 * var(--lamp-a)))
+  );
+  clip-path: polygon(0 30%, 100% 12%, 100% 88%, 0 70%);
+  animation: mg-grow 520ms var(--arrive) calc(420ms + var(--i) * 40ms) both;
+}
+
+:root[data-theme="light"] .mg-shaft {
+  background: linear-gradient(
+    90deg,
+    rgb(255 255 255 / 0.95),
+    rgb(255 255 255 / 0.7) 28px,
+    rgb(255 255 255 / 0.45)
+  );
+}
+
+.mg-half-a .mg-shaft {
+  left: 0;
+}
+
+.mg-half-b .mg-shaft {
+  right: 0;
+  transform: scaleX(-1);
+}
+
+.mg-edge {
+  position: absolute;
+  top: 12%;
+  bottom: 12%;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--text);
+  animation: mg-landx 300ms var(--land) calc(860ms + var(--i) * 30ms) both;
+}
+
+.mg-half-a .mg-edge {
+  left: calc(var(--s) * (100% - 6px) - 1px);
+}
+
+.mg-half-b .mg-edge {
+  right: calc(var(--s) * (100% - 6px) - 1px);
+  --dx: 6px;
+}
+
+.mg-mg {
+  position: absolute;
+  top: 50%;
+  margin-top: -9px;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 18px;
+  white-space: nowrap;
+  animation: mg-landx 300ms var(--land) calc(860ms + var(--i) * 30ms) both;
+}
+
+.mg-half-a .mg-mg {
+  left: calc(var(--s) * (100% - 6px) + 6px);
+}
+
+.mg-half-b .mg-mg {
+  right: calc(var(--s) * (100% - 6px) + 6px);
+  --dx: 6px;
+}
+
+/* A long light carries its number inside, just short of the edge. */
+.mg-lane.mg-deep .mg-half-a .mg-mg {
+  left: auto;
+  right: calc(100% - var(--s) * (100% - 6px) + 6px);
+}
+
+.mg-lane.mg-deep .mg-half-b .mg-mg {
+  right: auto;
+  left: calc(100% - var(--s) * (100% - 6px) + 6px);
+}
+
+/* Blue and orange only as a 2px edge and a signed figure, from your seat. */
+.mg-lane[data-good="1"] .mg-edge {
+  background: var(--help);
+}
+
+.mg-lane[data-good="0"] .mg-edge {
+  background: var(--hurt);
+}
+
+.mg-lane[data-good="1"] .mg-mg {
+  color: var(--help);
+}
+
+.mg-lane[data-good="0"] .mg-mg {
+  color: var(--hurt);
+}
+
+.mg-lane:hover .mg-fl,
+.mg-lane.mg-hot .mg-fl {
+  background: color-mix(in srgb, var(--text) 5%, var(--floor));
+}
+
+.mg-lane.mg-hot .mg-code {
+  color: var(--text);
+}
+
+.mg-pointing .mg-lane:not(.mg-hot) {
+  opacity: 0.3;
+}
+
+/* Your own card: one wall, the light reaches by rank and the rank is its edge. */
+.mg-solo .mg-lane {
+  grid-template-columns: var(--side) 3px 1fr;
+}
+
+.mg-solo .mg-fl {
+  grid-template-columns: 1fr var(--code);
+}
+
+.mg-solo .mg-half-a .mg-mg {
+  color: var(--text-2);
+}
+
+.mg-solo .mg-wall-a {
+  background: transparent;
+}
+
+.mg-solo .mg-wall-a::before {
+  content: "";
+  position: absolute;
+  right: 1px;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--gold);
+}
+
+/* A week relit: the season light steps back and each lane shows that week's result at their wall. */
+.mg-wk-mark {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  margin-top: -6px;
+  z-index: 3;
+}
+
+.mg-mk-w {
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 1px;
+  border-radius: 50%;
+  background: var(--good);
+}
+
+.mg-mk-t {
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--text-2);
+}
+
+.mg-mk-l,
+.mg-x {
+  fill: none;
+  stroke: var(--bad);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.mg-weekview .mg-shaft,
+.mg-weekview .mg-edge,
+.mg-weekview .mg-mg,
+.mg-weekview .mg-wall::after {
+  opacity: 0.22;
+}
+
+.mg-loading .mg-rk,
+.mg-loading .mg-tot {
+  visibility: hidden;
+}
+
+/* ---------- Trade idea: laid out like an engine row ---------- */
+.mg-trade {
+  animation: mg-up 480ms var(--arrive) 640ms both;
+}
+
+.mg-tr-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 28px;
+  margin-bottom: 14px;
+}
+
+.mg-tr-sides {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 16px;
+}
+
+.mg-tr-k {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.mg-prow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+}
+
+.mg-pnm {
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+.mg-pnm small {
+  display: block;
+  margin-top: 5px;
+  font-size: 12.5px;
+  font-weight: 450;
+  color: var(--muted);
+}
+
+.mg-tr-facts {
+  display: grid;
+  gap: 10px;
+  margin: 18px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--divider);
+}
+
+.mg-tf-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 16px;
+  align-items: baseline;
+}
+
+.mg-tf-row dt {
+  grid-column: 1 / -1;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.mg-tf-row dd {
+  margin: 0;
+  font-size: 15px;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+.mg-tf-row b {
+  color: var(--text);
+  font-weight: 650;
+}
+
+.mg-tf-who,
+.mg-tf-cat {
+  margin-right: 6px;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.mg-tf-cat {
+  font-weight: 650;
+  color: var(--text);
+}
+
+.mg-tf-row b.mg-up,
+.mg-up {
+  color: var(--help);
+}
+
+.mg-tf-row b.mg-dn,
+.mg-dn {
+  color: var(--hurt);
+}
+
+.mg-delta {
+  margin-left: 6px;
+  font-weight: 650;
+  font-size: 13px;
+}
+
+.mg-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 46px;
+  margin-top: 18px;
+  border: 0;
+  border-radius: var(--radius-sm, 12px);
+  background: var(--accent);
+  color: var(--on-accent);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.mg-wait {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.mg-ring {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--ghost);
+}
+
+.mg-hollow {
+  display: block;
+  width: 40px;
+  height: 40px;
+  border-radius: 34%;
+  box-shadow: inset 0 0 0 1.5px var(--ghost);
+}
+
+/* ---------- Weeks rail ---------- */
+.mg-weeks {
+  animation: mg-up 480ms var(--arrive) 720ms both;
+}
+
+.mg-wk-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.mg-wk-sum {
+  font-size: 13px;
+  color: var(--text-2);
+  text-align: right;
+}
+
+.mg-wk-sum b {
+  color: var(--text);
+  font-weight: 650;
+}
+
+.mg-rail {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mg-wk-btn {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 0 10px;
+  border: 0;
+  border-radius: var(--radius-sm, 12px);
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.mg-wk-btn:disabled {
+  cursor: default;
+}
+
+.mg-wk-btn:not(:disabled):hover {
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+}
+
+.mg-wk-btn[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+}
+
+.mg-wk-n {
+  font-size: 12.5px;
+  line-height: 16px;
+  color: var(--muted);
+}
+
+.mg-wk-live .mg-wk-n {
+  color: var(--text);
+  font-weight: 650;
+}
+
+.mg-node {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 14px;
+}
+
+.mg-node::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: var(--text-2);
+  opacity: 0.5;
+}
+
+.mg-wk-ahead .mg-node::before {
+  background: var(--ghost);
+}
+
+.mg-wk:first-child .mg-node::before {
+  left: 50%;
+}
+
+.mg-wk:last-child .mg-node::before {
+  right: 50%;
+}
+
+.mg-node > * {
+  position: relative;
+}
+
+.mg-node .mg-wk-mark {
+  position: relative;
+  left: auto;
+  top: auto;
+  margin: 0;
+}
+
+.mg-dot-w {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--good);
+}
+
+.mg-dot-t {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1.5px var(--text-2);
+}
+
+.mg-x {
+  width: 12px;
+  height: 12px;
+  background: var(--surface);
+}
+
+.mg-dot-now {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+
+.mg-dot-ahead {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1.5px var(--ghost);
+}
+
+.mg-wk-sc {
+  min-height: 16px;
+  font-size: 13px;
+  line-height: 16px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.mg-wk-won .mg-wk-sc {
+  color: var(--text);
+  font-weight: 650;
+}
+
+.mg-catview .mg-wk-sc {
+  opacity: 0.4;
+}
+
+/* ---------- Rotation: the roster on the stat sheet ---------- */
+.mg-slot {
+  font-size: 12.5px;
+  font-weight: 650;
+  color: var(--text-2);
+}
+
+.mg-inj {
+  margin-left: 6px;
+  white-space: nowrap;
+}
+
+/* A slim slot column, so makes/attempts keep their room inside the card. */
+.mg-sheet-stats {
+  --ss-nm: 210px;
+  --ss-ow: 76px;
+}
+
+/* Narrow, the slot ends the row: the pen's word sits left of it. */
+@container ss (max-width: 640px) {
+  .mg-slot .pen-word {
+    left: auto;
+    right: 100%;
+    margin: 0 2px 0 0;
+    transform-origin: 100% 100%;
+  }
+}
+
+.mg-slot-bench,
+.mg-slot-ir {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.mg-sheet-stats .ss-r.mg-grp {
+  margin-top: 14px;
+  border-top: 1px solid var(--divider);
+}
+
+/* ---------- Front Office: them beside you ---------- */
+.mg-fo {
+  display: grid;
+  grid-template-columns: 150px 1fr 1fr;
+}
+
+.mg-fo.mg-fo-one {
+  grid-template-columns: 150px 1fr;
+}
+
+.mg-fo > div {
+  min-width: 0;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--divider);
+}
+
+.mg-fo > .mg-fo-h {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.mg-fo-k {
+  padding-right: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.mg-fo-v {
+  padding-right: 12px;
+}
+
+.mg-fo-v b {
+  display: block;
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--text);
+}
+
+.mg-fo-v b.num {
+  font-family: var(--font-num);
+}
+
+.mg-fo-v > span {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.mg-of {
+  font-family: var(--font-ui);
+  font-weight: 450;
+  color: var(--text-2);
+}
+
+.mg-fo-full {
+  grid-column: 2 / -1;
+  display: grid;
+  gap: 4px;
+}
+
+/* ---------- Motion: one arrival, then only on action ---------- */
+@keyframes mg-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes mg-rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.985);
+  }
+}
+
+@keyframes mg-rise-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes mg-land {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@keyframes mg-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes mg-lampon {
+  0% {
+    opacity: 0;
+  }
+
+  60% {
+    opacity: 1;
+  }
+
+  75% {
+    opacity: 0.35;
+  }
+
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes mg-grow {
+  from {
+    width: 0;
+  }
+}
+
+@keyframes mg-landx {
+  from {
+    opacity: 0;
+    transform: translateX(var(--dx, -6px));
+  }
+}
+
+/* ---------- Desktop: the trade idea beside the stage ---------- */
+@media (min-width: 761px) {
+  .mg-scout.mg-has-side {
+    grid-template-columns: minmax(0, 1fr) 248px;
+    column-gap: 32px;
+  }
+
+  .mg-scout.mg-has-side .mg-weeks {
+    grid-column: 1 / -1;
+  }
+
+  .mg-scout .mg-tr-sides,
+  .mg-scout .mg-tf-row {
+    grid-template-columns: 1fr;
+  }
+
+  .mg-stage {
+    --side: 56px;
+    --code: 56px;
+  }
+}
+
+/* ---------- Phones: a bottom sheet ---------- */
+@media (max-width: 640px) {
+  .mg-layer {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .mg-sheet {
+    --mc-bar: 76px;
+    --mc-pad: 16px;
+    width: 100%;
+    height: 92vh;
+    height: 92dvh;
+    max-height: none;
+    border-radius: 18px 18px 0 0;
+    border-width: 1px 0 0;
+    animation: mg-rise-up 520ms var(--arrive) both;
+  }
+
+  .mg-grab {
+    display: block;
+    position: sticky;
+    top: 0;
+    z-index: 7;
+    height: 0;
+  }
+
+  .mg-grab::before {
+    content: "";
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    width: 40px;
+    height: 4px;
+    margin-left: -20px;
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--text) 45%, transparent);
+  }
+
+  .mg-bar {
+    gap: 12px;
+    padding: 22px 12px 10px 16px;
+  }
+
+  .mg-mgr {
+    font-size: 13px;
+    line-height: 18px;
+  }
+
+  .mg-name {
+    font-size: 21px;
+  }
+
+  .mg-facts {
+    gap: 6px;
+    padding: 4px 16px 10px;
+  }
+
+  .mg-tiles {
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .mg-now {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .mg-panel {
+    padding: 16px 16px 28px;
+  }
+
+  .mg-rail {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    row-gap: 6px;
+  }
+
+  .mg-wk:nth-child(5) .mg-node::before {
+    right: 50%;
+  }
+
+  .mg-wk:nth-child(6) .mg-node::before {
+    left: 50%;
+  }
+
+  .mg-fo {
+    grid-template-columns: 88px 1fr 1fr;
+  }
+
+  .mg-fo.mg-fo-one {
+    grid-template-columns: 88px 1fr;
+  }
+
+  .mg-fo-v b {
+    font-size: 14px;
+  }
+
+  .mg-fo-v > span {
+    font-size: 12.5px;
+  }
+
+  .mg-fo-full,
+  .mg-fo-k.mg-fo-full-k {
+    grid-column: 1 / -1;
+  }
+
+  .mg-fo-k.mg-fo-full-k {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mg-layer *,
+  .mg-layer *::before,
+  .mg-layer *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

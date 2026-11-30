@@ -72,7 +72,7 @@ describe('Standings rows', () => {
     expect(items[7].textContent).toBe('Playoff line · top 6')
     const mine = list.querySelector('.st-r.mine') as HTMLElement
     expect(mine.textContent).toContain('Kucukesat Aspavas')
-    expect(mine.querySelector('.st-nm + .youtag')?.textContent).toBe('You')
+    expect(mine.querySelector('.st-go + .youtag')?.textContent).toBe('You')
     expect(list.querySelectorAll('.youtag')).toHaveLength(1)
     expect(within(mine).queryByRole('img', { name: 'your team' })).toBeNull()
     expect(within(mine).queryByRole('button')).toBeNull()

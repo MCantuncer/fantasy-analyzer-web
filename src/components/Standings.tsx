@@ -3,6 +3,7 @@ import { Fragment, useState, type CSSProperties, type ReactNode } from 'react'
 import type { ManagerStyles, OverviewTeam, SeasonRow } from '../api/client'
 import { pct } from '../lib/format'
 import { StyleRows } from './StyleRows'
+import { TeamLink } from './TeamLink'
 import { TeamCrest } from './TeamCrest'
 import { YouTag } from './YouTag'
 import './Standings.css'
@@ -33,13 +34,27 @@ function winPct(t: OverviewTeam) {
 const back = (t: OverviewTeam) => (t.games_back ? t.games_back.toFixed(1).replace(/\.0$/, '') : '–')
 
 /** Rank, crest and name (two lines at most, never cut short); your name is followed by a gold "You" tag. */
-function TeamCell({ rank, name, colour, mine }: { rank: number; name: string; colour?: string; mine: boolean }) {
+function TeamCell({
+  id,
+  rank,
+  name,
+  colour,
+  mine,
+}: {
+  id: number
+  rank: number
+  name: string
+  colour?: string
+  mine: boolean
+}) {
   return (
     <>
       <span className="st-rk num">{rank}</span>
       <span className="st-tm">
         <TeamCrest name={name} colour={colour} size={22} />
-        <span className="st-nm">{name}</span>
+        <TeamLink teamId={id} className="st-go">
+          <span className="st-nm">{name}</span>
+        </TeamLink>
         {mine && <YouTag />}
       </span>
     </>
@@ -128,7 +143,7 @@ export function Standings({
             return (
               <Fragment key={t.id}>
                 <li className={rowClass(grid, t.id)}>
-                  <TeamCell rank={i + 1} name={t.name} colour={colours.get(t.id)} mine={mine} />
+                  <TeamCell id={t.id} rank={i + 1} name={t.name} colour={colours.get(t.id)} mine={mine} />
                   <span className="st-n st-rec num">
                     <span className="sr-only">record </span>
                     {t.wins}–{t.losses}–{t.ties}
@@ -193,6 +208,7 @@ export function Standings({
               <Fragment key={r.team_id}>
                 <li className={rowClass('st-pj', r.team_id)}>
                   <TeamCell
+                    id={r.team_id}
                     rank={i + 1}
                     name={nameOf.get(r.team_id) ?? r.team_name}
                     colour={colours.get(r.team_id)}

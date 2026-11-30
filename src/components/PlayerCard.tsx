@@ -61,6 +61,7 @@ import { teamLogoUrl } from '../lib/league'
 import { nextGameAside, viewerZone, weekView, zoneCity } from '../lib/cardWeek'
 import { CardWeek } from './CardWeek'
 import { teamQuery, useTeamCardOpen } from '../lib/teamCard'
+import { useManagerCardOpen } from '../lib/managerCard'
 import { teamByAbbrev } from '../lib/teamSearch'
 import { NextGameLine, NextGameLocked } from './NextGameLine'
 import { useFeature } from '../lib/pro'
@@ -149,6 +150,8 @@ export function PlayerCardHost({ leagueRef, creds, teams, myTeamId }: HostProps)
   const names = useMemo(() => new Map(teams.map((t) => [t.id, t.name])), [teams])
   // A team card open under this one: the card sits on top of it, with a way back to it.
   const onTeam = useTeamCardOpen()
+  // A fantasy team's card under this one: the same card on card, without the NBA team's way back.
+  const onManager = useManagerCardOpen() !== null
   const shown = !!player && !!leagueRef
   useEffect(() => {
     setPlayerCardShown(shown)
@@ -160,6 +163,7 @@ export function PlayerCardHost({ leagueRef, creds, teams, myTeamId }: HostProps)
     <PlayerSheet
       key={`${leagueKey}:${player.id}:${bet ? 'bet' : ''}`}
       onTeam={onTeam}
+      stacked={!!onTeam || onManager}
       player={player}
       bet={bet}
       leagueRef={leagueRef}
@@ -299,6 +303,8 @@ export function DealChips({ deal, label = 'Players in this deal' }: { deal: Deal
 interface SheetProps {
   /** The team card this one sits on, if any. */
   onTeam?: string | null
+  /** Over another card (an NBA team's or a fantasy team's). */
+  stacked?: boolean
   player: CardPlayer
   leagueRef: LeagueRef
   creds: Credentials | null
@@ -309,7 +315,17 @@ interface SheetProps {
   bet?: CardBet | null
 }
 
-function PlayerSheet({ onTeam, player, leagueRef, creds, teams, myTeamId, onClose, bet = null }: SheetProps) {
+function PlayerSheet({
+  onTeam,
+  stacked = false,
+  player,
+  leagueRef,
+  creds,
+  teams,
+  myTeamId,
+  onClose,
+  bet = null,
+}: SheetProps) {
   const titleId = useId()
   const dialog = useRef<HTMLDivElement>(null)
   const closeBtn = useRef<HTMLButtonElement>(null)
@@ -354,7 +370,7 @@ function PlayerSheet({ onTeam, player, leagueRef, creds, teams, myTeamId, onClos
   const colour = teamColour(abbrev)
   const heroStyle = colour ? ({ '--pc-team': colour } as CSSProperties) : undefined
   return createPortal(
-    <div className={onTeam ? 'pc-layer pc-stacked' : 'pc-layer'}>
+    <div className={stacked ? 'pc-layer pc-stacked' : 'pc-layer'}>
       <div ref={backdrop} className="pc-backdrop" onClick={onClose} aria-hidden="true" />
       <div ref={dialog} className="pc-sheet" role="dialog" aria-modal="true" aria-labelledby={titleId} onKeyDown={trap}>
         {bet ? (
