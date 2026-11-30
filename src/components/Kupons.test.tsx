@@ -221,6 +221,32 @@ describe("Tonight's Kupons", () => {
     expect(slip.querySelectorAll('.ic-ku-leg.lost')).toHaveLength(1)
     expect(slip.querySelectorAll('.ic-ku-leg.won')).toHaveLength(2)
   })
+  it("fills the page head's spot with how the Kupons stand, and leaves it empty with no Kupon", () => {
+    const spot = document.createElement('div')
+    document.body.append(spot)
+    // no player bets yet: Highest Confidence alone is built (Matches Only is its copy, in the same slip)
+    const open = render(<Kupons data={night()} lines={linesOf(night(), NOW)} figures={spot} />)
+    const figures = () => [...spot.querySelectorAll('li')].map((f) => f.textContent)
+    expect(figures()).toEqual(['1 Kupon alive'])
+    open.unmount()
+    expect(spot.innerHTML).toBe('')
+    // every game pick lost
+    const data = night()
+    data.games = data.games.map((g) => ({
+      ...g,
+      status: 'final',
+      away_score: 100,
+      home_score: 99,
+      markets: g.markets.map((m) => ({ ...m, ours_hit: false })),
+    }))
+    const done = render(<Kupons data={data} lines={linesOf(data, NOW)} figures={spot} />)
+    expect(figures()).toEqual(['1 Kupon lost'])
+    done.unmount()
+    gameBets.on = false
+    render(<Kupons data={night()} lines={linesOf(night(), NOW)} figures={spot} />)
+    expect(spot.innerHTML).toBe('')
+    spot.remove()
+  })
   it("opens the player's card from the name a Kupon lost on and from a name that sat out", () => {
     const open = vi.fn()
     act(() => setPlayerCardHost({ open, prefetch: () => {} }))
