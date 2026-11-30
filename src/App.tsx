@@ -1083,6 +1083,7 @@ export default function App() {
         myTeamId={myTeamId}
         report={report}
         running={analysis.isPending}
+        playoffTeams={seatOverview?.playoff_teams ?? null}
       />
       <PlayerCardHost
         leagueRef={verifying ? null : cardRef}

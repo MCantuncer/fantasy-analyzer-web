@@ -1,4 +1,4 @@
-import { ArrowDownLeft, ArrowUpRight, User } from '@phosphor-icons/react'
+import { ArrowDownLeft, ArrowsLeftRight, ArrowUpRight, User, UserPlus } from '@phosphor-icons/react'
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react'
@@ -30,7 +30,6 @@ import {
   rankReach,
   rankWeight,
   setManagerCardHosted,
-  streakWords,
   teamCardQuery,
   totalText,
   useManagerCardOpen,
@@ -64,6 +63,8 @@ interface HostProps {
   report: AnalysisReport | null
   /** The analysis is still running: the trade idea says so instead of disappearing. */
   running: boolean
+  /** How many teams make the playoffs, for the line on the standings ladder. */
+  playoffTeams?: number | null
 }
 
 /** Mounted once by App: the team & manager card any fantasy team name opens. */
@@ -106,6 +107,7 @@ function ManagerSheet({
   myTeamId,
   report,
   running,
+  playoffTeams,
   team,
 }: HostProps & { leagueRef: LeagueRef; team: OverviewTeam }) {
   const titleId = useId()
@@ -213,7 +215,15 @@ function ManagerSheet({
               </button>
             </header>
 
-            <Facts team={team} teams={teams} card={card} names={names} colours={colours} myTeamId={myTeamId} />
+            <Facts
+              team={team}
+              teams={teams}
+              card={card}
+              names={names}
+              colours={colours}
+              myTeamId={myTeamId}
+              playoffTeams={playoffTeams ?? null}
+            />
 
             <div className="mg-tabs" role="tablist" aria-label="Team card" onKeyDown={onTabKey}>
               {TABS.map((t) => (
@@ -285,6 +295,66 @@ function ManagerSheet({
 }
 
 /** Four plain figures with their unit, then this week's matchup. */
+/**
+ * Where they stand: one notch per team, first on the left, the playoff line as a gap. Their notch stands
+ * tall under its place ("2nd"); a bracket from first place to it carries the games back (for the leader,
+ * from it to second: games ahead).
+ */
+function Ladder({
+  seed,
+  teams,
+  cut,
+  gap,
+  mine,
+}: {
+  seed: number
+  teams: number
+  cut: number | null
+  gap: number | null
+  mine: boolean
+}) {
+  const n = Math.max(teams, seed)
+  const [num, suf] = ordinal(seed)
+  const from = 1
+  const to = seed === 1 ? 2 : seed
+  const said = `${num}${suf} of ${n}${
+    gap ? `, ${fmtBack(gap)} ${seed === 1 ? 'games ahead of second' : 'games back of first'}` : ''
+  }${cut ? `, top ${cut} make the playoffs` : ''}`
+  return (
+    <div className="mg-ladder" role="img" aria-label={said} style={{ '--n': n, '--at': seed } as CSSProperties}>
+      <b className="mg-ord num" aria-hidden="true">
+        {num}
+        <sup>{suf}</sup>
+        <span className="mg-of">of {n}</span>
+      </b>
+      <ol className="mg-seats" aria-hidden="true">
+        {Array.from({ length: n }, (_, i) => i + 1).map((k) => (
+          <li
+            key={k}
+            className={[
+              'mg-seat',
+              k === seed && (mine ? 'mg-seat-me' : 'mg-seat-them'),
+              cut != null && k === cut + 1 && 'mg-seat-cut',
+              cut != null && k > cut && 'mg-seat-out',
+            ]
+              .filter(Boolean)
+              .join(' ')}
+            style={{ '--k': k } as CSSProperties}
+          />
+        ))}
+      </ol>
+      {gap != null && gap > 0 && to > from && (
+        <span className="mg-gap" aria-hidden="true" style={{ '--from': from, '--to': to } as CSSProperties}>
+          <i className="mg-gap-line" />
+          <span className="mg-gap-n num">
+            {fmtBack(gap)} {seed === 1 ? 'ahead' : 'back'}
+          </span>
+        </span>
+      )}
+    </div>
+  )
+}
+
 function Facts({
   team,
   teams,
@@ -292,6 +362,7 @@ function Facts({
   names,
   colours,
   myTeamId,
+  playoffTeams,
 }: {
   team: OverviewTeam
   teams: OverviewTeam[]
@@ -299,64 +370,58 @@ function Facts({
   names: Map<number, string>
   colours: Map<number, string>
   myTeamId: number | null
+  playoffTeams: number | null
 }) {
   const seed = card?.seed ?? team.seed
-  const record = `${card?.wins ?? team.wins}–${card?.losses ?? team.losses}–${card?.ties ?? team.ties}`
+  const wins = card?.wins ?? team.wins
+  const losses = card?.losses ?? team.losses
+  const ties = card?.ties ?? team.ties
   const gb = card ? card.games_back : team.games_back
   // The leader is "ahead" of second place by second place's games back.
   const ahead =
     seed === 1 ? teams.filter((t) => t.id !== team.id).reduce((m, t) => Math.min(m, t.games_back ?? 99), 99) : null
-  const streak = card ? streakWords(card.streak) : null
+  const run = card?.streak ?? 0
   const live = card?.weeks.find((w) => w.state === 'live') ?? null
+  const played = wins + losses + ties
   return (
     <div className="mg-facts">
-      <dl className="mg-tiles">
-        {seed != null && (
-          <div className="mg-tile">
-            <dt className="sr-only">Place</dt>
-            <dd>
-              <b className="num">
-                {ordinal(seed)[0]}
-                <small>{ordinal(seed)[1]}</small>
-              </b>
-              <span aria-hidden="true">place</span>
-            </dd>
-          </div>
+      {seed != null && (
+        <Ladder
+          seed={seed}
+          teams={teams.length}
+          cut={playoffTeams}
+          gap={seed === 1 ? (ahead != null && ahead < 99 ? ahead : null) : (gb ?? null)}
+          mine={team.id === myTeamId}
+        />
+      )}
+      <div className="mg-rec">
+        <b className="num">
+          <span className="sr-only">Category record </span>
+          {wins}–{losses}–{ties}
+        </b>
+        {played > 0 && (
+          <i className="mg-rec-bar" aria-hidden="true">
+            <i className="mg-rec-w" style={{ flexGrow: wins }} />
+            {ties > 0 && <i className="mg-rec-t" style={{ flexGrow: ties }} />}
+            <i className="mg-rec-l" style={{ flexGrow: losses }} />
+          </i>
         )}
-        <div className="mg-tile">
-          <dt className="sr-only">Category record</dt>
-          <dd>
-            <b className="num">{record}</b>
-            <span aria-hidden="true">cat record</span>
-          </dd>
-        </div>
-        {ahead != null && ahead > 0 && ahead < 99 ? (
-          <div className="mg-tile">
-            <dt className="sr-only">Games ahead of second place</dt>
-            <dd>
-              <b className="num">{fmtBack(ahead)}</b>
-              <span aria-hidden="true">games ahead</span>
-            </dd>
-          </div>
-        ) : gb ? (
-          <div className="mg-tile">
-            <dt className="sr-only">Games back</dt>
-            <dd>
-              <b className="num">{fmtBack(gb)}</b>
-              <span aria-hidden="true">games back</span>
-            </dd>
-          </div>
-        ) : null}
-        {streak && (
-          <div className="mg-tile">
-            <dt className="sr-only">Streak</dt>
-            <dd>
-              <b>{streak.big}</b>
-              <span>{streak.small}</span>
-            </dd>
-          </div>
-        )}
-      </dl>
+        <span aria-hidden="true">cat record</span>
+      </div>
+      {run !== 0 && (
+        <b
+          className={`mg-stamp ${run > 0 ? 'mg-stamp-w' : 'mg-stamp-l'}`}
+          title={`${run > 0 ? 'Won' : 'Lost'} ${Math.abs(run)} in a row`}
+        >
+          <span aria-hidden="true">
+            {run > 0 ? 'W' : 'L'}
+            {Math.abs(run)}
+          </span>
+          <span className="sr-only">
+            {run > 0 ? 'Won' : 'Lost'} {Math.abs(run)} weeks in a row
+          </span>
+        </b>
+      )}
       {live && (
         <p className="mg-now">
           <i className="mg-dot" aria-hidden="true" />
@@ -888,59 +953,106 @@ function line(p: TeamCardPlayer): StatLine | null {
 
 const HEALTHY = new Set(['ACTIVE', 'NORMAL', ''])
 
+const GOT: Record<string, { word: string; Icon: typeof UserPlus }> = {
+  ADD: { word: 'Picked up', Icon: UserPlus },
+  TRADE: { word: 'Traded for', Icon: ArrowsLeftRight },
+}
+
+/** How he joined the team (drafted players get nothing): an icon, its word on hover or tap. */
+function HowGot({ acquired }: { acquired: string }) {
+  const ref = useRef<HTMLButtonElement>(null)
+  const [tip, setTip] = useState<{ x: number; y: number } | null>(null)
+  const hide = () => setTip(null)
+  const show = () => {
+    const r = ref.current?.getBoundingClientRect()
+    if (r) setTip({ x: r.left + r.width / 2, y: r.top })
+  }
+  useEffect(() => {
+    if (!tip) return
+    const t = window.setTimeout(hide, 2200)
+    window.addEventListener('scroll', hide, true)
+    return () => {
+      window.clearTimeout(t)
+      window.removeEventListener('scroll', hide, true)
+    }
+  }, [tip])
+  useEscapeLayer(tip != null, hide)
+  const got = GOT[acquired]
+  if (!got) return null
+  const { word, Icon } = got
+  return (
+    <>
+      <button
+        ref={ref}
+        type="button"
+        className="mg-got"
+        aria-label={word}
+        onClick={() => (tip ? hide() : show())}
+        onPointerEnter={(e) => e.pointerType === 'mouse' && show()}
+        onPointerLeave={(e) => e.pointerType === 'mouse' && hide()}
+      >
+        <Icon size={14} weight="bold" aria-hidden="true" />
+      </button>
+      {tip &&
+        createPortal(
+          <span className="mg-tip" role="tooltip" style={{ left: tip.x, top: tip.y }}>
+            {word}
+          </span>,
+          document.body,
+        )}
+    </>
+  )
+}
+
 /** The roster on the stat sheet: lineup slot, face, name, club, season per game. */
 function Rotation({ card }: { card: FantasyTeamCard | undefined }) {
   if (!card) return <p className="mg-quiet" aria-busy="true" />
   let corrected = false
   return (
-    <StatSheet label={`${card.name} roster, season per game`} own className="mg-sheet-stats">
-      <StatHead lead={<span className="sr-only">Player</span>} own="Slot" />
-      {card.roster.map((p, i) => {
-        const out = p.injury_status === 'OUT'
-        // An OUT player in a starting slot: the pen strikes the slot and writes what it really is.
-        const strike = p.role === 'starter' && out && !corrected
-        if (strike) corrected = true
-        const prev = card.roster[i - 1]
-        return (
-          <StatRow
-            key={p.player_id}
-            className={prev && prev.role !== p.role ? 'mg-grp' : undefined}
-            own={
-              <span className={`mg-slot mg-slot-${p.role}`}>
-                {strike ? (
-                  <PenCorrection word="empty" seed={5} delay={300}>
-                    {p.slot}
-                  </PenCorrection>
-                ) : (
-                  p.slot
-                )}
-                <span className="sr-only"> {ROLE_WORD[p.role]}</span>
-              </span>
-            }
-            who={
-              <StatWho
-                face={<PlayerHead player={{ id: p.player_id, name: p.name }} team={p.pro_team} size={32} />}
-                name={
-                  <PlayerLink
-                    player={{ id: p.player_id, name: p.name }}
-                    after={hurt(p.injury_status)}
-                  />
-                }
-                sub={[
-                  p.positions.slice(0, 2).join('/'),
-                  p.pro_team || 'FA',
-                  p.acquired === 'ADD' ? 'added' : p.acquired === 'TRADE' ? 'traded for' : '',
-                ]
-                  .filter(Boolean)
-                  .join(' · ')}
-              />
-            }
-            line={line(p)}
-            note={p.per_game ? undefined : 'No games yet'}
-          />
-        )
-      })}
-    </StatSheet>
+    <div className="mg-slide">
+      <StatSheet label={`${card.name} roster, season per game`} own className="mg-sheet-stats">
+        <StatHead lead={<span className="sr-only">Player</span>} own="Slot" />
+        {card.roster.map((p, i) => {
+          const out = p.injury_status === 'OUT'
+          // An OUT player in a starting slot: the pen strikes the slot and writes what it really is.
+          const strike = p.role === 'starter' && out && !corrected
+          if (strike) corrected = true
+          const prev = card.roster[i - 1]
+          return (
+            <StatRow
+              key={p.player_id}
+              className={prev && prev.role !== p.role ? 'mg-grp' : undefined}
+              own={
+                <span className={`mg-slot mg-slot-${p.role}`}>
+                  {strike ? (
+                    <PenCorrection word="empty" seed={5} delay={300}>
+                      {p.slot}
+                    </PenCorrection>
+                  ) : (
+                    p.slot
+                  )}
+                  <span className="sr-only"> {ROLE_WORD[p.role]}</span>
+                </span>
+              }
+              who={
+                <StatWho
+                  face={<PlayerHead player={{ id: p.player_id, name: p.name }} team={p.pro_team} size={32} />}
+                  name={<PlayerLink player={{ id: p.player_id, name: p.name }} after={hurt(p.injury_status)} />}
+                  sub={
+                    <>
+                      {p.positions.slice(0, 2).join('/')} · {p.pro_team || 'FA'}
+                      <HowGot acquired={p.acquired} />
+                    </>
+                  }
+                />
+              }
+              line={line(p)}
+              note={p.per_game ? undefined : 'No games yet'}
+            />
+          )
+        })}
+      </StatSheet>
+    </div>
   )
 }
 
