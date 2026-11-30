@@ -293,6 +293,10 @@ describe('TradePark, the deal on the table', () => {
     expect(inDeal).toHaveLength(1)
     expect(inDeal[0].textContent).toContain('Jarrett Allen')
     expect(inDeal[0].textContent).toContain('In this deal')
+    // the light crosses: the seam is lit between his beam and theirs, and the plate's edge toward you is signed
+    expect(container.querySelector('.tt-mid')).toHaveAttribute('data-cross')
+    expect(container.querySelector<HTMLElement>('.tt-plate')?.dataset).toMatchObject({ you: 'up' })
+    expect(container.querySelector<HTMLElement>('.tt-plate')?.dataset.them).toBeUndefined()
     expect(screen.getByText('Your pitch to Sariyer Wolfpack')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Copy pitch' })).toBeInTheDocument()
     expect(screen.getByRole('status').textContent).toBe('Best deal: Allen for Thompson, odds 54 to 56')
@@ -387,6 +391,7 @@ describe('TradePark, no deal and errors', () => {
     const { container } = setup({ start: [4] })
     await screen.findByText('No deal for Mitchell', { selector: '.park-block-h2' })
     expect(container.querySelector('.tt-plate')?.textContent).toBe('Playoffs54%no deal yet')
+    expect(container.querySelector('.tt-mid')).not.toHaveAttribute('data-cross')
     expect(screen.getByText('All 0 rosters checked. None looks like a win for them and helps you.')).toBeInTheDocument()
     expect(screen.getByRole('status').textContent).toBe('No deal for Mitchell')
     fireEvent.click(screen.getByRole('button', { name: 'Check a Trade' }))
