@@ -14,8 +14,13 @@
   margin-top: 4px;
 }
 
-.kw-scroll {
+/* The board fits its room and draws past its edges (Now's clock above, the lamp's light down onto the game's card):
+   only a night too long for the room scrolls sideways, and then only sideways. */
+.kw[data-wide] .kw-scroll {
   overflow-x: auto;
+  overflow-y: hidden;
+  padding-top: 8px;
+  margin-top: -8px;
   scrollbar-width: thin;
 }
 
@@ -813,8 +818,10 @@
 
 /* ---------- under 1100px: each game's stub on its own, two picks across; the slips come before ---------- */
 @media (max-width: 1099px) {
-  .kw-scroll {
+  .kw[data-wide] .kw-scroll {
     overflow: visible;
+    padding-top: 0;
+    margin-top: 0;
   }
 
   .kw-in {
@@ -948,4 +955,10 @@
 
 .kw[data-wide] .kw-hangs > .kw-tot {
   background: var(--bg);
+}
+
+/* Surprise's own lane keeps its own ground under its name and total */
+.kw[data-wide] .kw-wild > .kw-rail,
+.kw[data-wide] .kw-wild > .kw-tot {
+  background: var(--surface-2);
 }
