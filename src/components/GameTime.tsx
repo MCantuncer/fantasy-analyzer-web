@@ -1,4 +1,3 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Pause } from '@phosphor-icons/react'
 import type { Game } from '../api/client'
 import { heatOf, isClutch, parseClock, periodSpoken, type GameClock } from '../lib/gameClock'
@@ -43,42 +42,6 @@ export function emberOf(game: Game): Ember {
     clutch: isClutch(clock, away, home),
     tipping,
   }
-}
-
-/** The data attributes and custom properties that light an element's burn layer. */
-export function emberAttrs(e: Ember, style?: CSSProperties, tick = false) {
-  return {
-    'data-ember': e.state,
-    'data-clutch': e.clutch ? '' : undefined,
-    'data-tick': tick ? '' : undefined,
-    style: {
-      ...style,
-      ...(e.progress != null ? { '--gt-p': e.progress.toFixed(4) } : {}),
-      '--gt-heat': e.heat.toFixed(3),
-    } as CSSProperties,
-  }
-}
-
-/** The burn layer: the first child of a .sc-ember element, behind its content. */
-export function Burn() {
-  return <span className="sc-burn" aria-hidden="true" />
-}
-
-/** True for a moment after the clock changes (not on first render): the light catches once per refresh. */
-export function useClockTick(clock: string | null | undefined, ms = 800): boolean {
-  const last = useRef(clock)
-  const [tick, setTick] = useState(false)
-  useEffect(() => {
-    if (last.current === clock) return
-    last.current = clock
-    const on = setTimeout(() => setTick(true), 0)
-    const off = setTimeout(() => setTick(false), ms)
-    return () => {
-      clearTimeout(on)
-      clearTimeout(off)
-    }
-  }, [clock, ms])
-  return tick
 }
 
 /** The time block: the clock as the hero number while it runs, a paused word at a break, tip time, or Final. */
