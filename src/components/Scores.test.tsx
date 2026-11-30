@@ -437,12 +437,12 @@ describe('Scores', () => {
     const all = within(lens).getByRole('radio', { name: 'All 2 games' })
     const mine = within(lens).getByRole('radio', { name: 'Mine 1 game' })
     expect(all).toBeChecked()
-    expect(screen.getByText(/All 2 games · 1 of your players in action/)).toBeInTheDocument()
+    // Your players in action stand among the night's figures.
+    expect(screen.getByRole('list', { name: 'The night in figures' })).toHaveTextContent('1your player')
 
     fireEvent.click(mine)
     expect(mine).toBeChecked()
     expect(screen.queryByText(/ATL/)).toBeNull()
-    expect(screen.getByText(/of 2 games · 1 of your players in action/)).toHaveTextContent('1 of 2 games')
 
     fireEvent.keyDown(mine, { key: 'ArrowLeft' })
     expect(all).toBeChecked()
@@ -457,7 +457,7 @@ describe('Scores', () => {
     )
     renderScores()
     expect(await screen.findByRole('radio', { name: 'Mine 1 game' })).toBeInTheDocument()
-    expect(screen.getByText(/All games include your players · 3 of your players in action/)).toBeInTheDocument()
+    expect(screen.getByRole('list', { name: 'The night in figures' })).toHaveTextContent('3your players')
   })
 
   it("opens a player's card from the names beside a game's lane", async () => {
@@ -657,27 +657,6 @@ describe('Scores', () => {
     expect(screen.getByRole('group', { name: 'Final games' })).toHaveAttribute('data-group', 'final')
   })
 
-  it('hides the games summary line while a box score is open', async () => {
-    mockApi()
-    renderScores()
-    await screen.findByText(/Amen Thompson led with 20 pts, 10 reb/)
-    const summary = screen.getByText(/All 2 games · 1 of your players in action/).closest('.sc-sum')!
-    const hou = screen.getByRole('button', { name: /HOU/ })
-    expect(summary).not.toHaveClass('sl-away')
-
-    fireEvent.click(hou)
-    expect(summary).toHaveClass('sl-away')
-    expect(summary).toHaveAttribute('aria-hidden', 'true')
-    fireEvent.keyDown(document, { key: 'Escape' })
-    expect(summary).not.toHaveClass('sl-away')
-    expect(summary).not.toHaveAttribute('aria-hidden')
-
-    fireEvent.click(hou)
-    expect(summary).toHaveClass('sl-away')
-    fireEvent.click(screen.getByRole('button', { name: 'Close box score' }))
-    expect(summary).not.toHaveClass('sl-away')
-  })
-
   it('closes a player card opened from the box score first, and the box score on the next Esc', async () => {
     const never = () => new Promise(() => {})
     mockApi({ '/api/player-card': never, '/api/player-card/extras': never })
@@ -737,13 +716,13 @@ describe('Scores', () => {
     })
     const { container } = renderScores()
     await screen.findByText(/Amen Thompson led with/)
-    expect(container.querySelectorAll('.call-tally')).toHaveLength(1)
-    // The tally sits on the summary row; the key sentence lives in How this works now.
-    expect(container.querySelector('.sc-sum .call-tally')!.textContent).toMatch(/^Our calls \d+ of \d+ right · \d+ pts off a team$/)
-    expect(container.querySelector('.sc-sum')!.textContent).not.toMatch(/locked at tip-off/)
+    expect(container.querySelectorAll('.sh-called')).toHaveLength(1)
+    // The tally stands in the head, with how far off a team we were beside it.
+    expect(container.querySelector('.sh-called')!.textContent).toMatch(/^\d+ of \d+our calls right$/)
+    expect(container.querySelector('.sh-figs')!.textContent).toMatch(/\d+pts off a team$/)
     fireEvent.click(screen.getByRole('button', { name: /^Thu 22/ }))
     await vi.waitFor(() => expect(screen.getAllByRole('button', { name: /^Thu 22/ })[0]).toHaveAttribute('aria-pressed', 'true'))
-    await vi.waitFor(() => expect(container.querySelectorAll('.call-tally')).toHaveLength(1))
+    await vi.waitFor(() => expect(container.querySelectorAll('.sh-called')).toHaveLength(1))
     expect(container.querySelectorAll('.nc-calls .nc-mark').length).toBeGreaterThan(0)
   })
 

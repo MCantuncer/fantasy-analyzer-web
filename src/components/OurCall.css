@@ -255,16 +255,6 @@
   }
 }
 
-/* ---------- The summary row's tally: "Our calls tonight 1 of 1 right · 15 pts off a team" ---------- */
-.call-tally {
-  color: var(--muted);
-}
-.call-tally .num {
-  font-family: var(--font-num);
-  font-variant-numeric: tabular-nums;
-  font-weight: 650;
-  color: var(--text);
-}
 
 /* The % colours, named in words in How this works. */
 .call-kw {

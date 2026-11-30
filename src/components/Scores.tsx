@@ -14,7 +14,7 @@ import { ArrowDown, ArrowUp, CaretLeft, CaretRight, Television, X } from '@phosp
 import { fetchScoreGames, fetchScores, fetchScoreSits } from '../api/client'
 import type { FixtureDay, Game, GameLine, ScoreDay } from '../api/client'
 import type { Credentials } from '../lib/credentials'
-import { GROUP_WORD, best, dayLabel, groupGames, longDayLabel, myLines, nickname, nightTotals, statLine, usToday } from '../lib/scores'
+import { GROUP_WORD, best, dayLabel, groupGames, longDayLabel, myLines, nickname, nightTotals, statLine } from '../lib/scores'
 import { PlayerHead, TeamLogo } from './PlayerHead'
 import { CatStripPair } from './CatStrip'
 import { shortTeam } from '../lib/matchupSheet'
@@ -34,7 +34,7 @@ import { ScoresWeek } from './ScoresWeek'
 import { GameTime, emberOf } from './GameTime'
 import { timeLeftLine } from '../lib/gameClock'
 import { PlayerLink } from './PlayerCard'
-import { ScoresLens } from './ScoresLens'
+import { DayStrip, ScoresHead } from './ScoresHead'
 import { ShotSplit } from './ShotSplit'
 import type { Lens } from './ScoresLens'
 import { BoxGhost, BoxSlot, type FrontRowIntent } from './ScoresFrontRow'
@@ -43,7 +43,7 @@ import { nightScale } from '../lib/nightClock'
 import { GameLane, NightClock, NightHead, type LanePlayer } from './ScoresNight'
 import { useMediaQuery } from '../lib/useMediaQuery'
 import { useEscapeLayer } from '../lib/escapeStack'
-import { CallBand, CallTally } from './OurCall'
+import { CallBand } from './OurCall'
 import { PreGameBox } from './PreGameBox'
 import { ScoresHow } from './ScoresHow'
 import { LiveLine } from './LiveLine'
@@ -79,8 +79,6 @@ export function Scores({ leagueId, season, teamId, teams, creds, matchup }: Prop
   const [root, setRoot] = useState<HTMLDivElement | null>(null)
   const pinned = usePinnedDays(root)
   const [lens, setLens] = useState<Lens>('all')
-  // While a game's box score is open the summary line steps aside (Can, 2026-11-22).
-  const [boxOpen, setBoxOpen] = useState(false)
   // Our call is Pro: a Free account's games come without it (and an admin's Free preview drops it here).
   const showCalls = useFeature('game_calls')
   const qc = useQueryClient()
@@ -210,7 +208,6 @@ export function Scores({ leagueId, season, teamId, teams, creds, matchup }: Prop
     mineByGame.get(g.id)!.length === 0 &&
     !g.lines.some((l) => rivalId != null && l.owner_team_id === rivalId)
   const games = [...shown.filter((g) => !cold(g)), ...shown.filter(cold)]
-  const callTally = !pending && data.games.some((g) => g.call && g.status === 'final')
 
   return (
     <div
@@ -218,45 +215,16 @@ export function Scores({ leagueId, season, teamId, teams, creds, matchup }: Prop
       className={`stack scores${switching ? ' scores-switching' : ''}${pinned ? ' sc-pinned' : ''}`}
       aria-busy={switching || pending}
     >
-      <div className="row scores-bar">
-        <DayStrip data={data} onPick={pickDay} />
-        <DayJump data={data} onPick={pickDay} />
-        <span className="grow" />
-        <div className="sl-row">
-          <ScoresLens
-            value={lens}
-            onChange={setLens}
-            all={data.games.length}
-            mine={pending ? null : mineGames.length}
-          />
-          <p className={`sl-summary sl-short${boxOpen ? ' sl-away' : ''}`} aria-hidden={boxOpen || undefined}>
-            {pending ? (
-              'Counting your players'
-            ) : players ? (
-              <>
-                <b className="num">{players}</b> {players === 1 ? 'player' : 'players'} in action
-              </>
-            ) : (
-              'No players in action'
-            )}
-          </p>
-        </div>
-      </div>
-      {/* One row under the bar: the day's games and players on the left, our calls' tally on the right
-          (on phones the tally is its own line under the lens). */}
-      <div
-        className={`sl-summary sc-sum${boxOpen ? ' sl-away' : ''}${callTally ? '' : ' sc-sum-bare'}`}
-        aria-hidden={boxOpen || undefined}
-      >
-        <p className="sl-long">
-          {pending ? (
-            'Counting your players'
-          ) : (
-            <GamesSummary lens={lens} all={data.games.length} mine={mineGames.length} players={players} />
-          )}
-        </p>
-        {callTally && <CallTally games={data.games} today={data.date === usToday()} />}
-      </div>
+      <ScoresHead
+        data={data}
+        lens={lens}
+        onLens={setLens}
+        mine={mineGames.length}
+        players={players}
+        pending={pending}
+        onPick={pickDay}
+      />
+      <DayStrip data={data} onPick={pickDay} />
 
       {pending ? (
         <ScoresFilling failed={failed} onRetry={() => scores.refetch()} />
@@ -296,7 +264,6 @@ export function Scores({ leagueId, season, teamId, teams, creds, matchup }: Prop
             pending={pending}
             failed={failed}
             onRetry={() => scores.refetch()}
-            onOpenChange={setBoxOpen}
           />
         </>
       )}
@@ -323,20 +290,16 @@ const cardOf = (id: number) => document.querySelector<HTMLElement>(`.nc [data-ga
 const topbarHeight = () => document.querySelector<HTMLElement>('.topbar')?.offsetHeight ?? 0
 
 /**
- * The days stay in reach (Can, 2026-11-17): the day picker pins under the site's top bar while you
- * scroll the games and box scores. On wide screens the whole bar pins (one row); on phones only the
- * date strip does. The page gets --sc-bar (top bar height) and --sc-pin (the pinned part's height),
- * so an open box score's title pins just below it. True while it is pinned.
+ * The days stay in reach (Can, 2026-11-17): the day strip pins under the site's top bar while you scroll
+ * the games and box scores. The page gets --sc-bar (top bar height) and --sc-pin (the strip's height), so
+ * an open box score's title pins just below it. True while it is pinned.
  */
 function usePinnedDays(el: HTMLDivElement | null): boolean {
   const [pinned, setPinned] = useState(false)
   useLayoutEffect(() => {
     const bar = document.querySelector<HTMLElement>('.topbar')
     if (!el) return
-    const pin = () =>
-      [el.querySelector<HTMLElement>('.scores-bar'), el.querySelector<HTMLElement>('.day-strip')].find(
-        (x) => x && getComputedStyle(x).position === 'sticky',
-      ) ?? null
+    const pin = () => el.querySelector<HTMLElement>('.sh-days')
     const measure = () => {
       const p = pin()
       el.style.setProperty('--sc-bar', `${bar?.offsetHeight ?? 0}px`)
@@ -353,7 +316,7 @@ function usePinnedDays(el: HTMLDivElement | null): boolean {
     window.addEventListener('scroll', check, { passive: true })
     window.addEventListener('resize', measure)
     const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure)
-    if (ro) for (const x of [bar, el.querySelector('.scores-bar'), el.querySelector('.day-strip')]) if (x) ro.observe(x)
+    if (ro) for (const x of [bar, pin()]) if (x) ro.observe(x)
     return () => {
       window.removeEventListener('scroll', check)
       window.removeEventListener('resize', measure)
@@ -387,7 +350,6 @@ function GameBoard({
   pending,
   failed,
   onRetry,
-  onOpenChange,
 }: {
   leagueId: number
   season: number
@@ -404,8 +366,6 @@ function GameBoard({
   pending: boolean
   failed: boolean
   onRetry: () => void
-  /** True while a box is open; false as soon as it starts to close, so the summary fades back in step. */
-  onOpenChange?: (open: boolean) => void
 }) {
   // One list of lanes under one clock, in the order Live, Up next, Final; a box opens right under its lane.
   const groups = groupGames(games)
@@ -428,10 +388,6 @@ function GameBoard({
       setClosing(false)
     }
   }, [picked, open])
-  const showing = open != null && !closing
-  useEffect(() => onOpenChange?.(showing), [showing, onOpenChange])
-  // A new day (or an empty Mine list) drops the board: nothing is open any more.
-  useEffect(() => () => onOpenChange?.(false), [onOpenChange])
 
   const openable = shown.filter(canOpen).map((g) => g.id)
   const at = open ? openable.indexOf(open.id) : -1
@@ -660,84 +616,6 @@ function useNow(): number {
     return () => clearInterval(t)
   }, [])
   return now
-}
-
-/** "6 of 15 games · 9 of your players in action" under the bar. */
-function GamesSummary({ lens, all, mine, players }: { lens: Lens; all: number; mine: number; players: number }) {
-  const games = (n: number) => `${n} ${n === 1 ? 'game' : 'games'}`
-  const who = players ? `${players} of your players in action` : 'none of your players in action'
-  if (mine === all && all > 0) return <>All games include your players · {who}</>
-  if (lens === 'mine')
-    return (
-      <>
-        <b className="num">{mine}</b> of {games(all)} · {who}
-      </>
-    )
-  return (
-    <>
-      All {games(all)} · {who}
-    </>
-  )
-}
-
-/** Any day of the season, for going further back than the strip shows. */
-function DayJump({ data, onPick }: { data: ScoreDay; onPick: (day: number) => void }) {
-  return (
-    <label className="row day-jump">
-      <span className="sr-only">Jump to a day</span>
-      <select value={data.day} onChange={(e) => onPick(Number(e.target.value))}>
-        {data.days.map((d) => (
-          <option key={d.day} value={d.day}>
-            {longDayLabel(d.date)} · {d.games} {d.games === 1 ? 'game' : 'games'}
-          </option>
-        ))}
-      </select>
-      <svg className="day-jump-chevron" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
-        <path d="M3.5 5.5 7 9l3.5-3.5" stroke="currentColor" strokeWidth="1.6" fill="none" />
-      </svg>
-    </label>
-  )
-}
-
-function DayStrip({ data, onPick }: { data: ScoreDay; onPick: (day: number) => void }) {
-  const i = data.days.findIndex((d) => d.day === data.day)
-  const around = data.days.slice(Math.max(0, i - 2), i + 3)
-  const prev = data.days[i - 1]
-  const next = data.days[i + 1]
-  const today = usToday()
-  return (
-    <nav className="row day-strip" aria-label="Game days">
-      <button
-        className="secondary icon-btn"
-        disabled={!prev}
-        onClick={() => prev && onPick(prev.day)}
-        aria-label="Earlier day"
-      >
-        ‹
-      </button>
-      {around.map((d) => (
-        <button
-          key={d.day}
-          className="secondary day-chip"
-          aria-pressed={d.day === data.day}
-          aria-label={`${dayLabel(d.date)}${d.date === today ? ', tonight' : ''}, ${d.games} games`}
-          onClick={() => onPick(d.day)}
-        >
-          {d.date === today && <span className="day-tonight" aria-hidden="true" />}
-          <span>{dayLabel(d.date)}</span>
-          <span className="muted small tnum">{d.games}</span>
-        </button>
-      ))}
-      <button
-        className="secondary icon-btn"
-        disabled={!next}
-        onClick={() => next && onPick(next.day)}
-        aria-label="Later day"
-      >
-        ›
-      </button>
-    </nav>
-  )
 }
 
 /** Tonight's nine category figures for one fantasy team, from its players' box score lines. */
