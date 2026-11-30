@@ -1,5 +1,5 @@
-import { render, screen, within } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { fireEvent, render, screen, within } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
 import { statLine } from '../lib/statLine'
 import type { StatLine } from '../lib/statLine'
 import { StatHead, StatRow, StatSheet, StatWho } from './StatSheet'
@@ -75,6 +75,24 @@ describe('the stat sheet', () => {
     expect(total.className).toBe('ss-r ss-tot')
     expect(total.querySelector('.ss-tr')).toBeNull()
     expect(total.style.getPropertyValue('--m')).toBe('')
+  })
+
+  it('sorts by a stat name when the page asks for it, and stands the sorted column in full ink', () => {
+    const onSort = vi.fn()
+    const { container } = render(
+      <StatSheet label="Box score" lit="REB">
+        <StatHead sort={{ column: 'REB', dir: 'asc', onSort, title: (c) => `Sort by ${c}` }} />
+        <StatRow who="A. Thompson" line={LINE} />
+      </StatSheet>,
+    )
+    // Minutes are no category: their name stays plain text.
+    expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(['FG', 'FT', '3PM', 'REB', 'AST', 'STL', 'BLK', 'TO', 'PTS'])
+    expect(screen.getByRole('columnheader', { name: 'REB' })).toHaveAttribute('aria-sort', 'ascending')
+    expect(screen.getByRole('columnheader', { name: 'AST' })).not.toHaveAttribute('aria-sort')
+    expect(container.querySelectorAll('.ss-r .ss-lit')).toHaveLength(1)
+    fireEvent.click(screen.getByRole('button', { name: 'AST' }))
+    expect(onSort).toHaveBeenCalledWith('AST')
+    expect(screen.getByRole('button', { name: 'AST' })).toHaveAttribute('title', 'Sort by AST')
   })
 
   it('runs words across the stat columns for someone with no figures', () => {

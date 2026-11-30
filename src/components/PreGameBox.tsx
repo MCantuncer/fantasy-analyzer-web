@@ -109,7 +109,7 @@ export function PreGameBox({
   )
   if (!q.data)
     return (
-      <div className="sc-box sc-box-fetching" aria-busy={!q.isError}>
+      <div className="sc-box bx sc-box-fetching" aria-busy={!q.isError}>
         {head(undefined, line)}
         <div className="sc-box-wait" role="status">
           {q.isError ? (
@@ -222,7 +222,7 @@ function Ready({
   } as CSSProperties
 
   return (
-    <div className="sc-box box-card pg-box" style={style}>
+    <div className="sc-box bx box-card pg-box" style={style}>
       {head(teamSwitch, line)}
       <CallPanel b={b} />
       <QuarterStave b={b} />

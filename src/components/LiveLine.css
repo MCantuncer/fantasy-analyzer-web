@@ -3,16 +3,41 @@
    Prefix lvl-. */
 .lvl {
   --lvl-cols: minmax(120px, 190px) minmax(0, 1fr) 44px 48px 44px 60px;
-  --lvl-now: color-mix(in srgb, var(--tl) 78%, transparent);
-  --lvl-rest: color-mix(in srgb, var(--tl) 26%, transparent);
   --lvl-hollow: color-mix(in srgb, var(--text) 7%, transparent);
   padding: 18px 16px 4px;
   border-top: 1px solid var(--divider);
 }
 :root[data-theme='light'] .lvl {
+  --lvl-hollow: color-mix(in srgb, var(--text) 6%, transparent);
+}
+/* A club's players: its tracks are lit in its own colour. */
+.lvl-side {
+  --lvl-now: color-mix(in srgb, var(--tl) 78%, transparent);
+  --lvl-rest: color-mix(in srgb, var(--tl) 26%, transparent);
+}
+:root[data-theme='light'] .lvl-side {
   --lvl-now: color-mix(in srgb, var(--tl) 64%, transparent);
   --lvl-rest: color-mix(in srgb, var(--tl) 20%, transparent);
-  --lvl-hollow: color-mix(in srgb, var(--text) 6%, transparent);
+}
+.lvl-side + .lvl-side {
+  margin-top: 12px;
+}
+.lvl-team {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  min-height: 32px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.lvl-team::before {
+  content: '';
+  flex: none;
+  width: 3px;
+  height: 14px;
+  border-radius: 1px;
+  background: var(--tl);
 }
 .lvl-locked {
   padding-bottom: 14px;
