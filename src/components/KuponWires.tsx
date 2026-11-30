@@ -64,6 +64,11 @@ export function KuponWires({
   const live = order.some((g) => phaseOf(g, now) === 'live')
   // we called it: the pen rings the pick that landed the first Kupon to come in
   const called = slots.find((s) => s.coupon?.result === 'won')?.spec.kind ?? null
+  // a game's head stays lit with a pick played in it, and with a Kupon that plays there
+  const holds = new Map<number, string[]>()
+  for (const s of slots)
+    for (const l of s.coupon?.legs ?? [])
+      holds.set(l.gameId, [...new Set([...(holds.get(l.gameId) ?? []), `pick:${l.id}`, `kupon:${s.spec.kind}`])])
   const vars = { '--kw-n': order.length, '--kw-sel': Math.max(0, sel), '--kw-now': nowAt ?? 0 } as CSSProperties
   return (
     <PenPage>
@@ -77,7 +82,7 @@ export function KuponWires({
           <span />
           <div className="kw-games">
             {order.map((g) => (
-              <GameHead key={g.game_id} game={g} now={now} on={g.game_id === staged} />
+              <GameHead key={g.game_id} game={g} now={now} on={g.game_id === staged} holds={holds.get(g.game_id)} />
             ))}
           </div>
           <span className="kw-t">Total odds</span>
@@ -120,7 +125,7 @@ function stage(id: number) {
 }
 
 /** A column's head: the game and where it stands. Pressing it puts the game on the Game picks stage. */
-function GameHead({ game: g, now, on }: { game: CompareGame; now: Date; on: boolean }) {
+function GameHead({ game: g, now, on, holds = [] }: { game: CompareGame; now: Date; on: boolean; holds?: string[] }) {
   const phase = phaseOf(g, now)
   const name = (
     <span className="kw-g">
@@ -137,7 +142,8 @@ function GameHead({ game: g, now, on }: { game: CompareGame; now: Date; on: bool
       aria-pressed={on}
       aria-label={`${g.away} at ${g.home}, ${stands}`}
       onClick={() => stage(g.game_id)}
-      {...linked(`game:${g.game_id}`)}
+      {...lives(`game:${g.game_id}`, ...holds)}
+      data-h={`game:${g.game_id}`}
     >
       {on ? <PenUnderline seed={g.game_id % 97}>{name}</PenUnderline> : name}
       {phase === 'final' ? (
@@ -171,7 +177,7 @@ function WireRow({ slot, games, now, ring }: { slot: CouponSlot; games: CompareG
   const is = !c ? 'none' : c.result === 'won' ? 'won' : c.result === 'lost' ? 'lost' : 'alive'
   return (
     <div className="kw-row" data-is={is} role="group" aria-label={spec.title} {...lives(`kupon:${spec.kind}`)}>
-      <div className="kw-nm">
+      <div className="kw-nm" data-h={`kupon:${spec.kind}`}>
         <KuponIco k={spec.kind} />
         <div>
           <b>{spec.title}</b>
