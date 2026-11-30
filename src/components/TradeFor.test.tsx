@@ -184,6 +184,7 @@ describe('TradeFor, a player picked', () => {
     const { container, onCheck } = setup([3])
     fireEvent.click(screen.getByRole('button', { name: /Evan Mobley/ }))
     expect(container.querySelector('.tf-card-nm')?.textContent).toBe('Evan Mobley')
+    expect(container.querySelector('.tt-mid')).not.toHaveAttribute('data-cross')
     expect(container.querySelector('.tt-plate-status')?.textContent).toBe('Building offers')
     // the offers' place waits with the house scene, shot into where their count will stand
     expect(container.querySelector('.tt-give .wt.wt-part.tf-wait')).not.toBeNull()
@@ -221,6 +222,8 @@ describe('TradeFor, a player picked', () => {
     fireEvent.click(screen.getByRole('button', { name: /Evan Mobley/ }))
     await screen.findByText('Your pitch to Sariyer Wolfpack')
     expect(container.querySelector('button.tf-offer')).toHaveAttribute('aria-current', 'true')
+    // the offer on the table and the wanted player light the seam between them
+    expect(container.querySelector('.tt-mid')).toHaveAttribute('data-cross')
     expect(container.querySelector('.tt-plate-them [aria-hidden]')?.textContent).toBe('Them 62% → 61% ▼1')
     expect(within(container).getByRole('status').textContent).toBe('Best offer: Tatum for Mobley, odds 54 to 56')
     fireEvent.click(screen.getByRole('button', { name: 'Check This Trade' }))

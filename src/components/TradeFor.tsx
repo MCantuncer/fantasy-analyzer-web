@@ -9,13 +9,14 @@ import {
   WarningCircle,
   X,
 } from '@phosphor-icons/react'
-import { useMemo, useRef, useState } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { fetchTarget } from '../api/client'
 import type { AnalysisReport, PlayerRef, TargetOffer, TargetReport } from '../api/client'
 import type { Credentials } from '../lib/credentials'
 import { injuryShort } from '../lib/injury'
 import { teamColours } from '../lib/league'
 import { ordinal, pct, signed } from '../lib/format'
+import { followCrossing, type Beams } from '../lib/crossing'
 import type { CheckDeal } from '../lib/tradeCheck'
 import { dashRecord, lastName, oddsToday, strongIn, wantedCategories } from '../lib/tradeTable'
 import { shortValue, useRoundValues, valueTitle } from '../lib/tradeValue'
@@ -56,6 +57,9 @@ const ALSO = 2
 const MAX_OFFERS = 3
 // The sticky top bar and tab row: picking from the foot scrolls the table back under them.
 const TOP_OFFSET = 128
+
+/** What sends a beam on this table: the offer on the table from your wall, the wanted player from his. */
+const BEAMS: Beams = { give: '.tf-offer[aria-current]', get: '.tf-card' }
 
 interface Candidate {
   player: PlayerRef
@@ -147,6 +151,13 @@ export function TradeFor({ report, keep, creds, onCheck }: Props) {
     retry: false,
     staleTime: 5 * 60_000,
   })
+
+  // The offer on the table lights the seam between its beam and the wanted player's.
+  const offers = target.data?.target.id === playerId ? target.data.offers.length : 0
+  const crossKey = offers > 0 && !browsing ? `${playerId}:${Math.min(offerIndex, offers - 1)}` : null
+  useLayoutEffect(() => {
+    if (crossKey && tableRef.current) return followCrossing(tableRef.current, BEAMS)
+  }, [crossKey])
 
   const pick = (id: number, scroll = false) => {
     setPlayerId(id)
