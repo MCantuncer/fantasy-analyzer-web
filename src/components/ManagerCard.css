@@ -1010,6 +1010,46 @@
   --ss-ow: 76px;
 }
 
+/* Phones: the sheet keeps its wide layout and the stats swipe sideways under pinned names. */
+@media (max-width: 640px) {
+  .mg-slide {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  .mg-slide::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mg-slide .mg-sheet-stats {
+    --ss-nm: 188px;
+    --ss-ow: 64px;
+    width: 716px;
+  }
+
+  .mg-slide .ss-who {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    align-self: stretch;
+    background: var(--surface);
+    box-shadow:
+      inset 0 1px 0 var(--divider),
+      8px 0 8px -8px rgb(0 0 0 / 0.5);
+  }
+
+  .mg-slide .ss-h .ss-who {
+    box-shadow: none;
+  }
+
+  :root[data-theme='light'] .mg-slide .ss-r .ss-who {
+    box-shadow:
+      inset 0 1px 0 var(--divider),
+      8px 0 8px -8px rgb(0 0 0 / 0.15);
+  }
+}
+
 /* Narrow, the slot ends the row: the pen's word sits left of it. */
 @container ss (max-width: 640px) {
   .mg-slot .pen-word {

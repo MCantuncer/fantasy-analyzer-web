@@ -893,54 +893,51 @@ function Rotation({ card }: { card: FantasyTeamCard | undefined }) {
   if (!card) return <p className="mg-quiet" aria-busy="true" />
   let corrected = false
   return (
-    <StatSheet label={`${card.name} roster, season per game`} own className="mg-sheet-stats">
-      <StatHead lead={<span className="sr-only">Player</span>} own="Slot" />
-      {card.roster.map((p, i) => {
-        const out = p.injury_status === 'OUT'
-        // An OUT player in a starting slot: the pen strikes the slot and writes what it really is.
-        const strike = p.role === 'starter' && out && !corrected
-        if (strike) corrected = true
-        const prev = card.roster[i - 1]
-        return (
-          <StatRow
-            key={p.player_id}
-            className={prev && prev.role !== p.role ? 'mg-grp' : undefined}
-            own={
-              <span className={`mg-slot mg-slot-${p.role}`}>
-                {strike ? (
-                  <PenCorrection word="empty" seed={5} delay={300}>
-                    {p.slot}
-                  </PenCorrection>
-                ) : (
-                  p.slot
-                )}
-                <span className="sr-only"> {ROLE_WORD[p.role]}</span>
-              </span>
-            }
-            who={
-              <StatWho
-                face={<PlayerHead player={{ id: p.player_id, name: p.name }} team={p.pro_team} size={32} />}
-                name={
-                  <PlayerLink
-                    player={{ id: p.player_id, name: p.name }}
-                    after={hurt(p.injury_status)}
-                  />
-                }
-                sub={[
-                  p.positions.slice(0, 2).join('/'),
-                  p.pro_team || 'FA',
-                  p.acquired === 'ADD' ? 'added' : p.acquired === 'TRADE' ? 'traded for' : '',
-                ]
-                  .filter(Boolean)
-                  .join(' · ')}
-              />
-            }
-            line={line(p)}
-            note={p.per_game ? undefined : 'No games yet'}
-          />
-        )
-      })}
-    </StatSheet>
+    <div className="mg-slide">
+      <StatSheet label={`${card.name} roster, season per game`} own className="mg-sheet-stats">
+        <StatHead lead={<span className="sr-only">Player</span>} own="Slot" />
+        {card.roster.map((p, i) => {
+          const out = p.injury_status === 'OUT'
+          // An OUT player in a starting slot: the pen strikes the slot and writes what it really is.
+          const strike = p.role === 'starter' && out && !corrected
+          if (strike) corrected = true
+          const prev = card.roster[i - 1]
+          return (
+            <StatRow
+              key={p.player_id}
+              className={prev && prev.role !== p.role ? 'mg-grp' : undefined}
+              own={
+                <span className={`mg-slot mg-slot-${p.role}`}>
+                  {strike ? (
+                    <PenCorrection word="empty" seed={5} delay={300}>
+                      {p.slot}
+                    </PenCorrection>
+                  ) : (
+                    p.slot
+                  )}
+                  <span className="sr-only"> {ROLE_WORD[p.role]}</span>
+                </span>
+              }
+              who={
+                <StatWho
+                  face={<PlayerHead player={{ id: p.player_id, name: p.name }} team={p.pro_team} size={32} />}
+                  name={<PlayerLink player={{ id: p.player_id, name: p.name }} after={hurt(p.injury_status)} />}
+                  sub={[
+                    p.positions.slice(0, 2).join('/'),
+                    p.pro_team || 'FA',
+                    p.acquired === 'ADD' ? 'added' : p.acquired === 'TRADE' ? 'traded for' : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                />
+              }
+              line={line(p)}
+              note={p.per_game ? undefined : 'No games yet'}
+            />
+          )
+        })}
+      </StatSheet>
+    </div>
   )
 }
 
