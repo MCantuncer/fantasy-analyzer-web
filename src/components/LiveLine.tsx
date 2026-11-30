@@ -20,20 +20,21 @@ import { LiveQuarters } from "./LiveQuarters";
 import "./LiveLine.css";
 
 /**
- * Live line under the box score of a game in progress (Can 2026-11-23): where each player of the shown team
+ * Live line under the box score of a game in progress (Can 2026-11-23): where each player of the clubs on show
  * ends tonight, from his line at tip-off, his night so far and the score. One track a player, all on the same
  * scale: what he has (solid), what is still to come (soft), his line at tip-off (a tick). Pro. Prefix lvl-.
  */
 export function LiveLine({
   game,
-  team,
+  teams,
   day,
   leagueId,
   season,
   creds,
 }: {
   game: Game;
-  team: Game["away"];
+  /** The clubs whose players are listed: both where the box shows both, the picked one on a phone. */
+  teams: Game["away"][];
   day: number | null;
   leagueId: number;
   season: number;
@@ -56,18 +57,16 @@ export function LiveLine({
     );
   const data = q.data;
   if (!data || data.status !== "live" || data.elapsed == null) return null;
-  const rows = sideRows(data, team.pro_team_id);
+  const sides = teams
+    .map((team) => ({ team, rows: sideRows(data, team.pro_team_id) }))
+    .filter((x) => x.rows.length > 0);
+  const rows = sides.flatMap((x) => x.rows);
   if (!rows.length && !data.quarters) return null;
+  // One scale for every club on show, so a track on one reads against a track on the other.
   const max = scaleOf(rows);
   const pct = (x: number) => `${Math.max(0, Math.min(100, (x / max) * 100))}%`;
   return (
-    <section
-      className="lvl"
-      aria-label="Live line"
-      style={
-        { "--tl": teamLight(team.abbrev) ?? "var(--accent)" } as CSSProperties
-      }
-    >
+    <section className="lvl" aria-label="Live line">
       <header className="lvl-head">
         <h3>Live line</h3>
         <p className="lvl-sub">
@@ -97,68 +96,79 @@ export function LiveLine({
             <span className="lvl-ln">Line</span>
             <span>vs Line</span>
           </div>
-          <ol className="lvl-rows">
-            {rows.map((r) => {
-              const v = vsLine(r);
-              const pf = foulTag(r.fouls, data.elapsed ?? 0);
-              return (
-                <li key={r.player_id} className="lvl-row">
-                  <span className="lvl-name">
-                    <PlayerLink
-                      player={{ id: r.player_id, name: r.name }}
-                      decorative
-                    >
-                      <PlayerHead
-                        player={{ id: r.player_id, name: r.name }}
-                        size={22}
-                        team={team.abbrev}
-                      />
-                    </PlayerLink>
-                    <span className="lvl-who">
-                      <PlayerLink player={{ id: r.player_id, name: r.name }} />
-                    </span>
-                    {pf && (
+          {sides.map(({ team, rows }) => (
+            <div
+              key={team.pro_team_id}
+              className="lvl-side"
+              style={
+                { "--tl": teamLight(team.abbrev) ?? "var(--accent)" } as CSSProperties
+              }
+            >
+              {sides.length > 1 && <h4 className="lvl-team">{team.name}</h4>}
+              <ol className="lvl-rows" aria-label={team.name}>
+                {rows.map((r) => {
+                  const v = vsLine(r);
+                  const pf = foulTag(r.fouls, data.elapsed ?? 0);
+                  return (
+                    <li key={r.player_id} className="lvl-row">
+                      <span className="lvl-name">
+                        <PlayerLink
+                          player={{ id: r.player_id, name: r.name }}
+                          decorative
+                        >
+                          <PlayerHead
+                            player={{ id: r.player_id, name: r.name }}
+                            size={22}
+                            team={team.abbrev}
+                          />
+                        </PlayerLink>
+                        <span className="lvl-who">
+                          <PlayerLink player={{ id: r.player_id, name: r.name }} />
+                        </span>
+                        {pf && (
+                          <span
+                            className={`lvl-pf lvl-pf-${pf.level}`}
+                            aria-hidden="true"
+                          >
+                            {pf.text}
+                          </span>
+                        )}
+                        <span className="sr-only">
+                          : {rowSentence(r, data.elapsed ?? 0)}
+                        </span>
+                      </span>
+                      <span className="lvl-track" aria-hidden="true">
+                        <span
+                          className="lvl-rest"
+                          style={{ width: pct(r.final) }}
+                        />
+                        <span className="lvl-now" style={{ width: pct(r.pts) }} />
+                        <span
+                          className="lvl-tick"
+                          style={{ left: pct(r.line_pts) }}
+                        />
+                      </span>
+                      <span className="lvl-n num" aria-hidden="true">
+                        {r.pts}
+                      </span>
+                      <span className="lvl-n lvl-end num" aria-hidden="true">
+                        {Math.round(r.final)}
+                      </span>
+                      <span className="lvl-n lvl-ln num" aria-hidden="true">
+                        {Math.round(r.line_pts)}
+                      </span>
                       <span
-                        className={`lvl-pf lvl-pf-${pf.level}`}
+                        className={`lvl-n lvl-vs num ${v.dir}`}
                         aria-hidden="true"
                       >
-                        {pf.text}
+                        {v.text}
                       </span>
-                    )}
-                    <span className="sr-only">
-                      : {rowSentence(r, data.elapsed ?? 0)}
-                    </span>
-                  </span>
-                  <span className="lvl-track" aria-hidden="true">
-                    <span
-                      className="lvl-rest"
-                      style={{ width: pct(r.final) }}
-                    />
-                    <span className="lvl-now" style={{ width: pct(r.pts) }} />
-                    <span
-                      className="lvl-tick"
-                      style={{ left: pct(r.line_pts) }}
-                    />
-                  </span>
-                  <span className="lvl-n num" aria-hidden="true">
-                    {r.pts}
-                  </span>
-                  <span className="lvl-n lvl-end num" aria-hidden="true">
-                    {Math.round(r.final)}
-                  </span>
-                  <span className="lvl-n lvl-ln num" aria-hidden="true">
-                    {Math.round(r.line_pts)}
-                  </span>
-                  <span
-                    className={`lvl-n lvl-vs num ${v.dir}`}
-                    aria-hidden="true"
-                  >
-                    {v.text}
-                  </span>
-                </li>
-              );
-            })}
-          </ol>
+                    </li>
+                  );
+                })}
+              </ol>
+            </div>
+          ))}
           <p className="lvl-note small muted">
             From his line at tip-off, his night so far and the score. A quiet
             start isn't made up later; a big lead or deficit costs starters

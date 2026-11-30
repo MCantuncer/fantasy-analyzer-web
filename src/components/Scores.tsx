@@ -9,22 +9,19 @@ import {
   type CSSProperties,
   type ReactNode,
 } from 'react'
-import { ArrowDown, ArrowUp, CaretLeft, CaretRight, X } from '@phosphor-icons/react'
+import { CaretLeft, CaretRight, X } from '@phosphor-icons/react'
 import { fetchScoreGames, fetchScores, fetchScoreSits } from '../api/client'
-import type { FixtureDay, Game, GameLine, ScoreDay } from '../api/client'
+import type { FixtureDay, Game, ScoreDay } from '../api/client'
 import type { Credentials } from '../lib/credentials'
 import { GROUP_WORD, best, dayLabel, groupGames, longDayLabel, nickname, statLine } from '../lib/scores'
-import { PlayerHead, TeamLogo } from './PlayerHead'
+import { TeamLogo } from './PlayerHead'
 import { teamColours } from '../lib/league'
 import { teamLight } from '../lib/nbaTeams'
-import { useFitsWidth } from '../lib/useFitsWidth'
 import './Scores.css'
 import './ScoresBox.css'
 import './ScoresRundown.css'
-import { BOX_CATS, floorKnown, nextSort, sortLines, splitFloor, splitStarters } from '../lib/boxSort'
-import { OnCourtGlyph, OnCourtRing } from './OnCourtRing'
-import { BenchBreak, StarterNote } from './StartersSplit'
-import type { BoxSort } from '../lib/boxSort'
+import { floorKnown, nextSort, type BoxCat, type BoxSort } from '../lib/boxSort'
+import { BoxQuarters, OnCourtKey, TeamSheet, type Owner } from './ScoresBoxSheet'
 import { AllNbaGames, ScoresWeek } from './ScoresWeek'
 import { GameTime, emberOf } from './GameTime'
 import { timeLeftLine } from '../lib/gameClock'
@@ -32,7 +29,6 @@ import { PlayerLink } from './PlayerCard'
 import { DayStrip, ScoresHead } from './ScoresHead'
 import { ScoresMatchup } from './ScoresMatchup'
 import { ScoresOnCourt } from './ScoresOnCourt'
-import { ShotSplit } from './ShotSplit'
 import type { Lens } from './ScoresLens'
 import { BoxGhost, BoxSlot, type FrontRowIntent } from './ScoresFrontRow'
 import { reducedMotion } from '../lib/frontRow'
@@ -186,13 +182,15 @@ export function Scores({ leagueId, season, teamId, teams, creds, matchup }: Prop
   // Games outside your matchup (started, none of yours or your rival's) move to the end.
   const rivalId = matchup?.opponentId
   // The rival's crest colour lights the Tonight card's far corner and their face rings.
-  const rivalColour =
-    rivalId != null
-      ? teamColours(
-          teams.map((t) => t.id),
-          teamId,
-        ).get(rivalId)
-      : undefined
+  const colours = teamColours(
+    teams.map((t) => t.id),
+    teamId,
+  )
+  const rivalColour = rivalId != null ? colours.get(rivalId) : undefined
+  // Every fantasy team as a box score's owner column shows it: its crest colour and its letters.
+  const owners = new Map<number, Owner>(
+    teams.map((t) => [t.id, { abbrev: t.abbrev, name: t.name, colour: colours.get(t.id) ?? 'var(--muted)' }]),
+  )
   const sides: Sides = {
     you: { name: teams.find((t) => t.id === teamId)?.name ?? 'You', colour: 'var(--gold)' },
     rival:
@@ -255,6 +253,7 @@ export function Scores({ leagueId, season, teamId, teams, creds, matchup }: Prop
             rivalColour={rivalColour}
             sides={sides}
             abbrev={abbrev}
+            owners={owners}
             date={data.date}
             pending={pending}
             failed={failed}
@@ -362,6 +361,7 @@ function GameBoard({
   rivalColour,
   sides,
   abbrev,
+  owners,
   date,
   pending,
   failed,
@@ -378,6 +378,7 @@ function GameBoard({
   rivalColour?: string
   sides: Sides
   abbrev: Map<number, string>
+  owners: Map<number, Owner>
   date: string | null | undefined
   pending: boolean
   failed: boolean
@@ -513,11 +514,11 @@ function GameBoard({
         teamId={teamId}
         rivalId={rivalId}
         rivalColour={rivalColour}
-        abbrev={abbrev}
+        owners={owners}
         after={
           open.status === 'live'
-            ? (side) => (
-                <LiveLine game={open} team={side} day={day} leagueId={leagueId} season={season} creds={creds} />
+            ? (teams) => (
+                <LiveLine game={open} teams={teams} day={day} leagueId={leagueId} season={season} creds={creds} />
               )
             : undefined
         }
@@ -863,51 +864,42 @@ function BoxScore({
   teamId,
   rivalId = null,
   rivalColour,
-  abbrev,
+  owners,
   after,
   ...nav
 }: BoxNav & {
   game: Game
   date: string | null | undefined
   teamId: number
-  /** This week's opponent: their players' rows get an edge in the rival's crest colour. */
+  /** This week's opponent. */
   rivalId?: number | null
   rivalColour?: string
-  abbrev: Map<number, string>
-  /** Under the table, for the team shown: the live line while the game is on. */
-  after?: (side: Game['away']) => ReactNode
+  /** The league's fantasy teams, for the owner column. */
+  owners: Map<number, Owner>
+  /** Under the sheets, for the clubs on show: the live line while the game is on. */
+  after?: (sides: Game['away'][]) => ReactNode
 }) {
-  // It opens in place under its game, so it never scrolls the page (Front Row).
-  // The header row stays in view while you scroll down the players. A table that fits sticks
-  // under the top bar; one too wide for the card scrolls in a window-tall box of its own.
-  const wrap = useRef<HTMLDivElement>(null)
-  const fits = useFitsWidth(wrap)
-
-  // Tapping a category sorts the team's players by it and lights that column. Columns 1-3 are Player, Owner and Min; the categories follow.
+  // It opens in place under its game, so it never scrolls the page (Front Row). Each club is a stat sheet:
+  // on a phone the ten figures sit under the name, so nothing scrolls sideways.
+  // Tapping a category sorts each club's players by it and lights that column.
   const [sort, setSort] = useState<BoxSort>(null)
-  const col = sort ? BOX_CATS.findIndex((c) => c.key === sort.cat) + 4 : undefined
+  const onSort = (cat: BoxCat) => setSort((s) => nextSort(s, cat))
 
-  // One team at a time keeps the box score short (Can, 2026-11-06). It opens on the team with more
-  // of your players (the away team on a tie) and keeps your pick until another game is opened.
+  // A wide screen shows both clubs, one under the other. A phone shows one at a time, to keep the box short
+  // (Can, 2026-11-06): it opens on the club with more of your players (the away club on a tie) and keeps
+  // your pick until another game is opened.
+  const phone = useMediaQuery('(max-width: 640px)')
   const sides = [game.away, game.home]
-  const mineOn = (side: Game['away']) =>
-    game.lines.filter((l) => l.pro_team_id === side.pro_team_id && l.owner_team_id === teamId).length
+  const linesOf = (side: Game['away']) => game.lines.filter((l) => l.pro_team_id === side.pro_team_id)
+  const mineOn = (side: Game['away']) => linesOf(side).filter((l) => l.owner_team_id === teamId).length
   const opening = mineOn(game.home) > mineOn(game.away) ? game.home : game.away
   const [picked, setPicked] = useState<{ game: number; team: number } | null>(null)
   const side = sides.find((s) => picked?.game === game.id && s.pro_team_id === picked.team) ?? opening
+  const shown = phone ? [side] : sides
   const fa = best(game.lines.filter((l) => l.owner_team_id == null))
-  // No sort: the starting five, a break, then the bench (Can, 2026-11-06). A sort ranks the whole team.
-  const teamLines = game.lines.filter((l) => l.pro_team_id === side.pro_team_id)
-  // Ringed Five (Can, 2026-11-29): while the game is on and ESPN says who is on the floor (floorKnown), they
-  // get a pen ring and, by default, lead the list above the Bench cut. Anything less sure shows nothing.
-  const known = floorKnown(teamLines, game.status === 'live')
+  // Ringed Five (Can, 2026-11-29): the key is there while a club on show has its five named.
+  const known = shown.some((s) => floorKnown(linesOf(s), game.status === 'live'))
   const [fiveFirst, setFiveFirst] = useState(readFiveFirst)
-  const floor = known && fiveFirst ? splitFloor(teamLines, sort) : null
-  const split = floor ? null : splitStarters(teamLines, sort)
-  // Sorted, the five lose their block, so each keeps his face lit by the team's colour.
-  // Your and your rival's abbreviations size the dot box, so both dots line up hugging the wider name.
-  const marked = [teamId, rivalId].flatMap((id) => (id != null && abbrev.has(id) ? [abbrev.get(id)!] : []))
-  // Desktop: in the title line. Phones: its own row. Narrow screens use the clubs' nicknames.
   const teamSwitch = (short: boolean) => (
     <div className="segmented sc-team-switch" role="group" aria-label="Team">
       {sides.map((s) => (
@@ -924,112 +916,36 @@ function BoxScore({
       ))}
     </div>
   )
-  const row = (l: GameLine) => (
-    <BoxRow
-      key={l.player_id}
-      line={l}
-      mine={l.owner_team_id === teamId}
-      rival={rivalId != null && l.owner_team_id === rivalId}
-      abbrev={abbrev}
-      marked={marked}
-      starter={!split && !floor && l.starter}
-      floor={known}
-      team={side.abbrev}
-    />
-  )
   return (
-    <div className="sc-box box-card" style={rivalColour ? ({ '--rival': rivalColour } as CSSProperties) : undefined}>
-      <BoxTitle game={game} date={date} teamSwitch={teamSwitch} {...nav} />
+    <div className="sc-box bx" style={rivalColour ? ({ '--rival': rivalColour } as CSSProperties) : undefined}>
+      <BoxTitle game={game} date={date} teamSwitch={phone ? teamSwitch : undefined} {...nav} />
       <CallBand game={game} />
-      <div
-        ref={wrap}
-        className={`table-wrap box-scroll${fits ? ' fits' : ''}`}
-        {...(fits ? {} : { tabIndex: 0, role: 'region', 'aria-label': 'Box score' })}
-      >
-        <table
-          className="box"
-          data-col={col}
-          data-oncourt={known ? '' : undefined}
-          data-floor={floor ? '' : undefined}
-        >
-          <thead>
-            <tr>
-              <th scope="col" className="left">
-                PLAYER
-                {known && (
-                  <button
-                    type="button"
-                    className="sc-oc-key"
-                    aria-pressed={fiveFirst}
-                    onClick={() => {
-                      setFiveFirst(!fiveFirst)
-                      saveFiveFirst(!fiveFirst)
-                    }}
-                  >
-                    <OnCourtGlyph />
-                    On court
-                    {fiveFirst && <ArrowDown className="sc-dir" size={10} weight="bold" aria-hidden />}
-                  </button>
-                )}
-              </th>
-              <th scope="col" className="left" title="The fantasy team in this league that owns him">
-                OWNER
-              </th>
-              <th scope="col">MIN</th>
-              {BOX_CATS.map((c) => {
-                const on = sort?.cat === c.key ? sort : null
-                return (
-                  <th
-                    key={c.key}
-                    scope="col"
-                    aria-sort={on ? (on.dir === 'desc' ? 'descending' : 'ascending') : undefined}
-                  >
-                    <button
-                      type="button"
-                      className="sc-key"
-                      title={`Sort by ${c.name}`}
-                      onClick={() => setSort((s) => nextSort(s, c.key))}
-                    >
-                      {c.label}
-                      {on &&
-                        (on.dir === 'desc' ? (
-                          <ArrowDown className="sc-dir" size={10} weight="bold" aria-hidden />
-                        ) : (
-                          <ArrowUp className="sc-dir" size={10} weight="bold" aria-hidden />
-                        ))}
-                      <span className="sc-caret" aria-hidden="true" />
-                    </button>
-                  </th>
-                )
-              })}
-            </tr>
-          </thead>
-          {floor ? (
-            <>
-              <tbody key={`${side.pro_team_id}-floor`} className="sc-starters">
-                {floor.floor.map(row)}
-              </tbody>
-              <tbody key={`${side.pro_team_id}-off`} className="sc-bench">
-                <BenchBreak count={floor.bench.length} abbrev={side.abbrev} />
-                {floor.bench.map(row)}
-              </tbody>
-            </>
-          ) : split ? (
-            <>
-              <tbody key={`${side.pro_team_id}-starters`} className="sc-starters">
-                {split.starters.map(row)}
-              </tbody>
-              <tbody key={`${side.pro_team_id}-bench`} className="sc-bench">
-                <BenchBreak count={split.bench.length} abbrev={side.abbrev} />
-                {split.bench.map(row)}
-              </tbody>
-            </>
-          ) : (
-            <tbody key={side.pro_team_id}>{sortLines(teamLines, sort).map(row)}</tbody>
-          )}
-        </table>
-      </div>
-      {after?.(side)}
+      {known && (
+        <div className="bx-tools">
+          <OnCourtKey
+            on={fiveFirst}
+            onChange={(on) => {
+              setFiveFirst(on)
+              saveFiveFirst(on)
+            }}
+          />
+        </div>
+      )}
+      {phone && <BoxQuarters game={game} />}
+      {shown.map((s) => (
+        <TeamSheet
+          key={s.pro_team_id}
+          game={game}
+          side={s}
+          teamId={teamId}
+          rivalId={rivalId}
+          owners={owners}
+          sort={sort}
+          onSort={onSort}
+          fiveFirst={fiveFirst}
+        />
+      ))}
+      {after?.(shown)}
       {fa && (
         <p className="small muted box-foot">
           Best free agent in this game:{' '}
@@ -1040,96 +956,6 @@ function BoxScore({
         </p>
       )}
     </div>
-  )
-}
-
-function BoxRow({
-  line: l,
-  mine,
-  rival = false,
-  abbrev,
-  marked,
-  starter = false,
-  floor = false,
-  team,
-}: {
-  line: GameLine
-  mine: boolean
-  /** One of this week's opponent's players. */
-  rival?: boolean
-  abbrev: Map<number, string>
-  /** Your and your rival's abbreviations: they size the dot box so the dots line up. */
-  marked: string[]
-  /** Marks a starter while a sort has merged the list. */
-  starter?: boolean
-  /** The team's on-court flags are trusted: the five get a ring and a position tag, the rest step back. */
-  floor?: boolean
-  team: string
-}) {
-  const owner = l.owner_team_id == null ? 'FA' : (abbrev.get(l.owner_team_id) ?? '')
-  const checkedIn = useCheckIn(l.on_court)
-  const on = floor && l.on_court === true
-  const classes = [
-    mine && 'mine',
-    rival && 'rival',
-    starter && 'sc-starter',
-    on && 'sc-on',
-    on && checkedIn && 'sc-on-in',
-    floor && !on && 'sc-off',
-    floor && !on && l.minutes === 0 && 'sc-dnp',
-  ]
-  return (
-    <tr className={classes.filter(Boolean).join(' ') || undefined}>
-      <th scope="row">
-        <span className="box-player">
-          <PlayerLink player={{ id: l.player_id, name: l.name }} decorative>
-            <PlayerHead player={{ id: l.player_id, name: l.name }} size={24} team={starter ? team : undefined} />
-            {on && <OnCourtRing id={l.player_id} />}
-            {on && l.position && (
-              <span className="sc-pos" aria-hidden="true">
-                {l.position}
-              </span>
-            )}
-          </PlayerLink>
-          <PlayerLink player={{ id: l.player_id, name: l.name }} />
-          {on && <span className="sr-only">, On the court{l.position ? `, ${l.position}` : ''}</span>}
-          {starter && <StarterNote />}
-        </span>
-      </th>
-      <td className="left sc-owner">
-        {mine || rival ? (
-          // Your and your rival's abbreviations are stacked invisibly under the name, so the box is as wide as
-          // the wider of the two and the dot at its top right lands in the same spot on every marked row.
-          <span className="sc-owner-name">
-            <span className="sc-owner-text">{owner}</span>
-            {[...new Set(marked)].map((a) => (
-              <span key={a} className="sc-owner-sizer" aria-hidden="true">
-                {a}
-              </span>
-            ))}
-            <span className={`sc-owner-dot ${mine ? 'you' : 'rival'}`} aria-hidden="true" />
-          </span>
-        ) : (
-          owner
-        )}
-        {mine && <span className="sr-only"> (you)</span>}
-        {rival && <span className="sr-only"> (your opponent)</span>}
-      </td>
-      <td className="muted">{l.minutes}</td>
-      {BOX_CATS.map(({ key }) =>
-        key === 'fg' || key === 'ft' ? (
-          <td key={key} className="shot-cell">
-            <ShotSplit
-              made={key === 'fg' ? l.fgm : l.ftm}
-              attempts={key === 'fg' ? l.fga : l.fta}
-              label={key === 'fg' ? 'FG' : 'FT'}
-            />
-          </td>
-        ) : (
-          <td key={key}>{key === 'pts' ? <strong>{l.pts}</strong> : l[key]}</td>
-        ),
-      )}
-    </tr>
   )
 }
 
@@ -1149,18 +975,4 @@ function saveFiveFirst(on: boolean) {
   } catch {
     // Private mode or blocked storage: the choice lasts until the box closes.
   }
-}
-
-/**
- * Whether a player on the floor got there by checking in while we watched (bench, then on the court), so his
- * mark draws in once. A player already on the floor when the box score opens just has it.
- */
-function useCheckIn(onCourt: boolean | null | undefined): boolean {
-  const [seen, setSeen] = useState(onCourt)
-  const [checkedIn, setCheckedIn] = useState(false)
-  if (seen !== onCourt) {
-    setSeen(onCourt)
-    setCheckedIn(seen === false && onCourt === true)
-  }
-  return checkedIn
 }

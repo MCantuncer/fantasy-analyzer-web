@@ -96,6 +96,31 @@
   font-weight: 700;
 }
 
+/* A sheet that sorts: each stat's name is a button the height of the head; the sorted column stands in full ink. */
+.ss-h .ss-sort {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.ss-h .ss-sort:hover,
+.ss-h .ss-lit {
+  color: var(--text);
+}
+.ss-r .ss-lit:not(.ss-z) {
+  font-weight: 700;
+  color: var(--text);
+}
+
 /* Minutes of 48 as light: the strip ends in one hard edge, and the number is printed just past it. */
 .ss-min {
   display: flex;
@@ -122,6 +147,10 @@
     rgb(var(--lamp) / calc(0.46 * var(--lamp-a)))
   );
   transform-origin: 0 50%;
+}
+/* On paper, light does not show: the strip is a wash of ink instead, ending on the same hard edge. */
+:root[data-theme='light'] .ss-tr {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--text) 3%, transparent), color-mix(in srgb, var(--text) 16%, transparent));
 }
 
 @media (prefers-reduced-motion: no-preference) {
