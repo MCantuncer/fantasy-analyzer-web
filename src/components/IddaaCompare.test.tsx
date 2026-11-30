@@ -89,7 +89,7 @@ describe('Our Estimates head', () => {
     expect(onHealth).toHaveBeenCalled()
     expect(screen.getByRole('heading', { level: 1, name: 'Our Estimates' })).toBeTruthy()
     expect(screen.queryByText(/never feeds our model/)).toBeNull()
-    // One How to read per layout (wide in row 1, the phone's book in row 2); CSS shows one of them.
+    // One How to read per layout (wide with its words, the phone's book alone); CSS shows one of them.
     const how = screen.getAllByRole('button', { name: 'How to read' })
     expect(how).toHaveLength(2)
     await screen.findByRole('tablist', { name: 'Night' })
@@ -102,7 +102,7 @@ describe('Our Estimates head', () => {
     expect(screen.queryByRole('button', { name: 'Site health' })).toBeNull()
   })
 
-  it('puts the nights and one meta line in the second row, and the last look in the foot', async () => {
+  it("puts the night's state under the name, the nights in the second row, and the last look in the foot", async () => {
     // only the clock moves to 21:30: one game final, one live, two still to tip
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date('2026-11-22T21:30:00Z'))
@@ -119,6 +119,7 @@ describe('Our Estimates head', () => {
     expect(within(tabs).getAllByRole('tab').map((t) => t.getAttribute('aria-selected'))).toEqual(['false', 'true'])
     expect(within(tabs).getByRole('tab', { selected: true }).textContent).toContain('Tonight')
     const meta = head.querySelector('.ic-meta') as HTMLElement
+    expect(meta.previousElementSibling).toBe(screen.getByRole('heading', { level: 1, name: 'Our Estimates' }))
     // the slate's own words: Live and Up next
     expect(meta.textContent).toMatch(/^1 live2 up nextNext tip /)
     expect(meta.textContent).not.toContain('Last look')

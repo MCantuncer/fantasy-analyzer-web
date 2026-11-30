@@ -18,8 +18,9 @@ describe('ScoresHow', () => {
     const items = notes.querySelectorAll('li')
     expect(items).toHaveLength(3)
     expect(items[0].textContent).toMatch(
-      /^Our call is our score for each game, locked at tip-off\. .*green sure, amber a lean, grey a coin flip\.$/,
+      /^Our call is our score for each game, locked at tip-off, .* hollow while the game is open,\s+a green dot once we called the winner,\s+a red cross when we did not\.$/,
     )
+    expect([...items[0].querySelectorAll('.nc-mark')].map((m) => m.getAttribute('data-mark'))).toEqual(['open', 'hit', 'miss'])
     expect(items[1].textContent).toMatch(/ESPN's fantasy stats/)
     expect(items[2].textContent).toBe('Owner in a box score is the fantasy team in this league.')
   })

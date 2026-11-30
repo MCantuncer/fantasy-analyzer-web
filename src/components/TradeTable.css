@@ -2,8 +2,10 @@
    Three columns from 900px, one column below, phone spacing from 640px down. */
 .tt {
   position: relative;
+  /* the centre column: a beam from either end runs half of it, to the seam (TradePark.css) */
+  --tt-mid: 184px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 184px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) var(--tt-mid) minmax(0, 1fr);
   grid-template-areas:
     'give mid get'
     'foot foot foot';
@@ -91,7 +93,8 @@
 .tt-plate {
   position: sticky;
   top: 128px;
-  z-index: 1;
+  /* over the beams that cross the centre column (TradePark.css) */
+  z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -106,6 +109,46 @@
   line-height: 20px;
   font-weight: 500;
   color: var(--text-2);
+}
+
+/* Edges show who gains (Hard Light), where the two ends stand side by side: the plate's edge toward your
+   end is signed for your odds, its edge toward theirs stands in ink when their odds rise. */
+@media (min-width: 900px) {
+  .tt-plate[data-you]::before,
+  .tt-plate[data-them]::after {
+    content: '';
+    position: absolute;
+    top: 16px;
+    bottom: 16px;
+    width: 2px;
+  }
+
+  .tt-plate[data-you]::before {
+    left: 0;
+    background: var(--help);
+  }
+
+  .tt-plate[data-you='down']::before {
+    background: var(--hurt);
+  }
+
+  .tt-plate[data-them]::after {
+    right: 0;
+    background: var(--pen);
+  }
+}
+
+@media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+  .tt-plate[data-you]::before,
+  .tt-plate[data-them]::after {
+    animation: tt-edge 420ms var(--arrive) 360ms backwards;
+  }
+}
+
+@keyframes tt-edge {
+  from {
+    transform: scaleY(0);
+  }
 }
 
 .tt-plate-big {

@@ -197,6 +197,124 @@
   background: linear-gradient(90deg, var(--house), transparent 80%), var(--raised);
 }
 
+/* Two walls facing (Hard Light): what crosses is light. From 900px, where the walls stand side by side, a
+   player in the deal is a band of light that runs out of his wall, and a beam carries it over the dark
+   centre to the seam, where the odds stand. Yours leave from the left, theirs come from the right; the
+   plate hides a beam that passes behind it. */
+@media (min-width: 900px) {
+  .park-row.park-in,
+  .park-get .park-card {
+    --beam: calc(var(--tt-mid, 184px) / 2);
+    --beam-ink: rgb(var(--lamp) / calc(0.6 * var(--lamp-a)));
+    position: relative;
+    z-index: 1;
+  }
+
+  .park-row.park-in {
+    background: none;
+  }
+
+  .park-row.park-in::before,
+  .park-get .park-card::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    top: 0;
+    bottom: 0;
+  }
+
+  /* the band reaches the wall's inner edge: 16px past the row, 24px before the card */
+  .park-row.park-in::before {
+    left: 0;
+    right: -16px;
+    background: linear-gradient(90deg, transparent 12%, var(--house));
+  }
+
+  .park-get .park-card::before {
+    top: -8px;
+    bottom: -8px;
+    left: -24px;
+    right: 0;
+    background: linear-gradient(270deg, transparent 12%, var(--house));
+  }
+
+  .park-row.park-in::after,
+  .park-get .park-card::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: var(--beam);
+    height: 2px;
+    margin-top: -1px;
+  }
+
+  .park-row.park-in::after {
+    left: calc(100% + 16px);
+    background: linear-gradient(90deg, color-mix(in srgb, var(--beam-ink) 35%, transparent), var(--beam-ink));
+    transform-origin: 0 50%;
+  }
+
+  .park-get .park-card::after {
+    right: calc(100% + 24px);
+    background: linear-gradient(270deg, color-mix(in srgb, var(--beam-ink) 35%, transparent), var(--beam-ink));
+    transform-origin: 100% 50%;
+  }
+
+  /* the seam is lit between the highest and the lowest beam (lib/crossing): the light runs wall to wall */
+  .tt-mid[data-cross]::after {
+    content: '';
+    position: absolute;
+    left: calc(50% - 1px);
+    top: var(--cross-top);
+    width: 2px;
+    height: calc(var(--cross-bottom) - var(--cross-top));
+    background: rgb(var(--lamp) / calc(0.6 * var(--lamp-a)));
+  }
+
+  /* on paper white light does not show: the beams and the lit seam are drawn in the quiet ink */
+  :root[data-theme='light'] .park-row.park-in,
+  :root[data-theme='light'] .park-get .park-card {
+    --beam-ink: var(--ghost);
+  }
+
+  :root[data-theme='light'] .tt-mid[data-cross]::after {
+    background: var(--ghost);
+  }
+
+  /* the beam says it: the words stay for screen readers */
+  .park-mt .park-goes {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+  .park-row.park-in::after,
+  .park-get .park-card::after {
+    animation: park-beam 420ms var(--arrive) 120ms backwards;
+  }
+
+  .tt-mid[data-cross]::after {
+    animation: park-seam 420ms var(--arrive) 460ms backwards;
+  }
+}
+
+@keyframes park-seam {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes park-beam {
+  from {
+    transform: scaleX(0);
+  }
+}
+
 .park-mt .park-goes {
   display: inline-flex;
   align-items: center;
