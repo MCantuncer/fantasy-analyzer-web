@@ -1,17 +1,20 @@
 import { CaretRight, Check, Clock, Lightning, LinkSimple, ShieldCheck, Ticket, User, X } from '@phosphor-icons/react'
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties, FocusEvent, PointerEvent, ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { WHY_NOT, couponsOf, fmtOdds, legWhy, whyNot } from '../lib/coupons'
 import type { Coupon, CouponKind, CouponSlot, CouponSpec, Leg } from '../lib/coupons'
 import { STAT_NAME, STAT_UNIT, betFace, clock, nightLabel } from '../lib/iddaaCompare'
 import type { BookCompare, Line } from '../lib/iddaaCompare'
 import { bringKupon } from '../lib/kuponFront'
+import { kuponTally } from '../lib/kuponTally'
 import { teamLight } from '../lib/nbaTeams'
 import { usePlayerCard } from '../lib/playerCard'
 import type { CardBet } from '../lib/playerCard'
 import { happenedOf, worldOf } from '../lib/kuponWorlds'
 import { useMediaQuery } from '../lib/useMediaQuery'
 import { Chance } from './EstimateBits'
+import { KuponFigures } from './KuponFigures'
 import { KuponStack } from './KuponStack'
 import { KuponRecordView, NightHistory, SlipState } from './KuponNight'
 import { leadsOf, slotOf } from '../lib/kuponNight'
@@ -38,6 +41,7 @@ export function Kupons({
   onMatch,
   night = null,
   record = null,
+  figures = null,
 }: {
   data: BookCompare
   lines: Line[]
@@ -46,6 +50,8 @@ export function Kupons({
   night?: KuponNight | null
   /** One row per settled Kupon over the last nights (POST /api/book-compare/kupons/record). */
   record?: KuponRecord | null
+  /** The page head's spot for the night's figures (how many Kupons landed, are alive, lost). */
+  figures?: HTMLElement | null
 }) {
   const phone = useMediaQuery(STACK)
   const [lit, setLit] = useState<{ group: CouponKind; leg: string | null } | null>(null)
@@ -85,6 +91,7 @@ export function Kupons({
   const twin = slots.find((s) => s.spec.kind === 'matches' && s.same === 'safe') ?? null
   const shown = twin ? slots.filter((s) => s !== twin) : slots
   if (!kept && !slots.some((s) => s.coupon)) return null
+  const tally = kuponTally(shown)
   /** A saved Kupon picked on a slip: it slides in from the side of its time. */
   const turn = (kind: CouponKind, to: number) => {
     const l = leads?.find((x) => x.kind === kind)
@@ -182,6 +189,7 @@ export function Kupons({
   }
   return (
     <section className="ic-ku" aria-labelledby="ic-ku-h">
+      {figures && tally && createPortal(<KuponFigures tally={tally} />, figures)}
       <div className="ic-ku-head">
         <h2 id="ic-ku-h">
           <Ticket size={22} aria-hidden="true" />
