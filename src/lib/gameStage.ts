@@ -106,6 +106,29 @@ export function useShownGame(): { id: number; n: number } | null {
   )
 }
 
+// The match on the Game picks stage, for the rest of the page (the Kupon wires light its column).
+let staged: number | null = null
+const stageWatchers = new Set<() => void>()
+
+/** The stage says which match it shows (null when it leaves the page). */
+export function setStagedGame(id: number | null) {
+  if (staged === id) return
+  staged = id
+  stageWatchers.forEach((w) => w())
+}
+
+/** The match on the Game picks stage now, or null. */
+export function useStagedGame(): number | null {
+  return useSyncExternalStore(
+    (w) => {
+      stageWatchers.add(w)
+      return () => stageWatchers.delete(w)
+    },
+    () => staged,
+    () => null,
+  )
+}
+
 /** A number line's scale: centred on `mid`, wide enough for every value with some air, never
  *  narrower than `min` each side. */
 export function scaleAround(
