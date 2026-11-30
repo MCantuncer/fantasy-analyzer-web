@@ -14,12 +14,14 @@ import {
   phaseOf,
   pos,
   readGameParam,
+  setStagedGame,
   useShownGame,
   scaleAround,
   slateGroups,
   writeGameParam,
 } from '../lib/gameStage'
 import type { Phase } from '../lib/gameStage'
+import { tipOrder } from '../lib/kuponWires'
 import { isEdge, pickSide } from '../lib/quarterBets'
 import { kuponKey } from '../lib/coupons'
 import { useEscapeLayer } from '../lib/escapeStack'
@@ -672,7 +674,8 @@ export function GameSlate({
     return () => window.clearInterval(t)
   }, [])
   const groups = useMemo(() => slateGroups(games, now), [games, now])
-  const order = useMemo(() => groups.flatMap((s) => s.games), [groups])
+  // ‹ › and "Game 4 of 9" walk the night in tip order, the order of the wires' columns
+  const order = useMemo(() => tipOrder(games), [games])
   const [asked, setAsked] = useState<number | null>(readGameParam)
   const chosen = chosenGame(order, asked, now)
   const at = Math.max(
@@ -680,6 +683,12 @@ export function GameSlate({
     order.findIndex((g) => g.game_id === chosen),
   )
   const g = order[at]
+  // the rest of the page follows the match on stage (the Kupon wires light its column)
+  const staged = g?.game_id ?? null
+  useEffect(() => {
+    setStagedGame(staged)
+    return () => setStagedGame(null)
+  }, [staged])
   const [sheet, setSheet] = useState(false)
   const root = useRef<HTMLDivElement>(null)
   const switcher = useRef<HTMLButtonElement>(null)
@@ -699,9 +708,14 @@ export function GameSlate({
     if (next) pick(next.game_id)
   }
   // the Night File's "Show in Game picks": take the match it asks for (the page scrolls there itself)
+  // (an ask outlives the page it was made on: one for a match of another night is not this slate's)
   const shownGame = useShownGame()
+  const onSlate = useRef(order)
   useEffect(() => {
-    if (!shownGame) return
+    onSlate.current = order
+  })
+  useEffect(() => {
+    if (!shownGame || !onSlate.current.some((x) => x.game_id === shownGame.id)) return
     setAsked(shownGame.id)
     writeGameParam(shownGame.id)
   }, [shownGame])

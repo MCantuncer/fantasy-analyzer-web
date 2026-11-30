@@ -559,6 +559,14 @@ export interface Barem {
   fair?: number | null // game lines: the book's own chance for this bet, its cut taken out
 }
 
+/** Overs on game totals and team points are held for a week from Nov 30 (Can 2026-11-30): over 8 nights
+ *  they went 128 bets, said 51%, happened about 35%, while unders happened about 58%, and taking the
+ *  shooting luck out did not rescue them. A game tipping inside this window shows no over bet; the
+ *  server's lost-bet log still settles each one, so the week is scored on paper. */
+export const HOLD_OVERS = { from: '2026-11-30T12:00:00Z', to: '2026-12-08T12:00:00Z' }
+export const overHeld = (stat: Stat, tip: string | undefined): boolean =>
+  (stat === 'TOT' || stat === 'TEAM') && tip != null && tip >= HOLD_OVERS.from && tip < HOLD_OVERS.to
+
 export function baremOf(
   stat: Stat,
   j: Judged,
@@ -567,6 +575,7 @@ export function baremOf(
   rungs: CompareRung[] = [],
   player = false,
   other = '',
+  tip?: string,
 ): Barem | null {
   if (stat === 'WIN') {
     // our pick to win, at the book's odds for him (whatever its chance reads); settled by the
@@ -585,6 +594,7 @@ export function baremOf(
   const lean = j.ours - j.book
   if (Math.abs(lean) < 0.05 || !price) return null
   const side = lean > 0 ? 'over' : 'under'
+  if (side === 'over' && overHeld(stat, tip)) return null
   const word = side === 'over' ? 'Over' : 'Under'
   const pts = (v: number) => (v > 0 ? `+${num(v)}` : v < 0 ? num(v) : '0')
   const label =
@@ -632,7 +642,7 @@ function make(
 ): Line {
   const band = bandOf(stat, bands)
   const by = stat === 'WIN' && j.closer && j.ours != null && j.book != null ? Math.abs(j.ours - j.book) : null
-  const barem = baremOf(stat, j, extra.price ?? null, team, extra.rungs ?? [], kind === 'player', extra.other ?? '')
+  const barem = baremOf(stat, j, extra.price ?? null, team, extra.rungs ?? [], kind === 'player', extra.other ?? '', game.tip)
   const settled = duel(stat, j, barem)
   return {
     id,
