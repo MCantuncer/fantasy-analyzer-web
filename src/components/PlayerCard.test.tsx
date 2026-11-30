@@ -27,6 +27,7 @@ import {
 } from '../lib/playerCard'
 import type { CardBet } from '../lib/playerCard'
 import { DealChips, PlayerCardHost, PlayerChips, PlayerLink } from './PlayerCard'
+import weeks from '../lib/cardWeek.fixture.json'
 
 const teams = new Map([
   [3, 'Kucukesat Aspavas'],
@@ -305,6 +306,50 @@ describe('PlayerCard next game', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Jaden McDaniels' })
     await within(dialog).findByRole('tab', { name: /News, \d+ stor/ }) // the extras have landed
     expect(within(dialog).queryByText('Next game')).toBeNull()
+  })
+})
+
+describe('PlayerCard schedule this week', () => {
+  // Can, 2026-11-30: a well-designed "Schedule this week" on the card. Memphis, Nov 30 - Dec 6.
+  const next_game = {
+    minutes: 24, pts: 11, reb: 3, ast: 6, stl: 1, blk: 0, three_pm: 2, to: 1,
+    fgm: 4, fga: 8, ftm: 2, fta: 2, fg_pct: 0.474, ft_pct: 0.943,
+  }
+  const serve = (week: object | null) =>
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (url) =>
+      String(url).endsWith('/extras')
+        ? new Response(JSON.stringify({ news: [], names: {}, next_game }), { status: 200 })
+        : new Response(JSON.stringify({ ...card, news: [], week }), { status: 200 }),
+    )
+
+  it('stands his games on the week above Next game, which now says who and when, and opens one on a tap', async () => {
+    serve(weeks.monday)
+    renderHost(<PlayerLink player={{ id: 7, name: 'Jaden McDaniels' }} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Jaden McDaniels' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Jaden McDaniels' })
+    const week = await within(dialog).findByRole('region', { name: 'Schedule this week' })
+    const next = await within(dialog).findByRole('region', { name: 'Next game' })
+    expect(week.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(within(next).getByText('Tue @ PHI')).toBeInTheDocument()
+    const games = within(week).getAllByRole('button')
+    expect(games).toHaveLength(3)
+    expect(games[1]).toHaveAccessibleName(/back-to-back/)
+    expect(within(week).getByText('back-to-back')).toBeInTheDocument()
+    expect(week.textContent).toMatch(/3 to come/)
+    fireEvent.click(games[0])
+    expect(games[0]).toHaveAttribute('aria-expanded', 'true')
+    expect(within(week).getByText('Tue Dec 1 · 19:00 ET')).toBeInTheDocument()
+    fireEvent.click(games[0])
+    expect(games[0]).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('has no schedule without a week', async () => {
+    serve(null)
+    renderHost(<PlayerLink player={{ id: 7, name: 'Jaden McDaniels' }} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Jaden McDaniels' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Jaden McDaniels' })
+    await within(dialog).findByText('Form · last 3 games')
+    expect(within(dialog).queryByText('Schedule this week')).toBeNull()
   })
 })
 

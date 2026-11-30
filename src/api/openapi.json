@@ -7681,6 +7681,10 @@
             "$ref": "#/components/schemas/BookCut",
             "description": "Where the book takes its cut (comparison only)"
           },
+          "stretch": {
+            "$ref": "#/components/schemas/StretchRecord",
+            "description": "Far rungs: Our chance against the stretched one"
+          },
           "quarters": {
             "anyOf": [
               {
@@ -7691,10 +7695,6 @@
               }
             ],
             "description": "The quarter and first-half picks' record over the same nights (app/quarterbook.py)"
-          },
-          "stretch": {
-            "$ref": "#/components/schemas/StretchRecord",
-            "description": "Far rungs: Our chance against the stretched one"
           }
         },
         "type": "object",
@@ -7734,6 +7734,129 @@
         },
         "type": "object",
         "title": "BookRecordRequest"
+      },
+      "CardWeek": {
+        "properties": {
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/CardWeekDay"
+            },
+            "type": "array",
+            "title": "Days",
+            "description": "Monday to Sunday of the matchup week under way (from opening night)"
+          },
+          "nba": {
+            "items": {
+              "$ref": "#/components/schemas/CardWeekSpread"
+            },
+            "type": "array",
+            "title": "Nba",
+            "description": "How many games each NBA team plays this week, fewest first"
+          }
+        },
+        "type": "object",
+        "required": [
+          "days",
+          "nba"
+        ],
+        "title": "CardWeek"
+      },
+      "CardWeekDay": {
+        "properties": {
+          "day": {
+            "type": "integer",
+            "title": "Day",
+            "description": "ESPN scoring period"
+          },
+          "date": {
+            "type": "string",
+            "title": "Date",
+            "description": "US date, YYYY-MM-DD: fantasy days follow US dates"
+          },
+          "game": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CardWeekGame"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "His team's game that day; none = no game"
+          }
+        },
+        "type": "object",
+        "required": [
+          "day",
+          "date"
+        ],
+        "title": "CardWeekDay"
+      },
+      "CardWeekGame": {
+        "properties": {
+          "game_id": {
+            "type": "integer",
+            "title": "Game Id"
+          },
+          "opponent": {
+            "type": "string",
+            "title": "Opponent",
+            "description": "NBA team abbreviation"
+          },
+          "home": {
+            "type": "boolean",
+            "title": "Home"
+          },
+          "start": {
+            "type": "string",
+            "title": "Start",
+            "description": "Tip-off, ISO time in UTC"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "final",
+              "live",
+              "scheduled"
+            ],
+            "title": "Status"
+          },
+          "back_to_back": {
+            "type": "boolean",
+            "title": "Back To Back",
+            "description": "His team also played the day before"
+          }
+        },
+        "type": "object",
+        "required": [
+          "game_id",
+          "opponent",
+          "home",
+          "start",
+          "status",
+          "back_to_back"
+        ],
+        "title": "CardWeekGame"
+      },
+      "CardWeekSpread": {
+        "properties": {
+          "games": {
+            "type": "integer",
+            "title": "Games",
+            "description": "Games in the week"
+          },
+          "teams": {
+            "type": "integer",
+            "title": "Teams",
+            "description": "How many NBA teams play that many"
+          }
+        },
+        "type": "object",
+        "required": [
+          "games",
+          "teams"
+        ],
+        "title": "CardWeekSpread"
       },
       "CategoryDetail": {
         "properties": {
@@ -17134,6 +17257,17 @@
               }
             ],
             "description": "Set when his last 15 days run well above his usual"
+          },
+          "week": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CardWeek"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "His NBA team's games this matchup week; none outside the season or with no team"
           }
         },
         "type": "object",
