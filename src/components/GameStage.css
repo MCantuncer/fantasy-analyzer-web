@@ -12,7 +12,7 @@
   --gs-hover: rgb(255 240 220 / 0.035);
   --gs-track: var(--ic-track, #4a4138);
   --gs-tick: var(--text-2);
-  /* the Scores Rundown pen stroke under "Live" (ScoresRundown.css --rd-stroke) */
+  /* the pen stroke under "Live" */
   --gs-stroke: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 7' preserveAspectRatio='none'%3E%3Cpath d='M1.5 4.6C10 3.4 21 2.6 33 2.5S52 2.9 62.5 2.1' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round'/%3E%3C/svg%3E");
 }
 :root[data-theme='light'] .ic-gs,

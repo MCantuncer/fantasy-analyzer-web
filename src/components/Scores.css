@@ -1,20 +1,3 @@
-/* The score column sizes to the score itself, so a bold three-digit score ("108") never clips.
-   min-width is in the score's own font, so two- and three-digit scores still line up. */
-.game-card .team-row {
-  grid-template-columns: 28px minmax(0, 1fr) auto;
-}
-
-.game-card .team-row .score {
-  min-width: 3ch;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-
-/* Game cards: your players show as faces in the corner, so no gold edge on the card. */
-.game-grid .game-card.has-mine {
-  box-shadow: none;
-}
-
 /* Box score: the column names (Min, Pts, ... Ast, Stl) stay in view while you scroll down the
    players, so you never scroll back up to check which column is which. */
 .table-wrap.box-scroll thead th {
@@ -55,16 +38,9 @@
 
 /* Games first: the cards are up at once and the numbers fill in. While a new day loads,
    the last one stays on screen, a little faded, instead of going back to grey blocks. */
-.scores.scores-switching .game-grid,
 .scores.scores-switching .sm {
   opacity: 0.55;
   transition: opacity 0.2s ease;
-}
-
-/* A score still on its way: a hollow dash where the number will stand. */
-.game-card .team-row .score .sc-score-wait {
-  color: var(--ghost);
-  font-weight: 400;
 }
 
 .sc-filling {
@@ -93,7 +69,6 @@
 }
 
 /* Fade the numbers in when they land. */
-.game-card .team-row .score,
 .card .box tbody {
   animation: sc-fade-in 0.25s ease both;
 }
@@ -105,9 +80,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .scores.scores-switching .game-grid,
   .scores.scores-switching .sm,
-  .game-card .team-row .score,
   .card .box tbody {
     transition: none;
     animation: none;
@@ -151,99 +124,4 @@
     grid-template-columns: minmax(0, 1fr) 300px;
     align-items: start;
   }
-}
-
-/* ---------- Game Night: game cards ----------
-   A game you or your rival have players in lifts off the page and carries the owner mark (your crest
-   and count, theirs). Logos sit plain: the club-colour halo behind them read as nightclub light (Can,
-   2026-11-15). A started game with neither sits
-   back: flat, grey logos, "Not in your matchup". The winning score gets a small caret. */
-.game-grid .game-card.stake {
-  border-color: transparent;
-  box-shadow: var(--lift);
-}
-
-.game-grid .game-card.cold {
-  background: transparent;
-  box-shadow: var(--recess);
-}
-
-.game-card.cold .team-logo-slot img {
-  filter: grayscale(1);
-  opacity: 0.55;
-}
-
-.game-cold {
-  font-size: 12px;
-}
-
-/* The owner mark: your crest and your count, then your rival's crest and theirs. */
-.sc-own-marks {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  white-space: nowrap;
-}
-
-.sc-own-side {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.sc-own-side b {
-  font-size: 12.5px;
-  font-weight: 700;
-  color: var(--text);
-}
-
-.team-row .score .win-caret {
-  margin-left: 4px;
-  vertical-align: 0.12em;
-  fill: var(--text-2);
-}
-
-/* A game outside your matchup reads in secondary ink, winner included. */
-.game-card.cold .team-row.lead .score,
-.game-card.cold .team-row.lead .team-name b {
-  color: var(--text-2);
-}
-
-/* Your players in the foot, names only: whole names on one line, a "+N" for the ones that don't fit. */
-.game-foot .sc-names {
-  /* It takes the room the foot leaves, so what fits depends on the card, not on the names shown. */
-  flex: 1 1 0;
-  display: flex;
-  align-items: center;
-  column-gap: 10px;
-}
-.sc-names > .sc-name {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  white-space: nowrap;
-}
-.sc-names > .sc-name[hidden] {
-  display: none;
-}
-.sc-names .sc-name > .head {
-  flex: none;
-}
-/* One name too long for the card on its own: it shortens with an ellipsis rather than spill. */
-.sc-names > .sc-name:first-child {
-  flex: 0 1 auto;
-  min-width: 0;
-}
-.sc-names > .sc-name:first-child > .sc-name-text {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.sc-names > .sc-more {
-  flex: none;
-  color: var(--muted);
-}
-.sc-names > .sc-more::before {
-  content: '+' attr(data-more);
 }
