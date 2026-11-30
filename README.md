@@ -43,7 +43,7 @@ All the modelling happens in [fantasy-analyzer-api](https://github.com/MCantunce
 
 | | Feature | What you get |
 | --- | --- | --- |
-| ⚡ | **Moves** | Your best move today (a pickup or a trade) with your playoff odds before and after, trades to offer (Fair, where both teams' odds rise, and Bold, a win on paper for them), and how often you win each category. |
+| ⚡ | **Moves** | Your best move today (a pickup or a trade) with your playoff odds before and after, trades to offer (Fair, where both teams' odds rise, and Bold, a win on paper for them; each trade's change in your odds is a strip of light on one scale, so trades compare down the list), and how often you win each category. |
 | 🔁 | **Trade Park** | Pick up to four of your players and see every team's best deal for them, with acceptance odds, a ready-to-send pitch and your playoff odds before and after. On wide screens the players in the deal are lit and a beam of light runs from each to the centre line, where the odds stand. |
 | ⚖️ | **Check a Trade** | In Trade Park: enter any trade with any team, one they offered you or one you're about to send, and see what it does to both teams: a call for you (Take it, Close call, Pass), how it lands for them, both teams' playoff odds before and after, the paper value and who else has to be cut. |
 | 🧊 | **Injury risk** | Players who keep missing games carry an amber durability score (tap it for what it means), and every trade's odds count them for fewer games. |

@@ -1,5 +1,6 @@
-/* Playoffs (plo-): the after-odds, a short bar with a ghost tick at before, and ▲N; the other team's
-   line under it in ink. On a Moves row it sits on the centre line, and across the row on phones. */
+/* Playoffs (plo-): the after-odds, then the change (a gain strip on a Moves lane, a short bar with a ghost
+   tick at before on a plate) and ▲N; the other team's line under it in ink. On a Moves row it sits on the
+   centre line, and across the row on phones. */
 .plo {
   display: flex;
   flex-direction: column;
@@ -56,4 +57,52 @@
 .plo-them-d {
   font-weight: 650;
   color: var(--text);
+}
+
+/* The gain strip (Hard Light): the change in playoff odds as light. GAIN_FULL points reach the far end of
+   its 64px, on every lane, so the strips compare down the list; one hard edge in the helps or hurts
+   colour, and the signed figure just past it. No change is the edge alone, in ink. */
+.plo-gain {
+  display: inline-flex;
+  align-items: center;
+  width: 104px;
+}
+
+.plo-tr {
+  flex: none;
+  width: calc(var(--g, 0) * 64px);
+  min-width: 2px;
+  height: 14px;
+  box-sizing: border-box;
+  border-right: 2px solid var(--plo-edge, var(--text-2));
+  background: linear-gradient(
+    90deg,
+    rgb(var(--lamp) / calc(0.1 * var(--lamp-a))),
+    rgb(var(--lamp) / calc(0.46 * var(--lamp-a)))
+  );
+  transform-origin: 0 50%;
+}
+
+.plo-up {
+  --plo-edge: var(--help);
+}
+
+.plo-down {
+  --plo-edge: var(--hurt);
+}
+
+.plo-gain .plo-d {
+  margin-left: 8px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .plo-tr {
+    animation: plo-grow 520ms var(--arrive) calc(var(--i, 0) * 60ms) backwards;
+  }
+}
+
+@keyframes plo-grow {
+  from {
+    transform: scaleX(0);
+  }
 }
