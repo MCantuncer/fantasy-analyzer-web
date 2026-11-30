@@ -1,4 +1,4 @@
-import { ArrowDownLeft, ArrowUpRight, User } from '@phosphor-icons/react'
+import { ArrowDownLeft, ArrowsLeftRight, ArrowUpRight, User, UserPlus } from '@phosphor-icons/react'
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react'
@@ -888,6 +888,57 @@ function line(p: TeamCardPlayer): StatLine | null {
 
 const HEALTHY = new Set(['ACTIVE', 'NORMAL', ''])
 
+const GOT: Record<string, { word: string; Icon: typeof UserPlus }> = {
+  ADD: { word: 'Picked up', Icon: UserPlus },
+  TRADE: { word: 'Traded for', Icon: ArrowsLeftRight },
+}
+
+/** How he joined the team (drafted players get nothing): an icon, its word on hover or tap. */
+function HowGot({ acquired }: { acquired: string }) {
+  const ref = useRef<HTMLButtonElement>(null)
+  const [tip, setTip] = useState<{ x: number; y: number } | null>(null)
+  const hide = () => setTip(null)
+  const show = () => {
+    const r = ref.current?.getBoundingClientRect()
+    if (r) setTip({ x: r.left + r.width / 2, y: r.top })
+  }
+  useEffect(() => {
+    if (!tip) return
+    const t = window.setTimeout(hide, 2200)
+    window.addEventListener('scroll', hide, true)
+    return () => {
+      window.clearTimeout(t)
+      window.removeEventListener('scroll', hide, true)
+    }
+  }, [tip])
+  useEscapeLayer(tip != null, hide)
+  const got = GOT[acquired]
+  if (!got) return null
+  const { word, Icon } = got
+  return (
+    <>
+      <button
+        ref={ref}
+        type="button"
+        className="mg-got"
+        aria-label={word}
+        onClick={() => (tip ? hide() : show())}
+        onPointerEnter={(e) => e.pointerType === 'mouse' && show()}
+        onPointerLeave={(e) => e.pointerType === 'mouse' && hide()}
+      >
+        <Icon size={14} weight="bold" aria-hidden="true" />
+      </button>
+      {tip &&
+        createPortal(
+          <span className="mg-tip" role="tooltip" style={{ left: tip.x, top: tip.y }}>
+            {word}
+          </span>,
+          document.body,
+        )}
+    </>
+  )
+}
+
 /** The roster on the stat sheet: lineup slot, face, name, club, season per game. */
 function Rotation({ card }: { card: FantasyTeamCard | undefined }) {
   if (!card) return <p className="mg-quiet" aria-busy="true" />
@@ -922,13 +973,12 @@ function Rotation({ card }: { card: FantasyTeamCard | undefined }) {
                 <StatWho
                   face={<PlayerHead player={{ id: p.player_id, name: p.name }} team={p.pro_team} size={32} />}
                   name={<PlayerLink player={{ id: p.player_id, name: p.name }} after={hurt(p.injury_status)} />}
-                  sub={[
-                    p.positions.slice(0, 2).join('/'),
-                    p.pro_team || 'FA',
-                    p.acquired === 'ADD' ? 'added' : p.acquired === 'TRADE' ? 'traded for' : '',
-                  ]
-                    .filter(Boolean)
-                    .join(' · ')}
+                  sub={
+                    <>
+                      {p.positions.slice(0, 2).join('/')} · {p.pro_team || 'FA'}
+                      <HowGot acquired={p.acquired} />
+                    </>
+                  }
                 />
               }
               line={line(p)}
