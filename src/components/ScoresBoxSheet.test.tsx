@@ -1,4 +1,4 @@
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { game, line } from '../test/fixtures'
 import { BoxQuarters, TeamSheet, type Owner } from './ScoresBoxSheet'
@@ -42,6 +42,16 @@ describe('TeamSheet', () => {
     expect([...sheet.querySelectorAll('.bx-name')].map((n) => n.textContent)).toEqual(['T. Eason', 'A. Thompson', 'A. Sengun'])
     expect(sheet.querySelectorAll('.sc-starter')).toHaveLength(2)
     expect(within(sheet).getByRole('columnheader', { name: 'PTS' })).toHaveAttribute('aria-sort', 'ascending')
+  })
+
+  it('slides its rows sideways under the pinned names, the column names following them', () => {
+    show()
+    const sheet = screen.getByRole('table', { name: 'Houston Rockets box score' })
+    const slide = sheet.querySelector<HTMLElement>('.bx-slide')!
+    expect(slide.querySelectorAll('[role="row"]').length).toBeGreaterThan(0)
+    slide.scrollLeft = 90
+    fireEvent.scroll(slide)
+    expect(sheet.querySelector<HTMLElement>('.ss-h')!.style.getPropertyValue('--bx-x')).toBe('-90px')
   })
 })
 
