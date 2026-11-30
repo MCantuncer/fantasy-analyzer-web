@@ -6,8 +6,8 @@ import type { Coupon, CouponSlot } from '../lib/coupons'
 import { PICK_KINDS, bestEdge, edgeTag, phaseOf, showGame, useStagedGame } from '../lib/gameStage'
 import { clock } from '../lib/iddaaCompare'
 import type { CompareGame, Line } from '../lib/iddaaCompare'
-import { gameMarks, nowColumn, tipOrder, wireBet, wireNote, wireOf } from '../lib/kuponWires'
-import type { PickState, WirePick } from '../lib/kuponWires'
+import { gameDetails, nowColumn, tipOrder, wireBet, wireNote, wireOf } from '../lib/kuponWires'
+import type { PickDetail, PickState, WirePick } from '../lib/kuponWires'
 import { linked, lives } from '../lib/linked'
 import { isEdge } from '../lib/quarterBets'
 import { KuponIco } from './Kupons'
@@ -301,18 +301,22 @@ function Track({ wire: picks, segs, kupon, ring }: { wire: WirePick[]; segs: Ret
 /** "F. Wagner" would need the first name's room: the wire carries the last name ("Wagner", "Jackson Jr."). */
 const shortName = (name: string) => name.split(' ').slice(1).join(' ') || name
 
-/** The foot of the board: each game's own picks, one mark a bet, and a small one for a quarter bet with value. */
+const KIND_WORD = Object.fromEntries(PICK_KINDS)
+
+/** The foot of the board: each game's own picks, one mark a bet, and a small one for a quarter bet with value.
+ *  Pointing at a game's marks spells them out (the bet, then what the game gave it); pressing them puts the
+ *  game on the stage. */
 function PicksRow({ games, lines, now, note }: { games: CompareGame[]; lines: Line[]; now: Date; note: ReactNode }) {
   const cells = games.map((g) => {
     const bets = PICK_KINDS.flatMap(([stat]) => lines.filter((l) => l.kind === 'game' && l.game.game_id === g.game_id && l.stat === stat && l.barem))
-    const marks = gameMarks(g, bets, now)
-    const quarters = (g.quarters ?? []).filter(isEdge)
-    const settled = marks.filter((m) => m === 'hit' || m === 'miss').length
+    const picks = gameDetails(g, bets, (g.quarters ?? []).filter(isEdge), KIND_WORD, now)
+    const marks = picks.filter((p) => !p.quarter)
+    const settled = marks.filter((m) => m.state === 'hit' || m.state === 'miss').length
     // the best quarter value still open (the number the list of matches used to tag a game with)
     const edge = phaseOf(g, now) === 'final' ? null : bestEdge(g.quarters)
-    return { g, marks, quarters, settled, won: marks.filter((m) => m === 'hit').length, edge }
+    return { g, picks, marks, settled, won: marks.filter((m) => m.state === 'hit').length, edge }
   })
-  if (!note && !cells.some((c) => c.marks.length + c.quarters.length > 0)) return null
+  if (!note && !cells.some((c) => c.picks.length > 0)) return null
   return (
     <div className="kw-row kw-gp" role="group" aria-label="Game picks">
       <div className="kw-nm">
@@ -323,38 +327,77 @@ function PicksRow({ games, lines, now, note }: { games: CompareGame[]; lines: Li
         </div>
       </div>
       <div className="kw-cells">
-        {cells.map(({ g, marks, quarters, settled, won, edge }) => {
-          const n = marks.length + quarters.length
+        {cells.map(({ g, picks, marks, settled, won, edge }, i) => {
+          const n = picks.length
+          if (!n) return <span key={g.game_id} className="kw-cell" {...linked(`game:${g.game_id}`)} />
+          const quarters = picks.filter((p) => p.quarter)
           return (
-            <span key={g.game_id} className="kw-cell" {...linked(`game:${g.game_id}`)}>
-              {n > 0 && (
-                <>
-                  <span className="kw-ms" aria-hidden="true">
-                    {marks.map((m, i) => (
-                      <i key={i} className="kw-mk" data-state={m} />
-                    ))}
-                    {quarters.map((q, i) => (
-                      <i key={`q${i}`} className="kw-mk kw-q" data-state={q.hit == null ? 'wait' : q.hit ? 'hit' : 'miss'} />
-                    ))}
-                  </span>
-                  <span className="num">
-                    <span className="sr-only">
-                      {g.away} @ {g.home}:{' '}
-                    </span>
-                    {settled > 0 && settled === marks.length ? `${won} of ${settled}` : `${n} ${n === 1 ? 'bet' : 'bets'}`}
-                    {edge != null && (
-                      <b className="kw-edge">
-                        <span className="sr-only">, best quarter value</span> {edgeTag(edge)}
-                      </b>
-                    )}
-                  </span>
-                </>
+            <button
+              key={g.game_id}
+              type="button"
+              className="kw-cell"
+              aria-label={`Game picks, ${g.away} @ ${g.home}: ${picks.map(spoken).join('; ')}${edge != null ? `. Best quarter value ${edgeTag(edge)}` : ''}`}
+              onClick={() => stage(g.game_id)}
+              {...linked(`game:${g.game_id}`)}
+            >
+              <span className="kw-ms" aria-hidden="true">
+                {marks.map((m) => (
+                  <i key={m.id} className="kw-mk" data-state={m.state} />
+                ))}
+              </span>
+              {quarters.length > 0 && (
+                <span className="kw-ms kw-qs" aria-hidden="true">
+                  {quarters.map((q) => (
+                    <i key={q.id} className="kw-mk kw-q" data-state={q.state} />
+                  ))}
+                </span>
               )}
-            </span>
+              <span className="num" aria-hidden="true">
+                {settled > 0 && settled === marks.length ? `${won} of ${settled}` : `${n} ${n === 1 ? 'bet' : 'bets'}`}
+                {edge != null && <b className="kw-edge"> {edgeTag(edge)}</b>}
+              </span>
+              <PickSheet game={g} picks={picks} now={now} side={i < games.length / 2 ? 'left' : 'right'} />
+            </button>
           )
         })}
       </div>
       <span />
     </div>
+  )
+}
+
+/** "Handicap MIA −3.5, won, got MIA −5": a pick for a screen reader. */
+const spoken = (p: PickDetail) => `${p.kind} ${p.bet}, ${STATE_WORD[p.state]}${p.got ? `, got ${p.got}` : ''}`
+
+/** A game's picks spelled out under its marks: the bet, and what the game gave it (its odds until then). */
+function PickSheet({ game: g, picks, now, side }: { game: CompareGame; picks: PickDetail[]; now: Date; side: 'left' | 'right' }) {
+  const phase = phaseOf(g, now)
+  return (
+    <span className="kw-sheet" data-side={side} aria-hidden="true">
+      <span className="kw-sh-h">
+        <b>
+          {g.away} @ {g.home}
+        </b>
+        <span className="num">{phase === 'final' ? `Final ${g.away_score}-${g.home_score}` : phase === 'live' ? 'Live' : clock(g.tip)}</span>
+      </span>
+      {picks.map((p, i) => (
+        <span key={p.id} className="kw-sh-r" data-state={p.state} data-first={p.quarter && !picks[i - 1]?.quarter ? '' : undefined}>
+          <i className={p.quarter ? 'kw-mk kw-q' : 'kw-mk'} data-state={p.state} />
+          <span className="kw-sh-k">{p.kind}</span>
+          <b className="num">{p.bet}</b>
+          <span className="kw-sh-g num">
+            {p.got != null ? (
+              <>
+                <em>Got</em> {p.got}
+              </>
+            ) : p.odd != null ? (
+              <>
+                <em>Odds</em> {fmtOdds(p.odd)}
+              </>
+            ) : null}
+          </span>
+        </span>
+      ))}
+    </span>
   )
 }
