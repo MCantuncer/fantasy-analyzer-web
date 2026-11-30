@@ -2205,9 +2205,9 @@
   flex: none;
   color: var(--text-2);
 }
-/* With the wires on screen (960px and up) their foot row says "Game picks" and the night's count, and the
+/* With the board on screen (1100px and up) its pools row says "Game picks" and the night's count, and the
    lamp's light lands on the card: this head is kept for screen readers only, and the card sits right under. */
-@media (min-width: 960px) {
+@media (min-width: 1100px) {
   .kw + .ic-gp > .ic-gp-head {
     position: absolute;
     width: 1px;

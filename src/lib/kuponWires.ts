@@ -3,9 +3,7 @@
 // a pick that lost, and is a hollow promise ahead of Now.
 import type { Coupon, Leg } from './coupons'
 import { phaseOf } from './gameStage'
-import { gotLine } from './iddaaCompare'
-import type { CompareGame, Line, QuarterBet, Stat } from './iddaaCompare'
-import { gotText, pickSide, quarterLabel, sideLabel } from './quarterBets'
+import type { CompareGame, Line, Stat } from './iddaaCompare'
 
 /** hit / miss: settled. sat: the player sat out, so the pick counts 1.00 and the current runs on.
  *  live: his game is on. wait: still to tip. off: still open, on a Kupon another pick already lost. */
@@ -112,69 +110,4 @@ export function wireNote(leg: Leg): string {
     return `${Math.round(line.actual * 10) / 10} ${SHORT[leg.stat] ?? ''}`.trim()
   }
   return `${Math.round(leg.chance * 100)}%`
-}
-
-/** The game picks of one game for the foot of the board: its three bets (hit, miss, live or still to
- *  tip), then one small mark for every quarter bet with value. */
-export function gameMarks(game: CompareGame, bets: Line[], now: Date = new Date()): PickState[] {
-  const phase = phaseOf(game, now)
-  const open: PickState = phase === 'next' ? 'wait' : phase === 'live' ? 'live' : 'off'
-  return bets.map((l) => (l.oursHit == null ? open : l.oursHit ? 'hit' : 'miss'))
-}
-
-/** One game pick, spelled out: what was bet, at what price, and what the game gave it. */
-export interface PickDetail {
-  id: string
-  state: PickState
-  /** The market: "Handicap", "Total points", "1st quarter winner". */
-  kind: string
-  /** The bet as the book writes it: "MIA −3.5", "Over 224.5", "MIA to win". */
-  bet: string
-  odd: number | null
-  /** What the game gave it, once played: "MIA −5", "243". */
-  got: string | null
-  /** A quarter or first-half bet with value (the small marks). */
-  quarter: boolean
-}
-
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
-
-/** A game's picks in the order of its marks: its bets by market (`kinds` names each), then every quarter
- *  bet with value. */
-export function gameDetails(
-  game: CompareGame,
-  bets: Line[],
-  quarters: QuarterBet[],
-  kinds: Partial<Record<Stat, string>>,
-  now: Date = new Date(),
-): PickDetail[] {
-  const phase = phaseOf(game, now)
-  const open: PickState = phase === 'next' ? 'wait' : phase === 'live' ? 'live' : 'off'
-  const said = (got: string | null) => got?.replace(/^Got (a )?/, '') ?? null
-  return [
-    ...gameMarks(game, bets, now).map((state, i): PickDetail => {
-      const l = bets[i]
-      return {
-        id: `${l.stat}${i}`,
-        state,
-        kind: kinds[l.stat] ?? l.stat,
-        bet: l.barem?.label ?? '',
-        odd: l.barem?.odd ?? null,
-        got: state === 'hit' || state === 'miss' ? said(gotLine(l)) : null,
-        quarter: false,
-      }
-    }),
-    ...quarters.map((b, i): PickDetail => {
-      const { when, what } = quarterLabel(b, game)
-      return {
-        id: `q${i}`,
-        state: b.hit == null ? open : b.hit ? 'hit' : 'miss',
-        kind: cap(`${when} ${what}`),
-        bet: b.pick ? sideLabel(b, b.pick, game) : '',
-        odd: pickSide(b)?.odd ?? null,
-        got: b.hit == null ? null : said(gotText(b, game)),
-        quarter: true,
-      }
-    }),
-  ]
 }
