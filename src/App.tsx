@@ -40,6 +40,7 @@ import { SiteHealth } from './components/SiteHealth'
 import { News } from './components/News'
 import { PlayerCardHost } from './components/PlayerCard'
 import { TeamCardHost } from './components/TeamCard'
+import { ManagerCardHost } from './components/ManagerCard'
 import { PlayerSearch, PlayerSearchBarKey, PlayerSearchKey } from './components/PlayerSearch'
 import { Report, TABS } from './components/Report'
 import type { Tab } from './components/Report'
@@ -1021,6 +1022,14 @@ export default function App() {
         creds={creds}
         teams={seatOverview?.teams ?? []}
         myTeamId={myTeamId}
+      />
+      <ManagerCardHost
+        leagueRef={verifying ? null : ref}
+        creds={creds}
+        teams={seatOverview?.teams ?? []}
+        myTeamId={myTeamId}
+        report={report}
+        running={analysis.isPending}
       />
       <PlayerCardHost
         leagueRef={verifying ? null : cardRef}

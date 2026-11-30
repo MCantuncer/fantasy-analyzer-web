@@ -1071,6 +1071,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/team-card": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Team Card
+         * @description One fantasy team at a glance: manager, standing, season totals, weeks, roster and moves.
+         */
+        post: operations["team_card_api_team_card_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/manager-styles": {
         parameters: {
             query?: never;
@@ -9170,6 +9190,195 @@ export interface components {
             /** Expected Cats Won */
             expected_cats_won: number;
         };
+        /** TeamCard */
+        TeamCard: {
+            /** League Id */
+            league_id: number;
+            /** Season */
+            season: number;
+            /** Team Id */
+            team_id: number;
+            /** Name */
+            name: string;
+            /** Abbrev */
+            abbrev: string;
+            /**
+             * Manager
+             * @description The manager's name as ESPN shows it to the league
+             */
+            manager?: string | null;
+            /** Seed */
+            seed?: number | null;
+            /** Wins */
+            wins: number;
+            /** Losses */
+            losses: number;
+            /** Ties */
+            ties: number;
+            /** Games Back */
+            games_back?: number | null;
+            /**
+             * Streak
+             * @description Weeks won (+) or lost (-) in a row, newest back; 0 after a tied week
+             */
+            streak: number;
+            /** Waiver Rank */
+            waiver_rank?: number | null;
+            /**
+             * Faab Spent
+             * @description None in leagues without FAAB
+             */
+            faab_spent?: number | null;
+            /** Faab Budget */
+            faab_budget?: number | null;
+            /** Adds */
+            adds: number;
+            /** Drops */
+            drops: number;
+            /** Trades */
+            trades: number;
+            /** Lineup Moves */
+            lineup_moves: number;
+            /** Ir Moves */
+            ir_moves: number;
+            /** Current Week */
+            current_week: number;
+            /**
+             * My Team Id
+             * @description The caller's own team in this league, if verified
+             */
+            my_team_id?: number | null;
+            /** Categories */
+            categories: components["schemas"]["TeamCardCategory"][];
+            /** Weeks */
+            weeks: components["schemas"]["TeamCardWeek"][];
+            /** Roster */
+            roster: components["schemas"]["TeamCardPlayer"][];
+            /**
+             * Last Adds
+             * @description Player ids of the newest pickups still on the roster, newest first
+             */
+            last_adds: number[];
+        };
+        /** TeamCardCategory */
+        TeamCardCategory: {
+            /** Cat */
+            cat: string;
+            /**
+             * Lower Better
+             * @default false
+             */
+            lower_better: boolean;
+            /**
+             * Teams
+             * @description Every team of the league, so any two can be compared
+             */
+            teams: components["schemas"]["TeamCardValue"][];
+        };
+        /** TeamCardPlayer */
+        TeamCardPlayer: {
+            /** Player Id */
+            player_id: number;
+            /** Name */
+            name: string;
+            /** Positions */
+            positions: string[];
+            /**
+             * Pro Team
+             * @description NBA team abbreviation as ESPN writes it; empty for a free agent
+             */
+            pro_team: string;
+            /** Injury Status */
+            injury_status: string;
+            /**
+             * Slot
+             * @description Lineup slot today: PG, SG, SF, PF, C, G, F, UTIL, BE or IR
+             */
+            slot: string;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "starter" | "bench" | "ir";
+            /**
+             * Acquired
+             * @description DRAFT, ADD or TRADE
+             */
+            acquired: string;
+            /**
+             * Acquired At
+             * @description When this team got him, ISO time
+             */
+            acquired_at?: string | null;
+            /**
+             * Games
+             * @description Games played this season
+             */
+            games: number;
+            /** @description This season per game; none before his first game */
+            per_game?: components["schemas"]["GameStats"] | null;
+        };
+        /** TeamCardRequest */
+        TeamCardRequest: {
+            /** League Id */
+            league_id: number;
+            /**
+             * Season
+             * @description ESPN season year, e.g. 2027 for 2026-27
+             */
+            season?: number | null;
+            /** Team Id */
+            team_id: number;
+        };
+        /** TeamCardValue */
+        TeamCardValue: {
+            /** Team Id */
+            team_id: number;
+            /**
+             * Value
+             * @description Season total; FG% and FT% as a share (0.468)
+             */
+            value: number;
+            /**
+             * Rank
+             * @description 1 = best in the league (fewest for turnovers); ties share the better place
+             */
+            rank: number;
+        };
+        /** TeamCardWeek */
+        TeamCardWeek: {
+            /** Week */
+            week: number;
+            /** Opponent Id */
+            opponent_id: number;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "final" | "live" | "ahead";
+            /**
+             * Wins
+             * @default 0
+             */
+            wins: number;
+            /**
+             * Losses
+             * @default 0
+             */
+            losses: number;
+            /**
+             * Ties
+             * @default 0
+             */
+            ties: number;
+            /**
+             * Cats
+             * @description Each category's result, finished weeks only
+             */
+            cats?: {
+                [key: string]: "win" | "loss" | "tie";
+            };
+        };
         /** TeamForm */
         TeamForm: {
             /** Abbrev */
@@ -12875,6 +13084,61 @@ export interface operations {
             };
             /** @description Unauthorized */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    team_card_api_team_card_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-espn-s2"?: string | null;
+                "x-espn-swid"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TeamCardRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamCard"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
