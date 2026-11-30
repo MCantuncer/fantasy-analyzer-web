@@ -2115,10 +2115,10 @@ export interface components {
             series?: components["schemas"]["RecordNight"][];
             /** @description Where the book takes its cut (comparison only) */
             cut?: components["schemas"]["BookCut"];
-            /** @description The quarter and first-half picks' record over the same nights (app/quarterbook.py) */
-            quarters?: components["schemas"]["QuarterRecord"] | null;
             /** @description Far rungs: Our chance against the stretched one */
             stretch?: components["schemas"]["StretchRecord"];
+            /** @description The quarter and first-half picks' record over the same nights (app/quarterbook.py) */
+            quarters?: components["schemas"]["QuarterRecord"] | null;
         };
         /** BookRecordRequest */
         BookRecordRequest: {
@@ -2133,6 +2133,74 @@ export interface components {
              * @default 30
              */
             nights: number;
+        };
+        /** CardWeek */
+        CardWeek: {
+            /**
+             * Days
+             * @description Monday to Sunday of the matchup week under way (from opening night)
+             */
+            days: components["schemas"]["CardWeekDay"][];
+            /**
+             * Nba
+             * @description How many games each NBA team plays this week, fewest first
+             */
+            nba: components["schemas"]["CardWeekSpread"][];
+        };
+        /** CardWeekDay */
+        CardWeekDay: {
+            /**
+             * Day
+             * @description ESPN scoring period
+             */
+            day: number;
+            /**
+             * Date
+             * @description US date, YYYY-MM-DD: fantasy days follow US dates
+             */
+            date: string;
+            /** @description His team's game that day; none = no game */
+            game?: components["schemas"]["CardWeekGame"] | null;
+        };
+        /** CardWeekGame */
+        CardWeekGame: {
+            /** Game Id */
+            game_id: number;
+            /**
+             * Opponent
+             * @description NBA team abbreviation
+             */
+            opponent: string;
+            /** Home */
+            home: boolean;
+            /**
+             * Start
+             * @description Tip-off, ISO time in UTC
+             */
+            start: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "final" | "live" | "scheduled";
+            /**
+             * Back To Back
+             * @description His team also played the day before
+             */
+            back_to_back: boolean;
+        };
+        /** CardWeekSpread */
+        CardWeekSpread: {
+            /**
+             * Games
+             * @description Games in the week
+             */
+            games: number;
+            /**
+             * Teams
+             * @description How many NBA teams play that many
+             */
+            teams: number;
         };
         /** CategoryDetail */
         CategoryDetail: {
@@ -6601,6 +6669,8 @@ export interface components {
             moves: components["schemas"]["PlayerMove"][];
             /** @description Set when his last 15 days run well above his usual */
             hot_run?: components["schemas"]["HotRun"] | null;
+            /** @description His NBA team's games this matchup week; none outside the season or with no team */
+            week?: components["schemas"]["CardWeek"] | null;
         };
         /**
          * PlayerCardExtras
