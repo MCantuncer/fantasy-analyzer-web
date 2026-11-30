@@ -185,6 +185,31 @@
   white-space: nowrap;
 }
 
+/* Form: the last finished weeks as the rail's marks; the current run full, the weeks before it faint. */
+.mg-tile .mg-form {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 26px;
+}
+
+.mg-fm {
+  display: grid;
+  place-items: center;
+  width: 12px;
+  height: 12px;
+  opacity: 0.32;
+}
+
+.mg-fm-run {
+  opacity: 1;
+}
+
+.mg-fm .mg-wk-mark {
+  position: static;
+  margin: 0;
+}
+
 .mg-now {
   display: flex;
   align-items: center;
