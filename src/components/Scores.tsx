@@ -31,6 +31,7 @@ import { timeLeftLine } from '../lib/gameClock'
 import { PlayerLink } from './PlayerCard'
 import { DayStrip, ScoresHead } from './ScoresHead'
 import { ScoresMatchup } from './ScoresMatchup'
+import { ScoresOnCourt } from './ScoresOnCourt'
 import { ShotSplit } from './ShotSplit'
 import type { Lens } from './ScoresLens'
 import { BoxGhost, BoxSlot, type FrontRowIntent } from './ScoresFrontRow'
@@ -268,6 +269,15 @@ export function Scores({ leagueId, season, teamId, teams, creds, matchup }: Prop
           />
         )}
       </div>
+
+      {!pending && (
+        <ScoresOnCourt
+          games={data.games}
+          upcoming={upcoming}
+          teamId={teamId}
+          sides={{ you: sides.you, rival: sides.rival && rivalId != null ? { ...sides.rival, id: rivalId } : null }}
+        />
+      )}
 
       {/* The rest of the week sits below tonight's games and box score, not between them. */}
       {data.week && data.week.length > 0 && <ScoresWeek week={data.week} onPick={pickDay} />}
