@@ -56,7 +56,7 @@
 /* Games first: the cards are up at once and the numbers fill in. While a new day loads,
    the last one stays on screen, a little faded, instead of going back to grey blocks. */
 .scores.scores-switching .game-grid,
-.scores.scores-switching .sc-tonight {
+.scores.scores-switching .sm {
   opacity: 0.55;
   transition: opacity 0.2s ease;
 }
@@ -106,7 +106,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .scores.scores-switching .game-grid,
-  .scores.scores-switching .sc-tonight,
+  .scores.scores-switching .sm,
   .game-card .team-row .score,
   .card .box tbody {
     transition: none;
@@ -114,175 +114,24 @@
   }
 }
 
-/* ---------- Tonight in your matchup: League's line score sheet (sc-tn-) ----------
-   One surface with your house light in the near corner and the rival's crest light in the far one.
-   The night's count and verdict, then CatStrip pair with tonight's figures, then the top performer.
-   Wide screens: the count and performer on the left, the strip on the right. */
-.sc-tonight {
+/* ---------- The night and your matchup ----------
+   On a wide screen the matchup's ledger stands beside the night's clock and stays in view while the
+   lanes scroll; anywhere narrower it follows the night. */
+.sc-night {
   display: grid;
-  grid-template-areas: 'title' 'score' 'strip' 'lead';
-  gap: 12px;
-  min-width: 0;
-  padding: 16px 16px 14px;
-  border-radius: 18px;
-  background: var(--surface);
-  box-shadow: var(--lift);
-}
-
-.sc-tonight.versus {
-  background:
-    radial-gradient(
-      ellipse 60% 320px at 100% 0%,
-      color-mix(in srgb, var(--rival, var(--accent)) var(--rival-a), transparent),
-      transparent 70%
-    ),
-    radial-gradient(ellipse 60% 320px at 0% 0%, var(--house), transparent 70%), var(--surface);
-}
-
-.sc-tn-title {
-  grid-area: title;
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  margin: 0;
-  font-size: 17px;
-  font-weight: 650;
-  line-height: 1.3;
-}
-
-.sc-tn-title svg {
-  flex: none;
-  width: 20px;
-  height: 20px;
-  margin-top: 1px;
-  color: var(--text-2);
-}
-
-.sc-tn-vs {
-  font-weight: 500;
-  color: var(--text-2);
-}
-
-.sc-tn-score {
-  grid-area: score;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin: 0;
-}
-
-/* "2–5–2" with the digits in ink and the dashes light, as on League's sheet. */
-.sc-tn-big {
-  font-size: 48px;
-  font-weight: 700;
-  line-height: 0.95;
-  letter-spacing: -0.02em;
-  color: var(--text);
-  white-space: nowrap;
-}
-
-.sc-tn-big i {
-  margin: 0 0.04em;
-  font-size: 0.62em;
-  font-style: normal;
-  font-weight: 300;
-  vertical-align: 0.22em;
-  color: var(--muted);
-}
-
-.sc-tn-verdict {
-  font-size: 16px;
-  font-weight: 650;
-  color: var(--text);
-}
-
-.sc-tn-verdict.W {
-  color: var(--good);
-}
-
-.sc-tn-verdict.L {
-  color: var(--bad);
-}
-
-.sc-tn-wait {
-  grid-area: score;
-  margin: 0;
-  font-size: 14px;
-  color: var(--muted);
-}
-
-.sc-tn-strip {
-  grid-area: strip;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
   min-width: 0;
 }
-
-.sc-tn-lead {
-  grid-area: lead;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0;
-  font-size: 15px;
-  color: var(--text-2);
-}
-
-.sc-tn-lead a,
-.sc-tn-lead .pc-link {
-  color: var(--text);
-  font-weight: 600;
-}
-
-/* Your row alone, before your rival has played: label over figure, one column per category. */
-.sc-tn-solo {
-  display: grid;
-  grid-template-columns: repeat(9, minmax(0, 1fr));
-  gap: 6px 2px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.sc-tn-solo li {
-  display: grid;
-  justify-items: center;
-  gap: 6px;
-}
-
-.sc-tn-cat {
-  font-size: 11.5px;
-  font-weight: 650;
-  color: var(--text-2);
-}
-
-.sc-tn-solo b {
-  font-size: 15px;
-  font-weight: 650;
-  color: var(--text);
-}
-
-@media (min-width: 900px) {
-  .sc-tonight {
-    grid-template-columns: minmax(280px, 380px) minmax(0, 1fr);
-    grid-template-rows: auto auto 1fr;
-    grid-template-areas:
-      'title strip'
-      'score strip'
-      'lead strip';
-    column-gap: 32px;
-    row-gap: 10px;
-    padding: 20px 24px;
+@media (min-width: 1100px) {
+  .sc-night:has(> .sm) {
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 32px;
+    align-items: start;
   }
-
-  .sc-tn-strip {
-    align-self: center;
-  }
-
-  .sc-tn-lead {
-    align-self: end;
-  }
-
-  .sc-tn-solo b {
-    font-size: 19px;
+  .sc-night > .sm {
+    position: sticky;
+    top: calc(var(--sc-bar, 111px) + var(--sc-pin, 48px) + 16px);
   }
 }
 
@@ -342,99 +191,6 @@
   color: var(--text-2);
 }
 
-/* ---------- Game Night: tonight in the date strip ----------
-   Today's chip leads with a small gold dot, centred on the text like a live marker, so the way
-   back to tonight is easy to spot. It used to sit in the top-right corner, squeezed against the
-   rounded border. */
-.day-strip .day-chip .day-tonight {
-  flex: none;
-  width: 6px;
-  height: 6px;
-  margin-right: -2px;
-  border-radius: 50%;
-  background: var(--gold);
-  box-shadow: 0 0 6px color-mix(in srgb, var(--gold) 60%, transparent);
-}
-
-/* Jump to a day: the browser's own arrow sat almost on the border, 4px in against 12px of text
-   padding. Draw the switcher's chevron instead, with the same 14px of room on both sides. */
-.day-jump {
-  position: relative;
-}
-
-.day-jump select {
-  width: auto;
-  max-width: 240px;
-  appearance: none;
-  -webkit-appearance: none;
-  padding: 0 40px 0 14px;
-  cursor: pointer;
-}
-
-.day-jump-chevron {
-  position: absolute;
-  right: 14px;
-  top: 50%;
-  transform: translateY(-50%);
-  color: var(--muted);
-  pointer-events: none;
-}
-
-.day-jump select:hover + .day-jump-chevron,
-.day-jump select:focus-visible + .day-jump-chevron {
-  color: var(--text);
-}
-
-/* ---------- The days stay in reach (Can, 2026-11-17) ----------
-   Changing the day shouldn't mean scrolling back to the top: the day picker pins under the site's
-   top bar. Wide screens pin the whole bar (one row); phones pin only the date strip. Its ground is
-   the page's, edge to edge, with a hairline under it once it is pinned. Scores.tsx usePinnedDays
-   sets --sc-bar and --sc-pin; an open box score's title pins below it. */
-.scores > .scores-bar,
-.scores > .scores-bar > .day-strip {
-  transition: box-shadow 160ms ease;
-}
-@media (min-width: 641px) {
-  .scores > .scores-bar {
-    position: sticky;
-    top: var(--sc-bar, 111px);
-    z-index: 8;
-    margin: -8px -24px 0;
-    padding: 8px 24px;
-    background: var(--bg);
-  }
-  .scores.sc-pinned > .scores-bar {
-    box-shadow: 0 1px 0 var(--divider);
-  }
-}
-@media (max-width: 640px) {
-  /* The bar's rows join the page's column, so the strip can pin on its own. */
-  .scores > .scores-bar {
-    display: contents;
-  }
-  .scores > .scores-bar > .grow {
-    display: none;
-  }
-  .scores > .scores-bar > .day-strip {
-    position: sticky;
-    top: var(--sc-bar, 65px);
-    z-index: 8;
-    width: auto;
-    margin: -8px -16px 0;
-    padding: 8px 16px;
-    background: var(--bg);
-  }
-  .scores.sc-pinned > .scores-bar > .day-strip {
-    box-shadow: 0 1px 0 var(--divider);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .scores > .scores-bar,
-  .scores > .scores-bar > .day-strip {
-    transition: none;
-  }
-}
-
 /* Your players in the foot, names only: whole names on one line, a "+N" for the ones that don't fit. */
 .game-foot .sc-names {
   /* It takes the room the foot leaves, so what fits depends on the card, not on the names shown. */
@@ -472,22 +228,4 @@
 }
 .sc-names > .sc-more::before {
   content: '+' attr(data-more);
-}
-
-/* ---------- The summary row: games and players left, our calls' tally right ---------- */
-.sc-sum {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 4px 16px;
-}
-.sc-sum > .sl-long {
-  margin: 0;
-}
-@media (max-width: 640px) {
-  /* Phones: the games-and-players line lives beside the lens; the tally is its own line under it. */
-  .sc-sum-bare {
-    display: none;
-  }
 }

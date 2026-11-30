@@ -60,6 +60,26 @@ describe('OddsPlate', () => {
   })
 })
 
+describe('OddsPlate edges', () => {
+  const plate = (ui: Parameters<typeof render>[0]) => render(ui).container.querySelector<HTMLElement>('.tt-plate')!
+
+  it('signs the edge toward your end for your odds, in whole points as printed', () => {
+    expect(plate(<OddsPlate label="Playoffs" value={0.56} from={0.54} />).dataset.you).toBe('up')
+    expect(plate(<OddsPlate label="Playoffs" value={0.534} from={0.542} />).dataset.you).toBe('down')
+    // ±0 on the plate: no edge
+    expect(plate(<OddsPlate label="Playoffs" value={0.541} from={0.543} />).dataset.you).toBeUndefined()
+    // before a deal there is nothing to sign
+    expect(plate(<OddsPlate label="Playoffs" value={0.54} sub="today" />).dataset.you).toBeUndefined()
+  })
+
+  it('stands the edge toward their end only when their odds rise', () => {
+    expect(plate(<OddsPlate label="Playoffs" value={0.56} from={0.54} them={{ before: 0.47, after: 0.49 }} />).dataset.them).toBe('up')
+    expect(plate(<OddsPlate label="Playoffs" value={0.56} from={0.54} them={{ before: 0.47, after: 0.46 }} />).dataset.them).toBeUndefined()
+    expect(plate(<OddsPlate label="Playoffs" value={0.56} from={0.54} them={{ before: 0.47, after: 0.47 }} />).dataset.them).toBeUndefined()
+    expect(plate(<OddsPlate label="Playoffs" value={0.56} from={0.54} />).dataset.them).toBeUndefined()
+  })
+})
+
 describe('Wants', () => {
   it('shows each category with its weekly win and the teams strong there', () => {
     const { container } = render(

@@ -495,10 +495,6 @@
     font-size: 22px;
   }
 
-  .mvt-deal .cd-bar {
-    --cd-w: 80px;
-  }
-
   .mvt-body {
     grid-template-columns: minmax(0, 1fr);
   }

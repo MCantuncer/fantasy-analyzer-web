@@ -1511,33 +1511,6 @@ tr.cutline th {
 
 /* ---------- Scores ---------- */
 
-.scores-bar {
-  gap: 12px;
-}
-
-.day-strip {
-  gap: 6px;
-}
-
-.day-strip button {
-  flex: none;
-  font-weight: 500;
-  padding: 0 12px;
-  white-space: nowrap;
-}
-
-.day-strip .icon-btn {
-  width: 44px;
-  padding: 0;
-  font-size: 20px;
-}
-
-.day-chip[aria-pressed='true'] {
-  border-color: var(--accent);
-  background: var(--raised);
-  font-weight: 600;
-}
-
 .game-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
@@ -1718,12 +1691,6 @@ tr.box-team th {
 @media (max-width: 640px) {
   :root {
     font-size: 14px;
-  }
-
-  .day-strip {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    width: 100%;
   }
 
   .game-grid {
