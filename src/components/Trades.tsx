@@ -14,6 +14,7 @@ import {
 } from '@phosphor-icons/react'
 import { teamColours } from '../lib/league'
 import { catKey, lives } from '../lib/linked'
+import { TeamLink } from './TeamLink'
 import { TeamCrest } from './TeamCrest'
 import type { FeedbackSource, PickupIdea, PlayerRef, TradeIdea } from '../api/client'
 import { ordinal, signed, tradeKey } from '../lib/format'
@@ -459,7 +460,7 @@ export function TradeItem({
             <span className="mvt-team-line">
               <span className="mvt-partner">
                 <span className="sr-only">Trade with </span>
-                {t.partner_team_name}
+                <TeamLink teamId={t.partner_team_id}>{t.partner_team_name}</TeamLink>
               </span>
               {tag}
               {keptOut.length > 0 && (

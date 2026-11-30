@@ -25,6 +25,7 @@ import { MaybeHandshake } from './MaybeHandshake'
 import { DealChips, PlayerLink } from './PlayerCard'
 import { PlayerInline } from './PlayerInline'
 import { HeadStack, PlayerHead } from './PlayerHead'
+import { TeamLink } from './TeamLink'
 import { TeamCrest } from './TeamCrest'
 import { EndLabel, OddsPlate, TheirSide, TradeTable, Wants, type CrestTeam } from './TradeTable'
 import { WaitingPart } from './Waiting'
@@ -428,7 +429,9 @@ export function TradeFor({ report, keep, creds, onCheck }: Props) {
               <div className="tf-partner">
                 <TeamCrest name={ownerName} colour={colours.get(ownerId)} size={32} />
                 <div>
-                  <div className="tf-partner-nm">{ownerName}</div>
+                  <div className="tf-partner-nm">
+                    <TeamLink teamId={ownerId}>{ownerName}</TeamLink>
+                  </div>
                   <div className="tf-partner-mt num">
                     {[
                       ownerRow && ownerRow.current_record !== '0-0-0' ? dashRecord(ownerRow.current_record) : null,
