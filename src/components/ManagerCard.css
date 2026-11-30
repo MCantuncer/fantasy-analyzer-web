@@ -185,6 +185,22 @@
   white-space: nowrap;
 }
 
+/* Streak the NBA way (W2, L11): green while winning, red while losing. */
+.mg-tile .mg-run-w {
+  color: var(--good);
+}
+
+.mg-tile .mg-run-l {
+  color: var(--bad);
+}
+
+.mg-tile .mg-run .mg-run-v {
+  display: inline;
+  margin: 0;
+  font-size: inherit;
+  color: inherit;
+}
+
 .mg-now {
   display: flex;
   align-items: center;
@@ -1008,6 +1024,91 @@
 .mg-sheet-stats {
   --ss-nm: 210px;
   --ss-ow: 76px;
+}
+
+/* How he joined: a small icon after his club; its word shows on hover or tap. */
+.mg-got {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 20px;
+  min-height: 0;
+  margin: -2px 0 -2px 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--muted);
+  vertical-align: middle;
+  cursor: help;
+  position: relative;
+}
+
+/* A finger-sized target around the small icon. */
+.mg-got::after {
+  content: '';
+  position: absolute;
+  inset: -12px -8px;
+}
+
+.mg-got:hover {
+  color: var(--text);
+}
+
+.mg-tip {
+  position: fixed;
+  z-index: 1300;
+  transform: translate(-50%, calc(-100% - 6px));
+  padding: 5px 9px;
+  border-radius: 8px;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: var(--shadow);
+}
+
+/* Phones: the sheet keeps its wide layout and the stats swipe sideways under pinned names. */
+@media (max-width: 640px) {
+  .mg-slide {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  .mg-slide::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mg-slide .mg-sheet-stats {
+    --ss-nm: 188px;
+    --ss-ow: 64px;
+    width: 716px;
+  }
+
+  .mg-slide .ss-who {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    align-self: stretch;
+    background: var(--surface);
+    box-shadow:
+      inset 0 1px 0 var(--divider),
+      8px 0 8px -8px rgb(0 0 0 / 0.5);
+  }
+
+  .mg-slide .ss-h .ss-who {
+    box-shadow: none;
+  }
+
+  :root[data-theme='light'] .mg-slide .ss-r .ss-who {
+    box-shadow:
+      inset 0 1px 0 var(--divider),
+      8px 0 8px -8px rgb(0 0 0 / 0.15);
+  }
 }
 
 /* Narrow, the slot ends the row: the pen's word sits left of it. */
