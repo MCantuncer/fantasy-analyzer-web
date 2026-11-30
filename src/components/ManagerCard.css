@@ -185,29 +185,18 @@
   white-space: nowrap;
 }
 
-/* Form: the last finished weeks as the rail's marks; the current run full, the weeks before it faint. */
-.mg-tile .mg-form {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  height: 26px;
+/* Streak: weeks in a row, green while winning, red while losing. */
+.mg-tile .mg-run-w {
+  color: var(--good);
 }
 
-.mg-fm {
-  display: grid;
-  place-items: center;
-  width: 12px;
-  height: 12px;
-  opacity: 0.32;
+.mg-tile .mg-run-l {
+  color: var(--bad);
 }
 
-.mg-fm-run {
-  opacity: 1;
-}
-
-.mg-fm .mg-wk-mark {
-  position: static;
-  margin: 0;
+.mg-tile .mg-run small {
+  margin-left: 2px;
+  font-size: 0.8em;
 }
 
 .mg-now {

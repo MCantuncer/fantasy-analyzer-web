@@ -30,7 +30,6 @@ import {
   rankReach,
   rankWeight,
   setManagerCardHosted,
-  streakWords,
   teamCardQuery,
   totalText,
   useManagerCardOpen,
@@ -306,10 +305,7 @@ function Facts({
   // The leader is "ahead" of second place by second place's games back.
   const ahead =
     seed === 1 ? teams.filter((t) => t.id !== team.id).reduce((m, t) => Math.min(m, t.games_back ?? 99), 99) : null
-  const streak = card ? streakWords(card.streak) : null
-  // Form: the last five finished weeks, newest on the right; the current run is lit.
-  const form = card ? card.weeks.filter((w) => w.state === 'final').slice(-5) : []
-  const run = Math.min(Math.abs(card?.streak ?? 0), form.length)
+  const run = card?.streak ?? 0
   const live = card?.weeks.find((w) => w.state === 'live') ?? null
   return (
     <div className="mg-facts">
@@ -350,21 +346,16 @@ function Facts({
             </dd>
           </div>
         ) : null}
-        {form.length > 0 && (
+        {run !== 0 && (
           <div className="mg-tile">
-            <dt className="sr-only">Form</dt>
+            <dt className="sr-only">Streak</dt>
             <dd>
-              <b className="mg-form" title={streak ? `${streak.big} ${streak.small}` : undefined}>
-                {form.map((w, i) => (
-                  <i key={w.week} className={i >= form.length - run ? 'mg-fm mg-fm-run' : 'mg-fm'}>
-                    <WeekMark result={weekOutcome(w) === 'won' ? 'win' : weekOutcome(w) === 'tied' ? 'tie' : 'loss'} />
-                  </i>
-                ))}
-                <span className="sr-only">
-                  {streak ? `${streak.big} ${streak.small}` : 'No streak'}, last {form.length} weeks
-                </span>
+              <b className={`num mg-run ${run > 0 ? 'mg-run-w' : 'mg-run-l'}`}>
+                {Math.abs(run)}
+                <small aria-hidden="true">{run > 0 ? 'W' : 'L'}</small>
+                <span className="sr-only">{run > 0 ? ' won' : ' lost'}</span>
               </b>
-              <span aria-hidden="true">last {form.length} weeks</span>
+              <span>in a row</span>
             </dd>
           </div>
         )}
