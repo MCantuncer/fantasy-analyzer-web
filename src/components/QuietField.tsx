@@ -1,118 +1,61 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
-import { CaretDown, CaretLeft, CaretRight, CaretUp } from '@phosphor-icons/react'
-import type { Game, GameLine } from '../api/client'
+import type { ReactNode } from 'react'
+import type { Game } from '../api/client'
 import { nbaAbbrev } from '../lib/filmRoom'
 import { isIR } from '../lib/myPlayers'
-import type { PlayerRow, Totals } from '../lib/myPlayers'
-import { minutesDelta, nightGrade, signed } from '../lib/nightGrade'
-import type { Category, NightGrade } from '../lib/nightGrade'
-import { ratio, tipOff } from '../lib/scores'
-import { STAT_COLUMNS } from '../lib/statOrder'
+import type { PlayerRow, Totals as LineupTotals } from '../lib/myPlayers'
+import { minutesDelta, nightGrade } from '../lib/nightGrade'
+import type { NightGrade } from '../lib/nightGrade'
+import { tipOff } from '../lib/scores'
+import { statLine } from '../lib/statLine'
 import { initialName } from '../lib/todayMatchup'
 import { PlayerLink } from './PlayerCard'
 import { PlayerHead } from './PlayerHead'
+import { StatHead, StatRow, StatSheet } from './StatSheet'
+import type { StatDrive } from './StatSheet'
 import './QuietField.css'
 
 /*
- * Quiet Field: the row primitives a lineup is drawn with (Today, and My Players next). The starters and
- * their total sit on one soft field, the bench on the bare page; no row has a box, a fill or a line.
- * Rows sit inside a `.tm` wrapper, which carries the field's tokens (QuietField.css).
+ * My Players' lineup rows, on the stat sheet (Hard Light): the site's one ten-column grid, minutes as a
+ * strip of light, and on a phone the ten figures under the name with nothing to swipe. This file adds what
+ * a lineup you manage needs on top of the sheet: the slot, the night's grade, the injury tag, the game's
+ * state, the words of a row with no figures, and the why behind a play chance. tm- prefix, QuietField.css.
  */
 
 const MINUTE = 60_000
 
-/** The starters and their total on one soft field: a sticky backdrop, so its corners never scroll away. */
-export function Field({ children }: { children: ReactNode }) {
+/** A group of lineup rows on the sheet: the starters with their total, the bench, the IR. */
+export function Field({
+  label,
+  head = false,
+  graded = false,
+  children,
+}: {
+  label: string
+  /** The column names: once someone has figures. */
+  head?: boolean
+  /** A finished night is graded: the letters' column is named. */
+  graded?: boolean
+  children: ReactNode
+}) {
   return (
-    <div className="tm-field">
-      <span className="tm-field-bg" aria-hidden="true" />
+    <StatSheet label={label} className="tm-sheet">
+      {head && <StatHead lead={graded ? <span className="tm-gl">Grade</span> : undefined} />}
+      {children}
+    </StatSheet>
+  )
+}
+
+/** The rows of one group, named for screen readers ("Starters", "Bench"). */
+export function Rows({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="tm-list" role="rowgroup" aria-label={label}>
       {children}
     </div>
   )
 }
 
-/** The scroller's ‹ and ›, drawn by ColumnHead: ‹ where the sliding columns start, › right before PTS. */
-const PagerContext = createContext<{ prev: ReactNode; next: ReactNode } | null>(null)
-
-/**
- * One team's full stat lines in whatever width the lineup has: the names stay pinned on the left and
- * PTS on the right, the columns between slide sideways with the next one peeking under a fade, and a
- * mouse gets ‹ › in the column head. Once all ten columns fit, nothing slides or pins.
- */
-export function Slide({
-  pager,
-  head,
-  children,
-}: {
-  pager: boolean
-  /** A line above the scroller (My Players' status line). Today has none: each row says W/L or live. */
-  head?: ReactNode
-  children: ReactNode
-}) {
-  const ref = useRef<HTMLDivElement>(null)
-  const [at, setAt] = useState<{ start: boolean; end: boolean }>({ start: true, end: false })
-  const read = useCallback(() => {
-    const el = ref.current
-    if (!el) return
-    setAt({ start: el.scrollLeft <= 2, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 2 })
-  }, [])
-  // The box can change width without the window doing so (a sheet opening, a column beside it), and
-  // rows arriving change what overflows: both re-read whether the ten fit.
-  useEffect(() => {
-    read()
-    window.addEventListener('resize', read)
-    const el = ref.current
-    const ro = el && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(read) : null
-    if (el && ro) {
-      ro.observe(el)
-      if (el.firstElementChild) ro.observe(el.firstElementChild)
-    }
-    return () => {
-      window.removeEventListener('resize', read)
-      ro?.disconnect()
-    }
-  }, [read])
-  const page = (dir: 1 | -1) => {
-    const el = ref.current
-    if (!el) return
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-    el.scrollBy({ left: dir * el.clientWidth * 0.5, behavior: reduce ? 'auto' : 'smooth' })
-  }
-  // Mouse only (CSS): touch swipes, and sees the next column peek under the fade instead. Each arrow sits
-  // where the columns it brings back are hidden: ‹ at the start of the sliding columns, › before PTS.
-  const pagerNode =
-    pager && !(at.start && at.end)
-      ? {
-          prev: (
-            <span className="tm-pager">
-              <button
-                type="button"
-                className="icon-button"
-                aria-label="Earlier stats"
-                disabled={at.start}
-                onClick={() => page(-1)}
-              >
-                <CaretLeft size={16} weight="bold" aria-hidden="true" />
-              </button>
-            </span>
-          ),
-          next: (
-            <span className="tm-pager">
-              <button
-                type="button"
-                className="icon-button"
-                aria-label="More stats"
-                disabled={at.end}
-                onClick={() => page(1)}
-              >
-                <CaretRight size={16} weight="bold" aria-hidden="true" />
-              </button>
-            </span>
-          ),
-        }
-      : null
-  // The box is the size container the layout reads (tm-box): the name measure, the snap and which
-  // columns pin all follow the lineup's own width, not the window's.
+/** The lineup with a line above it (My Players' status line). */
+export function Slide({ head, children }: { head?: ReactNode; children: ReactNode }) {
   return (
     <div className="tm-slidebox">
       {head && (
@@ -120,35 +63,7 @@ export function Slide({
           <span className="tm-slide-counts">{head}</span>
         </div>
       )}
-      <div
-        className={`tm-slide${at.start ? '' : ' tm-slid'}${at.end ? '' : ' tm-more'}${pagerNode ? ' tm-paged' : ''}`}
-        ref={ref}
-        onScroll={read}
-      >
-        <PagerContext.Provider value={pagerNode}>{children}</PagerContext.Provider>
-      </div>
-    </div>
-  )
-}
-
-export function ColumnHead() {
-  const pager = useContext(PagerContext)
-  // The labels are decorative (each figure carries its column for screen readers); the pager isn't.
-  return (
-    <div className="tm-colhead">
-      <span className="tm-ch-pin">{pager?.prev}</span>
-      {STAT_COLUMNS.map((c) =>
-        c === 'PTS' ? (
-          <span key={c} className="tm-pts">
-            {pager?.next}
-            <span aria-hidden="true">PTS</span>
-          </span>
-        ) : (
-          <span key={c} aria-hidden="true">
-            {c === 'TO' ? 'TO↓' : c}
-          </span>
-        ),
-      )}
+      {children}
     </div>
   )
 }
@@ -179,7 +94,7 @@ function stateOf(r: PlayerRow, now: number, tagged = false): { node: ReactNode; 
         node: (
           <>
             <span className="tm-tag tm-out">OUT</span>
-            <span className="tm-w400"> · {myAbbrev(r, g)} playing</span>
+            <span> · {myAbbrev(r, g)} playing</span>
           </>
         ),
         words: 'out',
@@ -192,7 +107,7 @@ function stateOf(r: PlayerRow, now: number, tagged = false): { node: ReactNode; 
       node: (
         <>
           {when}
-          <span className="tm-w400"> {vs(r, g)}</span>
+          <span> {vs(r, g)}</span>
         </>
       ),
       words: `tips ${when}`,
@@ -273,9 +188,9 @@ export interface RowExtras {
   status?: ReactNode
   /** After the game's state on line 2 ("covers Tatum"). */
   also?: ReactNode
-  /** A row without figures: line 3 on phones, the note on the MIN edge from 760. Replaces "usually …". */
+  /** A row without figures: its words, across the stat columns (under the name on phones). Replaces "usually …". */
   note?: ReactNode
-  /** The note only from 760 (phones say it on line 2). */
+  /** The note only where the sheet is wide (phones say it on line 2). */
   noteWide?: boolean
   /** "usually 8 PTS · 3 REB · 2 AST" before tip-off (on by default). */
   usual?: boolean
@@ -288,7 +203,6 @@ export interface RowExtras {
 
 export function Row({
   row: r,
-  names,
   bench = false,
   left = false,
   quiet = false,
@@ -303,7 +217,6 @@ export function Row({
   why,
 }: {
   row: PlayerRow
-  names: Map<string, string>
   bench?: boolean
   left?: boolean
   quiet?: boolean
@@ -329,22 +242,15 @@ export function Row({
           usually {Math.round(avg!.pts)} PTS · {Math.round(avg!.reb)} REB · {Math.round(avg!.ast)} AST
         </>
       ) : null))
-  // Phones: a row with a note reads in three short lines, the note under the game line.
-  const three = !!noteNode && !noteWide
-  const drivers =
-    detail && grade
-      ? new Map<Category, Drive>(grade.drivers.map((d) => [d.cat, d.z > 0 ? 'up' : 'down']))
-      : undefined
+  const drives =
+    detail && grade ? new Map<string, StatDrive>(grade.drivers.map((d) => [d.cat, d.z > 0 ? 'up' : 'down'])) : undefined
   const minD = detail && r.state === 'final' && l ? minutesDelta(l.minutes, r.spot.season_avg?.min) : null
   const cls = [
     'tm-row',
-    card ? 'tm-card' : '',
+    card ? 'tm-card' : 'tm-q',
     live ? 'tm-livex' : '',
     !r.game ? 'tm-nogame' : '',
     r.state === 'final' || r.state === 'dnp' ? 'tm-final' : '',
-    three ? 'tm-usual' : '',
-    // no figures: the words may run on over the empty stat area instead of clipping under the pin
-    card ? '' : 'tm-q',
     grade ? `tm-g-${grade.tier}` : '',
     bench ? 'tm-benchrow' : '',
     bench && !quiet && r.state === 'later' ? 'tm-plays' : '',
@@ -355,7 +261,6 @@ export function Row({
   ]
     .filter(Boolean)
     .join(' ')
-  const short = names.get(r.spot.name) ?? r.spot.name
   const player = { id: r.spot.player_id, name: r.spot.name }
   const line2 =
     status ??
@@ -372,70 +277,64 @@ export function Row({
         {also}
       </>
     ))
+  const who = (
+    <>
+      {why && (
+        <button type="button" className="tm-why-hit" aria-expanded={why.open} aria-controls={why.id} onClick={why.toggle}>
+          <span className="sr-only">{why.label}</span>
+        </button>
+      )}
+      <span className="tm-spine" aria-hidden="true">
+        {!quiet && !bench && <span className="tm-slot">{r.spot.slot}</span>}
+      </span>
+      <span className="tm-who">
+        {/* Face, name and game line are one button (44px+) that opens the player card. */}
+        <PlayerLink player={player} className="tm-pick">
+          <PlayerHead player={player} size={30} team={nbaAbbrev(r.spot.pro_team_id)} />
+          <span className="tm-txt">
+            <span className="tm-l1">
+              <span className="tm-nm">{initialName(r.spot.name)}</span>
+              {tag}
+            </span>
+            {line2 ? (
+              <span className="tm-l2">
+                <span className="tm-st">{line2}</span>
+              </span>
+            ) : !tag && isIR(r.spot) && OUT.has(r.spot.injury_status) ? (
+              <span className="tm-l2">
+                <span className="tm-tag tm-out">OUT</span>
+              </span>
+            ) : null}
+          </span>
+        </PlayerLink>
+        {/* The night's grade: a plain letter at the end of the name column, in its tier's ink. */}
+        {grade && <Grade g={grade} />}
+      </span>
+    </>
+  )
   return (
     <>
-      <li>
-        <div className={cls} data-tm-p={left ? r.spot.player_id : undefined} tabIndex={left ? -1 : undefined}>
-          {why && (
-            <button
-              type="button"
-              className="tm-why-hit"
-              aria-expanded={why.open}
-              aria-controls={why.id}
-              onClick={why.toggle}
-            >
-              <span className="sr-only">{why.label}</span>
-            </button>
-          )}
-          <span className="tm-spine" aria-hidden="true">
-            {!quiet && !bench && <span className="tm-slot">{r.spot.slot}</span>}
-          </span>
-          <span className="tm-who">
-            {/* The night's grade: a chip on the face's top-right corner, read before the name. */}
-            {grade && <Grade g={grade} />}
-            {/* Face, name and game line are one button (44px+) that opens the player card. */}
-            <PlayerLink player={player} className="tm-pick">
-              <PlayerHead player={player} size={26} team={nbaAbbrev(r.spot.pro_team_id)} />
-              <span className="tm-txt">
-                <span className="tm-l1">
-                  <span className="tm-nm">
-                    <span className="tm-short">{short}</span>
-                    <span className="tm-init">{initialName(r.spot.name)}</span>
-                  </span>
-                  {tag}
-                </span>
-                {line2 ? (
-                  <span className="tm-l2">
-                    <span className="tm-st">{line2}</span>
-                  </span>
-                ) : !tag && isIR(r.spot) && OUT.has(r.spot.injury_status) ? (
-                  <span className="tm-l2">
-                    <span className="tm-tag tm-out">OUT</span>
-                  </span>
-                ) : null}
-              </span>
-            </PlayerLink>
-          </span>
-          {card ? (
-            <StatCells line={l ?? NOTHING_YET} drivers={drivers} minDelta={minD} />
-          ) : (
-            <span className={`tm-note${noteWide ? ' tm-note-wide' : ''}`}>{noteNode}</span>
-          )}
-        </div>
-      </li>
+      <StatRow
+        className={cls}
+        who={who}
+        line={card ? statLine(l ?? NOTHING_YET) : null}
+        note={card ? undefined : <span className={`tm-note${noteWide ? ' tm-note-wide' : ''}`}>{noteNode}</span>}
+        drives={drives}
+        minDelta={minD}
+        data-tm-p={left ? r.spot.player_id : undefined}
+        tabIndex={left ? -1 : undefined}
+      />
       {why && (
-        <li id={why.id} className="tm-why" hidden={!why.open}>
-          {why.body}
-        </li>
+        <div id={why.id} className="tm-why" role="row" hidden={!why.open}>
+          <div role="cell">{why.body}</div>
+        </div>
       )}
     </>
   )
 }
 
-type Drive = 'up' | 'down'
-
 /** A live game's line for someone who hasn't checked in yet. */
-const NOTHING_YET: Totals = {
+const NOTHING_YET: LineupTotals = {
   played: 0,
   on: 0,
   min: 0,
@@ -460,111 +359,55 @@ const MARK_WORD: Record<Mark, string> = {
 
 export function Grade({ g }: { g: NightGrade }) {
   return (
-    <span className={`tm-grade ${g.tier}`} role="img" aria-label={`grade ${g.grade}`}>
+    <em className={`tm-grade num ${g.tier}`} role="img" aria-label={`grade ${g.grade}`}>
       {g.letter}
-      {g.mod && <sup>{g.mod}</sup>}
-    </span>
+      {g.mod}
+    </em>
   )
 }
 
-const DRIVE_WORD: Record<Drive, string> = { up: ', helped most', down: ', hurt most' }
-
-/**
- * One line's ten figures. Each carries its column for screen readers (the column head is decorative).
- * Final rows on My Players add a 7px caret on what moved the grade and the minutes against his average.
- */
-export function StatCells({
-  line: l,
-  drivers,
-  minDelta = null,
-}: {
-  line: GameLine | Totals
-  drivers?: Map<Category, Drive>
-  minDelta?: number | null
-}) {
-  const min = 'minutes' in l ? l.minutes : l.min
-  const cell = (label: string, cat: Category | null, v: number, main: ReactNode = v, under?: ReactNode, cls = '') => {
-    const d = cat ? drivers?.get(cat) : undefined
-    const c = [cls, v === 0 && !under && !d ? 'tm-z' : '', d ? `tm-drv tm-drv-${d}` : ''].filter(Boolean).join(' ')
-    return (
-      <span key={label} className={c || undefined}>
-        <span className="sr-only">{label} </span>
-        {main}
-        {d && (
-          <>
-            <i aria-hidden="true">{d === 'up' ? <CaretUp weight="fill" /> : <CaretDown weight="fill" />}</i>
-            <span className="sr-only">{DRIVE_WORD[d]}</span>
-          </>
-        )}
-        {under}
-      </span>
-    )
-  }
-  return (
-    <span className="num tm-stats">
-      {cell(
-        'MIN',
-        null,
-        min,
-        min,
-        minDelta !== null ? (
-          <small className="tm-md">
-            {signed(minDelta)}
-            <span className="sr-only"> minutes against his average</span>
-          </small>
-        ) : undefined,
-      )}
-      {cell('FG', 'FG', l.fga, `${l.fgm}/${l.fga}`, <small>{ratio(l.fgm, l.fga)}</small>)}
-      {cell('FT', 'FT', l.fta, `${l.ftm}/${l.fta}`, <small>{ratio(l.ftm, l.fta)}</small>)}
-      {cell('3PM', '3PM', l.tpm)}
-      {cell('REB', 'REB', l.reb)}
-      {cell('AST', 'AST', l.ast)}
-      {cell('STL', 'STL', l.stl)}
-      {cell('BLK', 'BLK', l.blk)}
-      {cell('TO', 'TO', l.to)}
-      {cell('PTS', 'PTS', l.pts, l.pts, undefined, 'tm-pts')}
-    </span>
-  )
+export function Totals({ totals, label = 'Starters so far' }: { totals: LineupTotals; label?: string }) {
+  return <StatRow total className="tm-tot" who={<span className="tm-tot-lab">{label}</span>} line={statLine(totals)} />
 }
 
-export function Totals({ totals, label = 'Starters so far' }: { totals: Totals; label?: string }) {
-  return (
-    <div className="tm-tot">
-      <span className="tm-tot-lab">{label}</span>
-      <StatCells line={totals} />
-    </div>
-  )
-}
-
-/** The field's foot before anyone has played: words, not a row of zeros. */
+/** The sheet's foot before anyone has played: words, not a row of zeros. */
 export function TotalsBeforeTip({ firstTip, label = 'Starters so far' }: { firstTip: string | null; label?: string }) {
   return (
-    <div className="tm-tot tm-tot-empty">
-      <span className="tm-tot-lab">{label}</span>
-      <span className="tm-tot-note">
-        {firstTip ? `Nothing yet · first tip ${tipOff(firstTip)}` : 'No starters play today'}
-      </span>
-    </div>
+    <StatRow
+      total
+      className="tm-tot tm-tot-empty"
+      who={<span className="tm-tot-lab">{label}</span>}
+      line={null}
+      note={
+        <span className="tm-tot-note">
+          {firstTip ? `Nothing yet · first tip ${tipOff(firstTip)}` : 'No starters play today'}
+        </span>
+      }
+    />
   )
 }
 
 export function EmptyRow({ slot }: { slot: string }) {
   return (
-    <li>
-      <div className="tm-row tm-empty">
-        <span className="tm-spine" aria-hidden="true">
-          <span className="tm-slot">{slot}</span>
-        </span>
-        <span className="tm-who">
-          <span className="tm-head-hole" aria-hidden="true" />
-          <span className="tm-txt">
-            <span className="tm-l1">
-              <span className="tm-nm tm-empty-name">Empty slot</span>
+    <StatRow
+      className="tm-row tm-q tm-empty"
+      who={
+        <>
+          <span className="tm-spine" aria-hidden="true">
+            <span className="tm-slot">{slot}</span>
+          </span>
+          <span className="tm-who">
+            <span className="tm-head-hole" aria-hidden="true" />
+            <span className="tm-txt">
+              <span className="tm-l1">
+                <span className="tm-nm tm-empty-name">Empty slot</span>
+              </span>
             </span>
           </span>
-        </span>
-        <span className="tm-note" />
-      </div>
-    </li>
+        </>
+      }
+      line={null}
+      note={<span className="tm-note" />}
+    />
   )
 }
