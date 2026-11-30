@@ -231,7 +231,7 @@
   flex-basis: 100%;
 }
 
-/* The after-odds over the ▲ delta: the row's Details toggle, stretched over the whole row, so a
+/* The after-odds over the gain strip: the row's Details toggle, stretched over the whole row, so a
    tap anywhere but the name or the verb opens it. */
 .fa-odds {
   grid-area: o;
@@ -279,27 +279,21 @@
   line-height: 24px;
 }
 
-.fa-delta {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
+/* The gain as light, on the same scale as the trade lanes: the strip ends at the figure. */
+.fa-odds .plo-gain {
+  justify-content: flex-end;
+  width: auto;
+  min-height: 18px;
+}
+
+.fa-odds .plo-tr {
+  height: 12px;
+  transform-origin: 100% 50%;
+}
+
+.fa-odds .plo-gain .plo-d {
+  margin-left: 6px;
   font-size: 12.5px;
-  font-weight: 650;
-  line-height: 18px;
-  white-space: nowrap;
-}
-
-.fa-delta.good {
-  color: var(--good);
-}
-
-.fa-delta.bad {
-  color: var(--bad);
-}
-
-.fa-ar {
-  margin-right: 1px;
-  font-size: 0.6em;
 }
 
 .fa-if {

@@ -36,6 +36,11 @@ describe('GameLane', () => {
     expect(screen.getByText('Final')).toBeInTheDocument()
   })
 
+  it("shows each club's logo beside its name", () => {
+    const { container } = lane(game({ status: 'scheduled' }), TIP - 60 * MIN)
+    expect(container.querySelectorAll('.nc-team .team-logo')).toHaveLength(2)
+  })
+
   it('stands a game still to come as four hollow panes, and is no button with nothing to open', () => {
     const { container } = lane(game({ status: 'scheduled' }), TIP - 60 * MIN)
     expect([...container.querySelectorAll('.nc-pane')].map((p) => p.getAttribute('data-kind'))).toEqual([

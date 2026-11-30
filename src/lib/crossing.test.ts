@@ -27,4 +27,17 @@ describe('the crossing light', () => {
     followCrossing(table)
     expect(mid.hasAttribute('data-cross')).toBe(false)
   })
+
+  it("follows another table's beams when the page names them", () => {
+    const table = document.createElement('div')
+    table.innerHTML =
+      '<button class="tf-offer" aria-current="true"></button><button class="tf-offer"></button><div class="tt-mid"></div><div class="tf-card"></div>'
+    const mid = table.querySelector<HTMLElement>('.tt-mid')!
+    const stop = followCrossing(table, { give: '.tf-offer[aria-current]', get: '.tf-card' })
+    expect(mid.hasAttribute('data-cross')).toBe(true)
+    stop()
+    expect(mid.hasAttribute('data-cross')).toBe(false)
+    expect(followCrossing(table, { give: '.tf-offer[aria-current]', get: '.tf-none' })).toBeTypeOf('function')
+    expect(mid.hasAttribute('data-cross')).toBe(false)
+  })
 })
