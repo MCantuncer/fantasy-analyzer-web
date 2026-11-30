@@ -7,164 +7,11 @@
 .scores {
   --sc-gap: 12px;
   --sc-tab-scale: 1.08;
-  --sc-tab-rise: 0 -12px 30px -14px rgb(0 0 0 / 0.8);
-}
-:root[data-theme='light'] .scores {
-  --sc-tab-rise: 0 -12px 28px -14px rgb(70 45 20 / 0.35);
 }
 
 /* Native scroll anchoring is off only while a box moves (the page holds the card still itself). */
 html.sc-tweening {
   overflow-anchor: none;
-}
-
-/* The grid: the row gap lives on the cards, so a box slot between two rows adds no gap until it opens. */
-.scores .game-grid {
-  position: relative;
-}
-@media (min-width: 641px) {
-  .scores .game-grid {
-    row-gap: 0;
-  }
-  .scores .game-grid > .game-card {
-    margin-bottom: var(--sc-gap);
-  }
-}
-
-.scores .game-grid > .game-card {
-  isolation: isolate;
-  transform-origin: var(--sc-tab-origin, 50% 100%);
-  transition:
-    background 0.15s,
-    border-color 0.15s,
-    box-shadow 160ms ease,
-    opacity 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    filter 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    transform 280ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    border-bottom-left-radius 120ms ease 100ms,
-    border-bottom-right-radius 120ms ease 100ms;
-}
-
-/* The club edge (away light to home light), drawn as a ring so it can fade in. */
-.scores .game-grid > .game-card::after {
-  content: '';
-  position: absolute;
-  inset: -1px;
-  z-index: 2;
-  pointer-events: none;
-  border-radius: inherit;
-  padding: 1.5px;
-  background: linear-gradient(100deg, var(--ta, var(--accent)), var(--tb, var(--accent)));
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  opacity: 0;
-  transition: opacity 160ms ease;
-}
-
-/* The open game: bigger, in front, the same surface as the box, no bottom edge or bottom corners. */
-.scores .game-grid > .game-card.is-tab,
-.scores .game-grid > button.game-card.is-tab:hover {
-  z-index: 3;
-  background: var(--surface);
-  border-color: transparent;
-  box-shadow: var(--sc-tab-rise);
-  border-bottom-left-radius: 0;
-  border-bottom-right-radius: 0;
-  transform: scale(var(--sc-tab-scale));
-}
-.scores .game-grid > .game-card.is-tab::after {
-  /* The ring is open at the bottom. The join's lines (ScoresFrontRow.tsx, JOIN_RISE) run 18px up the card's
-     sides and fade in there; then the ring fades out over its last few pixels on top of them, so the two
-     never meet at a point (the scaled ring and the crisp lines sit a pixel apart, which read as a step).
-     The clip trims the faint line a scaled mask leaves along its bottom edge. */
-  bottom: -3px;
-  opacity: 1;
-  padding-bottom: 0;
-  clip-path: inset(0 0 1px 0);
-  -webkit-mask:
-    linear-gradient(#000 calc(100% - 13px), transparent calc(100% - 5px)),
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: source-in, xor;
-  mask:
-    linear-gradient(#000 calc(100% - 13px), transparent calc(100% - 5px)),
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  mask-composite: intersect, exclude;
-}
-/* Focus on the tab: the ring is open at the bottom too, so it never draws a line across the join. */
-.scores .game-grid > .game-card.is-tab:focus-visible {
-  outline: none;
-}
-.scores .game-grid > .game-card.is-tab:focus-visible::before {
-  content: '';
-  position: absolute;
-  inset: 4px 4px 0;
-  z-index: 3;
-  pointer-events: none;
-  border: 2px solid var(--focus);
-  border-bottom: 0;
-  border-radius: calc(var(--radius) - 4px) calc(var(--radius) - 4px) 0 0;
-}
-.scores .game-grid > .game-card.is-tab[data-ember='final'] > .sc-burn {
-  background: none;
-}
-
-/* Everyone else steps back: blurred and faded (Can, 2026-11-16). Hover or focus brings one back. */
-.scores .game-grid.has-open > .game-card:not(.is-tab) {
-  opacity: 0.7;
-  filter: blur(2.5px);
-}
-.scores .game-grid.has-open > .game-card:not(.is-tab):is(:hover, :focus-visible) {
-  opacity: 1;
-  filter: none;
-}
-
-/* The card's foot holds two lines in one place: the top performer, and (as the tab) the box head's
-   "12 min to play · Sun 15". They crossfade. */
-.scores .game-card .game-foot {
-  display: grid;
-}
-.game-foot > .sc-foot-a,
-.game-foot > .sc-foot-b {
-  grid-area: 1 / 1;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  white-space: nowrap;
-  transition:
-    opacity 180ms ease 110ms,
-    transform 180ms ease 110ms;
-}
-.game-foot > .sc-foot-b {
-  opacity: 0;
-  transform: translateY(4px);
-  font-size: 13px;
-  color: var(--text-2);
-  transition-delay: 0s;
-  transition-duration: 120ms;
-}
-.game-foot > .sc-foot-b i {
-  flex: none;
-  width: 3px;
-  height: 3px;
-  border-radius: 50%;
-  background: currentColor;
-}
-.is-tab .game-foot > .sc-foot-a {
-  opacity: 0;
-  transition-delay: 0s;
-  transition-duration: 120ms;
-}
-.is-tab .game-foot > .sc-foot-b {
-  opacity: 1;
-  transform: none;
-  transition-delay: 110ms;
-  transition-duration: 180ms;
 }
 
 /* ---------- The box slot: a full-width grid item right after the open game's row ---------- */
@@ -202,7 +49,7 @@ html.sc-tweening {
   overflow: hidden;
   pointer-events: none;
   z-index: 4;
-  /* Same fade as the card's ring (.game-card::after), so the tab and its join close as one. */
+  /* The tab and its join close as one. */
   transition: opacity 160ms ease;
 }
 .sc-join.let-go {
@@ -432,11 +279,6 @@ html.sc-tweening {
 
 /* ---------- Phones: the swipe strip is the row of games; the box opens under it ---------- */
 @media (max-width: 640px) {
-  /* Room above the strip for the open card to grow into (the strip clips its overflow). */
-  .scores .game-grid {
-    margin-top: -12px;
-    padding-top: 16px;
-  }
   /* The box sits a gap under the strip (the page stack would add 16px on top of the strip's 4px). */
   .scores > .sc-slot {
     margin-top: -8px;
@@ -499,9 +341,6 @@ html.sc-tweening {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .scores .game-grid > .game-card,
-  .game-foot > .sc-foot-a,
-  .game-foot > .sc-foot-b,
   .sc-panel,
   .sc-join,
   .sc-bt-label,

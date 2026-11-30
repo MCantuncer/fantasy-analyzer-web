@@ -1,9 +1,7 @@
-/* ---------- Our call (Plate) ----------
-   Our expected score sits in its own column right of the score, on a faint plate, named in the foot
-   with how sure we were of the winner. Only the % takes a colour, by band; there is no red, a low %
-   is a coin flip, not bad news. Gold stays for you, live and focus. */
+/* ---------- Our call ----------
+   Our expected score for a game, with how sure we were of the winner. Only the % takes a colour, by band;
+   there is no red, a low % is a coin flip, not bad news. Gold stays for you, live and focus. */
 :root {
-  --call-w: 44px;
   --plate: color-mix(in srgb, var(--text) 5%, transparent);
   --conf-sure: var(--good); /* 80% and up */
   --conf-likely: color-mix(in oklab, var(--good) 50%, var(--muted)); /* 65-79% */
@@ -15,79 +13,7 @@
   --conf-likely: color-mix(in oklab, var(--good) 62%, var(--muted));
 }
 
-/* The card's own width drives the tight sizes below (its content box: card width less 30px). */
-.scores .game-grid > .game-card.has-call {
-  container: card / inline-size;
-}
-.game-card.has-call .team-row {
-  grid-template-columns: 28px minmax(0, 1fr) auto var(--call-w);
-}
-
-/* The total line under the two teams makes the card one short row taller. */
-.game-grid .game-card.sc-ember.has-call {
-  grid-template-rows: 26px 32px 32px 18px 1fr;
-  height: 184px;
-}
-.call-total-row {
-  display: grid;
-  grid-template-columns: 28px minmax(0, 1fr) auto var(--call-w);
-  align-items: center;
-  gap: 10px;
-  height: 100%;
-  font-size: 12px;
-  line-height: 1;
-  color: var(--muted);
-}
-.call-total-row .ct-label {
-  font-weight: 500;
-}
-.call-total-row .num {
-  font-family: var(--font-num);
-  font-variant-numeric: tabular-nums;
-  font-size: 13px;
-  text-align: right;
-}
-.call-total-row .ct-real {
-  min-width: 3ch;
-  padding-right: 11px; /* under the score, past the winner's caret */
-  color: var(--text-2);
-}
-/* Our total on the plate, under a short rule like a sum: under the figures, not across the card. */
-.call-total-row .ct-call {
-  position: relative;
-  align-self: stretch;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  padding-right: 10px;
-  font-weight: 500;
-}
-.call-total-row .ct-call::before {
-  content: '';
-  position: absolute;
-  top: -3px;
-  left: 8px;
-  right: 6px;
-  border-top: 1px solid color-mix(in srgb, var(--text) 16%, transparent);
-}
-
-/* The plate: 2px past both team rows, from just inside the column to 6px into the card's padding.
-   Fixed to the card's anatomy (160px, rows 26/32/32, 12px padding). Translucent, so hover, the live
-   wash and the burnt-out final all show through. */
-.scores .game-card.has-call > .call-plate {
-  position: absolute;
-  z-index: 0;
-  top: 42px;
-  bottom: 42px;
-  right: 8px;
-  width: calc(var(--call-w) + 4px);
-  border-radius: var(--radius-tag);
-  background: var(--plate);
-  pointer-events: none;
-}
-
-/* The figures: small, solid, tabular. Before tip-off the pick is a shade stronger with the open caret;
-   from tip-off both step back to muted and never move. */
+/* The figures: small, solid, tabular. */
 .call {
   display: flex;
   align-items: center;
@@ -111,26 +37,8 @@
   stroke-linejoin: round;
   visibility: hidden;
 }
-.call.call-pick .open-caret {
-  visibility: visible;
-}
-.game-card[data-ember='pre'] .call.call-pick {
-  color: var(--text-2);
-  font-weight: 600;
-}
 
-/* "Our call · 84%" in the foot, right-aligned under the figures. */
-.call-label {
-  flex: none;
-  margin-left: auto;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--muted);
-  white-space: nowrap;
-}
-.badge-you + .call-label {
-  margin-left: 0;
-}
+/* "Our call · 84%": the % in its band's colour. */
 .conf-band {
   --band: var(--conf-flip);
 }
@@ -150,124 +58,6 @@
   font-weight: 600;
   color: var(--band);
   transition: color 600ms ease;
-}
-/* From tip-off the % softens one step; the figure never changes. */
-.game-card:not([data-ember='pre']) .call-label .conf-band .num {
-  color: color-mix(in oklab, var(--band) 85%, var(--muted));
-}
-
-/* After "Final": the mark and one word for the winner, then the larger single-team miss. */
-.gt-called {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-}
-.call-verdict {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  overflow: hidden;
-  font-size: 12.5px;
-  font-weight: 500;
-  line-height: 1;
-  color: var(--text-2);
-  white-space: nowrap;
-}
-.call-verdict .word {
-  font-weight: 650;
-  color: var(--text);
-}
-.call-verdict .off .num {
-  font-family: var(--font-num);
-  font-variant-numeric: tabular-nums;
-  font-weight: 650;
-  color: var(--text);
-}
-.call-verdict svg {
-  flex: none;
-  fill: none;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.call-verdict .tick {
-  stroke: var(--good);
-  stroke-width: 1.8;
-}
-.call-verdict .cross {
-  stroke: var(--text-2);
-  stroke-width: 1.6;
-}
-/* Drawn once, the first time this browser sees the game final. */
-.call-verdict.fresh .tick {
-  stroke-dasharray: 16;
-  animation: call-draw 420ms cubic-bezier(0.3, 0.7, 0.2, 1) 300ms both;
-}
-.call-verdict.fresh .cross path {
-  stroke-dasharray: 11;
-  animation: call-draw-x 200ms cubic-bezier(0.3, 0.7, 0.2, 1) 300ms both;
-}
-.call-verdict.fresh .cross path:last-child {
-  animation-delay: 460ms;
-}
-@keyframes call-draw {
-  from {
-    stroke-dashoffset: 16;
-  }
-}
-@keyframes call-draw-x {
-  from {
-    stroke-dashoffset: 11;
-  }
-}
-
-/* Room for "Our call · 84%": the top performer keeps one stat on cards under 300px, or when the
-   short name is long. */
-@container card (max-width: 269px) {
-  .has-call .s2 {
-    display: none;
-  }
-}
-.has-call.one .s2 {
-  display: none;
-}
-/* Cards under 290px: the call column tightens, and with two or more faces "off by N" drops (the
-   word stays; the full text is in the sentence). */
-@container card (max-width: 259px) {
-  .game-card.has-call .team-row,
-  .game-card.has-call .call-total-row,
-  .scores .game-card.has-call > .call-plate {
-    --call-w: 40px;
-  }
-  .call {
-    padding-left: 7px;
-    gap: 2px;
-  }
-  .crowd .call-verdict .off {
-    display: none;
-  }
-}
-/* Cards under 260px: nicknames go, so abbreviations, scores and calls stay whole. */
-@container card (max-width: 229px) {
-  .has-call .team-nick {
-    display: none;
-  }
-}
-
-
-/* The % colours, named in words in How this works. */
-.call-kw {
-  font-weight: 600;
-}
-.call-kw[data-band='sure'] {
-  color: var(--conf-sure);
-}
-.call-kw[data-band='lean'] {
-  color: var(--conf-lean);
-}
-.call-kw[data-band='flip'] {
-  color: var(--conf-flip);
 }
 
 /* ---------- Box score: the one place our call is drawn large, in outline ---------- */
@@ -409,9 +199,5 @@
   .call,
   .conf-band .num {
     transition: none;
-  }
-  .call-verdict.fresh .tick,
-  .call-verdict.fresh .cross path {
-    animation: none;
   }
 }
