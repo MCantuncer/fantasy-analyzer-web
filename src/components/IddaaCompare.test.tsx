@@ -80,11 +80,10 @@ describe('Our Estimates head', () => {
     vi.restoreAllMocks()
   })
 
-  it('has Back, the title, How to read and Site health, and no intro paragraph', async () => {
+  it('has the title, How to read and Site health, and no intro paragraph (the way back is the Doorlight)', async () => {
     const onHealth = vi.fn()
-    const { onBack } = mount(night([]), onHealth)
-    fireEvent.click(screen.getByRole('button', { name: 'Back' }))
-    expect(onBack).toHaveBeenCalled()
+    mount(night([]), onHealth)
+    expect(screen.queryByRole('button', { name: 'Back' })).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Site health' }))
     expect(onHealth).toHaveBeenCalled()
     expect(screen.getByRole('heading', { level: 1, name: 'Our Estimates' })).toBeTruthy()

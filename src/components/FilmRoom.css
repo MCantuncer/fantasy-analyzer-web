@@ -30,22 +30,8 @@
 .fr-head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end; /* the way back is the Doorlight; the week stepper keeps the right */
   gap: 12px;
-}
-
-button.fr-back {
-  min-height: 44px;
-  padding: 0 8px 0 0;
-  border: 0;
-  background: none;
-  color: var(--muted);
-  font-weight: 500;
-  gap: 4px;
-}
-
-button.fr-back:hover {
-  color: var(--text);
 }
 
 .fr-stepper {

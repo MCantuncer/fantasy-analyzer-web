@@ -77,30 +77,10 @@
 .cz-top {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end; /* the way back is the Doorlight; his correction keeps the right */
   gap: 8px;
   flex-wrap: wrap;
   padding-top: 20px;
-}
-.cz-back {
-  height: 44px;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-left: -10px;
-  padding: 0 14px 0 10px;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--text-2);
-  font: inherit;
-  font-size: 15px;
-  font-weight: 500;
-  cursor: pointer;
-}
-.cz-back:hover {
-  background: var(--accent-soft);
-  color: var(--text);
 }
 /* His mark: "Our call" in the house's grey, "Our" struck out in his ink and "My" written above it,
    tilted like the 1 in his name. A correction, not a label. */
@@ -1067,15 +1047,7 @@
   line-height: 18px;
   color: var(--muted);
 }
-.cz-back-foot {
-  margin-left: 0;
-  padding: 0 16px 0 12px;
-  background: var(--cz-ink-soft);
-  color: var(--text);
-}
-
 @media (prefers-reduced-motion: no-preference) {
-  .cz-back,
   .cz-ib {
     transition: background-color 120ms ease;
   }

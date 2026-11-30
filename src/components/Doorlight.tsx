@@ -21,6 +21,15 @@ function usePhone() {
   return phone
 }
 
+/** The page a page belongs to (Film Room's League), for when no link brought you. */
+export interface DoorParent {
+  page: string
+  section?: string
+  /** Its address, for a new tab. */
+  href: string
+  onGo: () => void
+}
+
 /** Phones: scrolling down folds the door to its edge and arrow; scrolling up or reaching the end opens it. */
 function useFolded(active: boolean) {
   const [folded, setFolded] = useState(false)
@@ -57,10 +66,10 @@ function useFolded(active: boolean) {
  * Taking it is the browser's Back, so Forward still works. Desktop: in the top bar after the
  * league; phones: at the left wall above the bottom bar.
  */
-export function Doorlight() {
+export function Doorlight({ parent = null }: { parent?: DoorParent | null }) {
   const from = useEntryFrom()
   const phone = usePhone()
-  const open = from !== null
+  const open = from !== null || parent !== null
   const folded = useFolded(phone && open)
 
   // Toasts on a phone stand above the door while it is there.
@@ -70,26 +79,30 @@ export function Doorlight() {
     return () => document.documentElement.removeAttribute('data-door')
   }, [open, phone])
 
-  if (!from) return null
-  const name = from.section ? `Back to ${from.page}, ${from.section}` : `Back to ${from.page}`
+  // A page with a home of its own (Film Room, Our Estimates) always has a door: to where the link
+  // came from, else (opened by its address, or from a page beside it) to that home.
+  const to = from ?? parent
+  if (!to) return null
+  const name = to.section ? `Back to ${to.page}, ${to.section}` : `Back to ${to.page}`
   const door = (
     <nav className={phone ? 'door door-phone' : 'door door-bar'} data-folded={folded ? '' : undefined} aria-label="Return">
       <a
         className="door-link"
-        href={from.url ?? '/'}
+        href={(from ? from.url : parent?.href) ?? '/'}
         aria-label={name}
         title={phone ? undefined : name}
         onClick={(e) => {
           // A new tab or window (middle click, ⌘/Ctrl) opens the page left by its address.
           if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return
           e.preventDefault()
-          window.history.back()
+          if (from) window.history.back()
+          else parent?.onGo()
         }}
       >
         <ArrowLeft className="door-arrow" size={phone ? 20 : 18} weight="bold" aria-hidden="true" />
         <span className="door-words" aria-hidden="true">
-          <span className="door-page">{from.page}</span>
-          {from.section && <span className="door-part">{from.section}</span>}
+          <span className="door-page">{to.page}</span>
+          {to.section && <span className="door-part">{to.section}</span>}
         </span>
       </a>
     </nav>

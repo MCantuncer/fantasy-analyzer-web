@@ -1,7 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   ArrowDown,
-  ArrowLeft,
   ArrowsDownUp,
   BookOpenText,
   CaretDown,
@@ -154,9 +153,6 @@ export function IddaaCompare({ onBack, onHealth, onCrazy, searchLeague = null }:
     <div className="ic stack">
       <div className="ic-head">
         <div className="ic-head-r1">
-          <button type="button" className="ic-ib ic-back" aria-label="Back" title="Back" onClick={onBack}>
-            <ArrowLeft size={22} aria-hidden="true" />
-          </button>
           <div className="ic-head-t">
             <h1 className="page-title" data-wait-lamp="">
               Our Estimates
