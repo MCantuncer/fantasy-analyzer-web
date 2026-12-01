@@ -1,0 +1,60 @@
+[
+  {
+    "name": "moves",
+    "path": "/?league=744636428&season=2027&tab=moves"
+  },
+  {
+    "name": "trade-park",
+    "path": "/?league=744636428&season=2027&tab=park"
+  },
+  {
+    "name": "trade-for",
+    "path": "/?league=744636428&season=2027&tab=trade-for"
+  },
+  {
+    "name": "my-team",
+    "path": "/?league=744636428&season=2027&tab=team"
+  },
+  {
+    "name": "player-card",
+    "path": "/?league=744636428&season=2027&tab=team",
+    "click": "button.pc-link"
+  },
+  {
+    "name": "league",
+    "path": "/?league=744636428&season=2027&tab=league"
+  },
+  {
+    "name": "scores",
+    "path": "/?league=744636428&season=2027&tab=scores"
+  },
+  {
+    "name": "news",
+    "path": "/?league=744636428&season=2027&tab=news"
+  },
+  {
+    "name": "league-chat",
+    "path": "/?league=744636428&season=2027&tab=chat"
+  },
+  {
+    "name": "film-room",
+    "path": "/?league=744636428&season=2027&tab=league&film=last"
+  },
+  {
+    "name": "our-estimates",
+    "path": "/?view=estimates"
+  },
+  {
+    "name": "crazy-world",
+    "path": "/?view=crazy"
+  },
+  {
+    "name": "my-leagues",
+    "path": "/"
+  },
+  {
+    "name": "sample",
+    "path": "/",
+    "signedOut": true
+  }
+]

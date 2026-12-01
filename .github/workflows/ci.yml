@@ -29,3 +29,32 @@ jobs:
             echo "::error::The build printed warnings (often a missing } in a CSS file). See above."
             exit 1
           fi
+
+  # Opens every main page at phone (360/390/430) and desktop widths, light and dark, on recorded data, and fails on
+  # covered, overlapping, cut-off or off-screen text, a page wider than the phone, and console errors.
+  # A failure uploads the report with a screenshot of each page, the problems boxed in red (e2e/README.md).
+  ui:
+    name: UI checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Cache the Playwright browser
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: npx playwright test
+      - name: Upload the report (marked screenshots)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-checks-report
+          path: playwright-report
+          retention-days: 14

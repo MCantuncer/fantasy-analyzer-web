@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# UI checks (Playwright)
+/test-results
+/playwright-report
