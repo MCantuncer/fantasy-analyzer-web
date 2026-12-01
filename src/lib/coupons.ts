@@ -1,5 +1,6 @@
 // Ready-made iddaa coupons for a night (Can 2026-11-22): a few picks whose odds multiply, built from
-// iddaa's own priced player rungs and our chance for each (game bets are out for now: GAME_LEGS). Comparison only: nothing here feeds the model.
+// iddaa's own priced player rungs and our chance for each; Highest Confidence also takes winner and handicap bets
+// (spec.games; the other kinds stay player bets, GAME_LEGS). Comparison only: nothing here feeds the model.
 //
 // Rules: only the book's own lines with odds over MIN_ODD; one player pick per game (iddaa won't take two
 // players of one match on a slip, Can 2026-12-01); a second pick from a game only as a match bet beside a
@@ -38,11 +39,30 @@ export interface CouponSpec {
    *  60% at 1.45, VanVleet 5+ ast 64% at 1.40, Sion James 6+ pts 58% at 1.60) were all under their price.
    *  With too few such legs the slip stays empty (why 'untrusted'); it never falls back. */
   trusted?: boolean
+  /** The match bets this kind may take while game bets are off the other Kupons (GAME_LEGS). Highest
+   *  Confidence takes the winner and the handicap (Can 2026-12-01: "we should be also good at match
+   *  predictions... even better"): on the live record they held (Nov 22-28 winners said 66% and won 63%,
+   *  handicaps said 56% and won 56%), and its trusted rule keeps only those worth their price. Totals stay
+   *  out until they earn it (they said 57% and won 41%; Can: "leave totals out... we should include them
+   *  too when we find that little tiny Pandora box"). */
+  games?: Stat[]
 }
 
 /** Safest to boldest, the order the page shows them in. */
 export const COUPONS: CouponSpec[] = [
-  { kind: 'safe', title: 'Highest Confidence', target: 4.5, lo: 4, hi: 5.5, min: 3, max: 5, only: null, perGame: 2, trusted: true },
+  {
+    kind: 'safe',
+    title: 'Highest Confidence',
+    target: 4.5,
+    lo: 4,
+    hi: 5.5,
+    min: 3,
+    max: 5,
+    only: null,
+    perGame: 2,
+    trusted: true,
+    games: ['WIN', 'MAR'],
+  },
   { kind: 'players', title: 'Players Only', target: 4.5, lo: 4, hi: 5.5, min: 2, max: 5, only: 'player' },
   { kind: 'matches', title: 'Matches Only', target: 4.5, lo: 4, hi: 5.5, min: 2, max: 5, only: 'game', perGame: 2 },
   // Surprise: 15+ at 10%+ when it can, a likelier 12-15 when that is the better bet (Can 2026-11-22)
@@ -81,7 +101,8 @@ export interface Coupon {
 
 const GAME_PICKS: Stat[] = ['WIN', 'MAR', 'TOT']
 
-/** Game bets on the Kupons: off (Can 2026-11-28, "Engine chance, out of Kupons"). A game bet's chance
+/** Game bets on every Kupon: off (Can 2026-11-28, "Engine chance, out of Kupons"); Highest Confidence takes
+ *  its own (spec.games, Can 2026-12-01). A game bet's chance
  *  is the engine's own now, and on the bets it becomes it reads too sure: winner bets of 2021-22 to
  *  2024-25 said 59-61% and won 59, 56, 53 and 56%; the 203 live game bets of Nov 21-27 said 57% and
  *  won 45%. A Kupon multiplies its chances, so one that is too sure spoils the whole slip. Game bets
@@ -165,6 +186,11 @@ export function candidates(lines: Line[], games = GAME_LEGS): Leg[] {
   }
   return out
 }
+
+/** A pick this kind may take: its only-kind, and a match bet only while game bets are on (GAME_LEGS) or the
+ *  kind takes that bet itself (spec.games). */
+export const takes = (spec: CouponSpec, c: Leg, games = GAME_LEGS) =>
+  (!spec.only || c.kind === spec.only) && (c.kind === 'player' || games || (spec.games ?? []).includes(c.stat))
 
 const PER_GAME = 8 // the most picks a game keeps for the search
 
@@ -377,26 +403,29 @@ export function gamePools(lines: Line[]): Map<number, GamePool> {
 
 /** The night's coupons, always in the same order (Can 2026-11-22: Surprise stays last); one the night
  *  can't fill keeps its place, with why. Highest Confidence and Players Only are built from the games'
- *  pools (poolOf), Surprise from every pick. Without `games` (GAME_LEGS) no game bet is used and Matches
- *  Only is not built. */
+ *  pools (poolOf), Surprise from every pick. Without `games` (GAME_LEGS) a kind takes only its own match
+ *  bets (spec.games: Highest Confidence's winners and handicaps) and Matches Only is not built. */
 export function couponsOf(lines: Line[], games = GAME_LEGS): CouponSlot[] {
-  const every = candidates(lines, games)
+  const every = candidates(lines, true)
   const pooled = poolOf(every)
   const players = every.some((c) => c.kind === 'player')
   const out: CouponSlot[] = COUPONS.filter((spec) => games || spec.only !== 'game').map((spec) => {
     const pool = spec.kind === 'surprise' ? every : pooled
-    const kind = spec.only ? pool.filter((c) => c.kind === spec.only) : pool
-    // with no game bets a Kupon is player bets only, so each waits for them
-    if ((spec.only === 'player' || !games) && !players)
-      return { spec, coupon: null, alts: [], why: 'waiting', same: null }
+    const kind = pool.filter((c) => takes(spec, c, games))
+    const mixed = kind.some((c) => c.kind === 'game')
+    // a Kupon of player bets waits for them; one that takes match bets too is built from those alone until
+    // the player bets come, and waits only while it can't fill a slip with them
+    const waiting = !players && (spec.only === 'player' || !mixed)
+    if (waiting) return { spec, coupon: null, alts: [], why: 'waiting', same: null }
     if (spec.trusted) {
       const [set, ...more] = bestSets(kind.filter(worthIt), spec, TRUSTED_SETS)
       return {
         spec,
         coupon: set ? couponOf(spec, set) : null,
         alts: more.map((m) => couponOf(spec, m)),
-        // untrusted only when the whole pool could have filled it: otherwise the night is just short
-        why: set ? null : bestSet(kind, spec) ? 'untrusted' : 'short',
+        // before player bets, still waiting for them; untrusted only when the whole pool could have filled it:
+        // otherwise the night is just short
+        why: set ? null : !players ? 'waiting' : bestSet(kind, spec) ? 'untrusted' : 'short',
         same: null,
       }
     }

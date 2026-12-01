@@ -1,6 +1,6 @@
 // Each game's own pool on the Our Estimates board (Can 2026-11-30, "The Pull"): a game's stub holds its two
 // player picks and its two match bets, and a pick a Kupon took is pulled out of its stub onto that Kupon's wire.
-import { gamePools, worthIt } from './coupons'
+import { gamePools, subject, worthIt } from './coupons'
 import type { CouponKind, CouponSlot, Leg } from './coupons'
 import type { CompareGame, Line } from './iddaaCompare'
 
@@ -19,7 +19,8 @@ export interface Stub {
   game: CompareGame
   /** Its player picks: the pool's two, with a pick a Kupon still holds taking the place of a lower one. */
   players: PoolPick[]
-  /** Its side bet and its total, when the book prices them. */
+  /** Its side bet and its total, when the book prices them; a side a Kupon took (Highest Confidence's winner or
+   *  handicap) stands in for the side the pool shows. */
   matches: PoolPick[]
 }
 
@@ -50,7 +51,17 @@ export function stubsOf(games: CompareGame[], lines: Line[], slots: CouponSlot[]
       if (at >= 0) players[at] = next
       else players.push(next)
     }
-    return { game, players, matches: (pool?.matches ?? []).map(pick) }
+    // a match bet a Kupon took shows in its stub: in place of the pool's bet on the same subject (the pool shows
+    // the side that pays most for our chance, Highest Confidence may take the likelier one)
+    const matches = (pool?.matches ?? []).map(pick)
+    for (const c of carried.values()) {
+      if (c.leg.gameId !== game.game_id || c.leg.kind !== 'game' || matches.some((m) => keyOf(m.leg) === keyOf(c.leg))) continue
+      const at = matches.findIndex((m) => subject(m.leg) === subject(c.leg))
+      const next = { leg: c.leg, kupons: c.kupons, worth: worthIt(c.leg) }
+      if (at >= 0) matches[at] = next
+      else matches.push(next)
+    }
+    return { game, players, matches }
   })
 }
 

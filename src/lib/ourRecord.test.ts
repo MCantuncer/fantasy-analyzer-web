@@ -125,7 +125,11 @@ describe('our record: the three counts', () => {
 
   it('says the Kupons wait while iddaa has not posted player bets', () => {
     const data = night(false)
-    const bare = { ...data, games: data.games.map((g) => ({ ...g, players: [] })) }
+    // no player bets, and no match bet worth its price for Highest Confidence (Can 2026-12-01): it waits too
+    const bare = {
+      ...data,
+      games: data.games.map((g) => ({ ...g, players: [], markets: g.markets.map((m) => ({ ...m, ours: 0.5 })) })),
+    }
     const lines = linesOf(bare, NOW)
     expect(recordCounts(bare.games, lines, couponsOf(lines)).kupons).toMatchObject({ n: 0, waiting: true })
     // a night with player bets that still can't fill a slip is not waiting
