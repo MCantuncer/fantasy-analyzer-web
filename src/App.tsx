@@ -36,6 +36,7 @@ import { LeagueSwitcher } from './components/LeagueSwitcher'
 import { MyLeagues } from './components/MyLeagues'
 import { IddaaCompare } from './components/IddaaCompare'
 import { CrazyOne } from './components/CrazyOne'
+import { SEED_PARAM, Seeds } from './components/Seeds'
 import { SiteHealth } from './components/SiteHealth'
 import { News } from './components/News'
 import { PlayerCardHost } from './components/PlayerCard'
@@ -98,13 +99,14 @@ const ALL_TABS: readonly { id: string; label: string }[] = [...TABS, ...LEAGUE_T
 const linkedReset = readResetToken()
 
 /** The pages that stand in for My leagues: Our Estimates and Crazy 1's World (anyone signed in) and Site health (admins). */
-type AdminView = '' | 'health' | 'estimates' | 'crazy'
-const ADMIN_VIEWS: AdminView[] = ['health', 'estimates', 'crazy']
+type AdminView = '' | 'health' | 'estimates' | 'crazy' | 'seeds'
+const ADMIN_VIEWS: AdminView[] = ['health', 'estimates', 'crazy', 'seeds']
 /** Their names on a door back to them. */
 const ADMIN_PAGE: Record<Exclude<AdminView, ''>, string> = {
   health: 'Site health',
   estimates: 'Our Estimates',
   crazy: 'Crazy 1’s World',
+  seeds: 'Seeds',
 }
 
 function readUrl(): {
@@ -147,6 +149,9 @@ function writeUrl(
   // and the player or team its search has open (see NightFile)
   const follow = new URLSearchParams(window.location.search).get(FOLLOW_PARAM)
   if (!selection && admin === 'estimates' && follow) q.set(FOLLOW_PARAM, follow)
+  // and Seeds the seed its sheet has open
+  const seed = new URLSearchParams(window.location.search).get(SEED_PARAM)
+  if (!selection && admin === 'seeds' && seed) q.set(SEED_PARAM, seed)
   if (selection) q.set('league', String(selection.leagueId))
   if (selection?.season) q.set('season', String(selection.season))
   if (selection && verifying) q.set('view', 'verify')
@@ -481,7 +486,7 @@ export default function App() {
         }
       : !selection && admin === 'estimates'
         ? { page: 'My leagues', href: '/', onGo: goHome }
-        : !selection && admin === 'crazy'
+        : !selection && (admin === 'crazy' || admin === 'seeds')
           ? { page: 'Our Estimates', href: '/?view=estimates', onGo: () => setAdmin('estimates') }
           : null
 
@@ -847,7 +852,20 @@ export default function App() {
               setAdmin('crazy')
               window.scrollTo({ top: 0 })
             }}
+            onSeeds={() => {
+              setAdmin('seeds')
+              window.scrollTo({ top: 0 })
+            }}
             searchLeague={cardRef ? { leagueRef: cardRef, creds } : null}
+          />
+        )}
+
+        {signedIn && me.data && !selection && admin === 'seeds' && (
+          <Seeds
+            onBack={() => {
+              setAdmin('estimates')
+              window.scrollTo({ top: 0 })
+            }}
           />
         )}
 
@@ -860,7 +878,7 @@ export default function App() {
           />
         )}
 
-        {signedIn && me.data && !selection && !(admin === 'estimates' || admin === 'crazy' || (admin === 'health' && me.data.admin)) && (
+        {signedIn && me.data && !selection && !(admin === 'estimates' || admin === 'crazy' || admin === 'seeds' || (admin === 'health' && me.data.admin)) && (
           <MyLeagues
             key={pendingInput}
             me={me.data}
