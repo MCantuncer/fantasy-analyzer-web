@@ -147,8 +147,11 @@ describe('Scores', () => {
     expect(within(hou).getByRole('row', { name: /T\. Eason/ })).toHaveTextContent('FA')
     // The club's totals close its sheet.
     expect(within(hou).getByRole('row', { name: /^Team/ }).querySelector('.ss-pts')).toHaveTextContent('61')
-    // A wide screen shows one club at a time too, with the team switch in the title.
+    // A wide screen shows one club at a time too, with the team switch right over the sheet, not in the title.
     expect(screen.queryByRole('table', { name: 'San Antonio Spurs box score' })).toBeNull()
+    const teamSwitch = screen.getByRole('group', { name: 'Team' })
+    expect(teamSwitch.closest('.sc-bp-title')).toBeNull()
+    expect(teamSwitch.compareDocumentPosition(hou) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     fireEvent.click(within(screen.getByRole('group', { name: 'Team' })).getByRole('button', { name: 'Spurs' }))
     expect(within(sheet('San Antonio Spurs')).getByRole('row', { name: /V\. Wembanyama/ })).toHaveTextContent('AVK')
     expect(screen.getByText(/Best free agent in this game/)).toHaveTextContent('Tari Eason')
