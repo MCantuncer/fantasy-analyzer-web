@@ -11,7 +11,12 @@ type RawNight = components['schemas']['SeedNight']
 type RawFact = components['schemas']['SeedFact']
 export type SeedNight = Omit<RawNight, 'marks'> & { marks: boolean[] }
 export type SeedFact = Omit<RawFact, 'unit'> & { unit: string }
-export type Seed = Omit<RawSeed, 'nights' | 'facts'> & { nights: SeedNight[]; facts: SeedFact[] }
+export type SeedPoint = components['schemas']['SeedPoint']
+export type Seed = Omit<RawSeed, 'nights' | 'facts' | 'points'> & {
+  nights: SeedNight[]
+  facts: SeedFact[]
+  points: SeedPoint[]
+}
 export type SeedsBody = components['schemas']['Seeds']
 
 /** The server's seeds with every list and unit filled in. */
@@ -20,6 +25,7 @@ export function seedsOf(body: SeedsBody): Seed[] {
     ...s,
     nights: (s.nights ?? []).map((q) => ({ ...q, marks: q.marks ?? [] })),
     facts: (s.facts ?? []).map((f) => ({ ...f, unit: f.unit ?? '%' })),
+    points: s.points ?? [],
   }))
 }
 
@@ -231,3 +237,62 @@ export function nextVerdict(seeds: Seed[]): string | null {
     .sort()
   return v[0] ?? null
 }
+
+/** One step of a dropped idea's path: what that season (or night) got, and the running root so far. */
+export interface PathStep {
+  label: string
+  /** what it got, minus the line it needed */
+  gap: number
+  helped: boolean
+  /** running average of the gaps so far, and the 90% band the steps so far allow */
+  run: number
+  lo: number
+  hi: number
+  n: number | null
+}
+
+export interface SeedPath {
+  steps: PathStep[]
+  need: number
+  /** half the chart's height, in the seed's unit */
+  scale: number
+  /** the band at the end is clear of the line it needed */
+  firm: boolean
+}
+
+/**
+ * A dropped idea's path, step by step against the line it needed: each season's own result, and its
+ * running average with the band the seasons so far allow (one season draws wide, never as a verdict).
+ */
+export function pathOf(seed: Seed): SeedPath | null {
+  if (!seed.points.length) return null
+  const need = seed.need ?? 0
+  const gaps = seed.points.map((p) => p.value - need)
+  const spread = Math.max(...gaps.map(Math.abs)) || 1
+  const steps: PathStep[] = []
+  let sum = 0
+  let sq = 0
+  gaps.forEach((gap, i) => {
+    const k = i + 1
+    sum += gap
+    sq += gap * gap
+    const run = sum / k
+    const sd = k > 1 ? Math.sqrt(Math.max(0, (sq - k * run * run) / (k - 1))) : spread
+    const half = k > 1 ? (Z * sd) / Math.sqrt(k) : spread * 1.2
+    const p = seed.points[i]
+    steps.push({ label: p.label, gap, helped: p.helped, run, lo: run - half, hi: run + half, n: p.n ?? null })
+  })
+  const end = steps[steps.length - 1]
+  return { steps, need, scale: spread * 1.3, firm: end.hi < 0 || end.lo > 0 }
+}
+
+/** "−0.65 pts", "+0.23%": a path number in its own unit. */
+export function inUnit(v: number, unit: string | null | undefined): string {
+  const r = Math.abs(v) < 0.005 ? 0 : v
+  const num = `${r > 0 ? '+' : r < 0 ? '−' : ''}${Math.abs(r).toFixed(2)}`
+  if (!unit) return num
+  return unit === '%' ? `${num}%` : `${num} ${unit}`
+}
+
+/** "Nov 24" for a night, "21-22" for a season. */
+export const stepLabel = (label: string) => (/^\d{4}-\d{2}-\d{2}/.test(label) ? dayLabel(label) : label)
