@@ -10,6 +10,7 @@ import {
   moonKey,
   moonWindow,
   nearestDot,
+  popPlace,
   rangeText,
   shortDate,
   signedInt,
@@ -20,7 +21,6 @@ import {
   watchRecord,
   watchRings,
   watchScale,
-  withPicked,
 } from './crazyMoonshots'
 
 function moon(over: Partial<CrazyMoonshot> = {}): CrazyMoonshot {
@@ -137,17 +137,30 @@ describe('topMoons', () => {
   })
 })
 
-describe('withPicked', () => {
-  const list = [1, 2, 3, 4, 5, 6].map((player) => moon({ player }))
-  it('drops the picked one in on top, still six long', () => {
-    const out = withPicked(list, moon({ player: 9 }))
-    expect(out.map((m) => m.player)).toEqual([9, 1, 2, 3, 4, 5])
+describe('popPlace', () => {
+  const card = { w: 300, h: 200 }
+  it('sits right of the dot when there is room, centred on it', () => {
+    const p = popPlace({ x: 400, y: 500, r: 4 }, card, { w: 1280, h: 900 })
+    expect(p).toEqual({ side: 'right', left: 416, top: 400, tip: 100 })
   })
-  it('moves it up when it is already listed', () => {
-    expect(withPicked(list, moon({ player: 4 })).map((m) => m.player)).toEqual([4, 1, 2, 3, 5, 6])
+  it('flips left near the right edge', () => {
+    const p = popPlace({ x: 1150, y: 500, r: 4 }, card, { w: 1280, h: 900 })
+    expect(p.side).toBe('left')
+    expect(p.left).toBe(1150 - 16 - 300)
   })
-  it('leaves the list alone with nothing picked', () => {
-    expect(withPicked(list, null)).toBe(list)
+  it('stays on screen beside a dot near the bottom, the tip still on the dot', () => {
+    const p = popPlace({ x: 400, y: 860, r: 4 }, card, { w: 1280, h: 900 })
+    expect(p.top).toBe(900 - 200 - 12)
+    expect(p.tip).toBe(860 - p.top)
+  })
+  it('goes above the dot on a phone, kept inside the screen', () => {
+    const p = popPlace({ x: 40, y: 500, r: 4 }, card, { w: 390, h: 844 })
+    expect(p).toEqual({ side: 'above', left: 12, top: 500 - 16 - 200, tip: 28 })
+  })
+  it('goes below when the dot is too near the top', () => {
+    const p = popPlace({ x: 200, y: 150, r: 4 }, card, { w: 390, h: 844 })
+    expect(p.side).toBe('below')
+    expect(p.top).toBe(166)
   })
 })
 
