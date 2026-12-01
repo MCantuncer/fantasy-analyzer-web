@@ -4,6 +4,7 @@ import type { FixtureDay } from '../api/client'
 import { dayLabel, isOut, usToday } from '../lib/scores'
 import { PlayerLink } from './PlayerCard'
 import { PlayerHead, TeamLogo } from './PlayerHead'
+import { NbaTeamLink } from './NbaTeamLink'
 import './HowItWorks.css'
 import './ScoresWeek.css'
 
@@ -239,11 +240,13 @@ function AllGames({ week, onPick }: { week: FixtureDay[]; onPick: (day: number) 
           <ul className="sw-all-games">
             {d.games.map((g) => (
               <li key={g.id}>
-                <TeamLogo abbrev={g.away.abbrev} size={18} />
-                <span className="num">{g.away.abbrev}</span>
+                <NbaTeamLink abbrev={g.away.abbrev} logo={18} className="num">
+                  {g.away.abbrev}
+                </NbaTeamLink>
                 <span className="muted">@</span>
-                <TeamLogo abbrev={g.home.abbrev} size={18} />
-                <span className="num">{g.home.abbrev}</span>
+                <NbaTeamLink abbrev={g.home.abbrev} logo={18} className="num">
+                  {g.home.abbrev}
+                </NbaTeamLink>
               </li>
             ))}
           </ul>

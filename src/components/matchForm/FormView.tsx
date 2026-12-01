@@ -21,6 +21,7 @@ import { TeamLogo } from '../PlayerHead'
 import { BoxScores, TeamTabs } from './BoxScores'
 import { GameBall } from './GameBall'
 import { Tape } from './Tape'
+import { NbaTeamLink } from '../NbaTeamLink'
 import './FormView.css'
 
 /** The match card's Form view (Can 2026-11-22, "Scouting Report"): who is heating up or cooling off
@@ -140,7 +141,9 @@ function Verdict({ team, side, venue }: { team: TeamForm; side: Side; venue: boo
         <TeamLogo abbrev={team.abbrev} size={34} fallback />
       </span>
       <p className="mf-vd-line">
-        <b>{name}</b>{' '}
+        <NbaTeamLink abbrev={team.abbrev} className="mf-vd-team">
+          <b>{name}</b>
+        </NbaTeamLink>{' '}
         <span className={`mf-st ${read.heat}`}>
           <HeatIcon heat={read.heat} />
           {HEAT_WORDS[read.heat]},
