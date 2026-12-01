@@ -11,6 +11,7 @@ import { LeagueOverview } from './LeagueOverview'
 import { News } from './News'
 import { SeasonBand } from './Outlook'
 import { Pickups, type PickupLanding } from './Pickups'
+import { AheadOfWire } from './AheadOfWire'
 import { Roster } from './Roster'
 import { Scores } from './Scores'
 import { tonightMatchup } from '../lib/league'
@@ -298,6 +299,8 @@ export function Report({
                 />
               </div>
             </div>
+            {/* Free agents whose minutes just jumped: after your lists, before the rest of the league. */}
+            {report.risers && <AheadOfWire risers={report.risers} leagueId={report.league.id} />}
             {/* Around the league, not your move: after your lists on every width. */}
             <TradeOfTheDay
               leagueId={report.league.id}
