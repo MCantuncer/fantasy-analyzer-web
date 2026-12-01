@@ -40,6 +40,10 @@ export interface Lead {
   versions: KuponVersion[]
   fixed: boolean
   pick: number
+  /** Once the pass has run and saved none of the kind: why, from its last version at the cut (untrusted: no
+   *  picks worth their price; short: the night couldn't fill it, or what it built didn't hold up). Not
+   *  'waiting': the player bets had their time (Nov 30 read "Waiting for player bets" with every game final). */
+  none?: 'short' | 'untrusted'
 }
 
 export function leadsOf(night: KuponNight, now: number): Lead[] {
@@ -49,7 +53,9 @@ export function leadsOf(night: KuponNight, now: number): Lead[] {
     const mine = night.versions.filter((v) => v.kind === kind && ms(v.at) <= now)
     if (fixed) {
       const saved = mine.filter((v) => v.saved)
-      return { kind, versions: saved, fixed, pick: Math.max(0, saved.length - 1) }
+      if (saved.length) return { kind, versions: saved, fixed, pick: Math.max(0, saved.length - 1) }
+      const last = mine.filter((v) => !v.rank && ms(v.at) <= cut).pop()
+      return { kind, versions: [], fixed, pick: 0, none: last && !last.legs.length && last.why === 'untrusted' ? 'untrusted' : 'short' }
     }
     // between the cut and the pass, the slip holds what it showed at the cut
     const shown = cutPassed(night, now) ? mine.filter((v) => ms(v.at) <= cut) : mine
@@ -152,9 +158,15 @@ export function legsOf(v: KuponVersion, lines: Line[], games: CompareGame[]): Le
 
 /** A rail slot for one version, in the shape the slips already take. No version: the kind's player bets are
  *  still to come (before the cut) or none was saved (after it). */
-export function slotOf(kind: NightKind, v: KuponVersion | null, lines: Line[], games: CompareGame[]): CouponSlot {
+export function slotOf(
+  kind: NightKind,
+  v: KuponVersion | null,
+  lines: Line[],
+  games: CompareGame[],
+  none?: Lead['none'],
+): CouponSlot {
   const spec = COUPONS.find((c) => c.kind === kind)!
-  if (!v) return { spec, coupon: null, alts: [], why: 'waiting', same: null }
+  if (!v) return { spec, coupon: null, alts: [], why: none ?? 'waiting', same: null }
   if (!v.legs.length) return { spec, coupon: null, alts: [], why: v.why ?? 'short', same: null }
   const coupon = couponOf(spec, legsOf(v, lines, games))
   // the chance as the server built it (its legs are rounded to 0.1%)
