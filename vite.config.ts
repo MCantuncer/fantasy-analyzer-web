@@ -36,6 +36,11 @@ function contentSecurityPolicy(apiUrl: string | undefined): Plugin {
 // In development, /api is proxied to the backend on port 8000.
 export default defineConfig({
   plugins: [react(), contentSecurityPolicy(process.env.VITE_API_URL)],
+  build: {
+    // Vite inlines small files as data: URLs, but the policy above lets fonts load only from our own origin, so a
+    // small font subset inlined that way was blocked (a console error on every page). Fonts stay files.
+    assetsInlineLimit: (file) => (/\.(woff2?|ttf|otf)$/.test(file) ? false : undefined),
+  },
   define: {
     __BUILD__: JSON.stringify((process.env.VERCEL_GIT_COMMIT_SHA ?? 'dev').slice(0, 7)),
   },
