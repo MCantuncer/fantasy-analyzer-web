@@ -1761,6 +1761,11 @@ export interface components {
             vision_trades?: components["schemas"]["TradeIdea"][];
             /** Pickups */
             pickups: components["schemas"]["PickupIdea"][];
+            /**
+             * Risers
+             * @description Ahead of the wire: free agents whose minutes just jumped, with the why
+             */
+            risers?: components["schemas"]["Riser"][];
             /** Season */
             season: components["schemas"]["SeasonRow"][];
             /**
@@ -8223,6 +8228,197 @@ export interface components {
         ResolveErrorRequest: {
             /** Id */
             id: number;
+        };
+        /**
+         * Riser
+         * @description A free agent whose minutes just jumped (analysis/risers.py).
+         */
+        Riser: {
+            player: components["schemas"]["PlayerRef"];
+            /**
+             * Availability
+             * @description FREEAGENT or WAIVERS
+             */
+            availability: string;
+            /**
+             * Waiver Ms
+             * @description When a claim on him processes, epoch ms
+             */
+            waiver_ms?: number | null;
+            /**
+             * Usual Minutes
+             * @description His minutes before the rise: the projection blend, a game
+             */
+            usual_minutes: number;
+            /**
+             * Season Minutes
+             * @description The season line's minutes, which lean on his recent ones
+             */
+            season_minutes: number;
+            /**
+             * Last Two
+             * @description Minutes a game over his team's last two games
+             */
+            last_two: number;
+            /**
+             * Jump
+             * @description last_two over usual_minutes
+             */
+            jump: number;
+            /**
+             * Games
+             * @description His team's last games, oldest first
+             */
+            games: components["schemas"]["RiserGame"][];
+            /**
+             * Mates
+             * @description Teammates whose absence or return lines up with the rise
+             */
+            mates: components["schemas"]["RiserMate"][];
+            /**
+             * Coach Dnps
+             * @description Games he sat by coach's decision among the shown games before the rise
+             */
+            coach_dnps: number;
+            /** Wins */
+            wins?: number | null;
+            /** Losses */
+            losses?: number | null;
+            history: components["schemas"]["RiserHistory"];
+            /** @description Your player he'd best replace; none when no one can be released */
+            drop: components["schemas"]["PlayerRef"] | null;
+            /**
+             * Gain Now
+             * @description Expected categories a week the swap adds at his season line
+             */
+            gain_now: number;
+            /**
+             * Gain Held
+             * @description The same if he keeps the minutes of the rise
+             */
+            gain_held: number;
+            /**
+             * Verdict
+             * @description try: he helps your team if the minutes hold. watch: the rise is real, but at those minutes he still doesn't beat your drop
+             * @enum {string}
+             */
+            verdict: "try" | "watch";
+            /**
+             * Cats
+             * @description His line at the minutes of the rise against the drop's
+             */
+            cats: components["schemas"]["RiserCat"][];
+            /**
+             * Next Tip
+             * @description His team's next tip-off, epoch ms
+             */
+            next_tip?: number | null;
+            /**
+             * Next Opponent
+             * @default
+             */
+            next_opponent: string;
+            /**
+             * Next Home
+             * @default false
+             */
+            next_home: boolean;
+        };
+        /** RiserCat */
+        RiserCat: {
+            /** Name */
+            name: string;
+            /**
+             * His
+             * @description His per-game value at the minutes of the rise (a share for percentages)
+             */
+            his: number;
+            /**
+             * Drop
+             * @description The suggested drop's per-game value
+             */
+            drop: number;
+            /**
+             * Reverse
+             * @description Lower is better (turnovers)
+             * @default false
+             */
+            reverse: boolean;
+        };
+        /** RiserGame */
+        RiserGame: {
+            /**
+             * Date
+             * @description ISO date of one of his team's last games, oldest first
+             */
+            date: string;
+            /**
+             * Minutes
+             * @description His minutes; none: he didn't play
+             */
+            minutes: number | null;
+            /**
+             * Sat
+             * @description coach: a game he didn't play by coach's decision; none: played, or not known
+             */
+            sat?: "coach" | null;
+        };
+        /** RiserHistory */
+        RiserHistory: {
+            /**
+             * Bucket
+             * @description Rises like his: off coach's-decision games sat, while a regular teammate was out, or neither
+             * @enum {string}
+             */
+            bucket: "coach" | "mate_out" | "none";
+            /**
+             * Line
+             * @description Their season minutes as the app builds them, a game
+             */
+            line: number;
+            /**
+             * Played
+             * @description What they played over their next 10 team games, a game
+             */
+            played: number;
+            /**
+             * Players
+             * @description Players in it, 2015-16 to 2025-26
+             */
+            players: number;
+        };
+        /** RiserMate */
+        RiserMate: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /**
+             * Status
+             * @description out: listed out. day_to_day: listed day-to-day. back: played the team's last game after missing the one before
+             * @enum {string}
+             */
+            status: "out" | "day_to_day" | "back";
+            /**
+             * Minutes
+             * @description His usual minutes a game (a regular: 20+)
+             */
+            minutes: number;
+            /**
+             * Report
+             * @description The news headline his expected return rests on
+             */
+            report?: string | null;
+            /**
+             * Games Out
+             * @description Team games he is still expected to miss
+             */
+            games_out?: number | null;
+            /**
+             * Back Date
+             * @description ISO date of his team's first game he is expected back
+             */
+            back_date?: string | null;
         };
         /** SampleIndex */
         SampleIndex: {

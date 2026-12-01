@@ -1,0 +1,1000 @@
+/* Ahead of the wire (design "First Light"): page-own styles, all `aw-`. */
+.aw {
+  margin: 20px 0 8px;
+}
+.aw-h {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  color: var(--muted);
+}
+.aw-h h2 {
+  margin: 0;
+  font-size: 21px;
+  line-height: 28px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+.aw-count {
+  font: 600 19px var(--font-num);
+  color: var(--muted);
+}
+.aw-gl {
+  flex: none;
+}
+
+/* ---- The list: one open, the rest short rows ---- */
+.aw-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+@media (min-width: 900px) {
+  .aw-list {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 12px;
+  }
+  .aw-open {
+    grid-column: 1 / -1;
+  }
+}
+
+.aw-row {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) 52px auto 14px;
+  gap: 0 10px;
+  align-items: center;
+  width: 100%;
+  min-height: 72px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: var(--radius-row);
+  background: var(--surface);
+  box-shadow: var(--lift);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.aw-row:hover {
+  background: color-mix(in srgb, var(--text) 3%, var(--surface));
+}
+.aw-row > .aw-gl:last-child {
+  color: var(--muted);
+}
+.aw-row-who {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.aw-row-who b {
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 19px;
+  overflow-wrap: anywhere;
+}
+.aw-why1 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  line-height: 16px;
+  color: var(--muted);
+}
+.aw-why1 .aw-gl {
+  color: var(--text-2);
+}
+.aw-jv {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+}
+.aw-row-jump {
+  font: 700 18px/20px var(--font-num);
+  white-space: nowrap;
+}
+.aw-row-jump small,
+.aw-d small {
+  font: 500 12px var(--font-ui);
+  color: var(--muted);
+  margin-left: 3px;
+}
+@media (max-width: 420px) {
+  .aw-row {
+    grid-template-columns: 36px minmax(0, 1fr) 48px auto;
+    padding: 10px 12px 10px 10px;
+  }
+  .aw-row > .aw-gl:last-child,
+  .aw-row-jump small {
+    display: none;
+  }
+}
+.aw-mini {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 30px;
+  border-bottom: 1px solid var(--wall-edge);
+}
+.aw-mini i {
+  flex: 1;
+  min-width: 2px;
+  height: var(--h);
+  background: linear-gradient(0deg, rgb(var(--lamp) / calc(0.35 * var(--lamp-a))), rgb(var(--lamp) / calc(0.14 * var(--lamp-a))));
+  box-shadow: inset 0 1.5px 0 var(--pen);
+}
+.aw-mini i.aw-mini-dnp {
+  height: 2px;
+  background: var(--wall-edge);
+  box-shadow: none;
+}
+:root[data-theme='light'] .aw-mini {
+  background: var(--floor);
+  border-radius: 3px 3px 0 0;
+}
+:root[data-theme='light'] .aw-mini i:not(.aw-mini-dnp) {
+  background: #fff;
+}
+
+/* Verdict word: the only place outcome colours are used */
+.aw-vd {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 18px;
+}
+.aw-vd-try {
+  color: var(--good);
+}
+.aw-vd-watch {
+  color: var(--warn);
+}
+
+/* ---- The open card ---- */
+.aw-card {
+  position: relative;
+  padding: 16px 14px 18px;
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: var(--lift);
+}
+.aw-collapse {
+  position: absolute;
+  top: 8px;
+  right: 6px;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+.aw-collapse .aw-gl {
+  transform: rotate(180deg);
+}
+.aw-id {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0 12px;
+  align-items: center;
+  padding-right: 40px;
+}
+.aw .aw-name {
+  display: inline-flex;
+  align-items: center;
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 22px;
+  min-height: 44px;
+}
+.aw-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  font-size: 12.5px;
+  line-height: 17px;
+  color: var(--muted);
+}
+.aw-meta > span + span::before {
+  content: '·';
+  margin: 0 6px;
+  color: var(--ghost);
+}
+.aw-st {
+  font-size: 12.5px;
+  line-height: 17px;
+  color: var(--text-2);
+  font-weight: 550;
+}
+.aw-call {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--divider);
+}
+.aw-jump {
+  display: grid;
+  grid-template-columns: auto auto auto auto;
+  column-gap: 7px;
+  align-items: baseline;
+}
+.aw-from {
+  font: 600 18px/1 var(--font-num);
+  color: var(--muted);
+}
+.aw-arr {
+  color: var(--muted);
+  font-size: 14px;
+}
+.aw-to {
+  font: 700 34px/1 var(--font-num);
+  letter-spacing: -0.01em;
+}
+.aw-d {
+  font: 700 18px/1 var(--font-num);
+}
+.aw-lab {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--muted);
+  margin-top: 5px;
+}
+.aw-verdict {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 7px;
+}
+.aw-verdict .aw-vd {
+  font-size: 24px;
+  line-height: 28px;
+  gap: 7px;
+}
+.aw-vs-line {
+  font-size: 13px;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.aw-vs-line b {
+  font: 700 15px var(--font-num);
+  color: var(--text);
+}
+.aw-when {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 14px;
+}
+.aw-fact {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--text-2);
+}
+.aw-fact .aw-gl {
+  color: var(--muted);
+}
+.aw-fact b {
+  font-weight: 600;
+  color: var(--text);
+}
+.aw-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+  font-size: 14px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.aw-btn small {
+  font-weight: 500;
+  font-size: 12.5px;
+  opacity: 0.75;
+}
+@media (min-width: 900px) {
+  .aw-card {
+    padding: 22px 24px 24px;
+  }
+  .aw-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 0 32px;
+    align-items: center;
+    padding-right: 40px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--divider);
+  }
+  .aw-id {
+    padding-right: 0;
+  }
+  .aw-call {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    gap: 32px;
+  }
+  .aw-when {
+    margin: 0;
+  }
+  .aw-collapse {
+    top: 22px;
+    right: 12px;
+  }
+}
+
+/* Body: phone one column; desktop two (what + why | will it last + your team) */
+.aw-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  margin-top: 16px;
+}
+@media (min-width: 900px) {
+  .aw-body {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: 22px 44px;
+    margin-top: 20px;
+  }
+}
+.aw-col {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+.aw-k {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+.aw-k-r {
+  margin-left: auto;
+  font: 600 14px var(--font-num);
+  color: var(--text);
+}
+
+/* ---- Q1: the minutes wall ---- */
+.aw-wall {
+  margin: 0;
+  --wh: 136px;
+}
+@media (min-width: 900px) {
+  .aw-wall {
+    --wh: 168px;
+  }
+}
+.aw-wall-g,
+.aw-foot {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+}
+.aw-wall-g {
+  position: relative;
+  height: var(--wh);
+  margin-top: 26px;
+  border-radius: var(--radius-tile);
+  background: var(--floor);
+  box-shadow: inset 0 0 0 1px var(--wall-edge);
+}
+.aw-slot {
+  position: relative;
+  min-width: 0;
+}
+.aw-sep {
+  box-shadow: inset 1px 0 0 color-mix(in srgb, var(--wall-edge) 55%, transparent);
+}
+.aw-shut {
+  position: absolute;
+  left: 30%;
+  right: 30%;
+  bottom: 10px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--wall-edge);
+}
+.aw-bar {
+  position: absolute;
+  left: 16%;
+  right: 16%;
+  bottom: 0;
+  height: var(--h);
+  transform-origin: bottom;
+  background: linear-gradient(0deg, rgb(var(--lamp) / calc(0.14 * var(--lamp-a))), rgb(var(--lamp) / calc(0.06 * var(--lamp-a))));
+  box-shadow: inset 0 2px 0 var(--ghost);
+}
+.aw-bar.aw-lit {
+  background: linear-gradient(0deg, rgb(var(--lamp) / calc(0.42 * var(--lamp-a))), rgb(var(--lamp) / calc(0.16 * var(--lamp-a))));
+  box-shadow: inset 0 2px 0 var(--pen);
+}
+:root[data-theme='light'] .aw-bar {
+  background: rgb(255 255 255 / 0.5);
+}
+:root[data-theme='light'] .aw-bar.aw-lit {
+  background: linear-gradient(0deg, #fff, rgb(255 255 255 / 0.6));
+}
+.aw-bnum {
+  position: absolute;
+  left: -6px;
+  right: -6px;
+  bottom: calc(var(--h) + 5px);
+  text-align: center;
+  font: 700 19px/19px var(--font-num);
+  font-variant-numeric: tabular-nums;
+}
+.aw-bnum.aw-dim {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+.aw-now::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: 2px;
+  background: var(--now-ink);
+  z-index: 3;
+}
+.aw-now-tag {
+  position: absolute;
+  top: -20px;
+  right: 0;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 14px;
+  color: var(--now-ink);
+}
+.aw-guides {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+.aw-guides span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: var(--h);
+  border-top: 1.5px dashed var(--ghost);
+}
+.aw-guides .aw-guide-season {
+  border-top-style: dotted;
+  border-top-width: 2px;
+}
+.aw-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.aw-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.aw-legend i {
+  width: 16px;
+  border-top: 1.5px dashed var(--ghost);
+}
+.aw-legend .aw-guide-season i {
+  border-top: 2px dotted var(--ghost);
+}
+.aw-legend b {
+  font: 600 13px var(--font-num);
+  color: var(--text-2);
+}
+.aw-foot {
+  margin-top: 6px;
+  min-height: 34px;
+  row-gap: 2px;
+}
+.aw-dt {
+  grid-row: 1;
+  font-size: 12px;
+  line-height: 15px;
+  color: var(--text-2);
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
+}
+.aw-br {
+  grid-row: 1;
+  position: relative;
+  padding-top: 8px;
+  text-align: center;
+  font-size: 12px;
+  line-height: 15px;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.aw-br::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 10%;
+  right: 10%;
+  height: 5px;
+  border: 1.5px solid var(--wall-edge);
+  border-top: 0;
+  border-radius: 0 0 3px 3px;
+}
+.aw-edge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.aw-edge b {
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* ---- Q2: why ---- */
+.aw-why {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.aw-why li {
+  display: grid;
+  grid-template-columns: 18px 40px minmax(0, 1fr) auto;
+  gap: 0 10px;
+  align-items: center;
+  padding: 10px 0;
+  border-top: 1px solid var(--divider);
+}
+.aw-why li:first-child {
+  border-top: 0;
+}
+.aw-why li > .aw-gl {
+  justify-self: center;
+  color: var(--text-2);
+}
+.aw-why li.aw-none {
+  grid-template-columns: 18px minmax(0, 1fr);
+}
+.aw-why li.aw-more {
+  display: none;
+}
+.aw-why.aw-all li.aw-more {
+  display: grid;
+}
+@media (min-width: 900px) {
+  .aw-why li.aw-more {
+    display: grid;
+  }
+  .aw-why-more {
+    display: none !important;
+  }
+}
+.aw-fc {
+  display: flex;
+}
+.aw-faces {
+  display: inline-flex;
+}
+.aw-faces > * + * {
+  margin-left: -10px;
+}
+.aw-face-blank {
+  width: 36px;
+  height: 36px;
+}
+.aw-logo {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+.aw-who {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.aw-l1 {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 18px;
+}
+.aw-l1 .pc-link {
+  position: relative;
+  font-weight: 600;
+}
+/* A compact row keeps a full 44px target: the hit area reaches past the text. */
+.aw-l1 .pc-link::after {
+  content: '';
+  position: absolute;
+  inset: -13px -6px;
+}
+.aw-l2 {
+  font-size: 12.5px;
+  line-height: 17px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.aw-fx {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+}
+.aw-fx-n {
+  font: 650 18px/20px var(--font-num);
+}
+.aw-fx span:not(.aw-fx-n) {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.aw-fx .aw-fx-word {
+  font: 600 13.5px/20px var(--font-ui);
+  color: var(--text-2);
+}
+.aw-checked {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+}
+.aw-checked s {
+  font-size: 12.5px;
+  line-height: 20px;
+  color: var(--muted);
+  text-decoration-color: var(--ghost);
+}
+.aw-why-more {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  border-top: 1px solid var(--divider);
+  background: none;
+  color: var(--text-2);
+  font: 600 13px var(--font-ui);
+  cursor: pointer;
+}
+.aw-why-more[aria-expanded='true'] .aw-gl {
+  transform: rotate(180deg);
+}
+
+/* ---- Q3: rises like this, one line on its own scale ---- */
+.aw-hrow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 14px;
+  align-items: center;
+}
+.aw-h-name {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 18px;
+}
+.aw-h-n {
+  white-space: nowrap;
+  margin-left: 8px;
+  font-weight: 500;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.aw-h-n b {
+  font: 600 13.5px var(--font-num);
+  color: var(--text-2);
+}
+.aw-h-miss {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+.aw-h-miss b {
+  font: 700 22px/24px var(--font-num);
+}
+.aw-h-miss span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.aw-ruler {
+  position: relative;
+  height: 44px;
+  margin: 0 8px;
+}
+.aw-tr {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 14px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--track);
+}
+.aw-seg {
+  position: absolute;
+  top: 14px;
+  height: 2px;
+  background: var(--text-2);
+  transform-origin: left;
+}
+.aw-rg,
+.aw-ruler .aw-dt {
+  position: absolute;
+  top: 15px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+}
+.aw-rg {
+  width: 12px;
+  height: 12px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1.5px var(--ghost);
+}
+.aw-ruler .aw-dt {
+  width: 11px;
+  height: 11px;
+  background: var(--text);
+}
+.aw-v {
+  position: absolute;
+  top: 24px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.aw-v b {
+  font: 600 13.5px var(--font-num);
+  color: var(--text-2);
+  margin-right: 3px;
+}
+.aw-v-h b {
+  color: var(--text);
+}
+.aw-v-l {
+  transform: translateX(-100%);
+  padding-right: 2px;
+}
+.aw-v-r {
+  padding-left: 2px;
+}
+.aw-ax {
+  position: absolute;
+  top: -2px;
+  font: 500 11.5px/1 var(--font-num);
+  color: var(--muted);
+}
+.aw-ax-r {
+  right: 0;
+}
+
+/* ---- Q4: for your team. Rows on a phone, a strip where there is room ---- */
+.aw-q4 {
+  container-type: inline-size;
+}
+.aw-vs {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr) auto;
+  gap: 0 8px;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.aw-nm {
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 17px;
+}
+.aw-nm small {
+  display: block;
+  font-weight: 400;
+  font-size: 12px;
+  color: var(--muted);
+}
+.aw-nm-r {
+  text-align: right;
+}
+.aw-vs-sw {
+  color: var(--muted);
+}
+.aw-cats {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.aw-cats li {
+  display: grid;
+  grid-template-columns: 36px 38px minmax(0, 1fr) 38px 46px;
+  gap: 0 8px;
+  align-items: center;
+  height: 28px;
+}
+.aw-cats li + li {
+  border-top: 1px solid color-mix(in srgb, var(--divider) 60%, transparent);
+}
+.aw-c {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+.aw-a,
+.aw-b {
+  font: 14px var(--font-num);
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.aw-a {
+  text-align: right;
+}
+.aw-cats .aw-w {
+  font-weight: 700;
+  color: var(--text);
+}
+.aw-lane {
+  position: relative;
+  height: 12px;
+}
+.aw-lane::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -4px;
+  bottom: -4px;
+  width: 1px;
+  background: var(--wall-edge);
+}
+.aw-lane i {
+  position: absolute;
+  top: 2px;
+  height: 8px;
+  width: var(--w);
+}
+.aw-lane i.aw-p {
+  right: 50%;
+  transform-origin: right;
+  background: linear-gradient(270deg, color-mix(in srgb, var(--help) 55%, transparent), color-mix(in srgb, var(--help) 12%, transparent));
+  box-shadow: inset 2px 0 0 var(--help);
+}
+.aw-lane i.aw-q {
+  left: 50%;
+  transform-origin: left;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--hurt) 55%, transparent), color-mix(in srgb, var(--hurt) 12%, transparent));
+  box-shadow: inset -2px 0 0 var(--hurt);
+}
+.aw-dl {
+  font: 650 14px var(--font-num);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+.aw-dl-up {
+  color: var(--help);
+}
+.aw-dl-dn {
+  color: var(--hurt);
+}
+.aw-dl-eq {
+  color: var(--muted);
+}
+
+/* ---- Empty ---- */
+.aw-empty {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.aw-empty b {
+  font-weight: 600;
+  font-size: 15px;
+}
+.aw-ewall {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  height: 56px;
+  border-radius: var(--radius-tile);
+  background: var(--floor);
+  box-shadow: inset 0 0 0 1px var(--wall-edge);
+}
+.aw-ewall span {
+  position: relative;
+}
+.aw-ewall span + span {
+  box-shadow: inset 1px 0 0 color-mix(in srgb, var(--wall-edge) 55%, transparent);
+}
+.aw-ewall span::after {
+  content: '';
+  position: absolute;
+  left: 30%;
+  right: 30%;
+  bottom: 10px;
+  height: 2px;
+  background: var(--wall-edge);
+}
+
+/* ---- Arrival: in the order things happened, once a session; reduced motion = at rest ---- */
+@media (prefers-reduced-motion: no-preference) {
+  .aw-play .aw-shut {
+    animation: aw-fade 240ms var(--arrive) calc(var(--i) * 45ms) backwards;
+  }
+  .aw-play .aw-bar {
+    animation: aw-rise 360ms var(--land) calc(200ms + var(--i) * 60ms) backwards;
+  }
+  .aw-play .aw-bar.aw-lit {
+    animation-delay: 700ms;
+  }
+  .aw-play .aw-now::after {
+    animation: aw-down 280ms var(--arrive) 900ms backwards;
+  }
+  .aw-play .aw-why li {
+    animation: aw-up 420ms var(--arrive) calc(600ms + var(--i) * 70ms) backwards;
+  }
+  .aw-play .aw-ruler .aw-dt,
+  .aw-play .aw-seg {
+    animation: aw-fade 520ms var(--arrive) 1000ms backwards;
+  }
+  .aw-play .aw-lane i {
+    animation: aw-grow 380ms var(--arrive) calc(1000ms + var(--i) * 30ms) backwards;
+  }
+}
+@keyframes aw-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes aw-rise {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes aw-down {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes aw-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes aw-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
