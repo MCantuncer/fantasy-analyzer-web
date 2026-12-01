@@ -9,20 +9,24 @@
   font-size: 10px;
   font-weight: 600;
 }
-/* BONUS: a small upright tag of light, square-cut (not a pill), no taller than the team name's capitals */
+/* BONUS: a small upright tag of light, square-cut (not a pill), the word centred in it */
 .fz-bn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 7px;
+  height: 15px;
   margin-left: -4px;
-  padding: 0.4px 0.6px 0.4px 0.9px;
   border-radius: 1px;
   background: color-mix(in srgb, var(--text) 88%, transparent);
   color: var(--bg);
   font-family: var(--font-ui);
-  font-size: 2.9px;
+  font-size: 3.9px;
   font-weight: 800;
   line-height: 1;
   letter-spacing: 0.02em;
   writing-mode: vertical-rl;
-  transform: translateY(-0.8px) rotate(180deg);
+  transform: rotate(180deg);
 }
 /* timeouts it can still call: dots under the abbreviation (28px = the logo and its gap) */
 .fz-to {
