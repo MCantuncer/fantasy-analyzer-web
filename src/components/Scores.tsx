@@ -701,8 +701,10 @@ function BoxTitle({
       if (!el) return
       const top = topbarHeight()
       setStuck(el.getBoundingClientRect().top <= top + 0.5 && (el.parentElement?.getBoundingClientRect().top ?? 0) < top - 1)
+      // The game's own lane is out of view once it has gone under the top bar and the pinned days.
+      const pin = parseFloat(getComputedStyle(el).getPropertyValue('--sc-pin')) || 0
       const card = cardOf(game.id)
-      setGone(!!card && card.getBoundingClientRect().bottom < top + 24)
+      setGone(!!card && card.getBoundingClientRect().bottom < top + pin + 24)
     }
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(check)
