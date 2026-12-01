@@ -12605,26 +12605,35 @@
                 "type": "null"
               }
             ],
-            "title": "Player Id"
+            "title": "Player Id",
+            "description": "None for a match bet"
           },
           "name": {
             "type": "string",
-            "title": "Name"
+            "title": "Name",
+            "description": "The player, or a match bet in words (\"PHI to win\", \"BOS +4.5\")"
           },
           "team": {
             "type": "string",
             "title": "Team",
-            "description": "NBA team abbreviation"
+            "description": "NBA team abbreviation: his team, or the team a match bet names"
           },
           "stat": {
             "type": "string",
             "title": "Stat",
-            "description": "pts, reb, ast, stl, blk or three_pm"
+            "description": "pts, reb, ast, stl, blk or three_pm; winner or margin for Highest Confidence's match bets"
           },
           "n": {
-            "type": "integer",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              }
+            ],
             "title": "N",
-            "description": "The rung: n or more"
+            "description": "The rung: n or more; a match bet: the points its team gets (0 to win, -4.5 giving them)"
           },
           "odd": {
             "type": "number",
@@ -12655,7 +12664,7 @@
               }
             ],
             "title": "Result",
-            "description": "void: he sat out (iddaa counts 1.00)"
+            "description": "void: he sat out, or a match bet landed exactly on its line (iddaa counts 1.00)"
           },
           "actual": {
             "anyOf": [
@@ -12666,7 +12675,8 @@
                 "type": "null"
               }
             ],
-            "title": "Actual"
+            "title": "Actual",
+            "description": "What he got; a match bet: its team's final margin"
           }
         },
         "type": "object",

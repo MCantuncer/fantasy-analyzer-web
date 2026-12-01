@@ -115,8 +115,10 @@ describe('ready-made coupons', () => {
     expect(fmtOdds(1.55 * 1.47 * 1.45 * 1.4)).toBe('4.63')
     expect(players.why).toBeNull()
     expect(c.legs.every((l) => l.kind === 'player')).toBe(true)
-    // three players can't reach 4.00 on their pool picks alone
-    expect(couponsOf(linesOf(night(SIX()), NOW))[0].why).toBe('short')
+    // three players can't reach 4.00 on their pool picks alone: winner bets fill it (Can 2026-12-01)
+    const six = couponsOf(linesOf(night(SIX()), NOW))[0].coupon!
+    expect(six.legs.map(legWords)).toEqual(['Jalen Brunson 22+ points', 'PHI to win', 'BOS to win'])
+    expect(couponsOf(linesOf(night(SIX()), NOW))[1].why).toBe('short')
   })
 
   it("each game's pool: per player the rung that pays most for our chance under 2.15, the game's best two players", () => {
@@ -157,13 +159,55 @@ describe('ready-made coupons', () => {
     expect(surprise.coupon!.legs.some((l) => l.odd >= POOL.hi)).toBe(true)
   })
 
-  it('every Kupon waits for player bets while game bets are out', () => {
+  it('before player bets, Highest Confidence is built from winner bets; the others wait for player bets', () => {
     const noProps = SIX().map((g) => ({ ...g, players: [] }))
-    expect(couponsOf(linesOf(night(noProps), NOW)).map((s) => [s.spec.kind, s.coupon, s.why])).toEqual([
-      ['safe', null, 'waiting'],
-      ['players', null, 'waiting'],
-      ['surprise', null, 'waiting'],
+    const slots = couponsOf(linesOf(night(noProps), NOW))
+    expect(slots.map((s) => [s.spec.kind, s.why])).toEqual([
+      ['safe', null],
+      ['players', 'waiting'],
+      ['surprise', 'waiting'],
     ])
+    expect(slots[0].coupon!.legs.map(legWords)).toEqual(['PHI to win', 'NYK to win', 'HOU to win'])
+    // too few games to fill it from winner bets: still waiting for the player bets, not short
+    expect(couponsOf(linesOf(night(noProps.slice(0, 2)), NOW))[0].why).toBe('waiting')
+  })
+
+  it('Highest Confidence takes winners and handicaps, never a total (Can 2026-12-01), one pick a game', () => {
+    const mar = (team: string, ours: number, book: number, pick: number, other: number): CompareMarket => ({
+      ...win(team, 0, 0),
+      market: 'margin',
+      ours,
+      book,
+      gap: ours - book,
+      odds: [
+        { side: 'pick', odd: pick },
+        { side: 'other', odd: other },
+      ],
+    })
+    const tot = (ours: number, book: number): CompareMarket => ({
+      ...win('', 0, 0),
+      market: 'total',
+      ours,
+      book,
+      gap: ours - book,
+      odds: [
+        { side: 'under', odd: 1.9 },
+        { side: 'over', odd: 1.9 },
+      ],
+    })
+    const g = SIX().map((x) => ({ ...x, players: [] }))
+    // game 1: a handicap we like more than the winner (DEN wins by 9, the book says 2.5: 68% at 1.85), and an
+    // under that pays even better (226 against 240.5 at 1.9: 80%), but no total goes on a Kupon
+    g[1] = { ...g[1], markets: [win('DEN', 0.7, 1.45), mar('DEN', 9, 2.5, 1.85, 1.85), tot(226, 240.5)] }
+    const safe = couponsOf(linesOf(night(g), NOW))[0]
+    const legs = safe.coupon!.legs
+    expect(legs.some((l) => l.stat === 'TOT')).toBe(false)
+    expect(new Set(legs.map((l) => l.gameId)).size).toBe(legs.length)
+    expect(legs.find((l) => l.gameId === 2)?.bet).toBe('DEN −2.5')
+    expect(legs.every(worthIt)).toBe(true)
+    // Players Only and Surprise stay player bets
+    const all = couponsOf(linesOf(night(SEVEN()), NOW))
+    expect(all.filter((s) => s.spec.kind !== 'safe').every((s) => (s.coupon?.legs ?? []).every((l) => l.kind === 'player'))).toBe(true)
   })
 
   it('with game bets back: Matches Only is built, and the order is kept while player bets are still to come', () => {
@@ -178,7 +222,8 @@ describe('ready-made coupons', () => {
       ['surprise', 'short', null], // five game picks can't reach 12 at 10% or more
     ])
     const two = couponsOf(linesOf(night(noProps.slice(0, 2)), NOW), true)
-    expect(two.find((s) => s.spec.kind === 'safe')!.why).toBe('short') // two games can't make 3 legs
+    // two games can't make 3 legs: it waits for the player bets
+    expect(two.find((s) => s.spec.kind === 'safe')!.why).toBe('waiting')
   })
 
   it('takes the highest combined chance that lands in range, nearer the target on a tie', () => {
@@ -250,10 +295,12 @@ describe('ready-made coupons', () => {
     expect(worthIt({ chance: 0.69, odd: 1.45 })).toBe(true) // 1.0005
     expect(worthIt({ chance: 0.6, odd: 1.45 })).toBe(false) // Claxton 6+ reb, Nov 28: 0.87
     expect(COUPONS.filter((c) => c.trusted).map((c) => c.kind)).toEqual(['safe'])
-    // Nov 28's shape: likely legs, every one under its price
-    const under = SIX().map((g, i) =>
-      i < 3 ? { ...g, players: [scorer(`P${i}`, g.home, [[10, 1.45, 0.6], [12, 1.6, 0.58], [14, 1.9, 0.45]])] } : g,
-    )
+    // Nov 28's shape: likely legs, every one under its price (winner bets too)
+    const under = SIX().map((g, i) => ({
+      ...g,
+      markets: g.markets.map((m) => ({ ...m, ours: 0.55 })),
+      players: i < 3 ? [scorer(`P${i}`, g.home, [[10, 1.45, 0.6], [12, 1.6, 0.58], [14, 1.9, 0.45]])] : g.players,
+    }))
     const slots = couponsOf(linesOf(night(under), NOW))
     const safe = slots.find((s) => s.spec.kind === 'safe')!
     expect([safe.coupon, safe.alts, safe.why]).toEqual([null, [], 'untrusted'])

@@ -49,6 +49,13 @@ describe("a game's stub", () => {
     expect(one.players.map((p) => p.leg.line.name)).toEqual(['Player 1', 'Player 3'])
   })
 
+  it('shows the match bet Highest Confidence took in its stub, with its mark', () => {
+    const win = { id: 'g1-winner', kind: 'game', stat: 'WIN', gameId: 1, bet: 'H to win', at: 0, odd: 1.5, chance: 0.72, result: null, line: { name: 'A @ H' } } as unknown as Leg
+    const [one, two] = stubsOf(GAMES, LINES, [slot('safe', [win, leg(2, 0)])])
+    expect(one.matches.map((m) => [m.leg.bet, m.kupons, m.worth])).toEqual([['H to win', ['safe'], true]])
+    expect(two.matches).toEqual([])
+  })
+
   it('leaves Surprise out of the marks: it is not built from the pools', () => {
     const [one] = stubsOf(GAMES, LINES, [slot('surprise', [leg(1, 1)])])
     expect(one.players.map((p) => p.kupons)).toEqual([[], []])

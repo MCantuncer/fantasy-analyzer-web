@@ -244,9 +244,14 @@ function PickCard({ pick: p, state, marks = false }: { pick: PoolPick; state: Pi
       data-h={`pick:${leg.id}`}
     >
       <span className="kw-pk-nm">
-        <PlayerInline player={{ id: line.playerId ?? 0, name: line.name, pro_team: line.team }} size={22}>
-          {shortName(line.name)}
-        </PlayerInline>
+        {leg.kind === 'player' ? (
+          <PlayerInline player={{ id: line.playerId ?? 0, name: line.name, pro_team: line.team }} size={22}>
+            {shortName(line.name)}
+          </PlayerInline>
+        ) : (
+          // a match bet on a wire (Highest Confidence's winner or handicap): its game where a face would be
+          <span className="kw-pk-gm">{line.gameLabel}</span>
+        )}
       </span>
       <span className="kw-pk-bt">{wireBet(leg)}</span>
       <b className="kw-od num">{fmtOdds(leg.odd)}</b>
@@ -276,17 +281,43 @@ function PickCard({ pick: p, state, marks = false }: { pick: PoolPick; state: Pi
 const KUPON_TITLE: Record<CouponKind, string> = { safe: 'Highest Confidence', players: 'Players Only', matches: 'Matches Only', surprise: 'Surprise' }
 
 /** A match bet in its stub: the bet as the book writes it, its odds, our chance against the price. Lighter than
- *  a player pick: match bets stay off the Kupons for now (Can 2026-11-30). */
+ *  a player pick while no Kupon takes it; Highest Confidence may take a winner or a handicap (Can 2026-12-01),
+ *  which then carries its mark and full ink like a taken player pick. */
 function BetRow({ pick: p, state }: { pick: PoolPick; state: PickState }) {
   const { leg } = p
+  const taken = p.kupons.length > 0
   return (
-    <div className="kw-mb" data-state={state} data-worth={p.worth ? '' : undefined} {...lives(`pick:${leg.id}`)}>
+    <div
+      className="kw-mb"
+      data-state={state}
+      data-worth={p.worth ? '' : undefined}
+      data-taken={taken ? '' : undefined}
+      data-leg={leg.id}
+      {...lives(`pick:${leg.id}`, ...p.kupons.map((k) => `kupon:${k}`))}
+      data-h={`pick:${leg.id}`}
+    >
       <span className="kw-mb-bt">{leg.bet}</span>
       <b className="kw-od num">{fmtOdds(leg.odd)}</b>
-      <ChanceBar leg={leg} worth={p.worth} />
+      {taken ? (
+        <span className="kw-mb-cb">
+          <span className="kw-pk-mk" aria-hidden="true">
+            {p.kupons.map((k) => (
+              <span key={k} data-kp={k}>
+                <KuponIco k={k} size={12} bold />
+              </span>
+            ))}
+          </span>
+          <ChanceBar leg={leg} worth={p.worth} />
+        </span>
+      ) : (
+        <ChanceBar leg={leg} worth={p.worth} />
+      )}
       <small className="kw-ch num">
         {noteOf(leg)}
-        <span className="sr-only">, {STATE_WORD[state]}</span>
+        <span className="sr-only">
+          , {STATE_WORD[state]}
+          {taken ? `, on ${p.kupons.map((k) => KUPON_TITLE[k]).join(' and ')}` : ''}
+        </span>
       </small>
     </div>
   )
