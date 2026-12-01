@@ -1,4 +1,4 @@
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { game, line } from '../test/fixtures'
 import type { MatchupSides } from './ScoresMatchup'
@@ -30,14 +30,27 @@ describe('ScoresOnCourt', () => {
     expect(container).toBeEmptyDOMElement()
   })
 
-  it('lists your side, then theirs, each player with where his game stands', () => {
+  it('shows your side, theirs a tap away on the team switch, each player with where his game stands', () => {
     render(<ScoresOnCourt games={[game({ away: hou, home: sa, lines: [mine, theirs, other] })]} upcoming={new Map()} teamId={3} sides={SIDES} />)
     expect(screen.getByRole('heading', { name: 'Your matchup, on court' })).toBeInTheDocument()
+    const teams = screen.getByRole('group', { name: 'Team' })
+    expect(within(teams).getByRole('button', { name: /Kucukesat Aspavas/ })).toHaveAttribute('aria-pressed', 'true')
     expect(names('Kucukesat Aspavas')).toEqual(['A. Thompson'])
-    expect(names('Los Avokados')).toEqual(['V. Wembanyama'])
     expect(within(group('Kucukesat Aspavas')).getByText(/Final · HOU 125–121/)).toBeInTheDocument()
+    expect(screen.queryByRole('rowgroup', { name: 'Los Avokados' })).toBeNull()
+
+    fireEvent.click(within(teams).getByRole('button', { name: /Los Avokados/ }))
+    expect(names('Los Avokados')).toEqual(['V. Wembanyama'])
     expect(within(group('Los Avokados')).getByText(/Final · SA 121–125/)).toBeInTheDocument()
+    expect(screen.queryByRole('rowgroup', { name: 'Kucukesat Aspavas' })).toBeNull()
     expect(screen.queryByText('S. Else')).toBeNull()
+  })
+
+  it('opens on their side when none of yours has started, and yours cannot be picked', () => {
+    render(<ScoresOnCourt games={[game({ away: hou, home: sa, lines: [theirs] })]} upcoming={new Map()} teamId={3} sides={SIDES} />)
+    const teams = screen.getByRole('group', { name: 'Team' })
+    expect(within(teams).getByRole('button', { name: /Kucukesat Aspavas/ })).toBeDisabled()
+    expect(names('Los Avokados')).toEqual(['V. Wembanyama'])
   })
 
   it('ties a row to his name beside the lanes, and keeps it lit when a category is pointed at', () => {
@@ -65,6 +78,7 @@ describe('ScoresOnCourt', () => {
       />,
     )
     expect(screen.getByRole('heading', { name: 'Your players, on court' })).toBeInTheDocument()
+    expect(screen.queryByRole('group', { name: 'Team' })).toBeNull() // no rival this week: nothing to switch
     expect(names('Kucukesat Aspavas')).toEqual(['A. Thompson', 'F. VanVleet', 'R. Sheppard'])
     expect(screen.getByText('OUT')).toBeInTheDocument()
     expect(screen.getByText('Not in yet')).toBeInTheDocument()
