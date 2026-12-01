@@ -71,6 +71,20 @@ export function LiveLine({
   // One scale for every club on show, so a track on one reads against a track on the other.
   const max = scaleOf(rows);
   const pct = (x: number) => `${Math.max(0, Math.min(100, (x / max) * 100))}%`;
+  // Folded, the line is where each club ends tonight, away then home, as a scoreboard.
+  const quarters = data.quarters;
+  const ends = quarters
+    ? [
+        {
+          team: game.away,
+          ends: gameCell(quarters.away, quarters.period).ends,
+        },
+        {
+          team: game.home,
+          ends: gameCell(quarters.home, quarters.period).ends,
+        },
+      ]
+    : null;
   return (
     <section
       className="lvl"
@@ -87,30 +101,41 @@ export function LiveLine({
             onClick={() => setOpen((o) => !o)}
           >
             <CaretDown className="lvl-caret" weight="bold" aria-hidden="true" />
-            Live line
+            <span className="lvl-title">Live line</span>
+            {!open && ends && (
+              <span className="lvl-ends num" aria-hidden="true">
+                <span className="lvl-ends-k">Ends</span>
+                <span className="lvl-board">
+                  {ends.map((e, i) => (
+                    <span
+                      key={e.team.pro_team_id}
+                      className={`lvl-end-side${e.ends < ends[1 - i].ends ? " trail" : ""}`}
+                    >
+                      {i === 0 && (
+                        <TeamLogo abbrev={e.team.abbrev} size={20} fallback />
+                      )}
+                      <b>{e.ends}</b>
+                      {i === 1 && (
+                        <TeamLogo abbrev={e.team.abbrev} size={20} fallback />
+                      )}
+                    </span>
+                  ))}
+                </span>
+              </span>
+            )}
           </button>
         </h3>
-        {open ? (
+        {!open && ends && (
+          <span className="sr-only">
+            Ends about{" "}
+            {ends.map((e) => `${e.team.abbrev} ${e.ends}`).join(", ")}
+          </span>
+        )}
+        {open && (
           <p className="lvl-sub">
             Where the quarters and each player end tonight
             {data.clock ? <>, as of {data.clock}</> : null}
           </p>
-        ) : (
-          data.quarters && (
-            <span className="lvl-ends num">
-              <span className="sr-only">Ends about </span>
-              {[
-                { team: game.away, q: data.quarters.away },
-                { team: game.home, q: data.quarters.home },
-              ].map(({ team, q }) => (
-                <span key={team.pro_team_id} className="lvl-end-side">
-                  <TeamLogo abbrev={team.abbrev} size={18} />
-                  <span className="lvl-end-ab">{team.abbrev}</span>
-                  <b>{gameCell(q, data.quarters!.period).ends}</b>
-                </span>
-              ))}
-            </span>
-          )
         )}
       </header>
       {open && (
