@@ -318,7 +318,7 @@
     overflow-x: clip;
   }
   .bx-sheet {
-    --ss-nm: 160px;
+    --ss-nm: 172px; /* 12px of room before the faces, then the 160px the names had */
     --ss-ow: 84px;
     --ss-cols: 64px 64px 64px repeat(6, 46px) 50px;
     container-type: normal;
@@ -344,11 +344,19 @@
   .bx-sheet .ss-h > :not(.ss-who) {
     transform: translateX(var(--bx-x, 0px));
   }
+  /* The step in moves inside the pinned names: a line starts at the sheet's edge, and the pinned column
+     carries its own 12px, so a face and its pen ring stay whole however far the figures slide. */
+  .bx-sheet .ss-h,
+  .bx-sheet .ss-r,
+  .bx-cut {
+    padding-left: 0;
+  }
   .bx-sheet .ss-who {
     position: sticky;
     left: 0;
     z-index: 2;
     align-self: stretch;
+    padding-left: 12px;
     background: var(--bg);
     box-shadow: 8px 0 8px -8px rgb(0 0 0 / 0.5);
   }
@@ -370,7 +378,8 @@
   }
   .bx-cut > [role='rowheader'] {
     position: sticky;
-    left: 8px;
+    left: 0;
+    padding-left: 12px;
   }
   /* Over a 160px column the club goes by its short name; the full one stays for screen readers. */
   .bx-club-name {
