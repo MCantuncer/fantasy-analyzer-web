@@ -316,11 +316,9 @@ html.sc-tweening {
   .sc-bp-title h2 {
     grid-area: h;
   }
-  .sc-bp-title .sc-bt-label {
-    display: none;
-  }
+  /* As on a wide screen, the pinned title names the box while the game's own lane is in view and takes
+     its score only once the lane has scrolled away (Can, 2026-12-01: the score twice on one screen). */
   .sc-bp-title .sc-bt-score {
-    opacity: 1;
     gap: 12px;
   }
   .sc-bp-title .sc-bt-score .sc-bt-time {
