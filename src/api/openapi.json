@@ -7889,6 +7889,14 @@
               }
             ],
             "description": "The quarter and first-half picks' record over the same nights (app/quarterbook.py)"
+          },
+          "seeds_off": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Seeds Off",
+            "description": "Seeds dropped from trial whose part of Our Estimates is hidden (app/seeds.py ON_ESTIMATES): quarter = each game's quarter bets and the trial strip"
           }
         },
         "type": "object",

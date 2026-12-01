@@ -253,6 +253,9 @@ export interface BookRecord {
   series?: RecordNight[]
   /** The quarter and first-half picks, settled. Optional: older servers send none. */
   quarters?: QuarterRecord | null
+  /** Seeds dropped from trial whose part of Our Estimates is hidden ('quarter': each game's quarter bets and
+   *  the trial strip; api app/seeds.py ON_ESTIMATES). Optional: older servers send none. */
+  seeds_off?: string[]
 }
 
 /** Value picks (settled rungs with value over 0 by our chance) for one stat and odds band. */
