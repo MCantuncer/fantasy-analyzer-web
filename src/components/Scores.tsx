@@ -735,11 +735,17 @@ function BoxTitle({
           </span>
           <span className="sc-bt-score" aria-hidden="true">
             <span className={`sc-bt-side${started && a < h ? ' trail' : ''}`}>
-              <span className="sc-bt-abbr">{game.away.abbrev}</span>
+              <span className="sc-bt-club">
+                <TeamLogo abbrev={game.away.abbrev} size={22} />
+                <span className="sc-bt-abbr">{game.away.abbrev}</span>
+              </span>
               <span className="num sc-bt-pts">{game.away.score ?? ''}</span>
             </span>
             <span className={`sc-bt-side${started && h < a ? ' trail' : ''}`}>
-              <span className="sc-bt-abbr">{game.home.abbrev}</span>
+              <span className="sc-bt-club">
+                <TeamLogo abbrev={game.home.abbrev} size={22} />
+                <span className="sc-bt-abbr">{game.home.abbrev}</span>
+              </span>
               <span className="num sc-bt-pts">{game.home.score ?? ''}</span>
             </span>
             <span className="sc-bt-time">
