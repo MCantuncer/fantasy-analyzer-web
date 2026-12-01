@@ -6153,6 +6153,115 @@
         }
       }
     },
+    "/api/nba-team/tonight": {
+      "post": {
+        "summary": "Nba Team Tonight",
+        "description": "Who plays an NBA team's game tonight, or its next one: the starting five (nba.com's\nConfirmed or Expected five, else who started the last game) and every player on the roster\nwith his ESPN tag, minutes and chance to play (app/playchance.py).",
+        "operationId": "nba_team_tonight_api_nba_team_tonight_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "x-espn-s2",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Espn-S2"
+            }
+          },
+          {
+            "name": "x-espn-swid",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Espn-Swid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NbaTeamRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NbaTeamTonight"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/match-form": {
       "post": {
         "summary": "Match Form",
@@ -11351,6 +11460,43 @@
         ],
         "title": "FeedTeam"
       },
+      "FiveSpot": {
+        "properties": {
+          "player_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Player Id",
+            "description": "ESPN's id; null when nba.com's name matches no player we know"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "position": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Position"
+          }
+        },
+        "type": "object",
+        "required": [
+          "player_id",
+          "name"
+        ],
+        "title": "FiveSpot"
+      },
       "Fixture": {
         "properties": {
           "id": {
@@ -15621,6 +15767,58 @@
           "team"
         ],
         "title": "NbaTeamRequest"
+      },
+      "NbaTeamTonight": {
+        "properties": {
+          "abbrev": {
+            "type": "string",
+            "title": "Abbrev"
+          },
+          "game": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TonightGame"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The game under way, else the next one; null when none is left"
+          },
+          "five": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TeamFive"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The best five known for that game; null before the first game"
+          },
+          "players": {
+            "items": {
+              "$ref": "#/components/schemas/TonightPlayer"
+            },
+            "type": "array",
+            "title": "Players",
+            "description": "Today's roster, most minutes first"
+          },
+          "checked_at": {
+            "type": "string",
+            "title": "Checked At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "abbrev",
+          "game",
+          "five",
+          "players",
+          "checked_at"
+        ],
+        "title": "NbaTeamTonight",
+        "description": "Who plays an NBA team's game tonight (or its next one): the five and each player's chance."
       },
       "NewsCheck": {
         "properties": {
@@ -23770,6 +23968,53 @@
         ],
         "title": "TeamCardWeek"
       },
+      "TeamFive": {
+        "properties": {
+          "stage": {
+            "type": "string",
+            "enum": [
+              "confirmed",
+              "expected",
+              "last_game"
+            ],
+            "title": "Stage",
+            "description": "confirmed: the team's word (nba.com, minutes before tip-off, with its inactive list); expected: nba.com's five through the day; last_game: who started the team's latest game"
+          },
+          "starters": {
+            "items": {
+              "$ref": "#/components/schemas/FiveSpot"
+            },
+            "type": "array",
+            "title": "Starters"
+          },
+          "inactive": {
+            "items": {
+              "$ref": "#/components/schemas/FiveSpot"
+            },
+            "type": "array",
+            "title": "Inactive",
+            "description": "Out for tonight, once confirmed"
+          },
+          "date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date",
+            "description": "For last_game: that game's US date"
+          }
+        },
+        "type": "object",
+        "required": [
+          "stage",
+          "starters"
+        ],
+        "title": "TeamFive"
+      },
       "TeamForm": {
         "properties": {
           "abbrev": {
@@ -24082,6 +24327,158 @@
           "record"
         ],
         "title": "TeamSummary"
+      },
+      "TonightGame": {
+        "properties": {
+          "game_id": {
+            "type": "integer",
+            "title": "Game Id"
+          },
+          "day": {
+            "type": "integer",
+            "title": "Day"
+          },
+          "date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date",
+            "description": "US game date, YYYY-MM-DD"
+          },
+          "start": {
+            "type": "string",
+            "title": "Start",
+            "description": "Tip-off, UTC ISO 8601"
+          },
+          "home": {
+            "type": "boolean",
+            "title": "Home"
+          },
+          "opponent": {
+            "type": "string",
+            "title": "Opponent",
+            "description": "Opponent abbreviation"
+          },
+          "opponent_name": {
+            "type": "string",
+            "title": "Opponent Name"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "scheduled",
+              "live"
+            ],
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "game_id",
+          "day",
+          "start",
+          "home",
+          "opponent",
+          "opponent_name",
+          "status"
+        ],
+        "title": "TonightGame"
+      },
+      "TonightPlayer": {
+        "properties": {
+          "player_id": {
+            "type": "integer",
+            "title": "Player Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "position": {
+            "type": "string",
+            "title": "Position"
+          },
+          "injury_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Injury Status",
+            "description": "ESPN's tag (DAY_TO_DAY, OUT, ...); null when healthy"
+          },
+          "minutes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minutes",
+            "description": "A game, in the games he played of the team's last ten"
+          },
+          "points": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Points",
+            "description": "Points a game, in the same games"
+          },
+          "played": {
+            "type": "integer",
+            "title": "Played",
+            "description": "Games he played of the team's last ten (see games)"
+          },
+          "games": {
+            "type": "integer",
+            "title": "Games"
+          },
+          "missed_in_a_row": {
+            "type": "integer",
+            "title": "Missed In A Row",
+            "description": "Team games he has sat out in a row, up to the latest one"
+          },
+          "play": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlayChance"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "His chance to play the game, for an injury tag (app/playchance.py)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "player_id",
+          "name",
+          "position",
+          "injury_status",
+          "minutes",
+          "points",
+          "played",
+          "games",
+          "missed_in_a_row",
+          "play"
+        ],
+        "title": "TonightPlayer"
       },
       "TradeCheck": {
         "properties": {

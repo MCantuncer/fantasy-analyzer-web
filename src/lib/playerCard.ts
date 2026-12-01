@@ -65,6 +65,11 @@ export function usePlayerCardShown(): boolean {
   )
 }
 
+/** The player card outside React (a store that reopens a card); null outside a league. */
+export function playerCardApi(): PlayerCardApi | null {
+  return host
+}
+
 /** Opens a player's card, or null outside a league, where names stay plain text. */
 export function usePlayerCard(): PlayerCardApi | null {
   return useSyncExternalStore(

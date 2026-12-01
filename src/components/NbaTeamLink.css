@@ -1,0 +1,124 @@
+/* NbaTeamLink (Floor Light's team link): at rest it is the text it replaces. Hover or focus brings the
+   name to full ink and draws a 1px line of light from the logo; a press puts a floor under it and
+   the logo dips. The hit area is 44px tall without growing the line it sits in. */
+.ntl {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  max-width: 100%;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: inherit;
+  cursor: pointer;
+  vertical-align: baseline;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ntl::before {
+  content: '';
+  position: absolute;
+  left: -6px;
+  right: -6px;
+  top: 50%;
+  height: 44px;
+  min-height: 100%;
+  transform: translateY(-50%);
+  border-radius: 12px;
+}
+
+.ntl:active::before {
+  background: rgb(var(--lamp) / calc(0.08 * var(--lamp-a)));
+}
+
+:root[data-theme='light'] .ntl:active::before {
+  background: rgb(26 23 20 / 0.07);
+}
+
+.ntl:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: 12px;
+}
+
+.ntl-logo {
+  display: inline-flex;
+  flex: none;
+  transition: transform 120ms var(--land);
+}
+
+.ntl:active .ntl-logo {
+  transform: scale(0.92);
+}
+
+.ntl-name {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color 180ms;
+}
+
+.ntl-name::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: rgb(var(--lamp) / 0.85);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 180ms var(--arrive);
+}
+
+:root[data-theme='light'] .ntl-name::after {
+  background: var(--text);
+}
+
+@media (hover: hover) {
+  .ntl:hover .ntl-name {
+    color: var(--text);
+  }
+
+  .ntl:hover .ntl-name::after {
+    transform: scaleX(1);
+  }
+}
+
+.ntl:focus-visible .ntl-name {
+  color: var(--text);
+}
+
+.ntl:focus-visible .ntl-name::after,
+.ntl:active .ntl-name::after {
+  transform: scaleX(1);
+}
+
+/* A bare logo: a 44px square round it. */
+.ntl-bare::before {
+  left: 50%;
+  width: 44px;
+  transform: translate(-50%, -50%);
+}
+
+.ntl-plain {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ntl-name,
+  .ntl-name::after,
+  .ntl-logo {
+    transition: none;
+  }
+}
