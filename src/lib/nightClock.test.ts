@@ -142,9 +142,10 @@ describe('nightScale', () => {
 })
 
 describe('lightDepth', () => {
-  it('lights the winner a third of the pane at least, further with the margin, and never a level quarter', () => {
+  it('gives the winner more than half the pane, further with the margin, and never lights a level quarter', () => {
     expect(lightDepth(0)).toBe(0)
-    expect(lightDepth(1)).toBeGreaterThan(0.33)
+    expect(lightDepth(1)).toBeGreaterThan(0.5)
+    expect(lightDepth(-2)).toBeGreaterThan(0.5)
     expect(lightDepth(-6)).toBeGreaterThan(lightDepth(1))
     expect(lightDepth(12)).toBe(lightDepth(30))
     expect(lightDepth(30)).toBeLessThan(0.7)
