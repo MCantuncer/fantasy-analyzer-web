@@ -18,7 +18,7 @@ import {
 } from '@phosphor-icons/react'
 import type { Icon } from '@phosphor-icons/react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Fragment, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
+import { Fragment, createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, ReactNode, RefObject } from 'react'
 import { createPortal, flushSync } from 'react-dom'
 import { fetchPlayerCard, fetchPlayerCardExtras } from '../api/client'
@@ -301,6 +301,9 @@ export function DealChips({ deal, label = 'Players in this deal' }: { deal: Deal
   )
 }
 
+/** Opens an NBA team's card from inside this player's card (null outside one). */
+const OpenTeam = createContext<((abbrev: string) => void) | null>(null)
+
 interface SheetProps {
   /** The team card this one sits on, if any. */
   onTeam?: string | null
@@ -370,113 +373,117 @@ function PlayerSheet({
   const abbrev = card?.pro_team ?? ''
   const colour = teamColour(abbrev)
   const heroStyle = colour ? ({ '--pc-team': colour } as CSSProperties) : undefined
+  // A team named on this card opens its team card in place of this one; the team card's Back brings
+  // this card back. The team card already under this one is reached by closing this one.
+  const openTeam = (team: string) => {
+    onClose()
+    if (onTeam !== team) openTeamCard(team, { from: player })
+  }
   return createPortal(
-    <div className={stacked ? 'pc-layer pc-stacked' : 'pc-layer'}>
-      <div ref={backdrop} className="pc-backdrop" onClick={onClose} aria-hidden="true" />
-      <div ref={dialog} className="pc-sheet" role="dialog" aria-modal="true" aria-labelledby={titleId} onKeyDown={trap}>
-        {bet ? (
-          <BetHero
-            bet={bet}
-            player={player}
-            team={abbrev}
-            name={card?.name || player.name}
-            titleId={titleId}
-            style={heroStyle}
-            closeRef={closeBtn}
-            onClose={onClose}
-            onName={() => setTab('log')}
-          />
-        ) : (
-          <header className={colour ? 'pc-hero pc-hero-team' : 'pc-hero'} style={heroStyle}>
-            <div className="pc-grab" aria-hidden="true" />
-            <TeamWatermark abbrev={abbrev} />
-            <span className="pc-face">
-              <PlayerHead player={player} size={88} team={abbrev} />
-            </span>
-            <div className="pc-who">
-              {card && (
-                <span className="pc-eyebrow">
-                  {card.pro_team && (
-                    <NbaTeamLink
-                      abbrev={card.pro_team}
-                      logo={18}
-                      className="pc-eyebrow-team"
-                      onOpen={(team) => {
-                        // The team card under this one: closing this card is the way there.
-                        onClose()
-                        if (onTeam !== team) openTeamCard(team, { from: player })
-                      }}
-                    >
-                      {teamName(card.pro_team)}
-                    </NbaTeamLink>
-                  )}
-                  {card.pro_team && card.position && <span aria-hidden="true">&nbsp;·&nbsp;</span>}
-                  {card.position}
-                </span>
-              )}
-              <h2 id={titleId} className="pc-name" data-part-lamp="">
-                {card?.name || player.name}
-              </h2>
-              {card && status && (
-                <div className="pc-pills">
-                  <span className={`pc-pill pc-health pc-${status.tone}`}>
-                    <i aria-hidden="true" />
-                    {status.label}
-                  </span>
-                  <span className="pc-pill">{ownerText(card, teams, myTeamId)}</span>
-                  <span className="pc-pill tnum">{card.percent_owned}% owned</span>
-                </div>
-              )}
-            </div>
-            <button ref={closeBtn} type="button" className="pc-close" aria-label="Close player card" onClick={onClose}>
-              <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
-                <path d="M4.5 4.5l9 9M13.5 4.5l-9 9" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-              </svg>
-            </button>
-          </header>
-        )}
-
-        <div className="pc-body">
-          {bet && (
-            <BetTabs
+    <OpenTeam.Provider value={openTeam}>
+      <div className={stacked ? 'pc-layer pc-stacked' : 'pc-layer'}>
+        <div ref={backdrop} className="pc-backdrop" onClick={onClose} aria-hidden="true" />
+        <div ref={dialog} className="pc-sheet" role="dialog" aria-modal="true" aria-labelledby={titleId} onKeyDown={trap}>
+          {bet ? (
+            <BetHero
               bet={bet}
-              tab={tab}
-              onTab={setTab}
-              ids={tabIds}
-              newsCount={card && extras.data ? card.news.length : null}
+              player={player}
+              team={abbrev}
+              name={card?.name || player.name}
+              titleId={titleId}
+              style={heroStyle}
+              closeRef={closeBtn}
+              onClose={onClose}
+              onName={() => setTab('log')}
             />
+          ) : (
+            <header className={colour ? 'pc-hero pc-hero-team' : 'pc-hero'} style={heroStyle}>
+              <div className="pc-grab" aria-hidden="true" />
+              <TeamWatermark abbrev={abbrev} />
+              <span className="pc-face">
+                <PlayerHead player={player} size={88} team={abbrev} />
+              </span>
+              <div className="pc-who">
+                {card && (
+                  <span className="pc-eyebrow">
+                    {card.pro_team && (
+                      <NbaTeamLink
+                        abbrev={card.pro_team}
+                        logo={18}
+                        className="pc-eyebrow-team"
+                        onOpen={openTeam}
+                      >
+                        {teamName(card.pro_team)}
+                      </NbaTeamLink>
+                    )}
+                    {card.pro_team && card.position && <span aria-hidden="true">&nbsp;·&nbsp;</span>}
+                    {card.position}
+                  </span>
+                )}
+                <h2 id={titleId} className="pc-name" data-part-lamp="">
+                  {card?.name || player.name}
+                </h2>
+                {card && status && (
+                  <div className="pc-pills">
+                    <span className={`pc-pill pc-health pc-${status.tone}`}>
+                      <i aria-hidden="true" />
+                      {status.label}
+                    </span>
+                    <span className="pc-pill">{ownerText(card, teams, myTeamId)}</span>
+                    <span className="pc-pill tnum">{card.percent_owned}% owned</span>
+                  </div>
+                )}
+              </div>
+              <button ref={closeBtn} type="button" className="pc-close" aria-label="Close player card" onClick={onClose}>
+                <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+                  <path d="M4.5 4.5l9 9M13.5 4.5l-9 9" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                </svg>
+              </button>
+            </header>
           )}
-          {bet?.tabs.some((t) => t.id === tab) ? null : (
-            <>
-              {q.isPending && <Loading />}
-              {q.error && (
-                <div className="pc-error">
-                  <p>{q.error.message}</p>
-                  <button type="button" className="secondary" onClick={() => void q.refetch()}>
-                    Try again
-                  </button>
-                </div>
-              )}
-              {card && (
-                <CardBody
-                  card={card}
-                  season={leagueRef.season}
-                  teams={teams}
-                  myTeamId={myTeamId}
-                  news={extras.isFetching && !extras.data ? 'loading' : extras.isError ? 'failed' : 'ready'}
-                  onRetryNews={() => void extras.refetch()}
-                  nextGame={extras.data?.next_game ?? null}
-                  tab={tab}
-                  onTab={setTab}
-                  tabsIds={bet ? tabIds : undefined}
-                />
-              )}
-            </>
-          )}
+
+          <div className="pc-body">
+            {bet && (
+              <BetTabs
+                bet={bet}
+                tab={tab}
+                onTab={setTab}
+                ids={tabIds}
+                newsCount={card && extras.data ? card.news.length : null}
+              />
+            )}
+            {bet?.tabs.some((t) => t.id === tab) ? null : (
+              <>
+                {q.isPending && <Loading />}
+                {q.error && (
+                  <div className="pc-error">
+                    <p>{q.error.message}</p>
+                    <button type="button" className="secondary" onClick={() => void q.refetch()}>
+                      Try again
+                    </button>
+                  </div>
+                )}
+                {card && (
+                  <CardBody
+                    card={card}
+                    season={leagueRef.season}
+                    teams={teams}
+                    myTeamId={myTeamId}
+                    news={extras.isFetching && !extras.data ? 'loading' : extras.isError ? 'failed' : 'ready'}
+                    onRetryNews={() => void extras.refetch()}
+                    nextGame={extras.data?.next_game ?? null}
+                    tab={tab}
+                    onTab={setTab}
+                    tabsIds={bet ? tabIds : undefined}
+                  />
+                )}
+              </>
+            )}
+          </div>
+          {onTeam && <BackToTeam abbrev={onTeam} leagueRef={leagueRef} creds={creds} onBack={onClose} />}
         </div>
-        {onTeam && <BackToTeam abbrev={onTeam} leagueRef={leagueRef} creds={creds} onBack={onClose} />}
       </div>
-    </div>,
+    </OpenTeam.Provider>,
     document.body,
   )
 }
@@ -718,13 +725,13 @@ function CardBody({ card, season, teams, myTeamId, news, onRetryNews, nextGame, 
 
         {showNext
           ? nextGame && (
-              <Section id="pc-next-title" title="Next game" aside={nextGameAside(week) ?? undefined}>
+              <Section id="pc-next-title" title="Next game" aside={nextGameAside(week) ? <NextAside text={nextGameAside(week)} /> : undefined}>
                 <NextGameLine line={nextGame} />
               </Section>
             )
           : card.injury_status !== 'OUT' &&
             !lastSeason && (
-              <Section id="pc-next-title" title="Next game" aside={nextGameAside(week) ?? undefined}>
+              <Section id="pc-next-title" title="Next game" aside={nextGameAside(week) ? <NextAside text={nextGameAside(week)} /> : undefined}>
                 <NextGameLocked />
               </Section>
             )}
@@ -1215,7 +1222,7 @@ function GameRow({ game: g, base, decided }: { game: PlayerGame; base: GameStats
           <span className="pc-game-text">
             <span className="pc-game-top">
               {!scored && <span className="pc-date">{gameDate(g.date)}</span>}
-              <Opponent game={g} size={22} />
+              <Opponent game={g} size={22} link />
             </span>
             <Scoreline game={g} />
           </span>
@@ -1404,7 +1411,7 @@ function MissedRow({ game: g }: { game: PlayerGame }) {
       <th scope="row" className="pc-first">
         <span className="pc-game pc-game-scored">
           <DateStack iso={g.date} />
-          <Opponent game={g} size={22} />
+          <Opponent game={g} size={22} link />
         </span>
       </th>
       <td colSpan={STAT_COLUMNS.length} className="pc-missed-band">
@@ -1486,26 +1493,72 @@ function TeamWatermark({ abbrev }: { abbrev: string }) {
  * The opponent as box scores show it, with the team's logo in place of the letters: "@" away, "vs" at home.
  * The letters stay for screen readers, and come back if ESPN has no logo for the team.
  */
-function Opponent({ game: g, size }: { game: Pick<PlayerGame, 'opponent' | 'home'>; size: number }) {
+function Opponent({
+  game: g,
+  size,
+  link = false,
+}: {
+  game: Pick<PlayerGame, 'opponent' | 'home'>
+  size: number
+  /** A link to the opponent's team card (not where it sits inside a picture or another control). */
+  link?: boolean
+}) {
   const [failed, setFailed] = useState<string | null>(null)
+  const openTeam = useContext(OpenTeam)
   if (!g.opponent) return <span className="pc-opp">–</span>
-  if (failed === g.opponent) return <span className="pc-opp">{opponent(g)}</span>
+  const where = g.home === false ? 'at' : 'vs'
+  const inner =
+    failed === g.opponent ? (
+      opponent(g)
+    ) : (
+      <>
+        <span className="pc-opp-at" aria-hidden="true">
+          {g.home === false ? '@' : 'vs'}
+        </span>
+        <img
+          src={teamLogoUrl(g.opponent)}
+          alt=""
+          width={size}
+          height={size}
+          loading="lazy"
+          decoding="async"
+          referrerPolicy="no-referrer"
+          onError={() => setFailed(g.opponent)}
+        />
+        <span className="sr-only">{opponent(g)}</span>
+      </>
+    )
+  const cls = failed === g.opponent ? 'pc-opp' : 'pc-opp pc-opp-logo'
+  if (link && openTeam)
+    return (
+      <NbaTeamLink
+        abbrev={g.opponent}
+        className={`${cls} pc-opp-link`}
+        onOpen={openTeam}
+        label={`${where} ${teamName(g.opponent)}, team card`}
+      >
+        {inner}
+      </NbaTeamLink>
+    )
   return (
-    <span className="pc-opp pc-opp-logo" title={`${g.home === false ? 'at' : 'vs'} ${teamName(g.opponent)}`}>
-      <span className="pc-opp-at" aria-hidden="true">
-        {g.home === false ? '@' : 'vs'}
-      </span>
-      <img
-        src={teamLogoUrl(g.opponent)}
-        alt=""
-        width={size}
-        height={size}
-        loading="lazy"
-        decoding="async"
-        referrerPolicy="no-referrer"
-        onError={() => setFailed(g.opponent)}
-      />
-      <span className="sr-only">{opponent(g)}</span>
+    <span className={cls} title={`${where} ${teamName(g.opponent)}`}>
+      {inner}
     </span>
+  )
+}
+
+/** "Tue vs ATL", the opponent a link to its team card. */
+function NextAside({ text }: { text: string | null }) {
+  const openTeam = useContext(OpenTeam)
+  if (!text) return null
+  const opp = text.split(' ').pop() ?? ''
+  if (!openTeam || !opp) return <>{text}</>
+  return (
+    <>
+      {text.slice(0, -opp.length)}
+      <NbaTeamLink abbrev={opp} onOpen={openTeam} label={`${teamName(opp)}, team card`}>
+        {opp}
+      </NbaTeamLink>
+    </>
   )
 }
