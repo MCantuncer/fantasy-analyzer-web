@@ -1,377 +1,1129 @@
-/* NBA team card ("Scout Card"): opened from the header search. The player card's sibling: the same
-   team-colour hero (pc-hero), then the last five games as stepped plates, one sentence, and the
-   roster. A player card opened from the roster sits on top (z 1110); this one steps back and dims. */
+/* NBA team card ("Walkout", Can 2026-12-01): tonight's game, then the five in five doors under one lamp.
+   The lamp burns as bright as the five is sure (last game, expected, confirmed); each door's light
+   falls as far as its man is sure to walk out. The bench, the sidelined and the last five follow.
+   A player card opened from here sits on top (z 1110); this one steps back and dims. */
 
 .tc-layer {
   position: fixed;
   inset: 0;
   z-index: 1100;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: center;
-  padding: 40px 24px 24px;
+  padding: 24px;
 }
 
 .tc-backdrop {
   position: absolute;
   inset: 0;
-  background: rgb(5 8 14 / 0.6);
-  animation: tc-fade 0.18s ease-out;
+  background: var(--scrim);
 }
 
 .tc-sheet {
+  --pad: 24px;
   position: relative;
   display: flex;
   flex-direction: column;
-  width: min(840px, 100%);
-  max-height: calc(100vh - 64px);
-  max-height: calc(100dvh - 64px);
+  width: min(800px, 100%);
+  max-height: min(90vh, 920px);
+  max-height: min(90dvh, 920px);
   overflow: hidden;
   background: var(--surface);
   color: var(--text);
   border: 1px solid var(--border);
-  border-radius: 16px;
-  box-shadow: 0 20px 50px rgb(0 0 0 / 0.45);
+  border-radius: 18px;
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.5);
+  outline: none;
   transform-origin: 50% 0;
   transition:
-    transform 0.22s cubic-bezier(0.2, 0.7, 0.2, 1),
-    border-radius 0.22s;
-  animation: tc-rise 0.22s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transform 300ms var(--arrive),
+    filter 300ms;
 }
 
-/* A player card on top: this one steps back and dims; its top strip stays in view as the way back. */
-.tc-sheet::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 5;
-  background: rgb(5 8 14 / 0.5);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.22s ease-out;
+:root[data-theme='light'] .tc-sheet {
+  box-shadow: 0 24px 60px rgb(70 45 20 / 0.22);
 }
 
+/* A player card on top: this one steps back and dims; its bar stays in view as the way back. */
 .tc-sheet.tc-under {
-  transform: scale(0.965);
+  transform: scale(0.965) translateY(-6px);
+  filter: brightness(0.62);
 }
 
-.tc-sheet.tc-under::after {
-  opacity: 1;
+:root[data-theme='light'] .tc-sheet.tc-under {
+  filter: brightness(0.9);
+}
+
+.tc-grab {
+  display: none;
 }
 
 .tc-scroll {
+  position: relative;
   flex: 1 1 auto;
   min-height: 0;
+  overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
 
-/* Hero: the player card's, with the club's logo on a white disc and the record set like a score. */
-.tc-hero {
-  align-items: center;
-  padding-right: 72px;
+.tc-inner {
+  padding-bottom: 32px;
 }
 
-.tc-logo {
+/* ---------- Bar: logo, name, form; tonight's line once Tonight scrolls away ---------- */
+.tc-bar {
   position: relative;
-  z-index: 1;
+  z-index: 6;
   flex: none;
-  display: grid;
-  place-items: center;
-  width: 72px;
-  height: 72px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 6px 18px rgb(0 0 0 / 0.3);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 20px 16px 14px var(--pad);
+  background: var(--surface);
+  transition: box-shadow 200ms;
 }
 
-/* A club's letters on its white disc when the logo can't load. */
-.team-logo-ab {
-  font-family: var(--font-num);
-  font-stretch: var(--num-stretch);
-  font-weight: 800;
-  letter-spacing: 0.02em;
-  color: #1a1612;
-  line-height: 1;
+.tc-bar.tc-pinned {
+  box-shadow: 0 1px 0 var(--divider);
+}
+
+.tc-sheet button.tc-back {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 44px;
+  padding: 0 8px 0 4px;
+  border: 1.5px solid color-mix(in srgb, var(--text) 30%, transparent);
+  border-radius: 12px;
+  background: none;
+  color: var(--text);
+}
+
+.tc-disc {
+  flex: none;
+  display: inline-flex;
 }
 
 .tc-who {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 4px;
+  flex: 1 1 auto;
   min-width: 0;
 }
 
 .tc-name {
   margin: 0;
-}
-
-/* Focus lands on the name when the card opens, for screen readers: no ring on a heading. */
-.tc-name:focus {
-  outline: none;
-}
-
-.tc-record {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex: none;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 4px;
-}
-
-.tc-wl {
-  font: 700 40px/1 var(--font-num);
-  font-stretch: var(--num-stretch);
-  color: #fff;
-  letter-spacing: -0.01em;
-}
-
-.tc-wl-wait {
-  display: block;
-  width: 84px;
-  height: 36px;
-  border-radius: 8px;
-  background: rgb(255 255 255 / 0.16);
-}
-
-.tc-streak {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 13px;
-  font-weight: 600;
-  color: rgb(255 255 255 / 0.85);
-  white-space: nowrap;
-}
-
-/* The bar the hero folds into once it scrolls away: logo, name, record, close. */
-.tc-bar {
-  position: absolute;
-  z-index: 4;
-  top: 0;
-  left: 0;
-  right: 0;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  height: 56px;
-  padding: 0 6px 0 14px;
-  color: #fff;
-  background: color-mix(in srgb, var(--pc-team, var(--accent)) 70%, #05070c);
-  box-shadow: var(--lift);
-  opacity: 0;
-  visibility: hidden;
-  transition:
-    opacity 0.15s,
-    visibility 0.15s;
-}
-
-:root[data-theme='light'] .tc-bar {
-  background: color-mix(in srgb, var(--pc-team, var(--accent)) 85%, #000);
-}
-
-.tc-folded .tc-bar {
-  opacity: 1;
-  visibility: visible;
-}
-
-.tc-bar-logo {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: #fff;
-}
-
-.tc-bar-name {
-  flex: 1;
-  min-width: 0;
-  font-weight: 700;
-  font-size: 16px;
+  font-size: 30px;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  line-height: 1.1;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  outline: none;
 }
 
-.tc-bar-rec {
-  font: 700 18px var(--font-num);
-  font-stretch: var(--num-stretch);
-}
-
-.tc-sheet button.tc-bar-close {
+.tc-form {
   display: grid;
+  margin-top: 3px;
+  color: var(--text-2);
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.tc-form > span {
+  grid-area: 1 / 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition:
+    opacity 200ms,
+    transform 200ms var(--arrive);
+}
+
+.tc-form b {
+  color: var(--text);
+  font-weight: 650;
+}
+
+.tc-f2 {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+.tc-pinned .tc-f1 {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+
+.tc-pinned .tc-f2 {
+  opacity: 1;
+  transform: none;
+}
+
+.tc-sheet button.tc-close {
+  flex: none;
+  display: inline-grid;
   place-items: center;
   width: 44px;
-  min-height: 44px;
+  height: 44px;
   padding: 0;
-  border: 0;
+  border: 1.5px solid color-mix(in srgb, var(--text) 30%, transparent);
   border-radius: 50%;
-  background: rgb(0 0 0 / 0.25);
-  color: #fff;
+  background: none;
+  color: var(--text);
 }
 
-.tc-section {
-  padding: 18px 22px 4px;
+.tc-sheet button.tc-close:hover,
+.tc-sheet button.tc-back:hover {
+  background: color-mix(in srgb, var(--text) 7%, transparent);
 }
 
-.tc-head {
+/* ---------- Tonight ---------- */
+.tc-tonight {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 6px 16px;
+  padding: 6px var(--pad) 18px;
+}
+
+.tc-k {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-2);
+  font-size: 15px;
+}
+
+.tc-k b {
+  color: var(--text);
+  font-weight: 650;
+}
+
+.tc-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+
+.tc-dot.tc-hollow {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--ghost);
+}
+
+.tc-opp {
+  min-width: 0;
+}
+
+.tc-opp-1 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.tc-vs {
+  flex: none;
+  width: 18px;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.tc-opp-link {
+  min-width: 0;
+  font-size: 21px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.tc-opp-rec {
+  padding-left: 28px;
+  color: var(--text-2);
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.tc-opp-rec b {
+  color: var(--text);
+  font-weight: 650;
+}
+
+.tc-tip {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.tc-t {
+  font-family: var(--font-num);
+  font-size: 30px;
+  font-weight: 650;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+.tc-s {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.tc-s b {
+  color: var(--text-2);
+  font-weight: 600;
+}
+
+/* ---------- Stages: Last game › Expected › Confirmed ---------- */
+.tc-stagehead {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 12px;
+  min-height: 36px;
+  margin: 0 var(--pad) 10px;
 }
 
-.tc-title {
+.tc-stages {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   margin: 0;
-  font-size: 13px;
+  padding: 0;
+  list-style: none;
+  color: var(--faint);
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.tc-st + .tc-st::before {
+  content: '›';
+  margin-right: 6px;
+  color: var(--ghost);
+  opacity: 0.7;
+}
+
+.tc-st.tc-done {
+  color: var(--muted);
+}
+
+.tc-st.tc-now {
+  color: var(--text);
   font-weight: 650;
+}
+
+.tc-checked {
   color: var(--text-2);
+  font-size: 15px;
+  white-space: nowrap;
 }
 
-.tc-count {
-  margin-left: 4px;
-  font-family: var(--font-num);
-  color: var(--faint);
-}
-
-.tc-aside {
-  font-size: 12px;
-  color: var(--faint);
-}
-
-/* Last five: plates on a rail. A win sits a step above it and a loss a step below, so the run reads
-   without colour; the W/L letter says it too, and the outcome colour is only on the letter and edge. */
-.tc-plates {
-  --tc-w: color-mix(in srgb, var(--good) 88%, var(--surface));
-  --tc-l: var(--bad);
+/* ---------- The tunnel: five doors, each lit as far as he is sure to walk out ---------- */
+.tc-tunnel {
+  --H: 300px;
+  --gap: 10px;
+  --foot: 30px;
+  --fs: 40px;
+  --edge-l: 36px;
   position: relative;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 8px;
-  margin: 0;
-  padding: 8px 0;
+  gap: var(--gap);
+  margin: 0 var(--pad);
+  padding: 0;
   list-style: none;
 }
 
-:root[data-theme='light'] .tc-plates {
-  --tc-w: var(--good);
-}
-
-.tc-plates::before {
+/* The lamp over the five: as bright as the five is sure. */
+.tc-tunnel::before {
   content: '';
   position: absolute;
   left: 0;
   right: 0;
-  top: 50%;
-  height: 1px;
-  background: var(--divider);
+  top: -2px;
+  height: 2px;
+  z-index: 3;
+  background: rgb(var(--lamp) / calc(0.35 + 0.65 * var(--lamp-on)));
+  pointer-events: none;
 }
 
-.tc-plate {
+:root[data-theme='light'] .tc-tunnel::before {
+  background: color-mix(in srgb, var(--text) calc(35% + 65% * var(--lamp-on)), transparent);
+}
+
+/* The floor under the doors. */
+.tc-tunnel::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--H);
+  height: 1px;
+  background: var(--wall-edge);
+  pointer-events: none;
+}
+
+.tc-dr {
   position: relative;
+  min-width: 0;
+}
+
+.tc-sheet button.tc-dhit {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: calc(var(--H) + 30px);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  text-align: left;
+}
+
+.tc-sheet button.tc-dhit:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.tc-din {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: var(--H);
+  overflow: hidden;
+  background: var(--floor);
+  transition: background 160ms;
+}
+
+.tc-dhit:hover .tc-din {
+  background: color-mix(in srgb, var(--floor) 88%, var(--text));
+}
+
+.tc-shaft {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: calc(var(--c) * 100%);
+  transform-origin: top;
+  clip-path: polygon(16% 0, 84% 0, 100% 100%, 0 100%);
+  background: linear-gradient(
+    to bottom,
+    rgb(var(--lamp) / calc(0.34 * var(--lamp-on) * var(--lamp-a))),
+    rgb(var(--lamp) / calc(0.09 * var(--lamp-on) * var(--lamp-a)))
+  );
+}
+
+/* Where a light that stops short ends: a hard line, clear of the name. */
+.tc-edge {
+  position: absolute;
+  left: var(--edge-l);
+  right: 0;
+  top: calc(var(--c) * 100% - 2px);
+  height: 2px;
+  background: rgb(var(--lamp));
+}
+
+.tc-floorlit {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: rgb(var(--lamp));
+}
+
+:root[data-theme='light'] .tc-edge,
+:root[data-theme='light'] .tc-floorlit {
+  background: var(--text);
+}
+
+/* His name runs up the door's left side, read from the floor. */
+.tc-vname {
+  position: absolute;
+  left: 0;
+  top: 10px;
+  width: var(--edge-l);
+  height: calc(var(--H) - 10px - var(--foot) - var(--fs) - 10px);
+  pointer-events: none;
+}
+
+.tc-vtxt {
+  position: absolute;
+  left: 8px;
+  top: 100%;
+  max-width: calc(var(--H) - 10px - var(--foot) - var(--fs) - 10px);
+  overflow: hidden;
+  font-size: 21px;
+  font-weight: 650;
+  letter-spacing: -0.005em;
+  line-height: 1.15;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  transform: rotate(-90deg);
+  transform-origin: 0 0;
+}
+
+.tc-vtxt .pen {
+  overflow: visible;
+}
+
+.tc-dr:not(.tc-plays) .tc-vtxt {
+  color: var(--text-2);
+}
+
+.tc-dhit:hover .tc-vtxt {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.tc-dface {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--H) - var(--foot) - var(--fs));
+  display: inline-flex;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.tc-dface.tc-shade {
+  opacity: 0.45;
+}
+
+.tc-dfoot {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: calc(var(--H) - var(--foot));
+  height: var(--foot);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  pointer-events: none;
+}
+
+.tc-dpos {
+  font-family: var(--font-num);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.tc-down {
+  flex: none;
+  color: var(--text);
+}
+
+.tc-down.tc-own-you {
+  color: var(--gold-text);
+}
+
+.tc-dmin {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--H);
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-family: var(--font-num);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.tc-dmin small {
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.tc-dr.tc-sat .tc-dmin,
+.tc-dr.tc-out .tc-dmin {
+  color: var(--text-2);
+}
+
+/* The light's edge says why: the team's word and the chance, a button for the reasoning. */
+.tc-sheet button.tc-dedge {
+  position: absolute;
+  right: 4px;
+  top: clamp(4px, calc(var(--c) * var(--H) - 52px), calc(var(--H) - var(--foot) - var(--fs) - 52px));
+  z-index: 2;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 3px;
-  min-width: 0;
-  padding: 8px 4px 9px;
-  border-radius: var(--radius-sm);
-  background: var(--raised);
-  box-shadow: var(--recess);
-  border-top: 3px solid transparent;
+  align-items: flex-end;
+  justify-content: flex-end;
+  min-width: 44px;
+  min-height: 48px;
+  padding: 0 4px 4px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--text);
+  line-height: 1.1;
+  text-align: right;
 }
 
-.tc-w {
-  transform: translateY(-5px);
-  border-top-color: var(--tc-w);
+.tc-sheet button.tc-dedge.tc-below {
+  top: calc(var(--c) * var(--H) + 4px);
+  justify-content: flex-start;
+  padding: 4px 4px 0;
 }
 
-.tc-l {
-  transform: translateY(5px);
-  border-top-color: var(--tc-l);
+.tc-sheet button.tc-dedge:hover,
+.tc-sheet button.tc-dedge[aria-expanded='true'] {
+  background: color-mix(in srgb, var(--text) 8%, transparent);
 }
 
-.tc-plate-wait {
-  height: 92px;
+.tc-dedge .pen {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
 }
 
-.tc-opp {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 11.5px;
-  font-weight: 650;
-  color: var(--text-2);
+.tc-et {
+  display: none;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.tc-etl {
+  font-size: 12.5px;
+  font-weight: 700;
   white-space: nowrap;
 }
 
-.tc-at {
-  color: var(--faint);
-  font-weight: 550;
+.tc-ep {
+  font-family: var(--font-num);
+  font-size: 21px;
+  font-weight: 650;
 }
 
-.tc-res {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
+/* ---------- Why: opens in place, never a box in a box ---------- */
+.tc-basis {
+  margin: 0;
+  color: var(--text-2);
+  font-size: 15px;
+  animation: tc-up 240ms var(--arrive) both;
 }
 
-.tc-letter {
-  font: 800 20px/1.1 var(--font-num);
-  font-stretch: var(--num-stretch);
-}
-
-.tc-w .tc-letter {
-  color: var(--tc-w);
-}
-
-.tc-l .tc-letter {
-  color: var(--tc-l);
-}
-
-.tc-by {
-  font: 650 14px var(--font-num);
-  font-stretch: var(--num-stretch);
+.tc-basis b {
   color: var(--text);
+  font-weight: 650;
 }
 
-.tc-score {
-  font: 500 12.5px var(--font-num);
-  font-stretch: var(--num-stretch);
+.tc-src {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.tc-dbasis {
+  margin: 14px var(--pad) 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--divider);
+}
+
+/* ---------- Lists: inactive, bench, deep bench, sidelined ---------- */
+.tc-group {
+  --cm: 92px;
+  --cr: 64px;
+  --cp: 0px;
+  margin: 26px var(--pad) 0;
+}
+
+.tc-group:has(.tc-pin) {
+  --cp: 60px;
+}
+
+.tc-bhead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--cm) var(--cr) var(--cp);
+  gap: 0 10px;
+  align-items: end;
+  min-height: 32px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--divider);
+}
+
+.tc-group:not(:has(.tc-pin)) .tc-bhead {
+  grid-template-columns: minmax(0, 1fr) var(--cm) var(--cr);
+}
+
+.tc-sec {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.tc-n {
+  color: var(--muted);
+  font-weight: 500;
+  font-family: var(--font-num);
+}
+
+.tc-ch-h {
+  display: contents;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.tc-ch-h > span {
+  color: var(--muted);
+  font-size: 12.5px;
+  text-align: right;
+}
+
+.tc-ch-h > span:first-child {
+  text-align: left;
+}
+
+.tc-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tc-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--cp);
+  gap: 0 10px;
+  align-items: stretch;
+  border-bottom: 1px solid var(--divider);
+}
+
+.tc-group:not(:has(.tc-pin)) .tc-row {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.tc-sheet button.tc-hit {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) var(--cm) var(--cr);
+  gap: 0 10px;
+  align-items: center;
+  width: 100%;
+  min-height: 64px;
+  padding: 6px 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  text-align: left;
+}
+
+.tc-sheet button.tc-hit:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+  border-radius: 12px;
+}
+
+.tc-hit:hover .tc-nm {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.tc-face {
+  display: inline-flex;
+}
+
+.tc-face.tc-dim {
+  opacity: 0.45;
+}
+
+.tc-txt {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tc-nm {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   color: var(--text-2);
 }
 
-.tc-day {
-  font-size: 11.5px;
-  color: var(--faint);
-}
-
-.tc-comment {
-  margin: 12px 0 0;
-  font-size: 14.5px;
-  line-height: 1.45;
+.tc-row.tc-plays .tc-nm,
+.tc-row.tc-doubt .tc-nm,
+.tc-row.tc-ink .tc-nm {
   color: var(--text);
 }
 
+.tc-row.tc-ink .tc-nm {
+  font-weight: 650;
+}
+
+.tc-l2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 0;
+  color: var(--text-2);
+  font-size: 12.5px;
+  min-width: 0;
+}
+
+.tc-it {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.tc-it + .tc-it::before {
+  content: '·';
+  margin: 0 6px;
+  color: var(--faint);
+}
+
+.tc-it:first-child {
+  font-family: var(--font-num);
+  font-weight: 600;
+}
+
+.tc-l2 b {
+  color: var(--text);
+  font-weight: 650;
+}
+
+.tc-nw {
+  white-space: nowrap;
+}
+
+.tc-own {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.tc-own-you {
+  color: var(--gold-text);
+  font-weight: 600;
+}
+
+.tc-row.tc-ink .tc-own-fa {
+  color: var(--text);
+  font-weight: 650;
+}
+
+.tc-nums {
+  display: contents;
+}
+
+.tc-mrow {
+  display: flex;
+  align-items: center;
+  height: 28px;
+}
+
+.tc-strip {
+  flex: none;
+  width: calc(var(--m) * 52px);
+  height: 14px;
+  background: linear-gradient(
+    to right,
+    rgb(var(--lamp) / calc(0.05 * var(--lamp-a))),
+    rgb(var(--lamp) / calc(0.24 * var(--lamp-a)))
+  );
+  border-right: 2px solid rgb(var(--lamp));
+}
+
+:root[data-theme='light'] .tc-strip {
+  background: linear-gradient(to right, rgb(0 0 0 / 0.02), rgb(0 0 0 / 0.12));
+  border-right-color: var(--text);
+}
+
+.tc-m {
+  margin-left: 6px;
+  font-family: var(--font-num);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.tc-m.tc-weak {
+  color: var(--text-2);
+}
+
+.tc-m.tc-none {
+  color: var(--faint);
+}
+
+.tc-r {
+  text-align: right;
+  font-family: var(--font-num);
+  font-size: 15px;
+  color: var(--text-2);
+}
+
+/* A row's chance: a cone of light down to its number, a button for why. */
+.tc-sheet button.tc-pin {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 0 10px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--text);
+  font-family: var(--font-num);
+  font-size: 21px;
+  font-weight: 650;
+}
+
+.tc-pin::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 52px;
+  transform: translateX(-50%);
+  clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%);
+  background: linear-gradient(
+    to bottom,
+    rgb(var(--lamp) / calc(0.03 * var(--lamp-a))),
+    rgb(var(--lamp) / calc(0.46 * var(--c) * var(--lamp-a)))
+  );
+  border-bottom: 2px solid rgb(var(--lamp));
+}
+
+:root[data-theme='light'] .tc-pin::before {
+  background: linear-gradient(to bottom, rgb(255 255 255 / 0.1), rgb(255 255 255 / calc(0.2 + 0.8 * var(--c))));
+  border-bottom-color: var(--text);
+}
+
+.tc-pin > span {
+  position: relative;
+}
+
+.tc-sheet button.tc-pin:hover,
+.tc-sheet button.tc-pin[aria-expanded='true'] {
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+}
+
+.tc-row > .tc-basis {
+  grid-column: 1 / -1;
+  padding: 0 0 12px 54px;
+}
+
+/* Filter: only when it would change what you see. */
+.tc-filter {
+  display: flex;
+  gap: 0;
+  margin: 26px var(--pad) 0;
+  width: fit-content;
+  max-width: calc(100% - 2 * var(--pad));
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.tc-sheet .tc-filter button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--text-2);
+  font-weight: 600;
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.tc-sheet .tc-filter button + button {
+  border-left: 1px solid var(--border);
+}
+
+.tc-sheet .tc-filter button:hover {
+  color: var(--text);
+}
+
+.tc-sheet .tc-filter button[aria-pressed='true'] {
+  background: var(--raised);
+  color: var(--text);
+}
+
+.tc-sheet button.tc-deep {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 10px var(--pad) 0;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: none;
+  color: var(--text-2);
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.tc-sheet button.tc-deep:hover {
+  color: var(--text);
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+
+.tc-deep svg {
+  transition: transform 200ms var(--arrive);
+}
+
+.tc-deep[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+
+.tc-deep-rows {
+  --cm: 92px;
+  --cr: 64px;
+  --cp: 0px;
+  margin: 0 var(--pad);
+}
+
+.tc-deep-rows .tc-row {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Sidelined: the dark behind the five. A comeback chance is the only light on him. */
+.tc-outband {
+  margin-top: 26px;
+  padding: 2px 0 6px;
+  background: var(--floor);
+}
+
+.tc-outband .tc-group {
+  margin-top: 10px;
+}
+
+.tc-outband .tc-bhead {
+  border-bottom-color: color-mix(in srgb, var(--divider) 70%, transparent);
+}
+
+.tc-outband .tc-row {
+  border-bottom-color: color-mix(in srgb, var(--divider) 70%, transparent);
+}
+
+.tc-outband .tc-row:last-child {
+  border-bottom: 0;
+}
+
+/* ---------- Last 5 ---------- */
+.tc-last5 {
+  margin: 26px var(--pad) 0;
+}
+
+.tc-last5 .tc-sec {
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--divider);
+}
+
+.tc-l5 {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tc-g {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 10px 0 4px;
+  text-align: center;
+}
+
+.tc-gd {
+  color: var(--muted);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+.tc-gl {
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.tc-at {
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.tc-res {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-num);
+  font-size: 15px;
+}
+
+.tc-wdot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--good);
+}
+
+.tc-lx {
+  position: relative;
+  width: 10px;
+  height: 10px;
+}
+
+.tc-lx::before,
+.tc-lx::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 12px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--bad);
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.tc-lx::after {
+  transform: translate(-50%, -50%) rotate(-45deg);
+}
+
+/* ---------- Quiet states ---------- */
 .tc-quiet {
-  margin: 4px 0 8px;
-  font-size: 14px;
+  margin: 8px var(--pad) 0;
   color: var(--text-2);
 }
 
 .tc-error {
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-start;
   gap: 12px;
-  font-size: 14px;
+  padding: 24px var(--pad);
   color: var(--text-2);
 }
 
@@ -379,212 +1131,18 @@
   margin: 0;
 }
 
-/* Roster: most rostered first; who has each one in this league. */
-.tc-roster {
-  padding-bottom: 18px;
+.tc-wait {
+  position: relative;
+  min-height: 420px;
 }
 
-.tc-roster-head {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  margin: 0 -22px 4px;
-  padding: 8px 22px;
-  background: var(--surface);
+.tc-wait-scene {
+  position: absolute;
+  inset: 0;
 }
 
-.tc-folded .tc-roster-head {
-  top: 56px;
-}
-
-.tc-segs {
-  display: flex;
-  gap: 2px;
-  padding: 3px;
-  border-radius: var(--radius-sm);
-  background: var(--surface-2);
-  box-shadow: var(--recess);
-}
-
-.tc-sheet button.tc-seg {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 36px;
-  padding: 0 12px;
-  border: none;
-  border-radius: 9px;
-  background: none;
-  color: var(--text-2);
-  font-weight: 550;
-  font-size: 13.5px;
-  white-space: nowrap;
-}
-
-.tc-sheet button.tc-seg:hover {
-  color: var(--text);
-}
-
-.tc-sheet button.tc-seg[aria-pressed='true'] {
-  background: var(--raised);
-  color: var(--text);
-  font-weight: 650;
-  box-shadow: var(--shadow);
-}
-
-.tc-n {
-  font-family: var(--font-num);
-  font-size: 13px;
-  color: var(--faint);
-}
-
-.tc-seg[aria-pressed='true'] .tc-n {
-  color: var(--text-2);
-}
-
-.tc-cols,
-.tc-row {
-  display: grid;
-  grid-template-columns: 40px minmax(0, 1fr) 220px 84px 16px;
-  column-gap: 16px;
-  align-items: center;
-}
-
-.tc-cols {
-  padding: 0 12px 6px;
-  font-size: 12px;
-  font-weight: 550;
-  color: var(--faint);
-}
-
-.tc-cols > span:nth-child(1) {
-  grid-column: 1 / 3;
-}
-
-.tc-cols > span:nth-child(3) {
-  text-align: right;
-}
-
-.tc-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.tc-sheet button.tc-row {
-  grid-template-areas: 'face name own ros go' 'face meta own ros go';
-  row-gap: 1px;
-  width: 100%;
-  min-height: 52px;
-  padding: 6px 12px;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: none;
-  color: var(--text);
-  font-weight: 400;
-  text-align: left;
-}
-
-.tc-sheet button.tc-row:hover {
-  background: var(--raised);
-}
-
-.tc-sheet button.tc-row:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: -2px;
-}
-
-.tc-row > .head {
-  grid-area: face;
-}
-
-.tc-nm {
-  grid-area: name;
-  align-self: end;
-  min-width: 0;
-  font-size: 14.5px;
-  font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.tc-meta {
-  grid-area: meta;
-  align-self: start;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  font-size: 12.5px;
-  color: var(--text-2);
-}
-
-.tc-meta-own {
-  display: none;
-  min-width: 0;
-}
-
-.tc-own {
-  grid-area: own;
-  min-width: 0;
-}
-
-.tc-row .ps-own {
-  grid-area: auto;
-}
-
-.tc-ros {
-  grid-area: ros;
-  text-align: right;
-  font-family: var(--font-num);
-  font-size: 14.5px;
-  color: var(--text-2);
-}
-
-.tc-ros small {
-  font-size: 11px;
-  margin-left: 1px;
-}
-
-.tc-go {
-  grid-area: go;
-  color: var(--faint);
-}
-
-.tc-sheet button.tc-deep {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  min-height: 44px;
-  margin-top: 4px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: none;
-  color: var(--text-2);
-  font-weight: 400;
-  font-size: 13.5px;
-  text-align: left;
-}
-
-.tc-sheet button.tc-deep:hover {
-  background: var(--raised);
-  color: var(--text);
-}
-
-.tc-deep-lbl {
-  font-weight: 650;
-  color: var(--text);
-}
-
-.tc-dock {
-  display: none;
-}
-
-/* A player card on a team card: a step lower, so the team's top strip stays in view behind it, and
-   no second scrim (the team card dims itself). */
+/* ---------- A player card on a team card: a step lower, so the team's bar stays in view behind it,
+   and no second scrim (the team card dims itself). ---------- */
 .pc-stacked {
   z-index: 1110;
   align-items: flex-start;
@@ -633,6 +1191,61 @@
   color: var(--text-2);
 }
 
+/* ---------- Motion: one arrival (the walkout), then only on action ---------- */
+.tc-layer:has(.tc-arr) .tc-backdrop {
+  animation: tc-fade 240ms ease-out both;
+}
+
+.tc-arr {
+  animation: tc-rise 460ms var(--arrive) both;
+}
+
+.tc-arr .tc-disc {
+  animation: tc-land 320ms var(--land) 200ms both;
+}
+
+.tc-arr .tc-tonight {
+  animation: tc-up 460ms var(--arrive) 240ms both;
+}
+
+.tc-arr .tc-tunnel::before {
+  animation: tc-lampon 300ms ease-out 380ms both;
+}
+
+.tc-arr .tc-stagehead {
+  animation: tc-fade 240ms ease-out 400ms both;
+}
+
+.tc-arr .tc-shaft {
+  animation: tc-drop 520ms var(--arrive) calc(440ms + var(--i) * 70ms) both;
+}
+
+.tc-arr .tc-dface {
+  animation: tc-walk 460ms var(--arrive) calc(520ms + var(--i) * 60ms) both;
+}
+
+.tc-arr .tc-vname,
+.tc-arr .tc-dmin {
+  animation: tc-fade 360ms ease-out calc(560ms + var(--i) * 60ms) both;
+}
+
+.tc-arr .tc-edge,
+.tc-arr .tc-dedge {
+  animation: tc-landy 320ms var(--land) calc(900ms + var(--i) * 50ms) both;
+}
+
+.tc-arr .tc-floorlit {
+  animation: tc-fade 200ms ease-out calc(860ms + var(--i) * 70ms) both;
+}
+
+.tc-arr .tc-group,
+.tc-arr .tc-filter,
+.tc-arr .tc-outband,
+.tc-arr .tc-last5,
+.tc-arr .tc-deep {
+  animation: tc-up 480ms var(--arrive) 720ms both;
+}
+
 @keyframes tc-fade {
   from {
     opacity: 0;
@@ -642,19 +1255,71 @@
 @keyframes tc-rise {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(28px) scale(0.985);
+  }
+}
+
+@keyframes tc-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes tc-land {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@keyframes tc-lampon {
+  0% {
+    opacity: 0;
+  }
+  60% {
+    opacity: 1;
+  }
+  75% {
+    opacity: 0.3;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes tc-drop {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes tc-walk {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(16px) scale(0.92);
+  }
+}
+
+@keyframes tc-landy {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tc-backdrop,
-  .tc-sheet {
-    animation: none;
+  .tc-sheet,
+  .tc-form > span,
+  .tc-deep svg {
     transition: none;
   }
 
-  .tc-sheet::after,
-  .tc-bar {
-    transition: none;
+  .tc-layer .tc-backdrop,
+  .tc-arr,
+  .tc-arr *,
+  .tc-arr .tc-tunnel::before,
+  .tc-basis {
+    animation: none !important;
   }
 }

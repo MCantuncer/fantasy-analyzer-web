@@ -1552,6 +1552,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/nba-team/tonight": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Nba Team Tonight
+         * @description Who plays an NBA team's game tonight, or its next one: the starting five (nba.com's
+         *     Confirmed or Expected five, else who started the last game) and every player on the roster
+         *     with his ESPN tag, minutes and chance to play (app/playchance.py).
+         */
+        post: operations["nba_team_tonight_api_nba_team_tonight_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/match-form": {
         parameters: {
             query?: never;
@@ -3886,6 +3908,18 @@ export interface components {
             /** Faab Spent */
             faab_spent?: number | null;
         };
+        /** FiveSpot */
+        FiveSpot: {
+            /**
+             * Player Id
+             * @description ESPN's id; null when nba.com's name matches no player we know
+             */
+            player_id: number | null;
+            /** Name */
+            name: string;
+            /** Position */
+            position?: string | null;
+        };
         /** Fixture */
         Fixture: {
             /** Id */
@@ -5774,6 +5808,25 @@ export interface components {
              * @description NBA team abbreviation as ESPN writes it: DEN, GS, UTAH
              */
             team: string;
+        };
+        /**
+         * NbaTeamTonight
+         * @description Who plays an NBA team's game tonight (or its next one): the five and each player's chance.
+         */
+        NbaTeamTonight: {
+            /** Abbrev */
+            abbrev: string;
+            /** @description The game under way, else the next one; null when none is left */
+            game: components["schemas"]["TonightGame"] | null;
+            /** @description The best five known for that game; null before the first game */
+            five: components["schemas"]["TeamFive"] | null;
+            /**
+             * Players
+             * @description Today's roster, most minutes first
+             */
+            players: components["schemas"]["TonightPlayer"][];
+            /** Checked At */
+            checked_at: string;
         };
         /** NewsCheck */
         NewsCheck: {
@@ -9826,6 +9879,27 @@ export interface components {
                 [key: string]: "win" | "loss" | "tie";
             };
         };
+        /** TeamFive */
+        TeamFive: {
+            /**
+             * Stage
+             * @description confirmed: the team's word (nba.com, minutes before tip-off, with its inactive list); expected: nba.com's five through the day; last_game: who started the team's latest game
+             * @enum {string}
+             */
+            stage: "confirmed" | "expected" | "last_game";
+            /** Starters */
+            starters: components["schemas"]["FiveSpot"][];
+            /**
+             * Inactive
+             * @description Out for tonight, once confirmed
+             */
+            inactive?: components["schemas"]["FiveSpot"][];
+            /**
+             * Date
+             * @description For last_game: that game's US date
+             */
+            date?: string | null;
+        };
         /** TeamForm */
         TeamForm: {
             /** Abbrev */
@@ -9952,6 +10026,75 @@ export interface components {
             abbrev: string;
             /** Record */
             record: string;
+        };
+        /** TonightGame */
+        TonightGame: {
+            /** Game Id */
+            game_id: number;
+            /** Day */
+            day: number;
+            /**
+             * Date
+             * @description US game date, YYYY-MM-DD
+             */
+            date?: string | null;
+            /**
+             * Start
+             * @description Tip-off, UTC ISO 8601
+             */
+            start: string;
+            /** Home */
+            home: boolean;
+            /**
+             * Opponent
+             * @description Opponent abbreviation
+             */
+            opponent: string;
+            /** Opponent Name */
+            opponent_name: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "scheduled" | "live";
+        };
+        /** TonightPlayer */
+        TonightPlayer: {
+            /** Player Id */
+            player_id: number;
+            /** Name */
+            name: string;
+            /** Position */
+            position: string;
+            /**
+             * Injury Status
+             * @description ESPN's tag (DAY_TO_DAY, OUT, ...); null when healthy
+             */
+            injury_status: string | null;
+            /**
+             * Minutes
+             * @description A game, in the games he played of the team's last ten
+             */
+            minutes: number | null;
+            /**
+             * Points
+             * @description Points a game, in the same games
+             */
+            points: number | null;
+            /**
+             * Played
+             * @description Games he played of the team's last ten (see games)
+             */
+            played: number;
+            /** Games */
+            games: number;
+            /**
+             * Missed In A Row
+             * @description Team games he has sat out in a row, up to the latest one
+             */
+            missed_in_a_row: number;
+            /** @description His chance to play the game, for an injury tag (app/playchance.py) */
+            play: components["schemas"]["PlayChance"] | null;
         };
         /** TradeCheck */
         TradeCheck: {
@@ -14633,6 +14776,61 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["NbaTeam"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    nba_team_tonight_api_nba_team_tonight_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-espn-s2"?: string | null;
+                "x-espn-swid"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NbaTeamRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NbaTeamTonight"];
                 };
             };
             /** @description Unauthorized */
