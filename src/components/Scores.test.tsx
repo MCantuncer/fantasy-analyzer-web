@@ -147,8 +147,9 @@ describe('Scores', () => {
     expect(within(hou).getByRole('row', { name: /T\. Eason/ })).toHaveTextContent('FA')
     // The club's totals close its sheet.
     expect(within(hou).getByRole('row', { name: /^Team/ }).querySelector('.ss-pts')).toHaveTextContent('61')
-    // A wide screen shows both clubs, one under the other, with no team switch.
-    expect(screen.queryByRole('group', { name: 'Team' })).toBeNull()
+    // A wide screen shows one club at a time too, with the team switch in the title.
+    expect(screen.queryByRole('table', { name: 'San Antonio Spurs box score' })).toBeNull()
+    fireEvent.click(within(screen.getByRole('group', { name: 'Team' })).getByRole('button', { name: 'Spurs' }))
     expect(within(sheet('San Antonio Spurs')).getByRole('row', { name: /V\. Wembanyama/ })).toHaveTextContent('AVK')
     expect(screen.getByText(/Best free agent in this game/)).toHaveTextContent('Tari Eason')
   })
@@ -185,11 +186,10 @@ describe('Scores', () => {
     const reb = within(box).getByRole('button', { name: 'REB' })
     const head = reb.closest('[role="columnheader"]')
     fireEvent.click(reb)
-    // Most rebounds first among Houston's players; the column stands in full ink, on the other club too.
+    // Most rebounds first among Houston's players; the column stands in full ink.
     expect(order()).toEqual(['A. Thompson', 'A. Sengun', 'T. Eason'])
     expect(head).toHaveAttribute('aria-sort', 'descending')
     expect(box.querySelectorAll('.ss-r .ss-lit').length).toBeGreaterThan(0)
-    expect(within(sheet('San Antonio Spurs')).getByRole('columnheader', { name: 'REB' })).toHaveAttribute('aria-sort', 'descending')
 
     fireEvent.click(reb)
     expect(order()).toEqual(['T. Eason', 'A. Sengun', 'A. Thompson'])
@@ -199,6 +199,11 @@ describe('Scores', () => {
     expect(order()).toEqual(['A. Sengun', 'A. Thompson', 'T. Eason'])
     expect(head).not.toHaveAttribute('aria-sort')
     expect(box.querySelector('.ss-lit')).toBeNull()
+
+    // The sort holds across the team switch: the other club comes sorted the same way.
+    fireEvent.click(reb)
+    fireEvent.click(within(screen.getByRole('group', { name: 'Team' })).getByRole('button', { name: 'Spurs' }))
+    expect(within(sheet('San Antonio Spurs')).getByRole('columnheader', { name: 'REB' })).toHaveAttribute('aria-sort', 'descending')
   })
 
   it('puts tonight in your matchup against your opponent', async () => {
@@ -354,6 +359,7 @@ describe('Scores', () => {
     expect(within(box).getByRole('row', { name: /T\. Eason/ })).toHaveClass('sc-off')
     expect(box.querySelectorAll('[role="rowgroup"]')[1]).toHaveTextContent('Bench1')
 
+    fireEvent.click(within(screen.getByRole('group', { name: 'Team' })).getByRole('button', { name: 'Spurs' }))
     const spurs = sheet('San Antonio Spurs')
     expect(within(spurs).getByRole('row', { name: /V\. Wembanyama/ }).querySelector('.sc-ring')).not.toBeNull()
   })
@@ -445,10 +451,8 @@ describe('Scores', () => {
     expect(fold).toHaveAttribute('aria-expanded', 'true')
     expect(within(panel).getByText(/as of Half/)).toBeInTheDocument()
     const rows = within(panel).getAllByRole('listitem')
-    // Both clubs are on show, so both are listed, each under its name.
-    expect(rows.map((r) => r.querySelector('.lvl-who')?.textContent)).toEqual(['Amen Thompson', 'Tari Eason', 'Victor Wembanyama'])
-    expect(within(panel).getByRole('list', { name: 'San Antonio Spurs' })).toHaveTextContent('Victor Wembanyama')
-    expect(within(panel).getByRole('heading', { name: 'Houston Rockets' })).toBeInTheDocument()
+    // The club on show is listed.
+    expect(rows.map((r) => r.querySelector('.lvl-who')?.textContent)).toEqual(['Amen Thompson', 'Tari Eason'])
     // Each row leads with a small face.
     expect(rows.every((r) => r.querySelector('.lvl-name .head'))).toBe(true)
     expect(rows[0]).toHaveTextContent('20 now, ends about 31, +15 against his line of 16.')
@@ -461,6 +465,11 @@ describe('Scores', () => {
     expect(within(table).getByText('was 27')).toBeInTheDocument()
     expect(within(table).getByText('Bonus')).toBeInTheDocument()
     expect(rows[1]).toHaveTextContent('5 fouls')
+    // The team switch lists the other club's players.
+    fireEvent.click(within(screen.getByRole('group', { name: 'Team' })).getByRole('button', { name: 'Spurs' }))
+    expect(within(await screen.findByRole('region', { name: 'Live line' })).getByRole('list', { name: 'San Antonio Spurs' })).toHaveTextContent(
+      'Victor Wembanyama',
+    )
   })
 
   it('shows a break as a paused word with no clock', async () => {
