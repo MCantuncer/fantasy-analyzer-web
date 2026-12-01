@@ -258,7 +258,8 @@
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-rows: 24px 18px 12px;
+  /* a name on two lines (FitName 'two') takes a little of the card's spare height */
+  grid-template-rows: minmax(24px, auto) 18px 12px;
   column-gap: 6px;
   row-gap: 5px;
   align-content: center;
@@ -278,7 +279,45 @@
 }
 
 .kw-pk-nm .pin {
+  display: flex;
+  align-items: center;
   max-width: 100%;
+  min-width: 0;
+}
+
+.kw-pk-nm .pin > .head,
+.kw-pk-nm .pin > .pc-link-face {
+  flex: none;
+}
+
+/* the name shrinks beside the face, never the face (Can 2026-12-01: "Couldn't fit Kentavious Caldwell-Pope"
+   read only "…", as the whole linked name was one box): FitName steps the size down, then "…" inside the name */
+.kw-pk-nm .pin > :not(.head, .pc-link-face) {
+  display: block;
+  min-width: 0;
+}
+
+.kw-pk-who {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kw-pk-who[data-fit='sm'] {
+  font-size: 12px;
+}
+
+.kw-pk-who[data-fit='xs'],
+.kw-pk-who[data-fit='two'] {
+  font-size: 11px;
+  letter-spacing: -0.01em;
+}
+
+.kw-pk-who[data-fit='two'] {
+  white-space: normal;
+  line-height: 1.1;
 }
 
 /* the Kupons that took it, before its bar: the bet keeps its room */

@@ -111,3 +111,12 @@ export function wireNote(leg: Leg): string {
   }
   return `${Math.round(leg.chance * 100)}%`
 }
+
+/** "F. Wagner" would need the first name's room: a card carries the last name ("Wagner", "Jackson Jr."). */
+export const shortName = (name: string) => name.split(' ').slice(1).join(' ') || name
+
+/** The steps a card's name takes until it fits beside the face (Can 2026-12-01, "Couldn't fit Kentavious
+ *  Caldwell-Pope": the card showed only "…"): its own size, then 12px, then 11px; a double-barrelled name
+ *  ("Gilgeous-Alexander") may then take two lines at its hyphen. Any other name still too long ends in "…",
+ *  never the whole name. */
+export const fitSteps = (name: string) => ['', 'sm', 'xs', ...(name.includes('-') ? ['two'] : [])]
