@@ -4632,9 +4632,9 @@ export interface components {
             saved: boolean;
             /**
              * Left Out
-             * @description Why the last pass left it out: a pick off the board, its odds or chance fell, an injury tag, the book reads a player far lower, a Highest Confidence pick no longer worth its price, weaker than its kind's best, a near copy of a saved one, or enough saved
+             * @description Why the last pass left it out: two picks from one game (iddaa won't combine them), a pick off the board, its odds or chance fell, an injury tag, the book reads a player far lower, a Highest Confidence pick no longer worth its price, weaker than its kind's best, a near copy of a saved one, or enough saved
              */
-            left_out: ("gone" | "odds" | "chance" | "doubt" | "far" | "untrusted" | "weaker" | "copy" | "full") | null;
+            left_out: ("game" | "gone" | "odds" | "chance" | "doubt" | "far" | "untrusted" | "weaker" | "copy" | "full") | null;
             /**
              * Now
              * @description [total odds, our chance] on the numbers of the last pass

@@ -309,6 +309,7 @@ export function stripOf(night: KuponNight, now: number, live: boolean): Strip {
 
 /** One word (two at most) for the reason, then the long form for screen readers. */
 export const LEFT_OUT: Record<LeftOut, { word: string; long: string }> = {
+  game: { word: 'One game', long: "two players of one game: iddaa won't combine them" },
   gone: { word: 'Gone', long: 'a pick was off the board at the pass' },
   odds: { word: 'Odds fell', long: 'its odds fell by the pass' },
   chance: { word: 'Chance fell', long: 'our chance fell by the pass' },

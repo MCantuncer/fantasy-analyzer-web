@@ -53,8 +53,8 @@ export function HowToRead({ bands, onClose }: { bands: BookCompare['bands'] | nu
             <i>Kupon</i>
           </dt>
           <dd>
-            iddaa's word for a bet slip: a few picks whose odds multiply. Every pick has to win for it to pay. At most
-            two picks from one game, and only ones that barely move together (Surprise keeps one). If a player sits
+            iddaa's word for a bet slip: a few picks whose odds multiply. Every pick has to win for it to pay. One
+            player from a game; a second pick from a game only as the total beside a winner bet (Surprise keeps one). If a player sits
             out, iddaa counts his pick at <span className="num">1.00</span>.
           </dd>
           <dt>Total odds · Probability</dt>
