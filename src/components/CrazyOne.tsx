@@ -678,6 +678,9 @@ function Sky({
   )
   const field = useRef<HTMLDivElement>(null)
   const tall = useHeight(field)
+  // where his full card isn't beside the sky, a tapped star opens its card at the star; nothing below moves
+  const [pop, setPop] = useState<string | null>(null)
+  const popped = kept.find((b) => callId(b) === pop) ?? null
   useLayoutEffect(() => {
     if (field.current) unclash(field.current)
   })
@@ -725,7 +728,7 @@ function Sky({
             const size = 10 + Math.min(14, Math.max(0, gapOf(b)) * 3)
             const tie = tether(s, tall, b.boom != null ? MARK_REACH : size / 2 + 4)
             return (
-              <div key={s.id} className={`cz-star-col${look}`} style={{ left: `${s.x * 100}%` }}>
+              <div key={s.id} className={`cz-star-col${look}`} style={{ left: `${s.x * 100}%` }} data-call={s.id}>
                 {tie && (
                   <span
                     className={`cz-tail${tie.up ? ' is-up' : ''}`}
@@ -746,7 +749,11 @@ function Sky({
                   }}
                   aria-label={`${b.name}, ${STAT_WORD[b.stat]} ${b.bar}+: my chance ${pct(b.crazy)}, Our chance ${pct(b.ours)}${b.boom == null ? '' : b.boom ? ', told you' : ', he behaved'}`}
                   aria-pressed={isPicked}
-                  onClick={() => ctx.pick(s.id, true)}
+                  onClick={() => {
+                    if (!window.matchMedia?.(STACKED).matches) return ctx.pick(s.id, true)
+                    ctx.pick(s.id)
+                    setPop((p) => (p === s.id ? null : s.id))
+                  }}
                   onPointerEnter={() => ctx.setLight((l) => ({ ...l, call: s.id }))}
                   onPointerLeave={() => ctx.setLight((l) => ({ ...l, call: null }))}
                   onFocus={() => ctx.setLight((l) => ({ ...l, call: s.id }))}
@@ -766,6 +773,9 @@ function Sky({
             )
           })}
         </div>
+        {popped && field.current && (
+          <StarPop key={pop} call={popped} field={field.current} onClose={() => setPop(null)} />
+        )}
         <ol className="cz-horizon" aria-label="Tonight’s games in tip order">
           {order.map((gid) => {
             const g = byId.get(gid)
@@ -1815,19 +1825,9 @@ function BoomTally({ r }: { r: CrazyBoomRecord | null | undefined }) {
   const [read, setRead] = useState<string | null>(null)
   const all = marks(r)
   const kept = all.filter((m) => only === 'all' || (only === 'boom') === m.boom)
-  const open = kept.find((m) => m.key === read) ?? kept[0]
+  // a tapped mark opens its card at the mark (web #584's dot card); nothing lower on the page moves
+  const open = kept.find((m) => m.key === read) ?? null
   const row = useRef<HTMLUListElement>(null)
-  const [tail, setTail] = useState<number | null>(null)
-  useLayoutEffect(() => {
-    const place = () => {
-      const ul = row.current
-      const b = ul?.querySelector<HTMLElement>('.cz-mark[aria-pressed="true"]')
-      setTail(ul && b ? b.offsetLeft - ul.offsetLeft + b.offsetWidth / 2 : null)
-    }
-    place()
-    window.addEventListener('resize', place)
-    return () => window.removeEventListener('resize', place)
-  }, [open?.key, only])
   return (
     <div className="cz-card cz-tally-card">
       <div className="cz-tally-head">
@@ -1861,14 +1861,28 @@ function BoomTally({ r }: { r: CrazyBoomRecord | null | undefined }) {
                   className={`cz-mark ${m.boom ? 'boom' : 'miss'}`}
                   aria-label={`${m.name} ${STAT_WORD[m.stat]}: ${m.boom ? 'told you' : 'he behaved'}`}
                   aria-pressed={open?.key === m.key}
-                  onClick={() => setRead(m.key)}
+                  aria-haspopup="dialog"
+                  data-mark={m.key}
+                  onClick={() => setRead((k) => (k === m.key ? null : m.key))}
                 >
                   <Verdict hit={m.boom} size={24} seed={m.key} />
                 </button>
               </li>
             ))}
           </ul>
-          {open && <MarkDetail m={open} tail={tail} />}
+          {open && row.current && (
+            <DotPop
+              key={open.key}
+              field={row.current}
+              {...dotIn(row.current.querySelector(`[data-mark="${open.key}"]`), row.current)}
+              label={`${open.name}, ${STAT_WORD[open.stat]}: ${open.boom ? 'told you' : 'he behaved'}`}
+              className={` cz-mp-md${open.boom ? ' is-cz' : ''}`}
+              onClose={() => setRead(null)}
+            >
+              <PopClose onClose={() => setRead(null)} />
+              <MarkDetail m={open} />
+            </DotPop>
+          )}
         </>
       )}
     </div>
@@ -1880,7 +1894,7 @@ type Mark = ReturnType<typeof marks>[number]
 /** The picked call as one picture. One ruler from zero: Our line is a notch, his boom bar opens a
     territory to the right, and what the player got rides the ruler as a big number, landing inside the
     territory or short of it, and the point he reached carries his verdict mark: the ringed ball or the halo and x. Under it, both chances as the boom card draws them. */
-function MarkDetail({ m, tail }: { m: Mark; tail: number | null }) {
+function MarkDetail({ m }: { m: Mark }) {
   const got = m.got ?? 0
   const top = Math.max(m.bar * 1.4, got * 1.18, 1)
   const at = (v: number) => `${Math.min(100, (v / top) * 100)}%`
@@ -1893,8 +1907,6 @@ function MarkDetail({ m, tail }: { m: Mark; tail: number | null }) {
   return (
     <section
       className={`cz-md ${m.boom ? 'is-boom' : 'is-miss'}`}
-      style={tail == null ? undefined : { ['--tail' as string]: `${tail}px` }}
-      aria-live="polite"
       aria-label={`${m.name}, ${stat}`}
     >
       <header className="cz-md-who">
@@ -2692,29 +2704,30 @@ function MoonWhy({ m }: { m: CrazyMoonshot }) {
   )
 }
 
-/** A moonshot's card, opened at its dot in the grid: who, the line he blew past, and why (minutes × rate). */
-function MoonPop({
-  m,
-  also,
-  date,
+/** A small card opened at a dot, star or mark (web #584): beside it on wide screens, above or below it on
+ *  phones, its tip pointing at it, kept on screen. Closes on Esc, a tap elsewhere or its ×; a tap inside
+ *  ``field`` picks another dot there. ``x``, ``y``: the dot's centre inside ``field``, ``r`` its radius. */
+function DotPop({
   field,
   x,
   y,
   r,
+  label,
+  className = '',
   onClose,
+  children,
 }: {
-  m: CrazyMoonshot
-  also: CrazyMoonshot | null
-  date: string
   field: HTMLElement
   x: number
   y: number
   r: number
+  label: string
+  className?: string
   onClose: () => void
+  children: ReactNode
 }) {
   const ref = useRef<HTMLDivElement>(null)
   const [pos, setPos] = useState<ReturnType<typeof popPlace> | null>(null)
-  const who = { id: m.player, name: m.name }
   useEscapeLayer(true, onClose)
   useLayoutEffect(() => {
     const place = () => {
@@ -2738,7 +2751,7 @@ function MoonPop({
       window.removeEventListener('resize', place)
     }
   }, [field, x, y, r])
-  // a tap anywhere else closes it (a tap in the grid picks another dot there; a card opened from it stays)
+  // a tap anywhere else closes it (a tap in the field picks another dot there; a card opened from it stays)
   useEffect(() => {
     const down = (e: PointerEvent) => {
       const t = e.target as Element | null
@@ -2752,9 +2765,9 @@ function MoonPop({
   return createPortal(
     <div
       ref={ref}
-      className={`cz-mp${m.called ? ' is-cz' : ''}${pos ? ` is-${pos.side}` : ''}`}
+      className={`cz-mp${className}${pos ? ` is-${pos.side}` : ''}`}
       role="dialog"
-      aria-label={`${m.name}, ${MOON_LABEL[m.stat]} ${Math.round(m.got)}`}
+      aria-label={label}
       style={{
         left: pos?.left ?? -9999,
         top: pos?.top ?? 0,
@@ -2763,6 +2776,51 @@ function MoonPop({
       }}
     >
       <span className="cz-mp-tip" aria-hidden="true" />
+      {children}
+    </div>,
+    document.body,
+  )
+}
+
+function PopClose({ onClose }: { onClose: () => void }) {
+  return (
+    <button type="button" className="cz-mp-x" aria-label="Close" onClick={onClose}>
+      <X size={16} weight="bold" aria-hidden="true" />
+    </button>
+  )
+}
+
+/** A moonshot's card, opened at its dot in the grid: who, the line he blew past, and why (minutes × rate). */
+function MoonPop({
+  m,
+  also,
+  date,
+  field,
+  x,
+  y,
+  r,
+  onClose,
+}: {
+  m: CrazyMoonshot
+  also: CrazyMoonshot | null
+  date: string
+  field: HTMLElement
+  x: number
+  y: number
+  r: number
+  onClose: () => void
+}) {
+  const who = { id: m.player, name: m.name }
+  return (
+    <DotPop
+      field={field}
+      x={x}
+      y={y}
+      r={r}
+      label={`${m.name}, ${MOON_LABEL[m.stat]} ${Math.round(m.got)}`}
+      className={m.called ? ' is-cz' : ''}
+      onClose={onClose}
+    >
       <header className="cz-mp-h">
         <PlayerLink player={who} decorative>
           <PlayerHead player={who} size={36} team={m.team} />
@@ -2771,9 +2829,7 @@ function MoonPop({
           <PlayerLink player={who} />
           <MoonWhere m={m} date={date} />
         </div>
-        <button type="button" className="cz-mp-x" aria-label="Close" onClick={onClose}>
-          <X size={16} weight="bold" aria-hidden="true" />
-        </button>
+        <PopClose onClose={onClose} />
       </header>
       <div className="cz-mp-mid">
         <MoonNums m={m} also={also} />
@@ -2784,7 +2840,68 @@ function MoonPop({
       </div>
       <MoonWhy m={m} />
       {m.called && <p className="cz-mp-call">I called it</p>}
-    </div>,
-    document.body,
+    </DotPop>
   )
+}
+
+/** A star's card, opened at the star where his full card isn't beside the sky (phones and tablets): who,
+ *  his line and the number that counts as going off, both chances, and after the final how it went. */
+function StarPop({ call, field, onClose }: { call: CrazyBoom; field: HTMLElement; onClose: () => void }) {
+  const star = field.querySelector<HTMLElement>(`[data-call="${callId(call)}"] .cz-star-dot`)
+  const at = dotIn(star, field)
+  const who = { id: call.player, name: call.name }
+  return (
+    <DotPop
+      field={field}
+      {...at}
+      label={`Moonshot: ${call.name}, ${STAT_WORD[call.stat]} ${call.bar}+`}
+      className=" cz-sp is-cz"
+      onClose={onClose}
+    >
+      <header className="cz-mp-h">
+        <PlayerLink player={who} decorative>
+          <PlayerHead player={who} size={36} team={call.team} />
+        </PlayerLink>
+        <div className="cz-mp-who">
+          <PlayerLink player={who} />
+          <p>
+            {call.team} {call.home ? 'vs' : '@'} {call.opponent} · Tip <span className="num">{clock(call.tip)}</span>
+          </p>
+        </div>
+        <PopClose onClose={onClose} />
+      </header>
+      <p className="cz-bc-line">
+        <span>
+          {STAT_WORD[call.stat]} line <b className="num">{call.line.toFixed(1)}</b>
+        </span>
+        <span>
+          Goes off <b className="num">{call.bar}+</b>
+        </span>
+      </p>
+      <Fills key={callId(call)} ours={call.ours} crazy={call.crazy} grow />
+      {call.boom != null && (
+        <p className="cz-sp-say">
+          <Verdict hit={call.boom} size={20} seed={callId(call)} />
+          {call.boom ? 'Told you' : 'He behaved'}
+          {call.got != null && (
+            <>
+              {' '}
+              · got <b className="num">{call.got}</b>
+            </>
+          )}
+        </p>
+      )}
+    </DotPop>
+  )
+}
+
+/** Where the stage stacks (CrazyOne.css): his full card sits under the sky, out of view of a tapped star. */
+const STACKED = '(max-width: 1023px)'
+
+/** Where a dot sits inside its field, for DotPop: its centre and radius, from its box. */
+function dotIn(dot: Element | null, field: HTMLElement): { x: number; y: number; r: number } {
+  if (!dot) return { x: field.clientWidth / 2, y: 0, r: 0 }
+  const a = dot.getBoundingClientRect()
+  const b = field.getBoundingClientRect()
+  return { x: a.left - b.left + a.width / 2, y: a.top - b.top + a.height / 2, r: Math.max(a.width, a.height) / 2 }
 }
