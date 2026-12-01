@@ -399,6 +399,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/book-compare/seeds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Seeds Record
+         * @description Anyone signed in (Our Estimates): the engine ideas on trial before they touch the picks, each
+         *     with its record night by night from the latest saved nights (app/seeds.py: Can 2026-11-30, "Can
+         *     we see any progress? Like seeds give some 'roots'"). Kept SEEDS_TTL seconds. Comparison only.
+         */
+        post: operations["seeds_record_api_book_compare_seeds_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/book-compare/steady-gap": {
         parameters: {
             query?: never;
@@ -8397,6 +8419,158 @@ export interface components {
              */
             playoff_week_cats?: number | null;
         };
+        /**
+         * Seed
+         * @description An engine idea on trial before it touches the picks, with its record night by night.
+         */
+        Seed: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /**
+             * Change
+             * @description What it would change, in a few words
+             */
+            change: string;
+            /** Change Long */
+            change_long: string;
+            /**
+             * Bar
+             * @description What it has to clear
+             */
+            bar: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "rate" | "groups" | "pair" | "ghost";
+            /**
+             * Unit
+             * @description What a bet is: overs, picks, teams, legs
+             */
+            unit: string;
+            /** Said Label */
+            said_label: string;
+            /** Happened Label */
+            happened_label: string;
+            /**
+             * Start
+             * @description First night of the trial, ISO
+             */
+            start: string;
+            /**
+             * Verdict
+             * @description When it is judged, ISO; None: open until it holds
+             */
+            verdict: string | null;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "trial" | "sprouted" | "dropped";
+            /**
+             * State Date
+             * @description When it sprouted or was dropped, ISO
+             */
+            state_date: string | null;
+            /**
+             * Nights
+             * @description Oldest first; nights with nothing settled left out
+             */
+            nights?: components["schemas"]["SeedNight"][];
+            /** Facts */
+            facts?: components["schemas"]["SeedFact"][];
+        };
+        /** SeedFact */
+        SeedFact: {
+            /** Label */
+            label: string;
+            /**
+             * N
+             * @description How many bets, lines, Kupons or seasons
+             */
+            n: number;
+            /**
+             * Said
+             * @description What was said (a chance), or for a line seed the shift in its own units
+             */
+            said: number;
+            /**
+             * Happened
+             * @description What happened (a share), or for a line seed the miss in its own units
+             */
+            happened: number;
+            /**
+             * Unit
+             * @description % (said and happened are shares), seasons (needed and helped, shares of n), or a stat (ast, 3pm, pts: both in its own units)
+             * @default %
+             */
+            unit: string;
+        };
+        /**
+         * SeedNight
+         * @description One settled night of a seed (app/seeds.py): its bets, how many won, the bar they had to clear.
+         */
+        SeedNight: {
+            /**
+             * Date
+             * @description The NBA night, ISO
+             */
+            date: string;
+            /**
+             * Group
+             * @description Winners / Totals for a seed judged in groups
+             */
+            group?: string | null;
+            /**
+             * N
+             * @description Settled bets (teams, picks, legs) that night
+             */
+            n: number;
+            /**
+             * W
+             * @description Of those, how many won (landed, were right)
+             */
+            w: number;
+            /**
+             * Said
+             * @description What we said on average, or what the prices needed (picks / sum of odds)
+             */
+            said?: number | null;
+            /**
+             * Units
+             * @description One unit on each at the book's odds: net units
+             */
+            units?: number | null;
+            /**
+             * Marks
+             * @description Each bet's result in the order taken
+             */
+            marks?: boolean[];
+            /**
+             * A N
+             * @description Pair seeds: the old way's bets that night
+             */
+            a_n?: number | null;
+            /**
+             * A W
+             * @description Pair seeds: of those, how many won
+             */
+            a_w?: number | null;
+        };
+        /** Seeds */
+        Seeds: {
+            /** Season */
+            season: number;
+            /**
+             * Today
+             * @description Tonight's NBA date, ISO: the page's Now line
+             */
+            today: string | null;
+            /** Seeds */
+            seeds: components["schemas"]["Seed"][];
+        };
         /** ShopDeal */
         ShopDeal: {
             /** Partner Team Id */
@@ -11318,6 +11492,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Ledger"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Payment Required */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    seeds_record_api_book_compare_seeds_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BookRecordRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Seeds"];
                 };
             };
             /** @description Unauthorized */
