@@ -18,6 +18,7 @@ import {
 import type { Band, BandBy, Cell, CellPick, Strip, KuponNight, KuponRecord, KuponVersion, Lead, Mark, NightKind, Row } from '../lib/kuponNight'
 import { FRONT_KEY } from './KuponStack'
 import { NowLine } from './NowLine'
+import { MatchBet } from './MatchBet'
 import { PlayerInline } from './PlayerInline'
 import { unitsSigned } from '../lib/ourRecord'
 import './KuponNight.css'
@@ -759,8 +760,8 @@ function PickItem({ p, seed }: { p: CellPick; seed: string }) {
     <li className={`kn-p is-${p.state}`} data-pick={key}>
       <span className="pk">
         {isMatchLeg(l) ? (
-          // a match bet (Highest Confidence): the bet in words, "PHI to win", "BOS +4.5"
-          <span className="num bet">{l.name}</span>
+          // a match bet (Highest Confidence): the team's logo where a face would be, "PHI to win", "BOS +4.5"
+          <MatchBet bet={l.name} betClass="num bet" />
         ) : (
           <>
             <PlayerInline player={{ id: l.player_id ?? 0, name: l.name, pro_team: l.team }} size={20}>

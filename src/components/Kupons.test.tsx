@@ -231,7 +231,11 @@ describe("Tonight's Kupons", () => {
     const { container } = show(data)
     expect(screen.getByRole('heading', { level: 2 }).textContent).toBe("Last night's Kupons")
     const slip = container.querySelector('#ic-ku-safe') as HTMLElement
-    expect(within(slip).getByText('Lost on NY to win')).toBeTruthy()
+    // the match bet in the sentence: NY's logo, then "NY to win"
+    const lost = within(slip).getAllByText(
+      (_, el) => el?.textContent?.replace(/\s+/g, ' ').trim() === 'Lost on NY to win' && !!el.querySelector('.match-bet'),
+    )
+    expect(lost[lost.length - 1].querySelector('.match-bet img.team-logo')).toBeTruthy()
     expect(within(slip).queryByText('Probability')).toBeNull()
     expect(slip.querySelector('.was')!.textContent).toMatch(/^Probability was ~\d+%$/)
     expect(slip.querySelectorAll('.ic-ku-leg.lost')).toHaveLength(1)
