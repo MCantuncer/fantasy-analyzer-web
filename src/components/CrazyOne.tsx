@@ -36,7 +36,10 @@ import type {
   CrazyWatchTally,
   CrazyOne as CrazyData,
   CrazyRecord,
+  CrazySession,
 } from '../api/client'
+import { SESSION_ABOUT, SESSION_LABEL, calledBy, sessionShown, sessionView } from '../lib/crazySessions'
+import type { SessionName } from '../lib/crazySessions'
 import {
   BOOM_BELIEFS,
   BOOM_WORDS,
@@ -200,7 +203,12 @@ interface Light {
 
 const DARK: Light = { belief: null, pinned: false, call: null, game: null }
 
-function World({ data, onDay }: { data: CrazyData; onDay: (d: number) => void }) {
+function World({ data: night, onDay }: { data: CrazyData; onDay: (d: number) => void }) {
+  // his two looks a night (First Hunch, Last Word): the whole World below reads the one picked
+  const [sessionPick, setSessionPick] = useState<SessionName | null>(null)
+  const session = sessionShown(night, sessionPick)
+  const sessions = night.sessions ?? []
+  const data = sessionView(night, session)
   const booms = data.booms ?? []
   const [filter, setFilter] = useState<Filter>('all')
   const [picked, setPicked] = useState<string | null>(null)
@@ -271,6 +279,9 @@ function World({ data, onDay }: { data: CrazyData; onDay: (d: number) => void })
             </dl>
           )}
         </div>
+        {sessions.length > 1 && session && (
+          <SessionSwitch sessions={sessions} shown={session.name} onPick={setSessionPick} />
+        )}
       </section>
 
       {silent ? (
@@ -308,6 +319,9 @@ function World({ data, onDay }: { data: CrazyData; onDay: (d: number) => void })
           <h2 id="cz-rec">My record: moonshots</h2>
           <p>Every call I made, misses included, against what Our chance expected of the same calls.</p>
         </div>
+        {sessions.length > 1 && session && (
+          <SessionDuel sessions={sessions} shown={session.name} onPick={setSessionPick} />
+        )}
         <div className="cz-rec">
           <BoomTally r={data.boom_record} />
           <LuckOrLead r={data.boom_record} />
@@ -315,8 +329,104 @@ function World({ data, onDay }: { data: CrazyData; onDay: (d: number) => void })
         <GameRecord r={data.record} />
       </section>
 
-      <MissedMoonshots record={data.boom_record} />
+      <MissedMoonshots record={data.boom_record} session={session?.name ?? 'actual'} />
     </>
+  )
+}
+
+/** His two looks a night, as two moons: the evening's crescent (First Hunch) and the full moon of his Last
+ *  Word before tip-off. The one shown wears his pen's underline; one still to come is only an outline, with
+ *  the minute it lands. */
+function SessionSwitch({
+  sessions,
+  shown,
+  onPick,
+}: {
+  sessions: CrazySession[]
+  shown: SessionName
+  onPick: (s: SessionName) => void
+}) {
+  return (
+    <div className="cz-ses" role="group" aria-label="Which of my picks">
+      {sessions.map((s, i) => {
+        const on = s.name === shown
+        const soon = !s.taken && s.calls_from != null
+        const at = s.taken ?? s.opens
+        return (
+          <Fragment key={s.name}>
+            {i > 0 && <span className="cz-ses-way" aria-hidden="true" />}
+            <button
+              type="button"
+              className={`cz-ses-b is-${s.name}${on ? ' is-on' : ''}${soon ? ' is-soon' : ''}`}
+              aria-pressed={on}
+              aria-label={`${SESSION_LABEL[s.name]}: ${SESSION_ABOUT[s.name]}${
+                at ? `, ${soon ? 'lands' : 'taken'} at ${clock(at)}` : ''
+              }`}
+              onClick={() => onPick(s.name)}
+            >
+              <svg className="cz-ses-moon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle className="rim" cx="12" cy="12" r="9" />
+                {s.name === 'early' ? (
+                  <path className="lit" d="M12 3a9 9 0 0 1 0 18a6.2 9 0 0 0 0-18Z" />
+                ) : (
+                  <circle className="lit" cx="12" cy="12" r="9" />
+                )}
+              </svg>
+              <span className="cz-ses-w">
+                <span className="cz-ses-l">{SESSION_LABEL[s.name]}</span>
+                {at && <span className="cz-ses-t num">{clock(at)}</span>}
+              </span>
+              {on && (
+                <svg className="cz-ses-pen" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true">
+                  <path d="M2 5.4C22 3.6 46 4.8 66 3.4S90 2.6 98 2.2" pathLength="1" />
+                </svg>
+              )}
+            </button>
+          </Fragment>
+        )
+      })}
+    </div>
+  )
+}
+
+/** Hunch against last word on the record: what each set of picks caught over what Our chance expected of
+ *  the same picks. A side opens that look. */
+function SessionDuel({
+  sessions,
+  shown,
+  onPick,
+}: {
+  sessions: CrazySession[]
+  shown: SessionName
+  onPick: (s: SessionName) => void
+}) {
+  return (
+    <div className="cz-duel" role="group" aria-label="My record by look">
+      {sessions.map((s) => {
+        const r = s.boom_record
+        const on = s.name === shown
+        return (
+          <button
+            key={s.name}
+            type="button"
+            className={`cz-duel-r${on ? ' is-on' : ''}`}
+            aria-pressed={on}
+            aria-label={`${SESSION_LABEL[s.name]}: ${r.caught} of ${r.picks} went off, Our chance expected ${r.expected.toFixed(1)}`}
+            onClick={() => onPick(s.name)}
+          >
+            <span className="cz-duel-n">{SESSION_LABEL[s.name]}</span>
+            <span className="cz-duel-v num" aria-hidden="true">
+              <b>{r.caught}</b>
+              <span className="of">/{r.picks}</span>
+            </span>
+            <span className="cz-duel-x num" aria-hidden="true">
+              {r.expected.toFixed(1)}
+              <small>expected</small>
+            </span>
+          </button>
+        )
+      })}
+    </div>
   )
 }
 
@@ -2100,15 +2210,20 @@ function NumberRing({ seed }: { seed: string }) {
 /** Moonshots I missed: every number Our chance gave 3% or less, by stat and night. His two stats sit lit in his
  *  ink, the four he never calls on one dark slab, and the few he called carry his pen's ring. Under it, the
  *  least likely of them, each split into the minutes he got and what he did with them. */
-function MissedMoonshots({ record }: { record?: CrazyBoomRecord | null }) {
+function MissedMoonshots({ record, session }: { record?: CrazyBoomRecord | null; session: SessionName }) {
   const q = useQuery({
     queryKey: ['crazy-one-moonshots'],
     queryFn: fetchCrazyMoonshots,
     staleTime: 10 * 60_000,
     retry: (n, err) => !upgradeRequired(err) && n < 3,
   })
-  if (q.data && !q.data.days.length) return null
-  if (q.data) return <MoonLedger data={q.data} record={record} />
+  // "I called it" follows the look shown above: the First Hunch's picks or the Last Word's
+  const data = useMemo(
+    () => q.data && { ...q.data, moonshots: q.data.moonshots.map((m) => ({ ...m, called: calledBy(m, session) })) },
+    [q.data, session],
+  )
+  if (data && !data.days.length) return null
+  if (data) return <MoonLedger data={data} record={record} />
   return (
     <section className="cz-sec cz-bs" aria-labelledby="cz-moon" aria-busy={q.isPending}>
       <header className="cz-sec-h">

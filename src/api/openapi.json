@@ -10202,7 +10202,19 @@
           "called": {
             "type": "boolean",
             "title": "Called",
-            "description": "Among Crazy One's boom calls that night for this stat"
+            "description": "Among Crazy One's boom calls that night for this stat (the actual picks)"
+          },
+          "called_in": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "early",
+                "actual"
+              ]
+            },
+            "type": "array",
+            "title": "Called In",
+            "description": "The sessions whose picks called it (app/booms.py SESSIONS)"
           },
           "watched": {
             "type": "boolean",
@@ -10424,6 +10436,30 @@
                 "type": "null"
               }
             ]
+          },
+          "session": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "early",
+                  "actual"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session",
+            "description": "The session ``booms`` and ``boom_record`` are from: the latest taken, else the next"
+          },
+          "sessions": {
+            "items": {
+              "$ref": "#/components/schemas/CrazySession"
+            },
+            "type": "array",
+            "title": "Sessions",
+            "description": "Crazy 1's two looks a night (app/booms.py SESSIONS), each with its own calls and record; a night from before the sessions has only the actual picks"
           }
         },
         "type": "object",
@@ -10550,6 +10586,72 @@
           "bold"
         ],
         "title": "CrazyRecord"
+      },
+      "CrazySession": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "enum": [
+              "early",
+              "actual"
+            ],
+            "title": "Name"
+          },
+          "opens": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opens",
+            "description": "When the session's picks are taken"
+          },
+          "taken": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Taken",
+            "description": "When they were taken; None until then or on older nights"
+          },
+          "calls_from": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Calls From",
+            "description": "When its calls land, while still to come"
+          },
+          "booms": {
+            "items": {
+              "$ref": "#/components/schemas/CrazyBoom"
+            },
+            "type": "array",
+            "title": "Booms",
+            "description": "The night's calls, frozen at the session"
+          },
+          "boom_record": {
+            "$ref": "#/components/schemas/CrazyBoomRecord"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "boom_record"
+        ],
+        "title": "CrazySession",
+        "description": "One of Crazy 1's looks a night: early (22:30 Istanbul) or actual (90 minutes before the first tip)."
       },
       "CrazySlateGame": {
         "properties": {

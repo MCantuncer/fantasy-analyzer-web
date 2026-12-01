@@ -3302,9 +3302,14 @@ export interface components {
             minutes: number;
             /**
              * Called
-             * @description Among Crazy One's boom calls that night for this stat
+             * @description Among Crazy One's boom calls that night for this stat (the actual picks)
              */
             called: boolean;
+            /**
+             * Called In
+             * @description The sessions whose picks called it (app/booms.py SESSIONS)
+             */
+            called_in?: ("early" | "actual")[];
             /**
              * Watched
              * @description On the moonshot watch that night (this stat)
@@ -3408,6 +3413,16 @@ export interface components {
              */
             booms?: components["schemas"]["CrazyBoom"][];
             boom_record?: components["schemas"]["CrazyBoomRecord"] | null;
+            /**
+             * Session
+             * @description The session ``booms`` and ``boom_record`` are from: the latest taken, else the next
+             */
+            session?: ("early" | "actual") | null;
+            /**
+             * Sessions
+             * @description Crazy 1's two looks a night (app/booms.py SESSIONS), each with its own calls and record; a night from before the sessions has only the actual picks
+             */
+            sessions?: components["schemas"]["CrazySession"][];
         };
         /** CrazyOneRequest */
         CrazyOneRequest: {
@@ -3464,6 +3479,38 @@ export interface components {
              * @description Its calls 10+ points of win chance from Our call, newest first
              */
             bold: components["schemas"]["CrazyBold"][];
+        };
+        /**
+         * CrazySession
+         * @description One of Crazy 1's looks a night: early (22:30 Istanbul) or actual (90 minutes before the first tip).
+         */
+        CrazySession: {
+            /**
+             * Name
+             * @enum {string}
+             */
+            name: "early" | "actual";
+            /**
+             * Opens
+             * @description When the session's picks are taken
+             */
+            opens?: string | null;
+            /**
+             * Taken
+             * @description When they were taken; None until then or on older nights
+             */
+            taken?: string | null;
+            /**
+             * Calls From
+             * @description When its calls land, while still to come
+             */
+            calls_from?: string | null;
+            /**
+             * Booms
+             * @description The night's calls, frozen at the session
+             */
+            booms?: components["schemas"]["CrazyBoom"][];
+            boom_record: components["schemas"]["CrazyBoomRecord"];
         };
         /** CrazySlateGame */
         CrazySlateGame: {
