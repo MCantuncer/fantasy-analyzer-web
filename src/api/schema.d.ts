@@ -4040,6 +4040,8 @@ export interface components {
             lines: components["schemas"]["GameLine"][];
             /** @description Points by quarter once the game has started; None before tip-off, on the games-first answer, or when ESPN's scoreboard gives none */
             quarters?: components["schemas"]["GameQuarters"] | null;
+            /** @description Live games only: each team's team fouls and timeouts, from ESPN's play-by-play */
+            whistle?: components["schemas"]["GameWhistle"] | null;
             /** @description Our call for the score; None before the box is built. Pro */
             call?: components["schemas"]["GameCall"] | null;
         };
@@ -4192,6 +4194,11 @@ export interface components {
             ftm: number;
             /** Fta */
             fta: number;
+        };
+        /** GameWhistle */
+        GameWhistle: {
+            away: components["schemas"]["WhistleSide"];
+            home: components["schemas"]["WhistleSide"];
         };
         /** GiftProRequest */
         GiftProRequest: {
@@ -10671,6 +10678,29 @@ export interface components {
             blk: number;
             /** To */
             to: number;
+        };
+        /** WhistleSide */
+        WhistleSide: {
+            /**
+             * Fouls
+             * @description Team fouls in each period so far, the one in progress included (offensive fouls, technicals and double fouls don't count)
+             */
+            fouls: number[];
+            /**
+             * Spent
+             * @description Each period: whether its free fouls were used up (the other team was in the bonus), at its end for a period that is over (the last-two-minutes rule included), now for the one in progress
+             */
+            spent: boolean[];
+            /**
+             * To Give
+             * @description Team fouls it can still make this period before the other team shoots (0 = the other team is in the bonus); at a break, the next period's
+             */
+            to_give: number;
+            /**
+             * Timeouts
+             * @description Timeouts it can still call this period, by the NBA's limits
+             */
+            timeouts: number;
         };
         /** WinPathOut */
         WinPathOut: {
