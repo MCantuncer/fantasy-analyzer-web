@@ -200,3 +200,75 @@
     transition: width 0.4s ease;
   }
 }
+
+/* ---------- Folded: one line, where each club ends; a tap opens the rest ---------- */
+.lvl:not([data-open]) {
+  padding-bottom: 10px;
+}
+.lvl:not([data-open]) .lvl-head {
+  align-items: center;
+  margin-bottom: 0;
+}
+.lvl-head h3 {
+  display: flex;
+}
+.lvl-fold {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: -10px 0 -10px -6px;
+  padding: 0 10px 0 6px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .lvl-fold:hover {
+    background: color-mix(in srgb, var(--text) 5%, transparent);
+  }
+}
+.lvl-fold:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 0;
+}
+.lvl-caret {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  color: var(--muted);
+  transform: rotate(-90deg);
+  transition: transform 240ms var(--arrive);
+}
+.lvl[data-open] .lvl-caret {
+  transform: none;
+}
+.lvl-ends {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--text-2);
+}
+.lvl-end-side {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.lvl-end-side b {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+}
+.lvl-end-side .team-logo + .lvl-end-ab {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lvl-caret {
+    transition: none;
+  }
+}

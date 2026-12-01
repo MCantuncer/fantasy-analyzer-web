@@ -436,6 +436,13 @@ describe('Scores', () => {
     await screen.findAllByText('Half')
     fireEvent.click(screen.getAllByRole('button', { name: /HOU/ })[0])
     const panel = await screen.findByRole('region', { name: 'Live line' })
+    // It starts folded to where each club ends; a tap opens the quarters and the players.
+    const fold = within(panel).getByRole('button', { name: 'Live line' })
+    expect(fold).toHaveAttribute('aria-expanded', 'false')
+    expect(within(panel).queryAllByRole('listitem')).toHaveLength(0)
+    expect(panel).toHaveTextContent(/Ends about.*116/)
+    fireEvent.click(fold)
+    expect(fold).toHaveAttribute('aria-expanded', 'true')
     expect(within(panel).getByText(/as of Half/)).toBeInTheDocument()
     const rows = within(panel).getAllByRole('listitem')
     // Both clubs are on show, so both are listed, each under its name.
