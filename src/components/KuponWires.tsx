@@ -11,8 +11,10 @@ import type { Hang, PoolPick, Stub } from '../lib/kuponPools'
 import { fitSteps, nowColumn, shortName, tipOrder, wireBet, wireNote, wireOf } from '../lib/kuponWires'
 import type { PickState } from '../lib/kuponWires'
 import { lives } from '../lib/linked'
+import { matchBetParts } from '../lib/matchBet'
 import { KuponIco } from './Kupons'
 import { NowLine } from './NowLine'
+import { MatchBet } from './MatchBet'
 import { PenPage, PenRing, PenUnderline } from './Pen'
 import { PlayerInline } from './PlayerInline'
 import './KuponWires.css'
@@ -248,12 +250,14 @@ function PickCard({ pick: p, state, marks = false }: { pick: PoolPick; state: Pi
           <PlayerInline player={{ id: line.playerId ?? 0, name: line.name, pro_team: line.team }} size={22}>
             <FitName name={shortName(line.name)} />
           </PlayerInline>
+        ) : matchBetParts(leg.bet).team ? (
+          // a match bet on a wire (Highest Confidence's winner or handicap): the team's logo where a face would be
+          <MatchBet bet={leg.bet} size={22} team />
         ) : (
-          // a match bet on a wire (Highest Confidence's winner or handicap): its game where a face would be
           <span className="kw-pk-gm">{line.gameLabel}</span>
         )}
       </span>
-      <span className="kw-pk-bt">{wireBet(leg)}</span>
+      <span className="kw-pk-bt">{leg.kind === 'player' ? wireBet(leg) : matchBetParts(leg.bet).rest}</span>
       <b className="kw-od num">{fmtOdds(leg.odd)}</b>
       <span className="kw-pk-cb">
         {marks && p.kupons.length > 0 && (
