@@ -1,11 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
 import { CaretDown } from '@phosphor-icons/react'
 import type { Game } from '../api/client'
-import { along, gamePanes, hourLabel, lightDepth, type NightScale, type Pane } from '../lib/nightClock'
+import { along, gamePanes, halftime, hourLabel, lightDepth, type NightScale, type Pane } from '../lib/nightClock'
 import { playerKeys, statusOf } from '../lib/onCourt'
 import { percent, pick, verdict } from '../lib/ourCall'
 import { leader, tipOff } from '../lib/scores'
-import { plateSpoken } from '../lib/whistle'
+import { plateOf, plateSpoken } from '../lib/whistle'
 import { teamLight } from '../lib/nbaTeams'
 import { CallSentence } from './OurCall'
 import { NowLine } from './NowLine'
@@ -13,7 +13,7 @@ import { PlayerHead, TeamLogo } from './PlayerHead'
 import { PlayerLink } from './PlayerCard'
 import { ProCall } from './Pro'
 import { TeamCrest } from './TeamCrest'
-import { BonusNews, ScorePlate } from './ScoresPlate'
+import { BonusNews, TeamBug } from './ScoresBug'
 import './ScoresNight.css'
 
 /* Scores, the night (Hard Light): Live, Up next and Final on one wall clock. A game is a lane: its two
@@ -183,15 +183,13 @@ function Panes({
   panes,
   scale,
   onPick,
-  children,
 }: {
   panes: Pane[]
   scale: NightScale
   onPick?: (e: MouseEvent<HTMLElement>) => void
-  /** Drawn over the panes: a live game's scoreboard plate. */
-  children?: ReactNode
 }) {
   const span = scale.to - scale.from
+  const half = halftime(panes)
   return (
     <div className="nc-axis" aria-hidden="true" data-pick={onPick ? '' : undefined} onClick={onPick}>
       <span className="nc-track">
@@ -218,7 +216,16 @@ function Panes({
             </i>
           )
         })}
-        {children}
+        {/* The half: a small stamp on the seam between the second and third quarters, the score at the break. */}
+        {half && (
+          <i className="nc-half num" style={{ left: pct(along(scale, half.at)) }}>
+            <small>HT</small>
+            <span>
+              <b className={half.points[0] > half.points[1] ? 'won' : undefined}>{half.points[0]}</b>–
+              <b className={half.points[1] > half.points[0] ? 'won' : undefined}>{half.points[1]}</b>
+            </span>
+          </i>
+        )}
       </span>
     </div>
   )
@@ -285,9 +292,8 @@ export function GameLane({
   const openable = started || call != null
   const lead = leader(game)
   const status = statusOf(game)
-  const plate = plateSpoken(game)
-  const panes = gamePanes(game, now)
-  const nowPane = panes.find((p) => p.current)
+  const plate = plateOf(game)
+  const spoken = plateSpoken(game)
   const a = game.away.score
   const h = game.home.score
   const total = started && !pending && a != null && h != null ? a + h : null
@@ -318,6 +324,7 @@ export function GameLane({
         <TeamLogo abbrev={t.abbrev} size={20} />
         {t.abbrev}
         {side === 'home' && <span className="sr-only"> (home)</span>}
+        <TeamBug row={plate?.[side]} />
       </span>
     )
   }
@@ -340,6 +347,8 @@ export function GameLane({
       </span>
     )
 
+  const panes = gamePanes(game, now)
+  const half = halftime(panes)
   const body: ReactNode = (
     <>
       <span className="nc-teams">
@@ -350,7 +359,12 @@ export function GameLane({
         {game.status === 'live' && <i className="nc-dot" />}
         <span aria-hidden={status.spoken ? true : undefined}>{status.text}</span>
         {status.spoken && <span className="sr-only">{status.spoken}</span>}
-        {plate && <span className="sr-only">{plate}</span>}
+        {spoken && <span className="sr-only">{spoken}</span>}
+        {half && (
+          <span className="sr-only">
+            . Halftime {half.points[0]}–{half.points[1]}
+          </span>
+        )}
         {who && <span className="sr-only">. {who}</span>}
         {openable && <CaretDown className="nc-caret" weight="bold" aria-hidden="true" />}
       </span>
@@ -380,7 +394,7 @@ export function GameLane({
 
   return (
     <div
-      className={`nc-lane${open ? ' is-open' : ''}${players.length ? ' has-stake' : ''}${plate ? ' fz-on' : ''}`}
+      className={`nc-lane${open ? ' is-open' : ''}${players.length ? ' has-stake' : ''}`}
       data-status={game.status}
       style={{ '--i': index } as CSSProperties}
     >
@@ -401,9 +415,7 @@ export function GameLane({
           {proCall && <ProCall />}
         </div>
       )}
-      <Panes panes={panes} scale={scale} onPick={openable ? onPick : undefined}>
-        {plate && nowPane && <ScorePlate game={game} now={pct(along(scale, nowPane.to))} />}
-      </Panes>
+      <Panes panes={panes} scale={scale} onPick={openable ? onPick : undefined} />
       {plate && <BonusNews game={game} />}
       <span className="nc-players">
         {players.map((p) => (
