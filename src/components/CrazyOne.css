@@ -4302,3 +4302,211 @@ body.cz-sheet-open {
     margin: -4px 0;
   }
 }
+
+/* His two looks a night: First Hunch (the evening's crescent) and Last Word (a full moon before tip-off).
+   Plain words beside a moon, never a capsule; the one shown wears his pen's underline. */
+.cz-ses {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 14px;
+}
+.cz-ses-b {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 4px 10px 8px 6px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-2);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.cz-ses-b:hover {
+  color: var(--text);
+}
+.cz-ses-b:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.cz-ses-moon {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  overflow: visible;
+}
+.cz-ses-moon .rim {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  opacity: 0.55;
+}
+.cz-ses-moon .lit {
+  fill: currentColor;
+  opacity: 0.55;
+}
+.cz-ses-b.is-on {
+  color: var(--cz-ink-strong);
+}
+.cz-ses-b.is-on .cz-ses-moon .rim,
+.cz-ses-b.is-on .cz-ses-moon .lit {
+  opacity: 1;
+}
+.cz-ses-b.is-on .cz-ses-moon {
+  filter: drop-shadow(0 0 6px var(--cz-ink-glow));
+}
+/* still to come: only the moon's outline, dashed, and the minute it lands */
+.cz-ses-b.is-soon .cz-ses-moon .lit {
+  opacity: 0;
+}
+.cz-ses-b.is-soon .cz-ses-moon .rim {
+  stroke-dasharray: 2.4 2.6;
+}
+.cz-ses-w {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+.cz-ses-l {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.cz-ses-t {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.cz-ses-b.is-on .cz-ses-t {
+  color: var(--cz-ink);
+}
+.cz-ses-pen {
+  position: absolute;
+  left: 40px;
+  bottom: 2px;
+  width: calc(100% - 46px);
+  height: 7px;
+  overflow: visible;
+}
+.cz-ses-pen path {
+  fill: none;
+  stroke: var(--cz-ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+/* the night between the two looks: a dotted way from the hunch to the last word */
+.cz-ses-way {
+  flex: 0 1 36px;
+  min-width: 12px;
+  height: 0;
+  border-top: 2px dotted var(--cz-edge);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cz-ses-b {
+    transition: color 140ms ease;
+  }
+  .cz-ses-pen path {
+    stroke-dasharray: 1 2;
+    animation: cz-strike 320ms cubic-bezier(0.6, 0, 0.3, 1) both;
+  }
+}
+
+/* The record by look: hunch against last word, caught over picks, beside what Our chance expected. */
+.cz-duel {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 560px;
+  margin: 0 0 12px;
+  border: 1px solid var(--cz-edge);
+  border-radius: var(--radius-sm);
+  background: var(--cz-wall);
+  overflow: hidden;
+}
+.cz-duel-r {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: 'n n' 'v x';
+  align-items: baseline;
+  gap: 2px 12px;
+  min-height: 64px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-2);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.cz-duel-r + .cz-duel-r {
+  border-left: 1px solid var(--cz-edge);
+}
+.cz-duel-r:hover {
+  color: var(--text);
+}
+.cz-duel-r:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+.cz-duel-r.is-on {
+  color: var(--text);
+  box-shadow: inset 0 -2px 0 var(--cz-ink);
+}
+.cz-duel-n {
+  grid-area: n;
+  font-size: 12.5px;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+}
+.cz-duel-r.is-on .cz-duel-n {
+  color: var(--cz-ink);
+}
+.cz-duel-v {
+  grid-area: v;
+  font-size: 15px;
+}
+.cz-duel-v b {
+  font-size: 24px;
+  font-weight: 750;
+}
+.cz-duel-r.is-on .cz-duel-v b {
+  color: var(--cz-ink-strong);
+}
+.cz-duel-v .of {
+  color: var(--muted);
+}
+.cz-duel-x {
+  grid-area: x;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-size: 15px;
+  font-weight: 600;
+}
+.cz-duel-x small {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+@media (max-width: 480px) {
+  .cz-ses {
+    margin-inline: -6px;
+  }
+  .cz-ses-b {
+    flex: 1 1 0;
+    min-width: 0;
+    gap: 8px;
+  }
+  .cz-ses-way {
+    flex-basis: 16px;
+  }
+  .cz-duel-r {
+    padding: 10px 12px;
+  }
+}
