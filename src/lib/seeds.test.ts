@@ -130,6 +130,9 @@ describe('seeds', () => {
     expect(needFromHere(s, root, '2026-12-01')).toBeCloseTo((60 - 8) / 80, 5)
     const ahead = seed({ nights: [night('2026-11-30', 10, 9, 0.6)] })
     expect(needFromHere(ahead, rateRoot(ahead.nights, '2026-12-01')!, '2026-12-01')).toBeNull()
+    // a seed dropped early needs nothing more: its trial is over
+    const stopped = { ...s, state: 'dropped' as const, state_date: '2026-11-30' }
+    expect(needFromHere(stopped, root, '2026-12-01')).toBeNull()
   })
 
   it('picks the next verdict among trials only', () => {
