@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
 import { CaretDown } from '@phosphor-icons/react'
 import type { Game } from '../api/client'
-import { along, gamePanes, hourLabel, lightDepth, type NightScale, type Pane } from '../lib/nightClock'
+import { along, gamePanes, halftime, hourLabel, lightDepth, type NightScale, type Pane } from '../lib/nightClock'
 import { playerKeys, statusOf } from '../lib/onCourt'
 import { percent, pick, verdict } from '../lib/ourCall'
 import { leader, tipOff } from '../lib/scores'
@@ -187,6 +187,7 @@ function Panes({
   onPick?: (e: MouseEvent<HTMLElement>) => void
 }) {
   const span = scale.to - scale.from
+  const half = halftime(panes)
   return (
     <div className="nc-axis" aria-hidden="true" data-pick={onPick ? '' : undefined} onClick={onPick}>
       <span className="nc-track">
@@ -213,6 +214,16 @@ function Panes({
             </i>
           )
         })}
+        {/* The half: a small stamp on the seam between the second and third quarters, the score at the break. */}
+        {half && (
+          <i className="nc-half num" style={{ left: pct(along(scale, half.at)) }}>
+            <small>HT</small>
+            <span>
+              <b className={half.points[0] > half.points[1] ? 'won' : undefined}>{half.points[0]}</b>–
+              <b className={half.points[1] > half.points[0] ? 'won' : undefined}>{half.points[1]}</b>
+            </span>
+          </i>
+        )}
       </span>
     </div>
   )
@@ -331,6 +342,8 @@ export function GameLane({
       </span>
     )
 
+  const panes = gamePanes(game, now)
+  const half = halftime(panes)
   const body: ReactNode = (
     <>
       <span className="nc-teams">
@@ -341,6 +354,11 @@ export function GameLane({
         {game.status === 'live' && <i className="nc-dot" />}
         <span aria-hidden={status.spoken ? true : undefined}>{status.text}</span>
         {status.spoken && <span className="sr-only">{status.spoken}</span>}
+        {half && (
+          <span className="sr-only">
+            . Halftime {half.points[0]}–{half.points[1]}
+          </span>
+        )}
         {who && <span className="sr-only">. {who}</span>}
         {openable && <CaretDown className="nc-caret" weight="bold" aria-hidden="true" />}
       </span>
@@ -391,7 +409,7 @@ export function GameLane({
           {proCall && <ProCall />}
         </div>
       )}
-      <Panes panes={gamePanes(game, now)} scale={scale} onPick={openable ? onPick : undefined} />
+      <Panes panes={panes} scale={scale} onPick={openable ? onPick : undefined} />
       <span className="nc-players">
         {players.map((p) => (
           <span key={p.player_id} className="nc-player" {...playerKeys(p.player_id)}>
