@@ -60,9 +60,13 @@ export function KuponWires({
       if (!W) return
       const s = getComputedStyle(el)
       const side = parseFloat(s.getPropertyValue('--kw-nm')) + parseFloat(s.getPropertyValue('--kw-tot'))
-      const next = Math.max(MIN_COL, Math.floor((W - (Number.isFinite(side) ? side : 0)) / n))
+      const room = W - (Number.isFinite(side) ? side : 0)
+      // A night too long for the room shows as many whole games as fit, sharing the room exactly, so no game is
+      // ever half under the pinned total; scrolling then stops on a game's edge (KuponWires.css).
+      const fit = Math.max(1, Math.floor(room / MIN_COL))
+      const next = n <= fit ? Math.floor(room / n) : Math.floor((room / fit) * 100) / 100
       setCw((was) => (was === next ? was : next))
-      setWide(next * n + (Number.isFinite(side) ? side : 0) > W + 1)
+      setWide(n > fit)
     }
     read()
     if (typeof ResizeObserver === 'undefined') return
@@ -438,7 +442,7 @@ function Hangs({
       </div>
       {rows.map(([s], i) =>
         s ? (
-          <div key={`t-${s.spec.kind}`} className="kw-tot" style={{ gridRow: i + 1 }} data-is={isOf(s.coupon)}>
+          <div key={`t-${s.spec.kind}`} className="kw-tot" style={{ gridRow: i + 1 }} data-row={i + 1} data-is={isOf(s.coupon)}>
             {i === 0 && <span className="kw-t">Total odds</span>}
             <TotalOf slot={s} ring={called === s.spec.kind} />
           </div>
@@ -453,7 +457,7 @@ const isOf = (c: Coupon | null | undefined) => (!c ? 'none' : c.result === 'won'
 function WireName({ slot, row }: { slot: CouponSlot; row: number }) {
   const { spec } = slot
   return (
-    <div className="kw-nm kw-rail" style={{ gridRow: row }} data-is={isOf(slot.coupon)} {...lives(`kupon:${spec.kind}`)} data-h={`kupon:${spec.kind}`}>
+    <div className="kw-nm kw-rail" style={{ gridRow: row }} data-row={row} data-is={isOf(slot.coupon)} {...lives(`kupon:${spec.kind}`)} data-h={`kupon:${spec.kind}`}>
       <KuponIco k={spec.kind} />
       <div>
         <b>{spec.title}</b>

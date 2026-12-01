@@ -228,7 +228,7 @@ export function auditPage(): Issue[] {
     return null
   }
   /** A column pinned inside a sideways scroller (sticky) may hide what slides under it, but cleanly: it must
-   *  cover the whole card the text sits on, top to bottom. A pin shorter than the card lets it peek out. */
+   *  hide the whole card the text sits on. A pin shorter than the card, or a card half beside the pin, is broken. */
   const cleanPin = (hit: Element, text: Element) => {
     let pin: Element | null = null
     for (let e: Element | null = hit; e; e = e.parentElement) {
@@ -246,11 +246,18 @@ export function auditPage(): Issue[] {
       if (alpha(s.backgroundColor) > 0.35 || s.backgroundImage !== 'none' || parseFloat(s.borderTopWidth) > 0) card = e
     }
     const p = pin.getBoundingClientRect()
-    const c = card.getBoundingClientRect()
-    return p.top <= c.top + 1 && p.bottom >= c.bottom - 1
+    const c = rr(card.getBoundingClientRect())
+    if (p.top > c.t + 1 || p.bottom < c.b - 1) return false // the card peeks out above or below the pin
+    // ...and beside it: at rest, whatever of the card the scroller shows must all be under the pin. A card cut in
+    // two by the pin's edge (half showing, half under) is a broken board, not a pinned column.
+    let scroller: Element | null = pin.parentElement
+    while (scroller && !/(auto|scroll|hidden)/.test(style(scroller).overflowX)) scroller = scroller.parentElement
+    const shown = scroller ? inter(c, rr(scroller.getBoundingClientRect())) : c
+    return !shown || (shown.l >= p.left - 1 && shown.r <= p.right + 1)
   }
   for (const t of texts) {
-    if (okFor(t.el, 'overlap')) continue
+    // a label the pointer passes through is drawn over the page (a clock on a line): nothing can be found above it
+    if (okFor(t.el, 'overlap') || style(t.el).pointerEvents === 'none') continue
     for (const r of t.seen) {
       if (r.b < 0 || r.t > vh || r.r < 0 || r.l > vw) continue
       const y = (r.t + r.b) / 2
