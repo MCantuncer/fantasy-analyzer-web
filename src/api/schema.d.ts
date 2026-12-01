@@ -2166,6 +2166,11 @@ export interface components {
             stretch?: components["schemas"]["StretchRecord"];
             /** @description The quarter and first-half picks' record over the same nights (app/quarterbook.py) */
             quarters?: components["schemas"]["QuarterRecord"] | null;
+            /**
+             * Seeds Off
+             * @description Seeds dropped from trial whose part of Our Estimates is hidden (app/seeds.py ON_ESTIMATES): quarter = each game's quarter bets and the trial strip
+             */
+            seeds_off?: string[];
         };
         /** BookRecordRequest */
         BookRecordRequest: {
