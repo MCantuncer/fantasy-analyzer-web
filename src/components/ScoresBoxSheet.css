@@ -108,9 +108,13 @@
   vector-effect: non-scaling-stroke;
 }
 
-/* With both clubs on show there is no team switch in the title: its tools keep the line's end. */
+/* The title line on a wide screen: the score, the team switch, the box's key, then the games either side
+   and Close at the line's end. */
+.bx .sc-bp-title:has(> .sc-team-switch) {
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+}
 .bx .sc-bp-title .sc-tools {
-  grid-column: 3;
+  grid-column: -2;
 }
 
 /* ---------- A club ---------- */
