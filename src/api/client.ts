@@ -597,6 +597,10 @@ function wait(ms: number, signal?: AbortSignal) {
  *
  * The server keeps one job per team and settings, so polling with the same body after a
  * dropped connection or a page reload picks up the same run instead of starting over.
+ *
+ * ``fresh`` (the Refresh button) asks the server to read the league from ESPN again rather than
+ * answer from its last few minutes' cache, so a move just made on ESPN shows. Only the call that
+ * starts the run carries it; the polls after it don't.
  */
 export async function fetchAnalysis(
   leagueId: number,
@@ -606,6 +610,7 @@ export async function fetchAnalysis(
   creds: Credentials | null,
   onProgress?: (p: AnalysisProgress) => void,
   signal?: AbortSignal,
+  fresh = false,
 ): Promise<AnalysisReport> {
   const body = {
     league_id: leagueId,
@@ -613,13 +618,15 @@ export async function fetchAnalysis(
     season,
     keep_player_ids: keepPlayerIds,
   }
+  let first = fresh
   let misses = 0
   for (;;) {
     if (signal?.aborted) throw new ApiError(0, 'aborted', 'Cancelled.')
     let job: AnalysisJob
     try {
       // Each poll answers at once; the timeout only guards against a stalled connection.
-      job = await post<AnalysisJob>('/api/analyze/job', body, creds, 90_000)
+      job = await post<AnalysisJob>('/api/analyze/job', first ? { ...body, fresh: true } : body, creds, 90_000)
+      first = false
     } catch (e) {
       if (signal?.aborted || !isTransient(e)) throw e
       // Misses while the page is hidden don't count: the phone cut them, not the server.
