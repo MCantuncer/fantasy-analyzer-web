@@ -406,14 +406,6 @@ function Tug({ v, pieces, trips }: TugProps) {
           <tspan>{v.oursLabel[0]}</tspan>
           <tspan className="num v">{v.oursLabel[1]}</tspan>
         </text>
-        {Math.abs(xo - xp) > 20 && (
-          <>
-            <path className="bd-pen" d={penBracket(xp + (left ? 1 : -1), xo + (left ? -9 : 9), ky + 14, 3)} />
-            <text x={(xp + xo) / 2 + (left ? -4 : 4)} y={ky + 32} textAnchor="middle" className="num v halo">
-              {fmt(v.gap)}
-            </text>
-          </>
-        )}
         {/* the funnel: the close-up shrinks into the whole range of finishes */}
         <path
           d={`M${x0} ${ft}L${x1} ${ft}L${bx(z1)} ${fb}L${bx(z0)} ${fb}z`}
@@ -452,6 +444,15 @@ function Tug({ v, pieces, trips }: TugProps) {
         <line x1={2} x2={W - 2} y1={base + 2} y2={base + 2} stroke="var(--gs-track)" strokeWidth={1.5} />
         <Ticks v={v} bx={bx} b0={b0} b1={b1} y={base} W={W} />
         <Counts v={v} wins={wins} y={fb - 4} W={W} sideTeam={sideTeam} />
+        {/* the gap to the book, over the funnel so its post never runs through the number */}
+        {Math.abs(xo - xp) > 20 && (
+          <>
+            <path className="bd-pen" d={penBracket(xp + (left ? 1 : -1), xo + (left ? -9 : 9), ky + 14, 3)} />
+            <text x={(xp + xo) / 2 + (left ? -4 : 4)} y={ky + 32} textAnchor="middle" className="num v halo">
+              {fmt(v.gap)}
+            </text>
+          </>
+        )}
       </svg>
     </div>
   )

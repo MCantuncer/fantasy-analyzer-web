@@ -255,6 +255,18 @@ export function auditPage(): Issue[] {
     const shown = scroller ? inter(c, rr(scroller.getBoundingClientRect())) : c
     return !shown || (shown.l >= p.left - 1 && shown.r <= p.right + 1)
   }
+  /** A bar pinned (sticky) to the top or bottom of something that scrolls up and down, like a sheet's tabs:
+   *  the sheet's content slides under it as the sheet scrolls, the way a page slides under its top bar. */
+  const pinnedBar = (hit: Element, text: Element) => {
+    for (let e: Element | null = hit; e; e = e.parentElement) {
+      if (e.contains(text)) return false
+      if (style(e).position !== 'sticky') continue
+      let scroller: Element | null = e.parentElement
+      while (scroller && !/(auto|scroll)/.test(style(scroller).overflowY)) scroller = scroller.parentElement
+      return !!scroller && scroller !== document.documentElement && scroller.contains(text)
+    }
+    return false
+  }
   for (const t of texts) {
     // a label the pointer passes through is drawn over the page (a clock on a line): nothing can be found above it
     if (okFor(t.el, 'overlap') || style(t.el).pointerEvents === 'none') continue
@@ -270,7 +282,7 @@ export function auditPage(): Issue[] {
         if (!hit || hit === t.el || t.el.contains(hit) || hit.contains(t.el)) continue
         const layer = pinOf(hit)
         if ((layer && layer !== t.pinned) || okFor(hit, 'overlap')) continue // a bar or sheet over the page is meant
-        if (!solid(hit, common(hit, t.el), x, y) || cleanPin(hit, t.el)) continue
+        if (!solid(hit, common(hit, t.el), x, y) || cleanPin(hit, t.el) || pinnedBar(hit, t.el)) continue
         covered = hit
         break
       }
