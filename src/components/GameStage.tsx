@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, ReactNode, TouchEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { CaretDown, CaretLeft, CaretRight, Check, Clock, Prohibit, X } from '@phosphor-icons/react'
-import { MIN_ODD, clock, gameCall, gotLine, lostWhy, marketPair, num, odds } from '../lib/iddaaCompare'
+import { clock, gameCall, gameNoBet, gotLine, lostWhy, marketPair, num, odds } from '../lib/iddaaCompare'
 import type { CompareGame, GameCallView, Line, Stat } from '../lib/iddaaCompare'
 import {
   PHASE_NAME,
@@ -413,12 +413,7 @@ function BetLane({ l, kind, kupons, g }: { l: Line; kind: string; kupons: string
     .join(' · ')
   const drawn = geo && <NumLine {...geo} />
   if (!b) {
-    const why =
-      l.ours == null
-        ? 'No line yet'
-        : l.stat === 'WIN' && l.team
-          ? `${l.team} odds ${MIN_ODD.toFixed(2)} or less`
-          : `Odds ${MIN_ODD.toFixed(2)} or less`
+    const why = gameNoBet(l)
     return (
       <li className="ic-gs-lane none">
         <span className="ic-gs-bet">
