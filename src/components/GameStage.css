@@ -1388,3 +1388,9 @@
     transition: none;
   }
 }
+/* the caret keeps the room of a gap from the card's edge (Can 2026-12-04: "no space between arrow and border") */
+@media (min-width: 720px) {
+  .ic-gs-lane.tap {
+    padding-right: 12px;
+  }
+}
