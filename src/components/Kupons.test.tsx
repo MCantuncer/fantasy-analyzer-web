@@ -47,7 +47,7 @@ const scorer = (name: string, id: number, team: string): ComparePlayer => ({
   stat: 'pts',
   played: null,
   ladder: [],
-  rungs: [{ n: 20, odd: 2.1, book: 0.5, ours: 0.48, value: null, hit: null }],
+  rungs: [{ n: 20, odd: 2.1, book: 0.5, ours: 0.6, value: null, hit: null }],
   ours: 21,
   book: 20.5,
   actual: null,
@@ -72,9 +72,9 @@ const game = (id: number, away: string, home: string, m: CompareMarket, players:
 
 function night(players = false): BookCompare {
   const games = [
-    game(1, 'MIA', 'PHI', win('PHI', 0.74, 1.55)),
-    game(2, 'IND', 'NY', win('NY', 0.71, 1.5)),
-    game(3, 'BOS', 'ORL', win('BOS', 0.58, 1.8), players ? [scorer('Ann Shooter', 77, 'ORL')] : []),
+    game(1, 'MIA', 'PHI', win('PHI', 0.78, 1.55)),
+    game(2, 'IND', 'NY', win('NY', 0.75, 1.5)),
+    game(3, 'BOS', 'ORL', win('BOS', 0.66, 1.8), players ? [scorer('Ann Shooter', 77, 'ORL')] : []),
     game(4, 'SAC', 'HOU', win('HOU', 0.62, 1.7), players ? [scorer('Bo Scorer', 78, 'SAC')] : []),
   ]
   return {
@@ -141,11 +141,11 @@ describe("Tonight's Kupons", () => {
     const data = night()
     const cheap = (name: string, id: number, team: string): ComparePlayer => ({
       ...scorer(name, id, team),
-      rungs: [{ n: 12, odd: 1.6, book: 0.55, ours: 0.55, value: null, hit: null }], // 0.88: under its price
+      rungs: [{ n: 12, odd: 1.6, book: 0.55, ours: 0.6, value: null, hit: null }], // 0.96: under its price
     })
     data.games = data.games.map((g, i) => ({
       ...g,
-      markets: g.markets.map((m) => ({ ...m, ours: 0.55 })), // the winner bets under their price too
+      markets: g.markets.map((m) => ({ ...m, ours: 0.55 })), // the winner bets under their price too (and under the pools' floor)
       players: i > 0 ? [cheap(`P${i}`, 80 + i, g.home)] : g.players,
     }))
     const { container } = show(data)
@@ -192,7 +192,7 @@ describe("Tonight's Kupons", () => {
     show(night(), onMatch)
     const leg = screen.getByRole('button', { name: /^IND @ NY, Match result NY to win.*Opens the match card$/ })
     expect(leg.querySelector('button')).toBeNull()
-    expect(leg.querySelector('.ic-ch')!.textContent).toBe('71%') // the engine's own chance
+    expect(leg.querySelector('.ic-ch')!.textContent).toBe('75%') // the engine's own chance
     fireEvent.click(leg)
     expect(onMatch).toHaveBeenCalledWith(2, 'home')
     expect(screen.queryByRole('button', { name: /^Our chance/ })).toBeNull()

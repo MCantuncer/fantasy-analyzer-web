@@ -1002,6 +1002,12 @@
     right: 14px;
   }
 
+  /* stacked, a stub with no match bet under the tear line ends at its picks (wide, the line stays: the columns
+     share it) */
+  .kw-perf[data-bare] {
+    display: none;
+  }
+
   .kw-mbs > .kw-mb {
     height: auto;
     min-height: 62px;

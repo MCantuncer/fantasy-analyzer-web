@@ -117,7 +117,8 @@ describe('ready-made coupons', () => {
     expect(c.legs.every((l) => l.kind === 'player')).toBe(true)
     // three players can't reach 4.00 on their pool picks alone: winner bets fill it (Can 2026-12-01)
     const six = couponsOf(linesOf(night(SIX()), NOW))[0].coupon!
-    expect(six.legs.map(legWords)).toEqual(['Jalen Brunson 22+ points', 'PHI to win', 'BOS to win'])
+    // (BOS to win at 58% is under the pools' floor, so the likelier slip with it is not built)
+    expect(six.legs.map(legWords).sort()).toEqual(['HOU to win', 'Jalen Brunson 22+ points', 'Joel Embiid 20+ points', 'Nikola Jokic 22+ points'])
     expect(couponsOf(linesOf(night(SIX()), NOW))[1].why).toBe('short')
   })
 
@@ -127,21 +128,25 @@ describe('ready-made coupons', () => {
       ...g[0],
       players: [
         scorer('Joel Embiid', 'PHI', [[20, 1.4, 0.8], [25, 1.9, 0.55], [30, 2.9, 0.3]]), // 1.12 at 20+
-        scorer('Tyrese Maxey', 'PHI', [[18, 1.5, 0.7], [24, 2.1, 0.52]]), // 1.092 at 24+
+        scorer('Tyrese Maxey', 'PHI', [[18, 1.5, 0.7], [24, 2.1, 0.52]]), // 1.092 at 24+, but that is under the floor: 1.05 at 18+
         scorer('Paul George', 'PHI', [[12, 1.45, 0.7], [16, 2.0, 0.45]]), // 1.015 at 12+: third, left out
         scorer('Kelly Oubre', 'PHI', [[14, 2.6, 0.5]]), // 2.60: over the cap
       ],
     }
+    // a rung that pays well for a chance under the floor is no pick (Can 2026-12-03: "eliminate weak ones")
+    g[4] = { ...g[4], players: [scorer('Jayson Tatum', 'BOS', [[26, 1.9, 0.58]])] } // 1.10, at 58%
     const pool = poolOf(candidates(linesOf(night(g), NOW)))
     const inGame1 = pool.filter((c) => c.gameId === 1).map(legWords)
-    expect(POOL).toEqual({ players: 2, hi: 2.15 })
-    expect(inGame1).toEqual(['Joel Embiid 20+ points', 'Tyrese Maxey 24+ points'])
+    expect(POOL).toEqual({ players: 2, hi: 2.15, floor: 0.6 })
+    expect(pool.every((c) => c.chance >= POOL.floor)).toBe(true)
+    expect(inGame1).toEqual(['Joel Embiid 20+ points', 'Tyrese Maxey 18+ points'])
     expect(pool.every((c) => c.odd < POOL.hi)).toBe(true)
     // the page's pools: the player picks, then the side bet and the total
     const games = gamePools(linesOf(night(g), NOW))
     expect(games.get(1)!.players.map(legWords)).toEqual(inGame1)
     expect(games.get(1)!.matches.map((c) => c.bet)).toEqual(['PHI to win'])
     expect(games.get(6)).toBeUndefined() // 1.10: nothing priced worth a pick
+    expect(games.get(5)).toBeUndefined() // Tatum 26+ and BOS to win, both at 58%: under the floor, no pick
     expect(games.get(4)!.players).toEqual([])
   })
 
@@ -299,7 +304,7 @@ describe('ready-made coupons', () => {
     const under = SIX().map((g, i) => ({
       ...g,
       markets: g.markets.map((m) => ({ ...m, ours: 0.55 })),
-      players: i < 3 ? [scorer(`P${i}`, g.home, [[10, 1.45, 0.6], [12, 1.6, 0.58], [14, 1.9, 0.45]])] : g.players,
+      players: i < 3 ? [scorer(`P${i}`, g.home, [[10, 1.45, 0.66], [12, 1.6, 0.6], [14, 1.9, 0.45]])] : g.players,
     }))
     const slots = couponsOf(linesOf(night(under), NOW))
     const safe = slots.find((s) => s.spec.kind === 'safe')!

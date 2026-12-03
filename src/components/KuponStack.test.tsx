@@ -69,7 +69,7 @@ const scorer = (name: string, id: number, team: string): ComparePlayer => ({
   stat: 'pts',
   played: null,
   ladder: [],
-  rungs: [{ n: 20, odd: 2.1, book: 0.5, ours: 0.48, value: null, hit: null }],
+  rungs: [{ n: 20, odd: 2.1, book: 0.5, ours: 0.6, value: null, hit: null }],
   ours: 21,
   book: 20.5,
   actual: null,
@@ -94,9 +94,9 @@ const game = (id: number, away: string, home: string, m: CompareMarket, players:
 
 function night(players = false): BookCompare {
   const games = [
-    game(1, 'MIA', 'PHI', win('PHI', 0.74, 1.55)),
-    game(2, 'IND', 'NY', win('NY', 0.71, 1.5)),
-    game(3, 'BOS', 'ORL', win('BOS', 0.58, 1.8), players ? [scorer('Ann Shooter', 77, 'ORL')] : []),
+    game(1, 'MIA', 'PHI', win('PHI', 0.78, 1.55)),
+    game(2, 'IND', 'NY', win('NY', 0.75, 1.5)),
+    game(3, 'BOS', 'ORL', win('BOS', 0.66, 1.8), players ? [scorer('Ann Shooter', 77, 'ORL')] : []),
     game(4, 'SAC', 'HOU', win('HOU', 0.62, 1.7), players ? [scorer('Bo Scorer', 78, 'SAC')] : []),
   ]
   return {

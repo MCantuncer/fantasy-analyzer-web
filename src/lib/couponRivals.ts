@@ -3,7 +3,7 @@
 // our chance), and the one reason the engine kept this bet. The same rules as the engine (coupons.ts):
 // it keeps the set with the highest combined chance in the odds range, ties to the total nearer the
 // target. Never value: the engine doesn't rank by it.
-import { BALANCE, GAME_LEGS, bookFar, candidates, fits, frontier, groupOf, subject, takes } from './coupons'
+import { BALANCE, GAME_LEGS, bookFar, candidates, fits, frontier, groupOf, pooled, strong, subject, takes } from './coupons'
 import type { Coupon, Leg } from './coupons'
 import { MIN_ODD } from './iddaaCompare'
 import type { Line, Stat } from './iddaaCompare'
@@ -31,6 +31,7 @@ export interface Field {
   short: number // odds too short to use (MIN_ODD or under)
   far: number // players the book reads very differently (bookFar)
   none: number // rungs we have no chance for
+  weak: number // bets we call less likely than the pools' floor (POOL.floor); none for Surprise
   beaten: number // another bet in its game is both likelier and pays more
   searched: number // the rest: every one the engine weighed
 }
@@ -52,7 +53,9 @@ const product = (xs: number[]) => xs.reduce((a, x) => a * x, 1)
 /** The rivals for `slot` (one of the Kupon's legs) among tonight's lines. */
 export function rivalsOf(lines: Line[], coupon: Coupon, slot: Leg, games = GAME_LEGS): Rivals {
   const spec = coupon.spec
-  const pool = candidates(lines, true).filter((c) => takes(spec, c, games))
+  // a Kupon built from the pools never weighs a bet under their floor (Surprise takes every pick)
+  const taken = candidates(lines, true).filter((c) => takes(spec, c, games))
+  const pool = pooled(spec) ? taken.filter(strong) : taken
   const others = coupon.legs.filter((l) => l.id !== slot.id)
   const base = { odds: product(others.map((l) => l.odd)), chance: product(others.map((l) => l.chance)) }
   const missOf = (total: number) => Math.abs(Math.log(total) - Math.log(spec.target))
@@ -97,11 +100,12 @@ export function rivalsOf(lines: Line[], coupon: Coupon, slot: Leg, games = GAME_
     return Math.abs(d) > EPS ? d : a.leg.id.localeCompare(b.leg.id)
   })
   const stats = games ? null : (spec.games ?? [])
-  return { rivals, field: fieldOf(lines, pool, spec.only, perGame, games || stats!.length > 0, stats), total, chance, miss }
+  const field = fieldOf(lines, pool, spec.only, perGame, games || stats!.length > 0, stats, taken.length - pool.length)
+  return { rivals, field, total, chance, miss }
 }
 
-/** Where tonight's bets went before the search: too short, the book far from us, no chance of ours,
- *  beaten in their own game (or, when a game may give two match bets, by the other bet on that subject),
+/** Where tonight's bets went before the search: too short, the book far from us, no chance of ours, under
+ *  the pools' floor, beaten in their own game (or, when a game may give two match bets, by the other bet on that subject),
  *  or searched. The groups are the engine's own (coupons.ts likeliest). */
 export function fieldOf(
   lines: Line[],
@@ -111,6 +115,8 @@ export function fieldOf(
   games = GAME_LEGS,
   /** The match bets counted when only some are taken (spec.games); null: every one. */
   stats: Stat[] | null = null,
+  /** The bets left out of `pool` for sitting under the pools' floor. */
+  weak = 0,
 ): Field {
   const far = bookFar(lines)
   let all = 0
@@ -137,5 +143,5 @@ export function fieldOf(
   for (const c of pool) groups.set(groupOf(c, perGame), [...(groups.get(groupOf(c, perGame)) ?? []), c])
   let searched = 0
   for (const cs of groups.values()) searched += frontier(cs).length
-  return { all, short, far: farN, none, beaten: pool.length - searched, searched }
+  return { all, short, far: farN, none, weak, beaten: pool.length - searched, searched }
 }
