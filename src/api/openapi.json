@@ -7139,6 +7139,12 @@
             "type": "array",
             "title": "Not For Sale Player Ids",
             "description": "Other teams' players their owners won't move: never targeted in trades"
+          },
+          "fresh": {
+            "type": "boolean",
+            "title": "Fresh",
+            "description": "The manager pressed Refresh: read the league from ESPN again instead of answering from a report or league read cached in the last few minutes (a move just made on ESPN shows). Send it on the first call of a run only, not on its polls",
+            "default": false
           }
         },
         "type": "object",
@@ -17195,6 +17201,12 @@
             "title": "Not For Sale Player Ids",
             "description": "Other teams' players their owners won't move: never targeted in trades"
           },
+          "fresh": {
+            "type": "boolean",
+            "title": "Fresh",
+            "description": "The manager pressed Refresh: read the league from ESPN again instead of answering from a report or league read cached in the last few minutes (a move just made on ESPN shows). Send it on the first call of a run only, not on its polls",
+            "default": false
+          },
           "partner_team_id": {
             "type": "integer",
             "exclusiveMinimum": 0.0,
@@ -22432,6 +22444,12 @@
             "title": "Not For Sale Player Ids",
             "description": "Other teams' players their owners won't move: never targeted in trades"
           },
+          "fresh": {
+            "type": "boolean",
+            "title": "Fresh",
+            "description": "The manager pressed Refresh: read the league from ESPN again instead of answering from a report or league read cached in the last few minutes (a move just made on ESPN shows). Send it on the first call of a run only, not on its polls",
+            "default": false
+          },
           "offer_player_ids": {
             "items": {
               "type": "integer"
@@ -23581,6 +23599,12 @@
             "type": "array",
             "title": "Not For Sale Player Ids",
             "description": "Other teams' players their owners won't move: never targeted in trades"
+          },
+          "fresh": {
+            "type": "boolean",
+            "title": "Fresh",
+            "description": "The manager pressed Refresh: read the league from ESPN again instead of answering from a report or league read cached in the last few minutes (a move just made on ESPN shows). Send it on the first call of a run only, not on its polls",
+            "default": false
           },
           "player_id": {
             "type": "integer",
