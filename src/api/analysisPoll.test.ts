@@ -37,6 +37,17 @@ describe('analysis polling', () => {
     expect(progress).toHaveBeenCalledWith({ progress: 0.4, stage: 'Screening trades' })
   })
 
+  it('asks for a fresh league read on the first call of a refresh only', async () => {
+    vi.useFakeTimers()
+    const answers = [() => reply(running), () => reply(running), () => reply(done)]
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(() => answers.shift()!())
+    const result = fetchAnalysis(1, 3, 2027, [], null, undefined, undefined, true)
+    await vi.advanceTimersByTimeAsync(10_000)
+    await expect(result).resolves.toMatchObject({ team_id: 3 })
+    const sent = fetchMock.mock.calls.map(([, init]) => JSON.parse(String(init?.body)))
+    expect(sent.map((b) => b.fresh)).toEqual([true, undefined, undefined])
+  })
+
   it('hands on the preview of free agents while trades are still screened', async () => {
     vi.useFakeTimers()
     const preview = { team_id: 3, pending: ['trades', 'edge_trades', 'vision_trades'], trades: [] }
