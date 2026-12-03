@@ -31,6 +31,9 @@ import { TeamLogo } from './PlayerHead'
 import { KuponTag } from './EstimateBits'
 import { NumLine, Ring } from './GameLines'
 import { QuarterBets } from './QuarterBets'
+import { BetDetails, BetSheet } from './BetDetails'
+import { betViewOf } from '../lib/betDetails'
+import type { BetView } from '../lib/betDetails'
 import './GameStage.css'
 
 // Game picks one match at a time (Can 2026-11-24, concept B "Slate and Stage"): a slate of the
@@ -404,7 +407,23 @@ function lineOf(l: Line, g: CompareGame) {
 }
 
 /** One market as a lane: the bet, its number line, the odds, our chance as a ring (or Won / Lost). */
-function BetLane({ l, kind, kupons, g }: { l: Line; kind: string; kupons: string[]; g: CompareGame }) {
+function BetLane({
+  l,
+  kind,
+  kupons,
+  g,
+  view,
+  open,
+  onOpen,
+}: {
+  l: Line
+  kind: string
+  kupons: string[]
+  g: CompareGame
+  view: BetView | null
+  open: boolean
+  onOpen: (el: HTMLButtonElement) => void
+}) {
   const b = l.barem
   const pair = marketPair(l)
   const geo = lineOf(l, g)
@@ -414,8 +433,8 @@ function BetLane({ l, kind, kupons, g }: { l: Line; kind: string; kupons: string
   const drawn = geo && <NumLine {...geo} />
   if (!b) {
     const why = gameNoBet(l)
-    return (
-      <li className="ic-gs-lane none">
+    const inner = (
+      <>
         <span className="ic-gs-bet">
           <span className="ml">{kind}</span>
           {l.stat === 'WIN' && l.team && <b className="bt">{`${l.team} to win`}</b>}
@@ -432,13 +451,31 @@ function BetLane({ l, kind, kupons, g }: { l: Line; kind: string; kupons: string
           </span>
         </span>
         {say && <span className="sr-only">{say}</span>}
+      </>
+    )
+    return (
+      <li className="ic-gs-item">
+        {view ? (
+          <button
+            type="button"
+            className="ic-gs-lane none tap"
+            aria-expanded={open}
+            onClick={(e) => onOpen(e.currentTarget)}
+          >
+            {inner}
+            <Cue />
+          </button>
+        ) : (
+          <div className="ic-gs-lane none">{inner}</div>
+        )}
       </li>
     )
   }
   const done = l.game.status === 'final' && l.oursHit != null
   const why = lostWhy(l)
-  return (
-    <li className={`ic-gs-lane${done ? (l.oursHit ? ' won' : ' lost') : ''}`}>
+  const cls = `ic-gs-lane${done ? (l.oursHit ? ' won' : ' lost') : ''}`
+  const inner = (
+    <>
       <span className="ic-gs-bet">
         <span className="ml">{kind}</span>
         <span className="bt">
@@ -467,7 +504,33 @@ function BetLane({ l, kind, kupons, g }: { l: Line; kind: string; kupons: string
         <span />
       )}
       {why && <span className="why">{why}</span>}
+    </>
+  )
+  return (
+    <li className="ic-gs-item">
+      {view ? (
+        <button
+          type="button"
+          className={`${cls} tap`}
+          aria-expanded={open}
+          onClick={(e) => onOpen(e.currentTarget)}
+        >
+          {inner}
+          <Cue />
+        </button>
+      ) : (
+        <div className={cls}>{inner}</div>
+      )}
     </li>
+  )
+}
+
+/** The lane's cue: the quiet caret a Kupon leg has; it turns down while the details are open. */
+function Cue() {
+  return (
+    <span className="ic-gs-cue" aria-hidden="true">
+      <CaretRight size={14} weight="bold" />
+    </span>
   )
 }
 
@@ -496,8 +559,21 @@ function Stage({
 }) {
   const call = gameCall(g, lines)
   const { bets, settled, won } = betsOf(g, of)
+  // a bet's details: a sheet on phones, in place under its lane from 720px; one at a time
+  const [open, setOpen] = useState<{ stat: Stat; sheet: boolean } | null>(null)
+  const opener = useRef<HTMLButtonElement | null>(null)
+  const close = () => {
+    setOpen(null)
+    opener.current?.focus({ preventScroll: true })
+  }
+  useEscapeLayer(!!open && !open.sheet, close)
   const touch = useRef<{ x: number; y: number } | null>(null)
   const onTouchStart = (e: TouchEvent) => {
+    // touches inside the bet's sheet (drawn over the page, but a child of this card) never change the match
+    if (open?.sheet || !e.currentTarget.contains(e.target as Node)) {
+      touch.current = null
+      return
+    }
     const t = e.touches[0]
     touch.current = t ? { x: t.clientX, y: t.clientY } : null
   }
@@ -510,6 +586,13 @@ function Stage({
     const dy = t.clientY - s.y
     // a clear sideways swipe only, so scrolling down the card never changes the match
     if (Math.abs(dx) > 64 && Math.abs(dx) > 2 * Math.abs(dy)) onStep(dx < 0 ? 1 : -1)
+  }
+  const callMargin = call ? call.home - call.away : null
+  const views = new Map<Stat, BetView>()
+  for (const [s, kind] of PICK_KINDS) {
+    const l = of(g, s)
+    const v = l ? betViewOf(l, g, kind, callMargin) : null
+    if (v) views.set(s, v)
   }
   const sub =
     phase === 'final'
@@ -576,9 +659,39 @@ function Stage({
       <ul className="ic-gs-lanes" aria-label={`${g.away} @ ${g.home} bets`}>
         {PICK_KINDS.map(([s, kind]) => {
           const l = of(g, s)
-          return l ? <BetLane key={kind} l={l} kind={kind} g={g} kupons={kupons.get(kuponKey(l)) ?? []} /> : null
+          if (!l) return null
+          const view = views.get(s) ?? null
+          const here = open?.stat === s
+          return (
+            <BetLane
+              key={kind}
+              l={l}
+              kind={kind}
+              g={g}
+              kupons={kupons.get(kuponKey(l)) ?? []}
+              view={view}
+              open={here}
+              onOpen={(el) => {
+                if (here) return close()
+                opener.current = el
+                setOpen({ stat: s, sheet: !(window.matchMedia?.('(min-width: 720px)').matches ?? true) })
+              }}
+            />
+          )
+        }).flatMap((lane, i) => {
+          const s = PICK_KINDS[i][0]
+          const view = views.get(s)
+          return open?.stat === s && !open.sheet && view
+            ? [
+                lane,
+                <li key={`${s}-details`} className="ic-gs-place">
+                  <BetDetails v={view} g={g} />
+                </li>,
+              ]
+            : [lane]
         })}
       </ul>
+      {open?.sheet && views.get(open.stat) && <BetSheet v={views.get(open.stat)!} g={g} onClose={close} />}
       <QuarterBets g={g} />
       {(g.estimates?.length ?? 0) > 0 && (
         <button

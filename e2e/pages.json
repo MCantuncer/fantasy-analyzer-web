@@ -45,6 +45,16 @@
     "path": "/?view=estimates"
   },
   {
+    "name": "bet-details",
+    "path": "/?view=estimates",
+    "click": "button.ic-gs-lane.tap"
+  },
+  {
+    "name": "bet-details-total",
+    "path": "/?view=estimates",
+    "click": "button.ic-gs-lane.tap >> nth=1"
+  },
+  {
     "name": "crazy-world",
     "path": "/?view=crazy"
   },
