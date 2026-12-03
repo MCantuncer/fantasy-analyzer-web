@@ -113111,6 +113111,2634 @@
      ]
     }
    }
+  },
+  "POST /api/book-compare/pregame {\"game_id\":401910068}": {
+   "status": 200,
+   "body": {
+    "league_id": 744636428,
+    "season": 2027,
+    "day": 43,
+    "game_id": 401910068,
+    "start": "2026-12-02T00:00:00Z",
+    "status": "scheduled",
+    "chance": 0.62,
+    "pick": "home",
+    "margin": 4,
+    "margin_raw": 3.74,
+    "terms": [
+     {
+      "kind": "matchup",
+      "points": 3,
+      "raw": 3.42
+     },
+     {
+      "kind": "home_court",
+      "points": 2,
+      "raw": 1.85
+     },
+     {
+      "kind": "three_point_luck",
+      "points": -1,
+      "raw": -1.54
+     },
+     {
+      "kind": "back_to_back",
+      "points": 0,
+      "raw": 0
+     }
+    ],
+    "away": {
+     "pro_team_id": 1,
+     "abbrev": "IND",
+     "name": "IND",
+     "call": 115,
+     "call_raw": 115.24,
+     "parts": {
+      "ratings": 115.24,
+      "level": 0,
+      "home": 0,
+      "opp_three_luck": 0,
+      "own_three_luck": 0,
+      "back_to_back": 0,
+      "lineup": 0,
+      "absences": 0,
+      "possessions": 102.1,
+      "offense": 1.129,
+      "defense_allowed": 1.12,
+      "league": 1.12,
+      "points_a_game": 115.24
+     },
+     "players": [],
+     "out": [
+      {
+       "player_id": 4396993,
+       "name": "Tyrese Haliburton",
+       "injury_status": "OUT",
+       "owner_team_id": null
+      }
+     ],
+     "team_line": {
+      "shown": 0,
+      "rest": 0,
+      "total": 0,
+      "call": 115.24,
+      "gap": 0
+     },
+     "quarters": null
+    },
+    "home": {
+     "pro_team_id": 2,
+     "abbrev": "CLE",
+     "name": "CLE",
+     "call": 119,
+     "call_raw": 118.98,
+     "parts": {
+      "ratings": 118.98,
+      "level": 0,
+      "home": 0,
+      "opp_three_luck": 0,
+      "own_three_luck": 0,
+      "back_to_back": 0,
+      "lineup": 0,
+      "absences": 0,
+      "possessions": 102.1,
+      "offense": 1.165,
+      "defense_allowed": 1.12,
+      "league": 1.12,
+      "points_a_game": 118.98
+     },
+     "players": [],
+     "out": [
+      {
+       "player_id": 4432158,
+       "name": "Evan Mobley",
+       "injury_status": "OUT",
+       "owner_team_id": null
+      },
+      {
+       "player_id": 4702134,
+       "name": "Norchad Omier",
+       "injury_status": "OUT",
+       "owner_team_id": null
+      }
+     ],
+     "team_line": {
+      "shown": 0,
+      "rest": 0,
+      "total": 0,
+      "call": 118.98,
+      "gap": 0
+     },
+     "quarters": null
+    }
+   }
+  },
+  "POST /api/book-compare/pregame {\"game_id\":401910069}": {
+   "status": 200,
+   "body": {
+    "league_id": 744636428,
+    "season": 2027,
+    "day": 43,
+    "game_id": 401910069,
+    "start": "2026-12-02T00:00:00Z",
+    "status": "scheduled",
+    "chance": 0.525,
+    "pick": "away",
+    "margin": 1,
+    "margin_raw": 0.76,
+    "terms": [
+     {
+      "kind": "matchup",
+      "points": 4,
+      "raw": 4.17
+     },
+     {
+      "kind": "home_court",
+      "points": -2,
+      "raw": -1.85
+     },
+     {
+      "kind": "three_point_luck",
+      "points": -1,
+      "raw": -1.56
+     },
+     {
+      "kind": "back_to_back",
+      "points": 0,
+      "raw": 0
+     }
+    ],
+    "away": {
+     "pro_team_id": 1,
+     "abbrev": "MEM",
+     "name": "MEM",
+     "call": 117,
+     "call_raw": 116.82,
+     "parts": {
+      "ratings": 116.82,
+      "level": 0,
+      "home": 0,
+      "opp_three_luck": 0,
+      "own_three_luck": 0,
+      "back_to_back": 0,
+      "lineup": 0,
+      "absences": 0,
+      "possessions": 99.6,
+      "offense": 1.173,
+      "defense_allowed": 1.12,
+      "league": 1.12,
+      "points_a_game": 116.82
+     },
+     "players": [],
+     "out": [
+      {
+       "player_id": 5041935,
+       "name": "Cameron Boozer",
+       "injury_status": "OUT",
+       "owner_team_id": null
+      },
+      {
+       "player_id": 4431785,
+       "name": "Scotty Pippen Jr.",
+       "injury_status": "OUT",
+       "owner_team_id": null
+      },
+      {
+       "player_id": 2991070,
+       "name": "Jerami Grant",
+       "injury_status": "OUT",
+       "owner_team_id": null
+      },
+      {
+       "player_id": 5105550,
+       "name": "GG Jackson",
+       "injury_status": "OUT",
+       "owner_team_id": null
+      }
+     ],
+     "team_line": {
+      "shown": 0,
+      "rest": 0,
+      "total": 0,
+      "call": 116.82,
+      "gap": 0
+     },
+     "quarters": null
+    },
+    "home": {
+     "pro_team_id": 2,
+     "abbrev": "PHI",
+     "name": "PHI",
+     "call": 116,
+     "call_raw": 116.06,
+     "parts": {
+      "ratings": 116.06,
+      "level": 0,
+      "home": 0,
+      "opp_three_luck": 0,
+      "own_three_luck": 0,
+      "back_to_back": 0,
+      "lineup": 0,
+      "absences": 0,
+      "possessions": 99.6,
+      "offense": 1.165,
+      "defense_allowed": 1.12,
+      "league": 1.12,
+      "points_a_game": 116.06
+     },
+     "players": [],
+     "out": [
+      {
+       "player_id": 3917376,
+       "name": "Jaylen Brown",
+       "injury_status": "OUT",
+       "owner_team_id": null
+      },
+      {
+       "player_id": 3912848,
+       "name": "Dean Wade",
+       "injury_status": "OUT",
+       "owner_team_id": null
+      }
+     ],
+     "team_line": {
+      "shown": 0,
+      "rest": 0,
+      "total": 0,
+      "call": 116.06,
+      "gap": 0
+     },
+     "quarters": null
+    }
+   }
+  },
+  "POST /api/book-compare/pregame {\"game_id\":401910070}": {
+   "status": 200,
+   "body": {
+    "league_id": 744636428,
+    "season": 2027,
+    "day": 43,
+    "game_id": 401910070,
+    "start": "2026-12-02T00:00:00Z",
+    "status": "scheduled",
+    "chance": 0.637,
+    "pick": "home",
+    "margin": 5,
+    "margin_raw": 4.26,
+    "terms": [
+     {
+      "kind": "matchup",
+      "points": 0,
+      "raw": -0.58
+     },
+     {
+      "kind": "home_court",
+      "points": 2,
+      "raw": 1.85
+     },
+     {
+      "kind": "three_point_luck",
+      "points": 3,
+      "raw": 2.99
+     },
+     {
+      "kind": "back_to_back",
+      "points": 0,
+      "raw": 0
+     }
+    ],
+    "away": {
+     "pro_team_id": 1,
+     "abbrev": "ATL",
+     "name": "ATL",
+     "call": 116,
+     "call_raw": 116.46,
+     "parts": {
+      "ratings": 116.46,
+      "level": 0,
+      "home": 0,
+      "opp_three_luck": 0,
+      "own_three_luck": 0,
+      "back_to_back": 0,
+      "lineup": 0,
+      "absences": 0,
+      "possessions": 105,
+      "offense": 1.109,
+      "defense_allowed": 1.12,
+      "league": 1.12,
+      "points_a_game": 116.46
+     },
+     "players": [],
+     "out": [
+      {
+       "player_id": 2490149,
+       "name": "CJ McCollum",
+       "injury_status": "OUT",
+       "owner_team_id": null
+      }
+     ],
+     "team_line": {
+      "shown": 0,
+      "rest": 0,
+      "total": 0,
+      "call": 116.46,
+      "gap": 0
+     },
+     "quarters": null
+    },
+    "home": {
+     "pro_team_id": 2,
+     "abbrev": "MIA",
+     "name": "MIA",
+     "call": 121,
+     "call_raw": 120.73,
+     "parts": {
+      "ratings": 120.73,
+      "level": 0,
+      "home": 0,
+      "opp_three_luck": 0,
+      "own_three_luck": 0,
+      "back_to_back": 0,
+      "lineup": 0,
+      "absences": 0,
+      "possessions": 105,
+      "offense": 1.15,
+      "defense_allowed": 1.12,
+      "league": 1.12,
+      "points_a_game": 120.73
+     },
+     "players": [],
+     "out": [],
+     "team_line": {
+      "shown": 0,
+      "rest": 0,
+      "total": 0,
+      "call": 120.73,
+      "gap": 0
+     },
+     "quarters": null
+    }
+   }
+  },
+  "POST /api/book-compare/pregame {\"game_id\":401910071}": {
+   "status": 200,
+   "body": {
+    "league_id": 744636428,
+    "season": 2027,
+    "day": 43,
+    "game_id": 401910071,
+    "start": "2026-12-02T00:00:00Z",
+    "status": "scheduled",
+    "chance": 0.672,
+    "pick": "away",
+    "margin": 5,
+    "margin_raw": 5.45,
+    "terms": [
+     {
+      "kind": "matchup",
+      "points": 9,
+      "raw": 9.18
+     },
+     {
+      "kind": "home_court",
+      "points": -2,
+      "raw": -1.85
+     },
+     {
+      "kind": "three_point_luck",
+      "points": -2,
+      "raw": -1.88
+     },
+     {
+      "kind": "back_to_back",
+      "points": 0,
+      "raw": 0
+     }
+    ],
+    "away": {
+     "pro_team_id": 1,
+     "abbrev": "NY",
+     "name": "NY",
+     "call": 115,
+     "call_raw": 115.07,
+     "parts": {
+      "ratings": 115.07,
+      "level": 0,
+      "home": 0,
+      "opp_three_luck": 0,
+      "own_three_luck": 0,
+      "back_to_back": 0,
+      "lineup": 0,
+      "absences": 0,
+      "possessions": 99.4,
+      "offense": 1.158,
+      "defense_allowed": 1.12,
+      "league": 1.12,
+      "points_a_game": 115.07
+     },
+     "players": [],
+     "out": [
+      {
+       "player_id": 6585,
+       "name": "Andre Drummond",
+       "injury_status": "OUT",
+       "owner_team_id": null
+      }
+     ],
+     "team_line": {
+      "shown": 0,
+      "rest": 0,
+      "total": 0,
+      "call": 115.07,
+      "gap": 0
+     },
+     "quarters": null
+    },
+    "home": {
+     "pro_team_id": 2,
+     "abbrev": "CHI",
+     "name": "CHI",
+     "call": 110,
+     "call_raw": 109.62,
+     "parts": {
+      "ratings": 109.62,
+      "level": 0,
+      "home": 0,
+      "opp_three_luck": 0,
+      "own_three_luck": 0,
+      "back_to_back": 0,
+      "lineup": 0,
+      "absences": 0,
+      "possessions": 99.4,
+      "offense": 1.103,
+      "defense_allowed": 1.12,
+      "league": 1.12,
+      "points_a_game": 109.62
+     },
+     "players": [],
+     "out": [
+      {
+       "player_id": 2595516,
+       "name": "Norman Powell",
+       "injury_status": "OUT",
+       "owner_team_id": null
+      },
+      {
+       "player_id": 5095151,
+       "name": "Caleb Wilson",
+       "injury_status": "OUT",
+       "owner_team_id": null
+      }
+     ],
+     "team_line": {
+      "shown": 0,
+      "rest": 0,
+      "total": 0,
+      "call": 109.62,
+      "gap": 0
+     },
+     "quarters": null
+    }
+   }
+  },
+  "POST /api/book-compare/pregame {\"game_id\":401910072}": {
+   "status": 200,
+   "body": {
+    "league_id": 744636428,
+    "season": 2027,
+    "day": 43,
+    "game_id": 401910072,
+    "start": "2026-12-02T00:00:00Z",
+    "status": "scheduled",
+    "chance": 0.629,
+    "pick": "home",
+    "margin": 4,
+    "margin_raw": 4.02,
+    "terms": [
+     {
+      "kind": "matchup",
+      "points": 7,
+      "raw": 7.39
+     },
+     {
+      "kind": "home_court",
+      "points": 2,
+      "raw": 1.85
+     },
+     {
+      "kind": "three_point_luck",
+      "points": -4,
+      "raw": -4.13
+     },
+     {
+      "kind": "back_to_back",
+      "points": -1,
+      "raw": -1.09
+     }
+    ],
+    "away": {
+     "pro_team_id": 1,
+     "abbrev": "TOR",
+     "name": "TOR",
+     "call": 110,
+     "call_raw": 109.76,
+     "parts": {
+      "ratings": 109.76,
+      "level": 0,
+      "home": 0,
+      "opp_three_luck": 0,
+      "own_three_luck": 0,
+      "back_to_back": 0,
+      "lineup": 0,
+      "absences": 0,
+      "possessions": 96.4,
+      "offense": 1.139,
+      "defense_allowed": 1.12,
+      "league": 1.12,
+      "points_a_game": 109.76
+     },
+     "players": [],
+     "out": [
+      {
+       "player_id": 6450,
+       "name": "Kawhi Leonard",
+       "injury_status": "OUT",
+       "owner_team_id": null
+      },
+      {
+       "player_id": 4395625,
+       "name": "RJ Barrett",
+       "injury_status": "OUT",
+       "owner_team_id": null
+      }
+     ],
+     "team_line": {
+      "shown": 0,
+      "rest": 0,
+      "total": 0,
+      "call": 109.76,
+      "gap": 0
+     },
+     "quarters": null
+    },
+    "home": {
+     "pro_team_id": 2,
+     "abbrev": "HOU",
+     "name": "HOU",
+     "call": 114,
+     "call_raw": 113.78,
+     "parts": {
+      "ratings": 113.78,
+      "level": 0,
+      "home": 0,
+      "opp_three_luck": 0,
+      "own_three_luck": 0,
+      "back_to_back": 0,
+      "lineup": 0,
+      "absences": 0,
+      "possessions": 96.4,
+      "offense": 1.18,
+      "defense_allowed": 1.12,
+      "league": 1.12,
+      "points_a_game": 113.78
+     },
+     "players": [],
+     "out": [],
+     "team_line": {
+      "shown": 0,
+      "rest": 0,
+      "total": 0,
+      "call": 113.78,
+      "gap": 0
+     },
+     "quarters": null
+    }
+   }
+  },
+  "POST /api/book-compare/pregame {\"game_id\":401910073}": {
+   "status": 200,
+   "body": {
+    "league_id": 744636428,
+    "season": 2027,
+    "day": 43,
+    "game_id": 401910073,
+    "start": "2026-12-02T00:00:00Z",
+    "status": "scheduled",
+    "chance": 0.715,
+    "pick": "home",
+    "margin": 7,
+    "margin_raw": 6.94,
+    "terms": [
+     {
+      "kind": "matchup",
+      "points": 5,
+      "raw": 4.89
+     },
+     {
+      "kind": "home_court",
+      "points": 2,
+      "raw": 1.85
+     },
+     {
+      "kind": "three_point_luck",
+      "points": 0,
+      "raw": 0.2
+     },
+     {
+      "kind": "back_to_back",
+      "points": 0,
+      "raw": 0
+     }
+    ],
+    "away": {
+     "pro_team_id": 1,
+     "abbrev": "LAC",
+     "name": "LAC",
+     "call": 108,
+     "call_raw": 108.48,
+     "parts": {
+      "ratings": 108.48,
+      "level": 0,
+      "home": 0,
+      "opp_three_luck": 0,
+      "own_three_luck": 0,
+      "back_to_back": 0,
+      "lineup": 0,
+      "absences": 0,
+      "possessions": 98.8,
+      "offense": 1.098,
+      "defense_allowed": 1.12,
+      "league": 1.12,
+      "points_a_game": 108.48
+     },
+     "players": [],
+     "out": [
+      {
+       "player_id": 3913176,
+       "name": "Brandon Ingram",
+       "injury_status": "DAY_TO_DAY",
+       "owner_team_id": null
+      },
+      {
+       "player_id": 6580,
+       "name": "Bradley Beal",
+       "injury_status": "OUT",
+       "owner_team_id": null
+      },
+      {
+       "player_id": 5108024,
+       "name": "Yanic Konan Niederhauser",
+       "injury_status": "OUT",
+       "owner_team_id": null
+      }
+     ],
+     "team_line": {
+      "shown": 0,
+      "rest": 0,
+      "total": 0,
+      "call": 108.48,
+      "gap": 0
+     },
+     "quarters": null
+    },
+    "home": {
+     "pro_team_id": 2,
+     "abbrev": "PHX",
+     "name": "PHX",
+     "call": 115,
+     "call_raw": 115.42,
+     "parts": {
+      "ratings": 115.42,
+      "level": 0,
+      "home": 0,
+      "opp_three_luck": 0,
+      "own_three_luck": 0,
+      "back_to_back": 0,
+      "lineup": 0,
+      "absences": 0,
+      "possessions": 98.8,
+      "offense": 1.168,
+      "defense_allowed": 1.12,
+      "league": 1.12,
+      "points_a_game": 115.42
+     },
+     "players": [],
+     "out": [
+      {
+       "player_id": 3907497,
+       "name": "Dejounte Murray",
+       "injury_status": "OUT",
+       "owner_team_id": null
+      },
+      {
+       "player_id": 4701232,
+       "name": "Mark Williams",
+       "injury_status": "OUT",
+       "owner_team_id": null
+      }
+     ],
+     "team_line": {
+      "shown": 0,
+      "rest": 0,
+      "total": 0,
+      "call": 115.42,
+      "gap": 0
+     },
+     "quarters": null
+    }
+   }
+  },
+  "POST /api/book-compare/pregame {\"game_id\":401910074}": {
+   "status": 200,
+   "body": {
+    "league_id": 744636428,
+    "season": 2027,
+    "day": 43,
+    "game_id": 401910074,
+    "start": "2026-12-02T00:00:00Z",
+    "status": "scheduled",
+    "chance": 0.554,
+    "pick": "home",
+    "margin": 2,
+    "margin_raw": 1.67,
+    "terms": [
+     {
+      "kind": "matchup",
+      "points": -1,
+      "raw": -0.93
+     },
+     {
+      "kind": "home_court",
+      "points": 2,
+      "raw": 1.85
+     },
+     {
+      "kind": "three_point_luck",
+      "points": 1,
+      "raw": 0.75
+     },
+     {
+      "kind": "back_to_back",
+      "points": 0,
+      "raw": 0
+     }
+    ],
+    "away": {
+     "pro_team_id": 1,
+     "abbrev": "MIN",
+     "name": "MIN",
+     "call": 111,
+     "call_raw": 110.91,
+     "parts": {
+      "ratings": 110.91,
+      "level": 0,
+      "home": 0,
+      "opp_three_luck": 0,
+      "own_three_luck": 0,
+      "back_to_back": 0,
+      "lineup": 0,
+      "absences": 0,
+      "possessions": 102.4,
+      "offense": 1.083,
+      "defense_allowed": 1.12,
+      "league": 1.12,
+      "points_a_game": 110.91
+     },
+     "players": [],
+     "out": [
+      {
+       "player_id": 4432816,
+       "name": "LaMelo Ball",
+       "injury_status": "OUT",
+       "owner_team_id": null
+      },
+      {
+       "player_id": 4594268,
+       "name": "Anthony Edwards",
+       "injury_status": "OUT",
+       "owner_team_id": null
+      },
+      {
+       "player_id": 3934673,
+       "name": "Donte DiVincenzo",
+       "injury_status": "OUT",
+       "owner_team_id": null
+      }
+     ],
+     "team_line": {
+      "shown": 0,
+      "rest": 0,
+      "total": 0,
+      "call": 110.91,
+      "gap": 0
+     },
+     "quarters": null
+    },
+    "home": {
+     "pro_team_id": 2,
+     "abbrev": "POR",
+     "name": "POR",
+     "call": 113,
+     "call_raw": 112.58,
+     "parts": {
+      "ratings": 112.58,
+      "level": 0,
+      "home": 0,
+      "opp_three_luck": 0,
+      "own_three_luck": 0,
+      "back_to_back": 0,
+      "lineup": 0,
+      "absences": 0,
+      "possessions": 102.4,
+      "offense": 1.099,
+      "defense_allowed": 1.12,
+      "league": 1.12,
+      "points_a_game": 112.58
+     },
+     "players": [],
+     "out": [
+      {
+       "player_id": 6606,
+       "name": "Damian Lillard",
+       "injury_status": "OUT",
+       "owner_team_id": null
+      },
+      {
+       "player_id": 4914336,
+       "name": "Shaedon Sharpe",
+       "injury_status": "OUT",
+       "owner_team_id": null
+      },
+      {
+       "player_id": 4066211,
+       "name": "Robert Williams III",
+       "injury_status": "OUT",
+       "owner_team_id": null
+      }
+     ],
+     "team_line": {
+      "shown": 0,
+      "rest": 0,
+      "total": 0,
+      "call": 112.58,
+      "gap": 0
+     },
+     "quarters": null
+    }
+   }
+  },
+  "POST /api/book-compare/pregame {\"game_id\":401910075}": {
+   "status": 200,
+   "body": {
+    "league_id": 744636428,
+    "season": 2027,
+    "day": 43,
+    "game_id": 401910075,
+    "start": "2026-12-02T00:00:00Z",
+    "status": "scheduled",
+    "chance": 0.659,
+    "pick": "home",
+    "margin": 5,
+    "margin_raw": 5.01,
+    "terms": [
+     {
+      "kind": "matchup",
+      "points": 4,
+      "raw": 4.25
+     },
+     {
+      "kind": "home_court",
+      "points": 2,
+      "raw": 1.85
+     },
+     {
+      "kind": "three_point_luck",
+      "points": -1,
+      "raw": -1.1
+     },
+     {
+      "kind": "back_to_back",
+      "points": 0,
+      "raw": 0
+     }
+    ],
+    "away": {
+     "pro_team_id": 1,
+     "abbrev": "UTAH",
+     "name": "UTAH",
+     "call": 107,
+     "call_raw": 107.25,
+     "parts": {
+      "ratings": 107.25,
+      "level": 0,
+      "home": 0,
+      "opp_three_luck": 0,
+      "own_three_luck": 0,
+      "back_to_back": 0,
+      "lineup": 0,
+      "absences": 0,
+      "possessions": 99.1,
+      "offense": 1.082,
+      "defense_allowed": 1.12,
+      "league": 1.12,
+      "points_a_game": 107.25
+     },
+     "players": [],
+     "out": [
+      {
+       "player_id": 4066336,
+       "name": "Lauri Markkanen",
+       "injury_status": "OUT",
+       "owner_team_id": null
+      },
+      {
+       "player_id": 4277961,
+       "name": "Jaren Jackson Jr.",
+       "injury_status": "OUT",
+       "owner_team_id": null
+      },
+      {
+       "player_id": 3133602,
+       "name": "Svi Mykhailiuk",
+       "injury_status": "OUT",
+       "owner_team_id": null
+      },
+      {
+       "player_id": 4432811,
+       "name": "Josh Green",
+       "injury_status": "OUT",
+       "owner_team_id": null
+      }
+     ],
+     "team_line": {
+      "shown": 0,
+      "rest": 0,
+      "total": 0,
+      "call": 107.25,
+      "gap": 0
+     },
+     "quarters": null
+    },
+    "home": {
+     "pro_team_id": 2,
+     "abbrev": "GS",
+     "name": "GS",
+     "call": 112,
+     "call_raw": 112.25,
+     "parts": {
+      "ratings": 112.25,
+      "level": 0,
+      "home": 0,
+      "opp_three_luck": 0,
+      "own_three_luck": 0,
+      "back_to_back": 0,
+      "lineup": 0,
+      "absences": 0,
+      "possessions": 99.1,
+      "offense": 1.133,
+      "defense_allowed": 1.12,
+      "league": 1.12,
+      "points_a_game": 112.25
+     },
+     "players": [],
+     "out": [
+      {
+       "player_id": 3975,
+       "name": "Stephen Curry",
+       "injury_status": "OUT",
+       "owner_team_id": null
+      },
+      {
+       "player_id": 3102531,
+       "name": "Kristaps Porzingis",
+       "injury_status": "OUT",
+       "owner_team_id": null
+      },
+      {
+       "player_id": 6430,
+       "name": "Jimmy Butler III",
+       "injury_status": "OUT",
+       "owner_team_id": null
+      }
+     ],
+     "team_line": {
+      "shown": 0,
+      "rest": 0,
+      "total": 0,
+      "call": 112.25,
+      "gap": 0
+     },
+     "quarters": null
+    }
+   }
+  },
+  "POST /api/book-compare/lost {\"nights\":30}": {
+   "status": 200,
+   "body": {
+    "season": 2027,
+    "nights": [
+     {
+      "day": 42,
+      "date": "2026-11-30",
+      "bets": 63,
+      "won": 36,
+      "expected": 36.7,
+      "lost": [],
+      "game_bets": [
+       [
+        0.636,
+        0.587,
+        1
+       ],
+       [
+        0.515,
+        0.502,
+        1
+       ],
+       [
+        0.601,
+        0.505,
+        1
+       ],
+       [
+        0.555,
+        0.491,
+        0
+       ],
+       [
+        0.591,
+        0.498,
+        1
+       ],
+       [
+        0.544,
+        0.498,
+        0
+       ],
+       [
+        0.579,
+        0.512,
+        0
+       ],
+       [
+        0.591,
+        0.515,
+        0
+       ],
+       [
+        0.518,
+        0.485,
+        1
+       ],
+       [
+        0.573,
+        0.512,
+        0
+       ],
+       [
+        0.557,
+        0.506,
+        1
+       ],
+       [
+        0.591,
+        0.514,
+        1
+       ],
+       [
+        0.518,
+        0.517,
+        1
+       ],
+       [
+        0.63,
+        0.515,
+        1
+       ],
+       [
+        0.645,
+        0.494,
+        0
+       ],
+       [
+        0.693,
+        0.509,
+        0
+       ],
+       [
+        0.555,
+        0.498,
+        0
+       ],
+       [
+        0.51,
+        0.561,
+        1
+       ],
+       [
+        0.544,
+        0.498,
+        0
+       ],
+       [
+        0.579,
+        0.495,
+        0
+       ],
+       [
+        0.591,
+        0.505,
+        0
+       ],
+       [
+        0.555,
+        0.509,
+        1
+       ],
+       [
+        0.602,
+        0.517,
+        0
+       ],
+       [
+        0.686,
+        0.505,
+        0
+       ],
+       [
+        0.591,
+        0.498,
+        0
+       ],
+       [
+        0.693,
+        0.491,
+        0
+       ],
+       [
+        0.668,
+        0.533,
+        1
+       ],
+       [
+        0.602,
+        0.506,
+        1
+       ],
+       [
+        0.579,
+        0.498,
+        1
+       ],
+       [
+        0.518,
+        0.515,
+        0
+       ],
+       [
+        0.626,
+        0.494,
+        1
+       ]
+      ]
+     },
+     {
+      "day": 41,
+      "date": "2026-11-29",
+      "bets": 111,
+      "won": 65,
+      "expected": 63.3,
+      "lost": [],
+      "game_bets": [
+       [
+        0.55,
+        0.488,
+        1
+       ],
+       [
+        0.602,
+        0.515,
+        1
+       ],
+       [
+        0.534,
+        0.505,
+        1
+       ],
+       [
+        0.555,
+        0.488,
+        1
+       ],
+       [
+        0.518,
+        0.498,
+        1
+       ],
+       [
+        0.539,
+        0.368,
+        0
+       ],
+       [
+        0.657,
+        0.495,
+        0
+       ],
+       [
+        0.601,
+        0.509,
+        0
+       ],
+       [
+        0.518,
+        0.498,
+        1
+       ],
+       [
+        0.66,
+        0.495,
+        0
+       ],
+       [
+        0.695,
+        0.595,
+        1
+       ],
+       [
+        0.573,
+        0.498,
+        1
+       ],
+       [
+        0.511,
+        0.505,
+        1
+       ],
+       [
+        0.555,
+        0.509,
+        1
+       ],
+       [
+        0.555,
+        0.495,
+        1
+       ],
+       [
+        0.515,
+        0.505,
+        0
+       ],
+       [
+        0.579,
+        0.509,
+        0
+       ],
+       [
+        0.555,
+        0.485,
+        0
+       ],
+       [
+        0.555,
+        0.515,
+        1
+       ],
+       [
+        0.592,
+        0.592,
+        0
+       ],
+       [
+        0.515,
+        0.495,
+        1
+       ],
+       [
+        0.666,
+        0.5,
+        1
+       ],
+       [
+        0.626,
+        0.483,
+        1
+       ],
+       [
+        0.626,
+        0.498,
+        0
+       ],
+       [
+        0.544,
+        0.495,
+        1
+       ],
+       [
+        0.511,
+        0.509,
+        1
+       ],
+       [
+        0.518,
+        0.494,
+        1
+       ],
+       [
+        0.518,
+        0.495,
+        1
+       ],
+       [
+        0.512,
+        0.561,
+        0
+       ],
+       [
+        0.544,
+        0.498,
+        1
+       ],
+       [
+        0.623,
+        0.509,
+        0
+       ],
+       [
+        0.555,
+        0.483,
+        0
+       ],
+       [
+        0.626,
+        0.517,
+        1
+       ],
+       [
+        0.573,
+        0.495,
+        1
+       ],
+       [
+        0.579,
+        0.495,
+        0
+       ],
+       [
+        0.626,
+        0.506,
+        1
+       ],
+       [
+        0.518,
+        0.505,
+        0
+       ],
+       [
+        0.628,
+        0.562,
+        1
+       ],
+       [
+        0.544,
+        0.506,
+        0
+       ],
+       [
+        0.645,
+        0.506,
+        0
+       ],
+       [
+        0.591,
+        0.509,
+        0
+       ],
+       [
+        0.626,
+        0.483,
+        0
+       ],
+       [
+        0.602,
+        0.491,
+        1
+       ],
+       [
+        0.511,
+        0.494,
+        0
+       ],
+       [
+        0.591,
+        0.506,
+        0
+       ],
+       [
+        0.555,
+        0.498,
+        1
+       ]
+      ]
+     },
+     {
+      "day": 40,
+      "date": "2026-11-28",
+      "bets": 47,
+      "won": 21,
+      "expected": 26.7,
+      "lost": [],
+      "game_bets": [
+       [
+        0.602,
+        0.509,
+        0
+       ],
+       [
+        0.601,
+        0.505,
+        0
+       ],
+       [
+        0.518,
+        0.494,
+        1
+       ],
+       [
+        0.626,
+        0.495,
+        0
+       ],
+       [
+        0.515,
+        0.494,
+        0
+       ],
+       [
+        0.511,
+        0.505,
+        1
+       ],
+       [
+        0.518,
+        0.506,
+        0
+       ],
+       [
+        0.518,
+        0.494,
+        1
+       ],
+       [
+        0.556,
+        0.538,
+        0
+       ],
+       [
+        0.515,
+        0.488,
+        1
+       ],
+       [
+        0.534,
+        0.495,
+        0
+       ],
+       [
+        0.518,
+        0.494,
+        0
+       ],
+       [
+        0.555,
+        0.517,
+        0
+       ],
+       [
+        0.515,
+        0.488,
+        1
+       ],
+       [
+        0.557,
+        0.491,
+        0
+       ],
+       [
+        0.591,
+        0.515,
+        1
+       ],
+       [
+        0.518,
+        0.488,
+        0
+       ],
+       [
+        0.709,
+        0.498,
+        0
+       ],
+       [
+        0.645,
+        0.494,
+        1
+       ],
+       [
+        0.754,
+        0.506,
+        0
+       ],
+       [
+        0.518,
+        0.498,
+        0
+       ]
+      ]
+     },
+     {
+      "day": 39,
+      "date": "2026-11-27",
+      "bets": 140,
+      "won": 65,
+      "expected": 79.9,
+      "lost": [],
+      "game_bets": [
+       [
+        0.52,
+        0.585,
+        0
+       ],
+       [
+        0.573,
+        0.509,
+        1
+       ],
+       [
+        0.557,
+        0.495,
+        0
+       ],
+       [
+        0.591,
+        0.509,
+        0
+       ],
+       [
+        0.518,
+        0.505,
+        0
+       ],
+       [
+        0.544,
+        0.515,
+        0
+       ],
+       [
+        0.579,
+        0.491,
+        0
+       ],
+       [
+        0.591,
+        0.498,
+        0
+       ],
+       [
+        0.555,
+        0.505,
+        0
+       ],
+       [
+        0.567,
+        0.607,
+        1
+       ],
+       [
+        0.573,
+        0.506,
+        0
+       ],
+       [
+        0.579,
+        0.505,
+        0
+       ],
+       [
+        0.518,
+        0.491,
+        0
+       ],
+       [
+        0.591,
+        0.498,
+        0
+       ],
+       [
+        0.573,
+        0.498,
+        0
+       ],
+       [
+        0.557,
+        0.502,
+        1
+       ],
+       [
+        0.591,
+        0.5,
+        0
+       ],
+       [
+        0.518,
+        0.517,
+        0
+       ],
+       [
+        0.63,
+        0.517,
+        1
+       ],
+       [
+        0.601,
+        0.512,
+        1
+       ],
+       [
+        0.518,
+        0.517,
+        1
+       ],
+       [
+        0.626,
+        0.483,
+        1
+       ],
+       [
+        0.554,
+        0.562,
+        0
+       ],
+       [
+        0.515,
+        0.495,
+        1
+       ],
+       [
+        0.623,
+        0.489,
+        1
+       ],
+       [
+        0.626,
+        0.517,
+        1
+       ],
+       [
+        0.591,
+        0.485,
+        0
+       ],
+       [
+        0.614,
+        0.602,
+        0
+       ],
+       [
+        0.515,
+        0.509,
+        0
+       ],
+       [
+        0.511,
+        0.498,
+        0
+       ],
+       [
+        0.518,
+        0.517,
+        1
+       ],
+       [
+        0.518,
+        0.498,
+        0
+       ],
+       [
+        0.515,
+        0.498,
+        1
+       ],
+       [
+        0.557,
+        0.491,
+        0
+       ],
+       [
+        0.555,
+        0.495,
+        0
+       ],
+       [
+        0.555,
+        0.506,
+        0
+       ],
+       [
+        0.573,
+        0.494,
+        0
+       ],
+       [
+        0.511,
+        0.505,
+        1
+       ],
+       [
+        0.555,
+        0.5,
+        1
+       ],
+       [
+        0.555,
+        0.512,
+        0
+       ],
+       [
+        0.5,
+        0.541,
+        0
+       ],
+       [
+        0.515,
+        0.485,
+        1
+       ],
+       [
+        0.601,
+        0.491,
+        0
+       ],
+       [
+        0.591,
+        0.494,
+        0
+       ],
+       [
+        0.591,
+        0.509,
+        0
+       ],
+       [
+        0.573,
+        0.512,
+        0
+       ],
+       [
+        0.623,
+        0.498,
+        0
+       ],
+       [
+        0.626,
+        0.489,
+        0
+       ],
+       [
+        0.555,
+        0.491,
+        1
+       ]
+      ]
+     },
+     {
+      "day": 37,
+      "date": "2026-11-25",
+      "bets": 101,
+      "won": 53,
+      "expected": 58,
+      "lost": [],
+      "game_bets": [
+       [
+        0.5,
+        0.476,
+        1
+       ],
+       [
+        0.573,
+        0.502,
+        1
+       ],
+       [
+        0.579,
+        0.505,
+        0
+       ],
+       [
+        0.518,
+        0.494,
+        0
+       ],
+       [
+        0.591,
+        0.495,
+        0
+       ],
+       [
+        0.544,
+        0.498,
+        1
+       ],
+       [
+        0.557,
+        0.502,
+        0
+       ],
+       [
+        0.555,
+        0.489,
+        0
+       ],
+       [
+        0.518,
+        0.494,
+        0
+       ],
+       [
+        0.598,
+        0.612,
+        1
+       ],
+       [
+        0.544,
+        0.509,
+        0
+       ],
+       [
+        0.557,
+        0.495,
+        1
+       ],
+       [
+        0.555,
+        0.491,
+        0
+       ],
+       [
+        0.518,
+        0.483,
+        1
+       ],
+       [
+        0.559,
+        0.442,
+        1
+       ],
+       [
+        0.63,
+        0.498,
+        1
+       ],
+       [
+        0.557,
+        0.491,
+        1
+       ],
+       [
+        0.518,
+        0.495,
+        1
+       ],
+       [
+        0.626,
+        0.498,
+        1
+       ],
+       [
+        0.602,
+        0.489,
+        1
+       ],
+       [
+        0.579,
+        0.509,
+        0
+       ],
+       [
+        0.518,
+        0.498,
+        1
+       ],
+       [
+        0.626,
+        0.495,
+        0
+       ],
+       [
+        0.515,
+        0.524,
+        0
+       ],
+       [
+        0.515,
+        0.502,
+        1
+       ],
+       [
+        0.601,
+        0.502,
+        1
+       ],
+       [
+        0.591,
+        0.509,
+        1
+       ],
+       [
+        0.591,
+        0.512,
+        1
+       ],
+       [
+        0.63,
+        0.505,
+        0
+       ],
+       [
+        0.645,
+        0.509,
+        0
+       ],
+       [
+        0.693,
+        0.509,
+        0
+       ],
+       [
+        0.518,
+        0.488,
+        0
+       ],
+       [
+        0.515,
+        0.491,
+        1
+       ],
+       [
+        0.579,
+        0.488,
+        1
+       ],
+       [
+        0.555,
+        0.495,
+        1
+       ],
+       [
+        0.591,
+        0.502,
+        1
+       ],
+       [
+        0.622,
+        0.591,
+        0
+       ],
+       [
+        0.515,
+        0.506,
+        0
+       ],
+       [
+        0.534,
+        0.505,
+        0
+       ],
+       [
+        0.518,
+        0.505,
+        1
+       ],
+       [
+        0.518,
+        0.483,
+        0
+       ]
+      ]
+     },
+     {
+      "day": 36,
+      "date": "2026-11-24",
+      "bets": 37,
+      "won": 20,
+      "expected": 21.3,
+      "lost": [],
+      "game_bets": [
+       [
+        0.571,
+        0.57,
+        0
+       ],
+       [
+        0.515,
+        0.488,
+        1
+       ],
+       [
+        0.666,
+        0.505,
+        0
+       ],
+       [
+        0.626,
+        0.485,
+        0
+       ],
+       [
+        0.626,
+        0.505,
+        0
+       ],
+       [
+        0.63,
+        0.505,
+        0
+       ],
+       [
+        0.557,
+        0.509,
+        1
+       ],
+       [
+        0.555,
+        0.509,
+        0
+       ],
+       [
+        0.626,
+        0.506,
+        1
+       ],
+       [
+        0.515,
+        0.512,
+        1
+       ],
+       [
+        0.557,
+        0.505,
+        1
+       ],
+       [
+        0.555,
+        0.511,
+        0
+       ],
+       [
+        0.555,
+        0.512,
+        1
+       ]
+      ]
+     },
+     {
+      "day": 35,
+      "date": "2026-11-23",
+      "bets": 128,
+      "won": 67,
+      "expected": 72.9,
+      "lost": [],
+      "game_bets": [
+       [
+        0.693,
+        0.567,
+        1
+       ],
+       [
+        0.63,
+        0.506,
+        1
+       ],
+       [
+        0.623,
+        0.506,
+        1
+       ],
+       [
+        0.66,
+        0.485,
+        1
+       ],
+       [
+        0.518,
+        0.511,
+        1
+       ],
+       [
+        0.568,
+        0.517,
+        0
+       ],
+       [
+        0.515,
+        0.489,
+        0
+       ],
+       [
+        0.557,
+        0.498,
+        1
+       ],
+       [
+        0.555,
+        0.483,
+        0
+       ],
+       [
+        0.518,
+        0.498,
+        1
+       ],
+       [
+        0.557,
+        0.617,
+        0
+       ],
+       [
+        0.573,
+        0.502,
+        1
+       ],
+       [
+        0.579,
+        0.505,
+        0
+       ],
+       [
+        0.591,
+        0.494,
+        0
+       ],
+       [
+        0.518,
+        0.494,
+        0
+       ],
+       [
+        0.573,
+        0.506,
+        1
+       ],
+       [
+        0.534,
+        0.498,
+        1
+       ],
+       [
+        0.555,
+        0.483,
+        1
+       ],
+       [
+        0.518,
+        0.505,
+        1
+       ],
+       [
+        0.515,
+        0.505,
+        1
+       ],
+       [
+        0.511,
+        0.509,
+        1
+       ],
+       [
+        0.518,
+        0.515,
+        0
+       ],
+       [
+        0.518,
+        0.512,
+        1
+       ],
+       [
+        0.573,
+        0.495,
+        1
+       ],
+       [
+        0.511,
+        0.491,
+        0
+       ],
+       [
+        0.518,
+        0.491,
+        1
+       ],
+       [
+        0.555,
+        0.494,
+        0
+       ],
+       [
+        0.577,
+        0.574,
+        1
+       ],
+       [
+        0.544,
+        0.512,
+        0
+       ],
+       [
+        0.534,
+        0.489,
+        1
+       ],
+       [
+        0.518,
+        0.495,
+        1
+       ],
+       [
+        0.555,
+        0.505,
+        1
+       ],
+       [
+        0.573,
+        0.512,
+        1
+       ],
+       [
+        0.579,
+        0.506,
+        0
+       ],
+       [
+        0.591,
+        0.488,
+        0
+       ],
+       [
+        0.518,
+        0.505,
+        0
+       ],
+       [
+        0.515,
+        0.515,
+        1
+       ],
+       [
+        0.557,
+        0.509,
+        0
+       ],
+       [
+        0.555,
+        0.512,
+        0
+       ],
+       [
+        0.518,
+        0.485,
+        0
+       ],
+       [
+        0.63,
+        0.494,
+        1
+       ],
+       [
+        0.557,
+        0.491,
+        0
+       ],
+       [
+        0.518,
+        0.483,
+        1
+       ],
+       [
+        0.626,
+        0.485,
+        1
+       ]
+      ]
+     },
+     {
+      "day": 34,
+      "date": "2026-11-22",
+      "bets": 74,
+      "won": 38,
+      "expected": 42.3,
+      "lost": [],
+      "game_bets": [
+       [
+        0.507,
+        0.544,
+        0
+       ],
+       [
+        0.544,
+        0.506,
+        1
+       ],
+       [
+        0.666,
+        0.506,
+        0
+       ],
+       [
+        0.626,
+        0.512,
+        0
+       ],
+       [
+        0.626,
+        0.483,
+        0
+       ],
+       [
+        0.601,
+        0.618,
+        1
+       ],
+       [
+        0.544,
+        0.495,
+        0
+       ],
+       [
+        0.511,
+        0.494,
+        0
+       ],
+       [
+        0.555,
+        0.517,
+        0
+       ],
+       [
+        0.518,
+        0.511,
+        0
+       ],
+       [
+        0.544,
+        0.495,
+        1
+       ],
+       [
+        0.706,
+        0.505,
+        0
+       ],
+       [
+        0.66,
+        0.515,
+        0
+       ],
+       [
+        0.693,
+        0.509,
+        1
+       ],
+       [
+        0.602,
+        0.485,
+        1
+       ],
+       [
+        0.557,
+        0.506,
+        0
+       ],
+       [
+        0.626,
+        0.515,
+        0
+       ],
+       [
+        0.518,
+        0.486,
+        1
+       ],
+       [
+        0.512,
+        0.55,
+        1
+       ],
+       [
+        0.544,
+        0.514,
+        1
+       ],
+       [
+        0.534,
+        0.491,
+        0
+       ],
+       [
+        0.555,
+        0.506,
+        0
+       ],
+       [
+        0.518,
+        0.494,
+        0
+       ],
+       [
+        0.573,
+        0.495,
+        0
+       ],
+       [
+        0.511,
+        0.491,
+        1
+       ],
+       [
+        0.555,
+        0.495,
+        1
+       ],
+       [
+        0.518,
+        0.491,
+        0
+       ],
+       [
+        0.63,
+        0.509,
+        1
+       ],
+       [
+        0.557,
+        0.491,
+        0
+       ],
+       [
+        0.518,
+        0.495,
+        1
+       ],
+       [
+        0.626,
+        0.502,
+        0
+       ]
+      ]
+     },
+     {
+      "day": 33,
+      "date": "2026-11-21",
+      "bets": 25,
+      "won": 10,
+      "expected": 14.5,
+      "lost": [],
+      "game_bets": [
+       [
+        0.573,
+        0.497,
+        0
+       ],
+       [
+        0.511,
+        0.491,
+        1
+       ],
+       [
+        0.518,
+        0.491,
+        0
+       ],
+       [
+        0.555,
+        0.494,
+        1
+       ],
+       [
+        0.61,
+        0.485,
+        1
+       ],
+       [
+        0.657,
+        0.512,
+        1
+       ],
+       [
+        0.601,
+        0.5,
+        0
+       ],
+       [
+        0.518,
+        0.517,
+        1
+       ],
+       [
+        0.66,
+        0.5,
+        0
+       ],
+       [
+        0.515,
+        0.491,
+        0
+       ],
+       [
+        0.601,
+        0.5,
+        1
+       ],
+       [
+        0.591,
+        0.515,
+        1
+       ],
+       [
+        0.591,
+        0.506,
+        1
+       ],
+       [
+        0.602,
+        0.491,
+        0
+       ],
+       [
+        0.579,
+        0.5,
+        0
+       ],
+       [
+        0.626,
+        0.5,
+        0
+       ],
+       [
+        0.518,
+        0.517,
+        0
+       ],
+       [
+        0.63,
+        0.488,
+        0
+       ],
+       [
+        0.666,
+        0.5,
+        0
+       ],
+       [
+        0.725,
+        0.506,
+        0
+       ],
+       [
+        0.555,
+        0.512,
+        0
+       ],
+       [
+        0.515,
+        0.503,
+        0
+       ],
+       [
+        0.511,
+        0.512,
+        1
+       ],
+       [
+        0.518,
+        0.517,
+        0
+       ],
+       [
+        0.518,
+        0.517,
+        1
+       ]
+      ]
+     }
+    ],
+    "lost": 0,
+    "causes": [],
+    "repeats": [],
+    "gems": [],
+    "book": null
+   }
   }
  }
 }
