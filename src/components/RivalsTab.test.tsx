@@ -62,28 +62,28 @@ const LINES = linesOf(
     game(1, 'MIA', 'PHI', [
       scorer('Joel Embiid', 'PHI', [
         [20, 1.4, 0.8],
-        [25, 1.9, 0.55],
+        [25, 1.75, 0.62],
         [30, 2.9, 0.3],
       ]),
     ]),
     game(2, 'LAL', 'DEN', [
       scorer('Nikola Jokic', 'DEN', [
         [22, 1.3, 0.81], // 1.30: too short to use
-        [28, 2.1, 0.5],
+        [28, 2.1, 0.65],
       ]),
     ]),
     game(3, 'NYK', 'CHA', [
       scorer('Jalen Brunson', 'NYK', [
         [22, 1.47, 0.76],
-        [27, 2.2, 0.45],
+        [27, 2.2, 0.6],
       ]),
     ]),
     game(7, 'GSW', 'PHX', [
-      scorer('Stephen Curry', 'GSW', [[25, 2.0, 0.5]]), // the same chance, 4.12: farther from 4.50
-      scorer('Devin Booker', 'PHX', [[27, 2.3, 0.5]]), // the same chance, 4.73: farther too, but nearer than Curry
-      scorer('Kevin Durant', 'PHX', [[24, 2.2, 0.45]]), // a lower chance
+      scorer('Stephen Curry', 'GSW', [[25, 2.0, 0.65]]), // the same chance, 4.12: farther from 4.50
+      scorer('Devin Booker', 'PHX', [[27, 2.3, 0.65]]), // the same chance, 4.73: farther too, but nearer than Curry
+      scorer('Kevin Durant', 'PHX', [[24, 2.2, 0.6]]), // a lower chance
       scorer('Bradley Beal', 'PHX', [[20, 1.2, 0.9]]), // 1.20: too short to use
-      scorer('Ja Morant', 'GSW', [[30, 3.5, 0.2]]), // 7.20 with the other two: out of range
+      scorer('Ja Morant', 'GSW', [[30, 3.5, 0.6]]), // 7.20 with the other two: out of range
     ]),
   ]),
   NOW,
@@ -97,15 +97,17 @@ describe('RivalsTab', () => {
     render(<RivalsTab lines={LINES} coupon={safe()} slot={jokic()} />)
     const list = screen.getByRole('list', { name: /could take this slot/ })
     const rows = within(list).getAllByRole('listitem')
-    expect(rows).toHaveLength(8) // Jokic himself, then the seven rivals
+    expect(rows).toHaveLength(7) // Jokic himself, then the six rivals (Embiid 30+ at 30% is under the pools' floor)
     expect(rows[0]).toHaveTextContent('Nikola Jokic')
     expect(rows[1]).toHaveTextContent('Devin Booker')
     expect(rows[1]).toHaveTextContent('Lost The Tie')
     expect(rows[3]).toHaveTextContent('Kevin Durant')
     expect(rows[3]).toHaveTextContent('Worse Swap')
     expect(rows[4]).toHaveTextContent('Same Player')
-    expect(rows[7]).toHaveTextContent('Ja Morant')
-    expect(rows[7]).toHaveTextContent('Breaks The Range')
+    expect(rows[6]).toHaveTextContent('Ja Morant')
+    expect(rows[6]).toHaveTextContent('Breaks The Range')
+    // the bets under the floor have a bin of their own in tonight's field
+    expect(screen.getByText('Under 60%')).toBeInTheDocument()
     // an exact tie on chance shares its rank
     expect(within(rows[0]).getByLabelText('Rank =1')).toBeInTheDocument()
     expect(within(rows[1]).getByLabelText('Rank =1')).toBeInTheDocument()

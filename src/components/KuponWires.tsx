@@ -1,7 +1,7 @@
 import { Prohibit, Target } from '@phosphor-icons/react'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
-import { fmtOdds, worthIt } from '../lib/coupons'
+import { POOL, fmtOdds, worthIt } from '../lib/coupons'
 import type { Coupon, CouponKind, CouponSlot, Leg } from '../lib/coupons'
 import { phaseOf, showGame, useStagedGame } from '../lib/gameStage'
 import { clock } from '../lib/iddaaCompare'
@@ -120,6 +120,8 @@ export function KuponWires({
   )
 }
 
+/** The pools' floor as the stub says it: a game whose player bets all sit under it shows none. */
+const FLOOR = Math.round(POOL.floor * 100)
 /** The narrowest a game's column gets (a pick's card: face, last name, bet, odds and its bar). */
 const MIN_COL = 128
 /** Under this the board stacks: each game's stub on its own, the slips before them (KuponWires.css). */
@@ -161,7 +163,8 @@ function stateOf(leg: Leg, now: Date): PickState {
 }
 
 /** A game's stub: its name and where it stands (pressing it stages the game), its player picks, the tear line,
- *  its match bets. With no player bets yet the top of the stub says so. */
+ *  its match bets. With no player bets yet the top of the stub says so; so it does when the book prices them
+ *  but we call none of them likely enough for a pick (POOL.floor). */
 function StubCard({ stub: s, now, on, i }: { stub: Stub; now: Date; on: boolean; i: number }) {
   const g = s.game
   const phase = phaseOf(g, now)
@@ -206,12 +209,12 @@ function StubCard({ stub: s, now, on, i }: { stub: Stub; now: Date; on: boolean;
           {s.players.length === 1 && <span className="kw-pk kw-pk-gap" aria-hidden="true" />}
         </div>
       ) : (
-        <div className="kw-void">
+        <div className="kw-void" data-why={s.priced ? 'weak' : 'waiting'}>
           <Prohibit size={18} aria-hidden="true" />
-          <span>No player bets yet</span>
+          <span>{s.priced ? `None at ${FLOOR}%+` : 'No player bets yet'}</span>
         </div>
       )}
-      <i className="kw-perf" aria-hidden="true" />
+      <i className="kw-perf" data-bare={s.matches.length ? undefined : ''} aria-hidden="true" />
       <div className="kw-mbs">
         {s.matches.map((p) => (
           <BetRow key={p.leg.id} pick={p} state={stateOf(p.leg, now)} />

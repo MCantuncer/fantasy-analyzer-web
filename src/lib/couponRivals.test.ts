@@ -52,34 +52,34 @@ const night = (games: CompareGame[]): BookCompare => ({
   tally: [],
 })
 
-// Highest Confidence keeps Embiid 20+, Jokic 28+ and Brunson 22+: 1.40 x 2.10 x 1.47 = 4.32 at 30.4%.
+// Highest Confidence keeps Embiid 20+, Jokic 28+ and Brunson 22+: 1.40 x 2.10 x 1.47 = 4.32 at 39.5%.
 const LINES = linesOf(
   night([
     game(1, 'MIA', 'PHI', [
       scorer('Joel Embiid', 'PHI', [
         [20, 1.4, 0.8],
-        [25, 1.9, 0.55],
+        [25, 1.75, 0.62],
         [30, 2.9, 0.3],
       ]),
     ]),
     game(2, 'LAL', 'DEN', [
       scorer('Nikola Jokic', 'DEN', [
         [22, 1.3, 0.81], // 1.30: too short to use
-        [28, 2.1, 0.5],
+        [28, 2.1, 0.65],
       ]),
     ]),
     game(3, 'NYK', 'CHA', [
       scorer('Jalen Brunson', 'NYK', [
         [22, 1.47, 0.76],
-        [27, 2.2, 0.45],
+        [27, 2.2, 0.6],
       ]),
     ]),
     game(7, 'GSW', 'PHX', [
-      scorer('Stephen Curry', 'GSW', [[25, 2.0, 0.5]]), // the same chance, 4.12: farther from 4.50
-      scorer('Devin Booker', 'PHX', [[27, 2.3, 0.5]]), // the same chance, 4.73: farther too, but nearer than Curry
-      scorer('Kevin Durant', 'PHX', [[24, 2.2, 0.45]]), // a lower chance
+      scorer('Stephen Curry', 'GSW', [[25, 2.0, 0.65]]), // the same chance, 4.12: farther from 4.50
+      scorer('Devin Booker', 'PHX', [[27, 2.3, 0.65]]), // the same chance, 4.73: farther too, but nearer than Curry
+      scorer('Kevin Durant', 'PHX', [[24, 2.2, 0.6]]), // a lower chance
       scorer('Bradley Beal', 'PHX', [[20, 1.2, 0.9]]), // 1.20: too short to use
-      scorer('Ja Morant', 'GSW', [[30, 3.5, 0.2]]), // 7.20 with the other two: out of range
+      scorer('Ja Morant', 'GSW', [[30, 3.5, 0.6]]), // 7.20 with the other two: out of range
     ]),
   ]),
   NOW,
@@ -100,16 +100,17 @@ describe('rivals for a Kupon slot', () => {
   it("ranks rivals the engine's way: chance, then the total nearer the target, then those that can't fit", () => {
     const r = rivalsOf(LINES, safe(), jokic())
     expect(r.total).toBeCloseTo(1.4 * 2.1 * 1.47, 9)
-    expect(r.chance).toBeCloseTo(0.8 * 0.5 * 0.76, 9)
+    expect(r.chance).toBeCloseTo(0.8 * 0.65 * 0.76, 9)
     expect(r.rivals.map((x) => [legWords(x.leg), x.why])).toEqual([
       ['Devin Booker 27+ points', 'tie'],
       ['Stephen Curry 25+ points', 'tie'],
       ['Kevin Durant 24+ points', 'worse'],
       ['Joel Embiid 25+ points', 'linked'], // Embiid is already on it
       ['Jalen Brunson 27+ points', 'linked'],
-      ['Joel Embiid 30+ points', 'linked'],
       ['Ja Morant 30+ points', 'range'], // 7.20: over 5.50
     ])
+    // Embiid 30+ at 30% is under the pools' floor: never weighed, so no rival
+    expect(r.rivals.some((x) => legWords(x.leg) === 'Joel Embiid 30+ points')).toBe(false)
     const [booker, curry, durant] = r.rivals
     // an exact tie on chance: the tie-break is the total nearer 4.50
     expect(booker.chance).toBeCloseTo(r.chance, 12)
@@ -117,7 +118,7 @@ describe('rivals for a Kupon slot', () => {
     expect(booker.total).toBeCloseTo(1.4 * 1.47 * 2.3, 9)
     expect(r.miss).toBeLessThan(booker.miss)
     expect(booker.miss).toBeLessThan(curry.miss)
-    expect(durant.chance).toBeCloseTo(0.8 * 0.76 * 0.45, 9)
+    expect(durant.chance).toBeCloseTo(0.8 * 0.76 * 0.6, 9)
   })
 
   it('names a pick from a game the Kupon already has all it may from as full', () => {
@@ -168,10 +169,10 @@ describe('rivals for a Kupon slot', () => {
   it("sorts tonight's bets into why they never had the slot, adding up to all of them", () => {
     const f = rivalsOf(LINES, safe(), jokic()).field
     // players of one game share a group (only one goes on a slip): Booker beats Curry and Durant (Morant pays more)
-    expect(f).toEqual({ all: 12, short: 2, far: 0, none: 0, beaten: 2, searched: 8 })
+    expect(f).toEqual({ all: 12, short: 2, far: 0, none: 0, weak: 1, beaten: 2, searched: 7 })
     const one = couponOf({ ...COUPONS[0], perGame: 1 }, safe().legs)
     const g = rivalsOf(LINES, one, jokic()).field
-    expect(g).toEqual({ all: 12, short: 2, far: 0, none: 0, beaten: 2, searched: 8 })
-    expect(g.short + g.far + g.none + g.beaten + g.searched).toBe(g.all)
+    expect(g).toEqual({ all: 12, short: 2, far: 0, none: 0, weak: 1, beaten: 2, searched: 7 })
+    expect(g.short + g.far + g.none + g.weak + g.beaten + g.searched).toBe(g.all)
   })
 })

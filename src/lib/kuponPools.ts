@@ -19,6 +19,9 @@ export interface Stub {
   game: CompareGame
   /** Its player picks: the pool's two, with a pick a Kupon still holds taking the place of a lower one. */
   players: PoolPick[]
+  /** The book prices player bets on this game. With none of them a pick, they all sit under the pools' floor
+   *  (or over its odds cap): the stub says so, not that the bets are still to come. */
+  priced: boolean
   /** Its side bet and its total, when the book prices them; a side a Kupon took (Highest Confidence's winner or
    *  handicap) stands in for the side the pool shows. */
   matches: PoolPick[]
@@ -61,7 +64,8 @@ export function stubsOf(games: CompareGame[], lines: Line[], slots: CouponSlot[]
       if (at >= 0) matches[at] = next
       else matches.push(next)
     }
-    return { game, players, matches }
+    const priced = lines.some((l) => l.kind === 'player' && l.game.game_id === game.game_id && l.rungs.length > 0)
+    return { game, players, priced, matches }
   })
 }
 
