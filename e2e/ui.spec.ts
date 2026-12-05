@@ -13,6 +13,8 @@ interface PageSpec {
   signedOut?: boolean
   /** Opens something first (a card, a sheet): the first element this selector finds is clicked. */
   click?: string
+  /** A fixtures file whose answers stand in for the recorded ones on this page. */
+  answers?: string
 }
 interface Known {
   page: string
@@ -115,7 +117,7 @@ for (const spec of pages) {
       },
       { theme, token: spec.signedOut ? '' : TOKEN },
     )
-    await mockServer(page, missing)
+    await mockServer(page, missing, spec.answers)
     await page.goto(spec.path)
     await settle(page)
     if (spec.click) {

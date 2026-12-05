@@ -46,6 +46,9 @@ means (an ellipsis, a pinned top bar, a whole-row button, a full-height pinned c
 Add it to `pages.json` (a name and the address; `click` opens something first, like a player card), then
 record its data again.
 
+A page can run on answers the recording doesn't hold: `answers` names a fixtures file whose answers stand in for
+the recorded ones (`fixtures/crazy-calls.json`: a settled night of Crazy 1's calls with both bars and his record).
+
 ## Record the data again
 
 The recording comes from a local API on the public sample league, signed in as a local account seated on a team.
