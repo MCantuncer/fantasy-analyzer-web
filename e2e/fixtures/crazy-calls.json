@@ -1,0 +1,2753 @@
+{
+ "responses": {
+  "POST /api/crazy-one": {
+   "status": 200,
+   "body": {
+    "season": 2027,
+    "day": 45,
+    "date": "2026-12-03",
+    "days": [
+     43,
+     44,
+     45
+    ],
+    "slate": [
+     {
+      "game_id": 401910086,
+      "away": "WSH",
+      "home": "MIA",
+      "tip": "2026-12-04T00:30:00+00:00"
+     },
+     {
+      "game_id": 401910087,
+      "away": "CLE",
+      "home": "CHI",
+      "tip": "2026-12-04T01:00:00+00:00"
+     },
+     {
+      "game_id": 401910089,
+      "away": "UTAH",
+      "home": "POR",
+      "tip": "2026-12-04T03:00:00+00:00"
+     }
+    ],
+    "calls_from": null,
+    "games": [],
+    "record": {
+     "games": 0,
+     "crazy_hits": 0,
+     "ours_hits": 0,
+     "edge": null,
+     "edge_low": null,
+     "edge_high": null,
+     "leading": false,
+     "bold": []
+    },
+    "booms": [
+     {
+      "player": 3992,
+      "name": "James Harden",
+      "team": "CLE",
+      "game_id": 401910087,
+      "opponent": "CHI",
+      "home": false,
+      "stat": "pts",
+      "line": 20.4,
+      "bar": 36,
+      "ours": 0.02912,
+      "crazy": 0.034,
+      "got": 19,
+      "boom": false,
+      "near": {
+       "bar": 25,
+       "ours": 0.2735,
+       "crazy": 0.287,
+       "hit": false
+      },
+      "tip": "2026-12-04T01:00:00+00:00",
+      "beliefs": [
+       {
+        "belief": "watch",
+        "value": 0.034,
+        "push": 0.0049
+       }
+      ]
+     },
+     {
+      "player": 4432174,
+      "name": "Cam Thomas",
+      "team": "UTAH",
+      "game_id": 401910089,
+      "opponent": "POR",
+      "home": false,
+      "stat": "pts",
+      "line": 12.9,
+      "bar": 27,
+      "ours": 0.0279,
+      "crazy": 0.033,
+      "got": 17,
+      "boom": false,
+      "near": {
+       "bar": 17,
+       "ours": 0.26958,
+       "crazy": 0.284,
+       "hit": true
+      },
+      "tip": "2026-12-04T03:00:00+00:00",
+      "beliefs": [
+       {
+        "belief": "watch",
+        "value": 0.033,
+        "push": 0.0051
+       }
+      ]
+     },
+     {
+      "player": 5107157,
+      "name": "Ryan Conwell",
+      "team": "MIA",
+      "game_id": 401910086,
+      "opponent": "WSH",
+      "home": true,
+      "stat": "pts",
+      "line": 7.6,
+      "bar": 20,
+      "ours": 0.0258,
+      "crazy": 0.03,
+      "got": 13,
+      "boom": false,
+      "near": {
+       "bar": 11,
+       "ours": 0.27586,
+       "crazy": 0.289,
+       "hit": true
+      },
+      "tip": "2026-12-04T00:30:00+00:00",
+      "beliefs": [
+       {
+        "belief": "watch",
+        "value": 0.03,
+        "push": 0.0042
+       }
+      ]
+     },
+     {
+      "player": 6475,
+      "name": "Klay Thompson",
+      "team": "MIA",
+      "game_id": 401910086,
+      "opponent": "WSH",
+      "home": true,
+      "stat": "pts",
+      "line": 13.3,
+      "bar": 28,
+      "ours": 0.0242,
+      "crazy": 0.03,
+      "got": 18,
+      "boom": false,
+      "near": {
+       "bar": 17,
+       "ours": 0.293,
+       "crazy": 0.313,
+       "hit": true
+      },
+      "tip": "2026-12-04T00:30:00+00:00",
+      "beliefs": [
+       {
+        "belief": "watch",
+        "value": 0.03,
+        "push": 0.0058
+       }
+      ]
+     },
+     {
+      "player": 2990984,
+      "name": "Buddy Hield",
+      "team": "CHI",
+      "game_id": 401910087,
+      "opponent": "CLE",
+      "home": true,
+      "stat": "pts",
+      "line": 12.5,
+      "bar": 27,
+      "ours": 0.0251,
+      "crazy": 0.03,
+      "got": 17,
+      "boom": false,
+      "near": {
+       "bar": 16,
+       "ours": 0.2986,
+       "crazy": 0.315,
+       "hit": true
+      },
+      "tip": "2026-12-04T01:00:00+00:00",
+      "beliefs": [
+       {
+        "belief": "watch",
+        "value": 0.03,
+        "push": 0.0049
+       }
+      ]
+     },
+     {
+      "player": 4397077,
+      "name": "Jaxson Hayes",
+      "team": "UTAH",
+      "game_id": 401910089,
+      "opponent": "POR",
+      "home": false,
+      "stat": "reb",
+      "line": 5.6,
+      "bar": 12,
+      "ours": 0.0292,
+      "crazy": 0.045,
+      "got": 10,
+      "boom": false,
+      "near": {
+       "bar": 8,
+       "ours": 0.2266,
+       "crazy": 0.244,
+       "hit": true
+      },
+      "tip": "2026-12-04T03:00:00+00:00",
+      "beliefs": [
+       {
+        "belief": "watch",
+        "value": 0.045,
+        "push": 0.0158
+       }
+      ]
+     },
+     {
+      "player": 3102530,
+      "name": "Jusuf Nurkic",
+      "team": "UTAH",
+      "game_id": 401910089,
+      "opponent": "POR",
+      "home": false,
+      "stat": "reb",
+      "line": 8.7,
+      "bar": 17,
+      "ours": 0.0277,
+      "crazy": 0.043,
+      "got": 4,
+      "boom": false,
+      "near": {
+       "bar": 11,
+       "ours": 0.2992,
+       "crazy": 0.32,
+       "hit": false
+      },
+      "tip": "2026-12-04T03:00:00+00:00",
+      "beliefs": [
+       {
+        "belief": "watch",
+        "value": 0.043,
+        "push": 0.0153
+       }
+      ]
+     },
+     {
+      "player": 5105565,
+      "name": "Donovan Clingan",
+      "team": "POR",
+      "game_id": 401910089,
+      "opponent": "UTAH",
+      "home": true,
+      "stat": "reb",
+      "line": 11.3,
+      "bar": 20,
+      "ours": 0.0256,
+      "crazy": 0.03,
+      "got": 14,
+      "boom": false,
+      "near": {
+       "bar": 14,
+       "ours": 0.2699,
+       "crazy": 0.277,
+       "hit": true
+      },
+      "tip": "2026-12-04T03:00:00+00:00",
+      "beliefs": [
+       {
+        "belief": "watch",
+        "value": 0.03,
+        "push": 0.0044
+       }
+      ]
+     },
+     {
+      "player": 4683021,
+      "name": "Deni Avdija",
+      "team": "POR",
+      "game_id": 401910089,
+      "opponent": "UTAH",
+      "home": true,
+      "stat": "reb",
+      "line": 6.9,
+      "bar": 14,
+      "ours": 0.0292,
+      "crazy": 0.029,
+      "got": 8,
+      "boom": false,
+      "near": {
+       "bar": 9,
+       "ours": 0.2741,
+       "crazy": 0.274,
+       "hit": false
+      },
+      "tip": "2026-12-04T03:00:00+00:00",
+      "beliefs": [
+       {
+        "belief": "watch",
+        "value": 0.029,
+        "push": -0.0002
+       }
+      ]
+     },
+     {
+      "player": 4066328,
+      "name": "Jarrett Allen",
+      "team": "CLE",
+      "game_id": 401910087,
+      "opponent": "CHI",
+      "home": false,
+      "stat": "reb",
+      "line": 9.3,
+      "bar": 18,
+      "ours": 0.0253,
+      "crazy": 0.029,
+      "got": 12,
+      "boom": false,
+      "near": {
+       "bar": 12,
+       "ours": 0.271,
+       "crazy": 0.277,
+       "hit": true
+      },
+      "tip": "2026-12-04T01:00:00+00:00",
+      "beliefs": [
+       {
+        "belief": "watch",
+        "value": 0.029,
+        "push": 0.0037
+       }
+      ]
+     }
+    ],
+    "boom_record": {
+     "nights": 3,
+     "picks": 30,
+     "caught": 1,
+     "expected": 0.82,
+     "edge": 0.059,
+     "edge_low": -0.591,
+     "edge_high": 0.71,
+     "leading": false,
+     "near": {
+      "nights": 3,
+      "picks": 30,
+      "caught": 10,
+      "expected": 8.11,
+      "edge": 0.632,
+      "edge_low": -2.964,
+      "edge_high": 4.227,
+      "leading": false,
+      "said": 8.55
+     },
+     "by_night": [
+      {
+       "day": 45,
+       "caught": 0,
+       "expected": 0.27,
+       "near_caught": 7,
+       "picks": [
+        {
+         "player": 3992,
+         "name": "James Harden",
+         "team": "CLE",
+         "game_id": 401910087,
+         "opponent": "CHI",
+         "home": false,
+         "stat": "pts",
+         "line": 20.4,
+         "bar": 36,
+         "ours": 0.02912,
+         "crazy": 0.034,
+         "got": 19,
+         "boom": false,
+         "near": {
+          "bar": 25,
+          "ours": 0.2735,
+          "crazy": 0.287,
+          "hit": false
+         }
+        },
+        {
+         "player": 4432174,
+         "name": "Cam Thomas",
+         "team": "UTAH",
+         "game_id": 401910089,
+         "opponent": "POR",
+         "home": false,
+         "stat": "pts",
+         "line": 12.9,
+         "bar": 27,
+         "ours": 0.0279,
+         "crazy": 0.033,
+         "got": 17,
+         "boom": false,
+         "near": {
+          "bar": 17,
+          "ours": 0.26958,
+          "crazy": 0.284,
+          "hit": true
+         }
+        },
+        {
+         "player": 5107157,
+         "name": "Ryan Conwell",
+         "team": "MIA",
+         "game_id": 401910086,
+         "opponent": "WSH",
+         "home": true,
+         "stat": "pts",
+         "line": 7.6,
+         "bar": 20,
+         "ours": 0.0258,
+         "crazy": 0.03,
+         "got": 13,
+         "boom": false,
+         "near": {
+          "bar": 11,
+          "ours": 0.27586,
+          "crazy": 0.289,
+          "hit": true
+         }
+        },
+        {
+         "player": 6475,
+         "name": "Klay Thompson",
+         "team": "MIA",
+         "game_id": 401910086,
+         "opponent": "WSH",
+         "home": true,
+         "stat": "pts",
+         "line": 13.3,
+         "bar": 28,
+         "ours": 0.0242,
+         "crazy": 0.03,
+         "got": 18,
+         "boom": false,
+         "near": {
+          "bar": 17,
+          "ours": 0.293,
+          "crazy": 0.313,
+          "hit": true
+         }
+        },
+        {
+         "player": 2990984,
+         "name": "Buddy Hield",
+         "team": "CHI",
+         "game_id": 401910087,
+         "opponent": "CLE",
+         "home": true,
+         "stat": "pts",
+         "line": 12.5,
+         "bar": 27,
+         "ours": 0.0251,
+         "crazy": 0.03,
+         "got": 17,
+         "boom": false,
+         "near": {
+          "bar": 16,
+          "ours": 0.2986,
+          "crazy": 0.315,
+          "hit": true
+         }
+        },
+        {
+         "player": 4397077,
+         "name": "Jaxson Hayes",
+         "team": "UTAH",
+         "game_id": 401910089,
+         "opponent": "POR",
+         "home": false,
+         "stat": "reb",
+         "line": 5.6,
+         "bar": 12,
+         "ours": 0.0292,
+         "crazy": 0.045,
+         "got": 10,
+         "boom": false,
+         "near": {
+          "bar": 8,
+          "ours": 0.2266,
+          "crazy": 0.244,
+          "hit": true
+         }
+        },
+        {
+         "player": 3102530,
+         "name": "Jusuf Nurkic",
+         "team": "UTAH",
+         "game_id": 401910089,
+         "opponent": "POR",
+         "home": false,
+         "stat": "reb",
+         "line": 8.7,
+         "bar": 17,
+         "ours": 0.0277,
+         "crazy": 0.043,
+         "got": 4,
+         "boom": false,
+         "near": {
+          "bar": 11,
+          "ours": 0.2992,
+          "crazy": 0.32,
+          "hit": false
+         }
+        },
+        {
+         "player": 5105565,
+         "name": "Donovan Clingan",
+         "team": "POR",
+         "game_id": 401910089,
+         "opponent": "UTAH",
+         "home": true,
+         "stat": "reb",
+         "line": 11.3,
+         "bar": 20,
+         "ours": 0.0256,
+         "crazy": 0.03,
+         "got": 14,
+         "boom": false,
+         "near": {
+          "bar": 14,
+          "ours": 0.2699,
+          "crazy": 0.277,
+          "hit": true
+         }
+        },
+        {
+         "player": 4683021,
+         "name": "Deni Avdija",
+         "team": "POR",
+         "game_id": 401910089,
+         "opponent": "UTAH",
+         "home": true,
+         "stat": "reb",
+         "line": 6.9,
+         "bar": 14,
+         "ours": 0.0292,
+         "crazy": 0.029,
+         "got": 8,
+         "boom": false,
+         "near": {
+          "bar": 9,
+          "ours": 0.2741,
+          "crazy": 0.274,
+          "hit": false
+         }
+        },
+        {
+         "player": 4066328,
+         "name": "Jarrett Allen",
+         "team": "CLE",
+         "game_id": 401910087,
+         "opponent": "CHI",
+         "home": false,
+         "stat": "reb",
+         "line": 9.3,
+         "bar": 18,
+         "ours": 0.0253,
+         "crazy": 0.029,
+         "got": 12,
+         "boom": false,
+         "near": {
+          "bar": 12,
+          "ours": 0.271,
+          "crazy": 0.277,
+          "hit": true
+         }
+        }
+       ]
+      },
+      {
+       "day": 44,
+       "caught": 0,
+       "expected": 0.28,
+       "near_caught": 1,
+       "picks": [
+        {
+         "player": 4591725,
+         "name": "Ryan Rollins",
+         "team": "MIL",
+         "game_id": 401910080,
+         "opponent": "NY",
+         "home": true,
+         "stat": "pts",
+         "line": 12.1,
+         "bar": 26,
+         "ours": 0.0288,
+         "crazy": 0.038,
+         "got": 13,
+         "boom": false,
+         "near": {
+          "bar": 16,
+          "ours": 0.27796,
+          "crazy": 0.303,
+          "hit": false
+         }
+        },
+        {
+         "player": 5175643,
+         "name": "Egor Demin",
+         "team": "BKN",
+         "game_id": 401910082,
+         "opponent": "OKC",
+         "home": false,
+         "stat": "pts",
+         "line": 10.1,
+         "bar": 23,
+         "ours": 0.02952,
+         "crazy": 0.037,
+         "got": 3,
+         "boom": false,
+         "near": {
+          "bar": 14,
+          "ours": 0.27114,
+          "crazy": 0.291,
+          "hit": false
+         }
+        },
+        {
+         "player": 4278039,
+         "name": "Nickeil Alexander-Walker",
+         "team": "ATL",
+         "game_id": 401910085,
+         "opponent": "IND",
+         "home": true,
+         "stat": "pts",
+         "line": 20.4,
+         "bar": 36,
+         "ours": 0.02912,
+         "crazy": 0.036,
+         "got": 9,
+         "boom": false,
+         "near": {
+          "bar": 25,
+          "ours": 0.2735,
+          "crazy": 0.292,
+          "hit": false
+         }
+        },
+        {
+         "player": 4395702,
+         "name": "Isaiah Joe",
+         "team": "DET",
+         "game_id": 401910076,
+         "opponent": "MEM",
+         "home": true,
+         "stat": "pts",
+         "line": 14.4,
+         "bar": 29,
+         "ours": 0.02816,
+         "crazy": 0.035,
+         "got": 15,
+         "boom": false,
+         "near": {
+          "bar": 19,
+          "ours": 0.25598,
+          "crazy": 0.274,
+          "hit": false
+         }
+        },
+        {
+         "player": 4251,
+         "name": "Paul George",
+         "team": "BOS",
+         "game_id": 401910078,
+         "opponent": "CHA",
+         "home": true,
+         "stat": "pts",
+         "line": 16.1,
+         "bar": 31,
+         "ours": 0.02914,
+         "crazy": 0.035,
+         "got": 21,
+         "boom": false,
+         "near": {
+          "bar": 21,
+          "ours": 0.25456,
+          "crazy": 0.27,
+          "hit": true
+         }
+        },
+        {
+         "player": 4684742,
+         "name": "Ausar Thompson",
+         "team": "DET",
+         "game_id": 401910076,
+         "opponent": "MEM",
+         "home": true,
+         "stat": "reb",
+         "line": 7.0,
+         "bar": 14,
+         "ours": 0.03,
+         "crazy": 0.037,
+         "got": 4,
+         "boom": false,
+         "near": {
+          "bar": 9,
+          "ours": 0.2865,
+          "crazy": 0.296,
+          "hit": false
+         }
+        },
+        {
+         "player": 4898371,
+         "name": "Maxime Raynaud",
+         "team": "SAC",
+         "game_id": 401910083,
+         "opponent": "PHX",
+         "home": false,
+         "stat": "reb",
+         "line": 9.3,
+         "bar": 18,
+         "ours": 0.0253,
+         "crazy": 0.037,
+         "got": 2,
+         "boom": false,
+         "near": {
+          "bar": 12,
+          "ours": 0.271,
+          "crazy": 0.288,
+          "hit": false
+         }
+        },
+        {
+         "player": 4431679,
+         "name": "Precious Achiuwa",
+         "team": "SAC",
+         "game_id": 401910083,
+         "opponent": "PHX",
+         "home": false,
+         "stat": "reb",
+         "line": 6.8,
+         "bar": 14,
+         "ours": 0.0265,
+         "crazy": 0.036,
+         "got": 2,
+         "boom": false,
+         "near": {
+          "bar": 9,
+          "ours": 0.2594,
+          "crazy": 0.272,
+          "hit": false
+         }
+        },
+        {
+         "player": 3155942,
+         "name": "Domantas Sabonis",
+         "team": "SAC",
+         "game_id": 401910083,
+         "opponent": "PHX",
+         "home": false,
+         "stat": "reb",
+         "line": 12.3,
+         "bar": 21,
+         "ours": 0.0273,
+         "crazy": 0.033,
+         "got": 11,
+         "boom": false,
+         "near": {
+          "bar": 15,
+          "ours": 0.2671,
+          "crazy": 0.275,
+          "hit": false
+         }
+        },
+        {
+         "player": 5174983,
+         "name": "Aday Mara",
+         "team": "OKC",
+         "game_id": 401910082,
+         "opponent": "BKN",
+         "home": true,
+         "stat": "reb",
+         "line": 7.9,
+         "bar": 16,
+         "ours": 0.0221,
+         "crazy": 0.032,
+         "got": 8,
+         "boom": false,
+         "near": {
+          "bar": 10,
+          "ours": 0.2912,
+          "crazy": 0.308,
+          "hit": false
+         }
+        }
+       ]
+      },
+      {
+       "day": 43,
+       "caught": 1,
+       "expected": 0.28,
+       "near_caught": 2,
+       "picks": [
+        {
+         "player": 4683678,
+         "name": "Scoot Henderson",
+         "team": "POR",
+         "game_id": 401910074,
+         "opponent": "MIN",
+         "home": true,
+         "stat": "pts",
+         "line": 13.8,
+         "bar": 28,
+         "ours": 0.02886,
+         "crazy": 0.038,
+         "got": 11,
+         "boom": false,
+         "near": {
+          "bar": 18,
+          "ours": 0.27084,
+          "crazy": 0.295,
+          "hit": false
+         }
+        },
+        {
+         "player": 6475,
+         "name": "Klay Thompson",
+         "team": "MIA",
+         "game_id": 401910070,
+         "opponent": "ATL",
+         "home": true,
+         "stat": "pts",
+         "line": 12.1,
+         "bar": 26,
+         "ours": 0.0288,
+         "crazy": 0.034,
+         "got": 27,
+         "boom": true,
+         "near": {
+          "bar": 16,
+          "ours": 0.27796,
+          "crazy": 0.293,
+          "hit": true
+         }
+        },
+        {
+         "player": 4066436,
+         "name": "De'Anthony Melton",
+         "team": "GS",
+         "game_id": 401910075,
+         "opponent": "UTAH",
+         "home": true,
+         "stat": "pts",
+         "line": 11.2,
+         "bar": 25,
+         "ours": 0.02728,
+         "crazy": 0.034,
+         "got": 13,
+         "boom": false,
+         "near": {
+          "bar": 15,
+          "ours": 0.28388,
+          "crazy": 0.304,
+          "hit": false
+         }
+        },
+        {
+         "player": 4437244,
+         "name": "Jalen Green",
+         "team": "PHX",
+         "game_id": 401910073,
+         "opponent": "LAC",
+         "home": true,
+         "stat": "pts",
+         "line": 14.5,
+         "bar": 29,
+         "ours": 0.0293,
+         "crazy": 0.034,
+         "got": 13,
+         "boom": false,
+         "near": {
+          "bar": 19,
+          "ours": 0.2616,
+          "crazy": 0.274,
+          "hit": false
+         }
+        },
+        {
+         "player": 4711272,
+         "name": "Reed Sheppard",
+         "team": "HOU",
+         "game_id": 401910072,
+         "opponent": "TOR",
+         "home": true,
+         "stat": "pts",
+         "line": 9.4,
+         "bar": 22,
+         "ours": 0.02822,
+         "crazy": 0.032,
+         "got": 12,
+         "boom": false,
+         "near": {
+          "bar": 13,
+          "ours": 0.28006,
+          "crazy": 0.291,
+          "hit": false
+         }
+        },
+        {
+         "player": 4397886,
+         "name": "Charles Bassey",
+         "team": "GS",
+         "game_id": 401910075,
+         "opponent": "UTAH",
+         "home": true,
+         "stat": "reb",
+         "line": 8.8,
+         "bar": 17,
+         "ours": 0.0284,
+         "crazy": 0.053,
+         "got": 6,
+         "boom": false,
+         "near": {
+          "bar": 12,
+          "ours": 0.2119,
+          "crazy": 0.236,
+          "hit": false
+         }
+        },
+        {
+         "player": 3102530,
+         "name": "Jusuf Nurkic",
+         "team": "UTAH",
+         "game_id": 401910075,
+         "opponent": "GS",
+         "home": false,
+         "stat": "reb",
+         "line": 8.7,
+         "bar": 17,
+         "ours": 0.0277,
+         "crazy": 0.038,
+         "got": 7,
+         "boom": false,
+         "near": {
+          "bar": 11,
+          "ours": 0.2992,
+          "crazy": 0.314,
+          "hit": false
+         }
+        },
+        {
+         "player": 3059318,
+         "name": "Joel Embiid",
+         "team": "PHI",
+         "game_id": 401910069,
+         "opponent": "MEM",
+         "home": true,
+         "stat": "reb",
+         "line": 7.7,
+         "bar": 15,
+         "ours": 0.0272,
+         "crazy": 0.037,
+         "got": 11,
+         "boom": false,
+         "near": {
+          "bar": 10,
+          "ours": 0.2662,
+          "crazy": 0.279,
+          "hit": true
+         }
+        },
+        {
+         "player": 4871145,
+         "name": "Josh Giddey",
+         "team": "CHI",
+         "game_id": 401910071,
+         "opponent": "NY",
+         "home": true,
+         "stat": "reb",
+         "line": 6.8,
+         "bar": 14,
+         "ours": 0.0265,
+         "crazy": 0.036,
+         "got": 4,
+         "boom": false,
+         "near": {
+          "bar": 9,
+          "ours": 0.2594,
+          "crazy": 0.272,
+          "hit": false
+         }
+        },
+        {
+         "player": 4278067,
+         "name": "Nic Claxton",
+         "team": "CHI",
+         "game_id": 401910071,
+         "opponent": "NY",
+         "home": true,
+         "stat": "reb",
+         "line": 4.8,
+         "bar": 11,
+         "ours": 0.0242,
+         "crazy": 0.033,
+         "got": 3,
+         "boom": false,
+         "near": {
+          "bar": 7,
+          "ours": 0.2347,
+          "crazy": 0.247,
+          "hit": false
+         }
+        }
+       ]
+      }
+     ]
+    },
+    "session": "actual",
+    "sessions": [
+     {
+      "name": "early",
+      "opens": "2026-12-03T22:30:00+03:00",
+      "taken": "2026-12-03T22:30:04+03:00",
+      "calls_from": null,
+      "booms": [
+       {
+        "player": 3992,
+        "name": "James Harden",
+        "team": "CLE",
+        "game_id": 401910087,
+        "opponent": "CHI",
+        "home": false,
+        "stat": "pts",
+        "line": 20.4,
+        "bar": 36,
+        "ours": 0.02912,
+        "crazy": 0.034,
+        "got": 19,
+        "boom": false,
+        "near": {
+         "bar": 25,
+         "ours": 0.2735,
+         "crazy": 0.287,
+         "hit": false
+        },
+        "tip": "2026-12-04T01:00:00+00:00",
+        "beliefs": [
+         {
+          "belief": "watch",
+          "value": 0.034,
+          "push": 0.0049
+         }
+        ]
+       },
+       {
+        "player": 4432174,
+        "name": "Cam Thomas",
+        "team": "UTAH",
+        "game_id": 401910089,
+        "opponent": "POR",
+        "home": false,
+        "stat": "pts",
+        "line": 12.9,
+        "bar": 27,
+        "ours": 0.0279,
+        "crazy": 0.033,
+        "got": 17,
+        "boom": false,
+        "near": {
+         "bar": 17,
+         "ours": 0.26958,
+         "crazy": 0.284,
+         "hit": true
+        },
+        "tip": "2026-12-04T03:00:00+00:00",
+        "beliefs": [
+         {
+          "belief": "watch",
+          "value": 0.033,
+          "push": 0.0051
+         }
+        ]
+       },
+       {
+        "player": 3995,
+        "name": "Jrue Holiday",
+        "team": "POR",
+        "game_id": 401910089,
+        "opponent": "UTAH",
+        "home": true,
+        "stat": "pts",
+        "line": 13.9,
+        "bar": 28,
+        "ours": 0.02988,
+        "crazy": 0.031,
+        "got": 12,
+        "boom": false,
+        "near": {
+         "bar": 18,
+         "ours": 0.27612,
+         "crazy": 0.279,
+         "hit": false
+        },
+        "tip": "2026-12-04T03:00:00+00:00",
+        "beliefs": [
+         {
+          "belief": "watch",
+          "value": 0.031,
+          "push": 0.0011
+         }
+        ]
+       },
+       {
+        "player": 6475,
+        "name": "Klay Thompson",
+        "team": "MIA",
+        "game_id": 401910086,
+        "opponent": "WSH",
+        "home": true,
+        "stat": "pts",
+        "line": 13.3,
+        "bar": 28,
+        "ours": 0.0242,
+        "crazy": 0.03,
+        "got": 18,
+        "boom": false,
+        "near": {
+         "bar": 17,
+         "ours": 0.293,
+         "crazy": 0.313,
+         "hit": true
+        },
+        "tip": "2026-12-04T00:30:00+00:00",
+        "beliefs": [
+         {
+          "belief": "watch",
+          "value": 0.03,
+          "push": 0.0058
+         }
+        ]
+       },
+       {
+        "player": 2990984,
+        "name": "Buddy Hield",
+        "team": "CHI",
+        "game_id": 401910087,
+        "opponent": "CLE",
+        "home": true,
+        "stat": "pts",
+        "line": 12.5,
+        "bar": 27,
+        "ours": 0.0251,
+        "crazy": 0.03,
+        "got": 17,
+        "boom": false,
+        "near": {
+         "bar": 16,
+         "ours": 0.2986,
+         "crazy": 0.315,
+         "hit": true
+        },
+        "tip": "2026-12-04T01:00:00+00:00",
+        "beliefs": [
+         {
+          "belief": "watch",
+          "value": 0.03,
+          "push": 0.0049
+         }
+        ]
+       },
+       {
+        "player": 4397077,
+        "name": "Jaxson Hayes",
+        "team": "UTAH",
+        "game_id": 401910089,
+        "opponent": "POR",
+        "home": false,
+        "stat": "reb",
+        "line": 5.6,
+        "bar": 12,
+        "ours": 0.0292,
+        "crazy": 0.045,
+        "got": 10,
+        "boom": false,
+        "near": {
+         "bar": 8,
+         "ours": 0.2266,
+         "crazy": 0.244,
+         "hit": true
+        },
+        "tip": "2026-12-04T03:00:00+00:00",
+        "beliefs": [
+         {
+          "belief": "watch",
+          "value": 0.045,
+          "push": 0.0158
+         }
+        ]
+       },
+       {
+        "player": 3102530,
+        "name": "Jusuf Nurkic",
+        "team": "UTAH",
+        "game_id": 401910089,
+        "opponent": "POR",
+        "home": false,
+        "stat": "reb",
+        "line": 8.7,
+        "bar": 17,
+        "ours": 0.0277,
+        "crazy": 0.043,
+        "got": 4,
+        "boom": false,
+        "near": {
+         "bar": 11,
+         "ours": 0.2992,
+         "crazy": 0.32,
+         "hit": false
+        },
+        "tip": "2026-12-04T03:00:00+00:00",
+        "beliefs": [
+         {
+          "belief": "watch",
+          "value": 0.043,
+          "push": 0.0153
+         }
+        ]
+       },
+       {
+        "player": 4066328,
+        "name": "Jarrett Allen",
+        "team": "CLE",
+        "game_id": 401910087,
+        "opponent": "CHI",
+        "home": false,
+        "stat": "reb",
+        "line": 9.3,
+        "bar": 18,
+        "ours": 0.0253,
+        "crazy": 0.029,
+        "got": 12,
+        "boom": false,
+        "near": {
+         "bar": 12,
+         "ours": 0.271,
+         "crazy": 0.277,
+         "hit": true
+        },
+        "tip": "2026-12-04T01:00:00+00:00",
+        "beliefs": [
+         {
+          "belief": "watch",
+          "value": 0.029,
+          "push": 0.0037
+         }
+        ]
+       },
+       {
+        "player": 5105565,
+        "name": "Donovan Clingan",
+        "team": "POR",
+        "game_id": 401910089,
+        "opponent": "UTAH",
+        "home": true,
+        "stat": "reb",
+        "line": 11.1,
+        "bar": 20,
+        "ours": 0.0231,
+        "crazy": 0.028,
+        "got": 14,
+        "boom": false,
+        "near": {
+         "bar": 14,
+         "ours": 0.2651,
+         "crazy": 0.273,
+         "hit": true
+        },
+        "tip": "2026-12-04T03:00:00+00:00",
+        "beliefs": [
+         {
+          "belief": "watch",
+          "value": 0.028,
+          "push": 0.0049
+         }
+        ]
+       },
+       {
+        "player": 4683021,
+        "name": "Deni Avdija",
+        "team": "POR",
+        "game_id": 401910089,
+        "opponent": "UTAH",
+        "home": true,
+        "stat": "reb",
+        "line": 6.8,
+        "bar": 14,
+        "ours": 0.0265,
+        "crazy": 0.027,
+        "got": 8,
+        "boom": false,
+        "near": {
+         "bar": 9,
+         "ours": 0.2594,
+         "crazy": 0.26,
+         "hit": false
+        },
+        "tip": "2026-12-04T03:00:00+00:00",
+        "beliefs": [
+         {
+          "belief": "watch",
+          "value": 0.027,
+          "push": 0.0005
+         }
+        ]
+       }
+      ],
+      "boom_record": {
+       "nights": 2,
+       "picks": 20,
+       "caught": 0,
+       "expected": 0.54,
+       "edge": -0.272,
+       "edge_low": -0.28,
+       "edge_high": -0.264,
+       "leading": false,
+       "near": {
+        "nights": 2,
+        "picks": 20,
+        "caught": 7,
+        "expected": 5.44,
+        "edge": 0.78,
+        "edge_low": -4.097,
+        "edge_high": 5.656,
+        "leading": false,
+        "said": 5.72
+       },
+       "by_night": [
+        {
+         "day": 45,
+         "caught": 0,
+         "expected": 0.27,
+         "near_caught": 6,
+         "picks": [
+          {
+           "player": 3992,
+           "name": "James Harden",
+           "team": "CLE",
+           "game_id": 401910087,
+           "opponent": "CHI",
+           "home": false,
+           "stat": "pts",
+           "line": 20.4,
+           "bar": 36,
+           "ours": 0.02912,
+           "crazy": 0.034,
+           "got": 19,
+           "boom": false,
+           "near": {
+            "bar": 25,
+            "ours": 0.2735,
+            "crazy": 0.287,
+            "hit": false
+           }
+          },
+          {
+           "player": 4432174,
+           "name": "Cam Thomas",
+           "team": "UTAH",
+           "game_id": 401910089,
+           "opponent": "POR",
+           "home": false,
+           "stat": "pts",
+           "line": 12.9,
+           "bar": 27,
+           "ours": 0.0279,
+           "crazy": 0.033,
+           "got": 17,
+           "boom": false,
+           "near": {
+            "bar": 17,
+            "ours": 0.26958,
+            "crazy": 0.284,
+            "hit": true
+           }
+          },
+          {
+           "player": 3995,
+           "name": "Jrue Holiday",
+           "team": "POR",
+           "game_id": 401910089,
+           "opponent": "UTAH",
+           "home": true,
+           "stat": "pts",
+           "line": 13.9,
+           "bar": 28,
+           "ours": 0.02988,
+           "crazy": 0.031,
+           "got": 12,
+           "boom": false,
+           "near": {
+            "bar": 18,
+            "ours": 0.27612,
+            "crazy": 0.279,
+            "hit": false
+           }
+          },
+          {
+           "player": 6475,
+           "name": "Klay Thompson",
+           "team": "MIA",
+           "game_id": 401910086,
+           "opponent": "WSH",
+           "home": true,
+           "stat": "pts",
+           "line": 13.3,
+           "bar": 28,
+           "ours": 0.0242,
+           "crazy": 0.03,
+           "got": 18,
+           "boom": false,
+           "near": {
+            "bar": 17,
+            "ours": 0.293,
+            "crazy": 0.313,
+            "hit": true
+           }
+          },
+          {
+           "player": 2990984,
+           "name": "Buddy Hield",
+           "team": "CHI",
+           "game_id": 401910087,
+           "opponent": "CLE",
+           "home": true,
+           "stat": "pts",
+           "line": 12.5,
+           "bar": 27,
+           "ours": 0.0251,
+           "crazy": 0.03,
+           "got": 17,
+           "boom": false,
+           "near": {
+            "bar": 16,
+            "ours": 0.2986,
+            "crazy": 0.315,
+            "hit": true
+           }
+          },
+          {
+           "player": 4397077,
+           "name": "Jaxson Hayes",
+           "team": "UTAH",
+           "game_id": 401910089,
+           "opponent": "POR",
+           "home": false,
+           "stat": "reb",
+           "line": 5.6,
+           "bar": 12,
+           "ours": 0.0292,
+           "crazy": 0.045,
+           "got": 10,
+           "boom": false,
+           "near": {
+            "bar": 8,
+            "ours": 0.2266,
+            "crazy": 0.244,
+            "hit": true
+           }
+          },
+          {
+           "player": 3102530,
+           "name": "Jusuf Nurkic",
+           "team": "UTAH",
+           "game_id": 401910089,
+           "opponent": "POR",
+           "home": false,
+           "stat": "reb",
+           "line": 8.7,
+           "bar": 17,
+           "ours": 0.0277,
+           "crazy": 0.043,
+           "got": 4,
+           "boom": false,
+           "near": {
+            "bar": 11,
+            "ours": 0.2992,
+            "crazy": 0.32,
+            "hit": false
+           }
+          },
+          {
+           "player": 4066328,
+           "name": "Jarrett Allen",
+           "team": "CLE",
+           "game_id": 401910087,
+           "opponent": "CHI",
+           "home": false,
+           "stat": "reb",
+           "line": 9.3,
+           "bar": 18,
+           "ours": 0.0253,
+           "crazy": 0.029,
+           "got": 12,
+           "boom": false,
+           "near": {
+            "bar": 12,
+            "ours": 0.271,
+            "crazy": 0.277,
+            "hit": true
+           }
+          },
+          {
+           "player": 5105565,
+           "name": "Donovan Clingan",
+           "team": "POR",
+           "game_id": 401910089,
+           "opponent": "UTAH",
+           "home": true,
+           "stat": "reb",
+           "line": 11.1,
+           "bar": 20,
+           "ours": 0.0231,
+           "crazy": 0.028,
+           "got": 14,
+           "boom": false,
+           "near": {
+            "bar": 14,
+            "ours": 0.2651,
+            "crazy": 0.273,
+            "hit": true
+           }
+          },
+          {
+           "player": 4683021,
+           "name": "Deni Avdija",
+           "team": "POR",
+           "game_id": 401910089,
+           "opponent": "UTAH",
+           "home": true,
+           "stat": "reb",
+           "line": 6.8,
+           "bar": 14,
+           "ours": 0.0265,
+           "crazy": 0.027,
+           "got": 8,
+           "boom": false,
+           "near": {
+            "bar": 9,
+            "ours": 0.2594,
+            "crazy": 0.26,
+            "hit": false
+           }
+          }
+         ]
+        },
+        {
+         "day": 44,
+         "caught": 0,
+         "expected": 0.28,
+         "near_caught": 1,
+         "picks": [
+          {
+           "player": 4591725,
+           "name": "Ryan Rollins",
+           "team": "MIL",
+           "game_id": 401910080,
+           "opponent": "NY",
+           "home": true,
+           "stat": "pts",
+           "line": 12.1,
+           "bar": 26,
+           "ours": 0.0288,
+           "crazy": 0.038,
+           "got": 13,
+           "boom": false,
+           "near": {
+            "bar": 16,
+            "ours": 0.27796,
+            "crazy": 0.303,
+            "hit": false
+           }
+          },
+          {
+           "player": 5175643,
+           "name": "Egor Demin",
+           "team": "BKN",
+           "game_id": 401910082,
+           "opponent": "OKC",
+           "home": false,
+           "stat": "pts",
+           "line": 10.1,
+           "bar": 23,
+           "ours": 0.02952,
+           "crazy": 0.037,
+           "got": 3,
+           "boom": false,
+           "near": {
+            "bar": 14,
+            "ours": 0.27114,
+            "crazy": 0.291,
+            "hit": false
+           }
+          },
+          {
+           "player": 4278039,
+           "name": "Nickeil Alexander-Walker",
+           "team": "ATL",
+           "game_id": 401910085,
+           "opponent": "IND",
+           "home": true,
+           "stat": "pts",
+           "line": 20.4,
+           "bar": 36,
+           "ours": 0.02912,
+           "crazy": 0.036,
+           "got": 9,
+           "boom": false,
+           "near": {
+            "bar": 25,
+            "ours": 0.2735,
+            "crazy": 0.292,
+            "hit": false
+           }
+          },
+          {
+           "player": 4395702,
+           "name": "Isaiah Joe",
+           "team": "DET",
+           "game_id": 401910076,
+           "opponent": "MEM",
+           "home": true,
+           "stat": "pts",
+           "line": 14.4,
+           "bar": 29,
+           "ours": 0.02816,
+           "crazy": 0.035,
+           "got": 15,
+           "boom": false,
+           "near": {
+            "bar": 19,
+            "ours": 0.25598,
+            "crazy": 0.274,
+            "hit": false
+           }
+          },
+          {
+           "player": 4251,
+           "name": "Paul George",
+           "team": "BOS",
+           "game_id": 401910078,
+           "opponent": "CHA",
+           "home": true,
+           "stat": "pts",
+           "line": 16.1,
+           "bar": 31,
+           "ours": 0.02914,
+           "crazy": 0.035,
+           "got": 21,
+           "boom": false,
+           "near": {
+            "bar": 21,
+            "ours": 0.25456,
+            "crazy": 0.27,
+            "hit": true
+           }
+          },
+          {
+           "player": 4684742,
+           "name": "Ausar Thompson",
+           "team": "DET",
+           "game_id": 401910076,
+           "opponent": "MEM",
+           "home": true,
+           "stat": "reb",
+           "line": 7.0,
+           "bar": 14,
+           "ours": 0.03,
+           "crazy": 0.037,
+           "got": 4,
+           "boom": false,
+           "near": {
+            "bar": 9,
+            "ours": 0.2865,
+            "crazy": 0.296,
+            "hit": false
+           }
+          },
+          {
+           "player": 4898371,
+           "name": "Maxime Raynaud",
+           "team": "SAC",
+           "game_id": 401910083,
+           "opponent": "PHX",
+           "home": false,
+           "stat": "reb",
+           "line": 9.3,
+           "bar": 18,
+           "ours": 0.0253,
+           "crazy": 0.037,
+           "got": 2,
+           "boom": false,
+           "near": {
+            "bar": 12,
+            "ours": 0.271,
+            "crazy": 0.288,
+            "hit": false
+           }
+          },
+          {
+           "player": 4431679,
+           "name": "Precious Achiuwa",
+           "team": "SAC",
+           "game_id": 401910083,
+           "opponent": "PHX",
+           "home": false,
+           "stat": "reb",
+           "line": 6.8,
+           "bar": 14,
+           "ours": 0.0265,
+           "crazy": 0.036,
+           "got": 2,
+           "boom": false,
+           "near": {
+            "bar": 9,
+            "ours": 0.2594,
+            "crazy": 0.272,
+            "hit": false
+           }
+          },
+          {
+           "player": 3155942,
+           "name": "Domantas Sabonis",
+           "team": "SAC",
+           "game_id": 401910083,
+           "opponent": "PHX",
+           "home": false,
+           "stat": "reb",
+           "line": 12.3,
+           "bar": 21,
+           "ours": 0.0273,
+           "crazy": 0.033,
+           "got": 11,
+           "boom": false,
+           "near": {
+            "bar": 15,
+            "ours": 0.2671,
+            "crazy": 0.275,
+            "hit": false
+           }
+          },
+          {
+           "player": 5174983,
+           "name": "Aday Mara",
+           "team": "OKC",
+           "game_id": 401910082,
+           "opponent": "BKN",
+           "home": true,
+           "stat": "reb",
+           "line": 7.9,
+           "bar": 16,
+           "ours": 0.0221,
+           "crazy": 0.032,
+           "got": 8,
+           "boom": false,
+           "near": {
+            "bar": 10,
+            "ours": 0.2912,
+            "crazy": 0.308,
+            "hit": false
+           }
+          }
+         ]
+        }
+       ]
+      }
+     },
+     {
+      "name": "actual",
+      "opens": "2026-12-04T02:00:00+03:00",
+      "taken": "2026-12-04T02:00:03+03:00",
+      "calls_from": null,
+      "booms": [
+       {
+        "player": 3992,
+        "name": "James Harden",
+        "team": "CLE",
+        "game_id": 401910087,
+        "opponent": "CHI",
+        "home": false,
+        "stat": "pts",
+        "line": 20.4,
+        "bar": 36,
+        "ours": 0.02912,
+        "crazy": 0.034,
+        "got": 19,
+        "boom": false,
+        "near": {
+         "bar": 25,
+         "ours": 0.2735,
+         "crazy": 0.287,
+         "hit": false
+        },
+        "tip": "2026-12-04T01:00:00+00:00",
+        "beliefs": [
+         {
+          "belief": "watch",
+          "value": 0.034,
+          "push": 0.0049
+         }
+        ]
+       },
+       {
+        "player": 4432174,
+        "name": "Cam Thomas",
+        "team": "UTAH",
+        "game_id": 401910089,
+        "opponent": "POR",
+        "home": false,
+        "stat": "pts",
+        "line": 12.9,
+        "bar": 27,
+        "ours": 0.0279,
+        "crazy": 0.033,
+        "got": 17,
+        "boom": false,
+        "near": {
+         "bar": 17,
+         "ours": 0.26958,
+         "crazy": 0.284,
+         "hit": true
+        },
+        "tip": "2026-12-04T03:00:00+00:00",
+        "beliefs": [
+         {
+          "belief": "watch",
+          "value": 0.033,
+          "push": 0.0051
+         }
+        ]
+       },
+       {
+        "player": 5107157,
+        "name": "Ryan Conwell",
+        "team": "MIA",
+        "game_id": 401910086,
+        "opponent": "WSH",
+        "home": true,
+        "stat": "pts",
+        "line": 7.6,
+        "bar": 20,
+        "ours": 0.0258,
+        "crazy": 0.03,
+        "got": 13,
+        "boom": false,
+        "near": {
+         "bar": 11,
+         "ours": 0.27586,
+         "crazy": 0.289,
+         "hit": true
+        },
+        "tip": "2026-12-04T00:30:00+00:00",
+        "beliefs": [
+         {
+          "belief": "watch",
+          "value": 0.03,
+          "push": 0.0042
+         }
+        ]
+       },
+       {
+        "player": 6475,
+        "name": "Klay Thompson",
+        "team": "MIA",
+        "game_id": 401910086,
+        "opponent": "WSH",
+        "home": true,
+        "stat": "pts",
+        "line": 13.3,
+        "bar": 28,
+        "ours": 0.0242,
+        "crazy": 0.03,
+        "got": 18,
+        "boom": false,
+        "near": {
+         "bar": 17,
+         "ours": 0.293,
+         "crazy": 0.313,
+         "hit": true
+        },
+        "tip": "2026-12-04T00:30:00+00:00",
+        "beliefs": [
+         {
+          "belief": "watch",
+          "value": 0.03,
+          "push": 0.0058
+         }
+        ]
+       },
+       {
+        "player": 2990984,
+        "name": "Buddy Hield",
+        "team": "CHI",
+        "game_id": 401910087,
+        "opponent": "CLE",
+        "home": true,
+        "stat": "pts",
+        "line": 12.5,
+        "bar": 27,
+        "ours": 0.0251,
+        "crazy": 0.03,
+        "got": 17,
+        "boom": false,
+        "near": {
+         "bar": 16,
+         "ours": 0.2986,
+         "crazy": 0.315,
+         "hit": true
+        },
+        "tip": "2026-12-04T01:00:00+00:00",
+        "beliefs": [
+         {
+          "belief": "watch",
+          "value": 0.03,
+          "push": 0.0049
+         }
+        ]
+       },
+       {
+        "player": 4397077,
+        "name": "Jaxson Hayes",
+        "team": "UTAH",
+        "game_id": 401910089,
+        "opponent": "POR",
+        "home": false,
+        "stat": "reb",
+        "line": 5.6,
+        "bar": 12,
+        "ours": 0.0292,
+        "crazy": 0.045,
+        "got": 10,
+        "boom": false,
+        "near": {
+         "bar": 8,
+         "ours": 0.2266,
+         "crazy": 0.244,
+         "hit": true
+        },
+        "tip": "2026-12-04T03:00:00+00:00",
+        "beliefs": [
+         {
+          "belief": "watch",
+          "value": 0.045,
+          "push": 0.0158
+         }
+        ]
+       },
+       {
+        "player": 3102530,
+        "name": "Jusuf Nurkic",
+        "team": "UTAH",
+        "game_id": 401910089,
+        "opponent": "POR",
+        "home": false,
+        "stat": "reb",
+        "line": 8.7,
+        "bar": 17,
+        "ours": 0.0277,
+        "crazy": 0.043,
+        "got": 4,
+        "boom": false,
+        "near": {
+         "bar": 11,
+         "ours": 0.2992,
+         "crazy": 0.32,
+         "hit": false
+        },
+        "tip": "2026-12-04T03:00:00+00:00",
+        "beliefs": [
+         {
+          "belief": "watch",
+          "value": 0.043,
+          "push": 0.0153
+         }
+        ]
+       },
+       {
+        "player": 5105565,
+        "name": "Donovan Clingan",
+        "team": "POR",
+        "game_id": 401910089,
+        "opponent": "UTAH",
+        "home": true,
+        "stat": "reb",
+        "line": 11.3,
+        "bar": 20,
+        "ours": 0.0256,
+        "crazy": 0.03,
+        "got": 14,
+        "boom": false,
+        "near": {
+         "bar": 14,
+         "ours": 0.2699,
+         "crazy": 0.277,
+         "hit": true
+        },
+        "tip": "2026-12-04T03:00:00+00:00",
+        "beliefs": [
+         {
+          "belief": "watch",
+          "value": 0.03,
+          "push": 0.0044
+         }
+        ]
+       },
+       {
+        "player": 4683021,
+        "name": "Deni Avdija",
+        "team": "POR",
+        "game_id": 401910089,
+        "opponent": "UTAH",
+        "home": true,
+        "stat": "reb",
+        "line": 6.9,
+        "bar": 14,
+        "ours": 0.0292,
+        "crazy": 0.029,
+        "got": 8,
+        "boom": false,
+        "near": {
+         "bar": 9,
+         "ours": 0.2741,
+         "crazy": 0.274,
+         "hit": false
+        },
+        "tip": "2026-12-04T03:00:00+00:00",
+        "beliefs": [
+         {
+          "belief": "watch",
+          "value": 0.029,
+          "push": -0.0002
+         }
+        ]
+       },
+       {
+        "player": 4066328,
+        "name": "Jarrett Allen",
+        "team": "CLE",
+        "game_id": 401910087,
+        "opponent": "CHI",
+        "home": false,
+        "stat": "reb",
+        "line": 9.3,
+        "bar": 18,
+        "ours": 0.0253,
+        "crazy": 0.029,
+        "got": 12,
+        "boom": false,
+        "near": {
+         "bar": 12,
+         "ours": 0.271,
+         "crazy": 0.277,
+         "hit": true
+        },
+        "tip": "2026-12-04T01:00:00+00:00",
+        "beliefs": [
+         {
+          "belief": "watch",
+          "value": 0.029,
+          "push": 0.0037
+         }
+        ]
+       }
+      ],
+      "boom_record": {
+       "nights": 3,
+       "picks": 30,
+       "caught": 1,
+       "expected": 0.82,
+       "edge": 0.059,
+       "edge_low": -0.591,
+       "edge_high": 0.71,
+       "leading": false,
+       "near": {
+        "nights": 3,
+        "picks": 30,
+        "caught": 10,
+        "expected": 8.11,
+        "edge": 0.632,
+        "edge_low": -2.964,
+        "edge_high": 4.227,
+        "leading": false,
+        "said": 8.55
+       },
+       "by_night": [
+        {
+         "day": 45,
+         "caught": 0,
+         "expected": 0.27,
+         "near_caught": 7,
+         "picks": [
+          {
+           "player": 3992,
+           "name": "James Harden",
+           "team": "CLE",
+           "game_id": 401910087,
+           "opponent": "CHI",
+           "home": false,
+           "stat": "pts",
+           "line": 20.4,
+           "bar": 36,
+           "ours": 0.02912,
+           "crazy": 0.034,
+           "got": 19,
+           "boom": false,
+           "near": {
+            "bar": 25,
+            "ours": 0.2735,
+            "crazy": 0.287,
+            "hit": false
+           }
+          },
+          {
+           "player": 4432174,
+           "name": "Cam Thomas",
+           "team": "UTAH",
+           "game_id": 401910089,
+           "opponent": "POR",
+           "home": false,
+           "stat": "pts",
+           "line": 12.9,
+           "bar": 27,
+           "ours": 0.0279,
+           "crazy": 0.033,
+           "got": 17,
+           "boom": false,
+           "near": {
+            "bar": 17,
+            "ours": 0.26958,
+            "crazy": 0.284,
+            "hit": true
+           }
+          },
+          {
+           "player": 5107157,
+           "name": "Ryan Conwell",
+           "team": "MIA",
+           "game_id": 401910086,
+           "opponent": "WSH",
+           "home": true,
+           "stat": "pts",
+           "line": 7.6,
+           "bar": 20,
+           "ours": 0.0258,
+           "crazy": 0.03,
+           "got": 13,
+           "boom": false,
+           "near": {
+            "bar": 11,
+            "ours": 0.27586,
+            "crazy": 0.289,
+            "hit": true
+           }
+          },
+          {
+           "player": 6475,
+           "name": "Klay Thompson",
+           "team": "MIA",
+           "game_id": 401910086,
+           "opponent": "WSH",
+           "home": true,
+           "stat": "pts",
+           "line": 13.3,
+           "bar": 28,
+           "ours": 0.0242,
+           "crazy": 0.03,
+           "got": 18,
+           "boom": false,
+           "near": {
+            "bar": 17,
+            "ours": 0.293,
+            "crazy": 0.313,
+            "hit": true
+           }
+          },
+          {
+           "player": 2990984,
+           "name": "Buddy Hield",
+           "team": "CHI",
+           "game_id": 401910087,
+           "opponent": "CLE",
+           "home": true,
+           "stat": "pts",
+           "line": 12.5,
+           "bar": 27,
+           "ours": 0.0251,
+           "crazy": 0.03,
+           "got": 17,
+           "boom": false,
+           "near": {
+            "bar": 16,
+            "ours": 0.2986,
+            "crazy": 0.315,
+            "hit": true
+           }
+          },
+          {
+           "player": 4397077,
+           "name": "Jaxson Hayes",
+           "team": "UTAH",
+           "game_id": 401910089,
+           "opponent": "POR",
+           "home": false,
+           "stat": "reb",
+           "line": 5.6,
+           "bar": 12,
+           "ours": 0.0292,
+           "crazy": 0.045,
+           "got": 10,
+           "boom": false,
+           "near": {
+            "bar": 8,
+            "ours": 0.2266,
+            "crazy": 0.244,
+            "hit": true
+           }
+          },
+          {
+           "player": 3102530,
+           "name": "Jusuf Nurkic",
+           "team": "UTAH",
+           "game_id": 401910089,
+           "opponent": "POR",
+           "home": false,
+           "stat": "reb",
+           "line": 8.7,
+           "bar": 17,
+           "ours": 0.0277,
+           "crazy": 0.043,
+           "got": 4,
+           "boom": false,
+           "near": {
+            "bar": 11,
+            "ours": 0.2992,
+            "crazy": 0.32,
+            "hit": false
+           }
+          },
+          {
+           "player": 5105565,
+           "name": "Donovan Clingan",
+           "team": "POR",
+           "game_id": 401910089,
+           "opponent": "UTAH",
+           "home": true,
+           "stat": "reb",
+           "line": 11.3,
+           "bar": 20,
+           "ours": 0.0256,
+           "crazy": 0.03,
+           "got": 14,
+           "boom": false,
+           "near": {
+            "bar": 14,
+            "ours": 0.2699,
+            "crazy": 0.277,
+            "hit": true
+           }
+          },
+          {
+           "player": 4683021,
+           "name": "Deni Avdija",
+           "team": "POR",
+           "game_id": 401910089,
+           "opponent": "UTAH",
+           "home": true,
+           "stat": "reb",
+           "line": 6.9,
+           "bar": 14,
+           "ours": 0.0292,
+           "crazy": 0.029,
+           "got": 8,
+           "boom": false,
+           "near": {
+            "bar": 9,
+            "ours": 0.2741,
+            "crazy": 0.274,
+            "hit": false
+           }
+          },
+          {
+           "player": 4066328,
+           "name": "Jarrett Allen",
+           "team": "CLE",
+           "game_id": 401910087,
+           "opponent": "CHI",
+           "home": false,
+           "stat": "reb",
+           "line": 9.3,
+           "bar": 18,
+           "ours": 0.0253,
+           "crazy": 0.029,
+           "got": 12,
+           "boom": false,
+           "near": {
+            "bar": 12,
+            "ours": 0.271,
+            "crazy": 0.277,
+            "hit": true
+           }
+          }
+         ]
+        },
+        {
+         "day": 44,
+         "caught": 0,
+         "expected": 0.28,
+         "near_caught": 1,
+         "picks": [
+          {
+           "player": 4591725,
+           "name": "Ryan Rollins",
+           "team": "MIL",
+           "game_id": 401910080,
+           "opponent": "NY",
+           "home": true,
+           "stat": "pts",
+           "line": 12.1,
+           "bar": 26,
+           "ours": 0.0288,
+           "crazy": 0.038,
+           "got": 13,
+           "boom": false,
+           "near": {
+            "bar": 16,
+            "ours": 0.27796,
+            "crazy": 0.303,
+            "hit": false
+           }
+          },
+          {
+           "player": 5175643,
+           "name": "Egor Demin",
+           "team": "BKN",
+           "game_id": 401910082,
+           "opponent": "OKC",
+           "home": false,
+           "stat": "pts",
+           "line": 10.1,
+           "bar": 23,
+           "ours": 0.02952,
+           "crazy": 0.037,
+           "got": 3,
+           "boom": false,
+           "near": {
+            "bar": 14,
+            "ours": 0.27114,
+            "crazy": 0.291,
+            "hit": false
+           }
+          },
+          {
+           "player": 4278039,
+           "name": "Nickeil Alexander-Walker",
+           "team": "ATL",
+           "game_id": 401910085,
+           "opponent": "IND",
+           "home": true,
+           "stat": "pts",
+           "line": 20.4,
+           "bar": 36,
+           "ours": 0.02912,
+           "crazy": 0.036,
+           "got": 9,
+           "boom": false,
+           "near": {
+            "bar": 25,
+            "ours": 0.2735,
+            "crazy": 0.292,
+            "hit": false
+           }
+          },
+          {
+           "player": 4395702,
+           "name": "Isaiah Joe",
+           "team": "DET",
+           "game_id": 401910076,
+           "opponent": "MEM",
+           "home": true,
+           "stat": "pts",
+           "line": 14.4,
+           "bar": 29,
+           "ours": 0.02816,
+           "crazy": 0.035,
+           "got": 15,
+           "boom": false,
+           "near": {
+            "bar": 19,
+            "ours": 0.25598,
+            "crazy": 0.274,
+            "hit": false
+           }
+          },
+          {
+           "player": 4251,
+           "name": "Paul George",
+           "team": "BOS",
+           "game_id": 401910078,
+           "opponent": "CHA",
+           "home": true,
+           "stat": "pts",
+           "line": 16.1,
+           "bar": 31,
+           "ours": 0.02914,
+           "crazy": 0.035,
+           "got": 21,
+           "boom": false,
+           "near": {
+            "bar": 21,
+            "ours": 0.25456,
+            "crazy": 0.27,
+            "hit": true
+           }
+          },
+          {
+           "player": 4684742,
+           "name": "Ausar Thompson",
+           "team": "DET",
+           "game_id": 401910076,
+           "opponent": "MEM",
+           "home": true,
+           "stat": "reb",
+           "line": 7.0,
+           "bar": 14,
+           "ours": 0.03,
+           "crazy": 0.037,
+           "got": 4,
+           "boom": false,
+           "near": {
+            "bar": 9,
+            "ours": 0.2865,
+            "crazy": 0.296,
+            "hit": false
+           }
+          },
+          {
+           "player": 4898371,
+           "name": "Maxime Raynaud",
+           "team": "SAC",
+           "game_id": 401910083,
+           "opponent": "PHX",
+           "home": false,
+           "stat": "reb",
+           "line": 9.3,
+           "bar": 18,
+           "ours": 0.0253,
+           "crazy": 0.037,
+           "got": 2,
+           "boom": false,
+           "near": {
+            "bar": 12,
+            "ours": 0.271,
+            "crazy": 0.288,
+            "hit": false
+           }
+          },
+          {
+           "player": 4431679,
+           "name": "Precious Achiuwa",
+           "team": "SAC",
+           "game_id": 401910083,
+           "opponent": "PHX",
+           "home": false,
+           "stat": "reb",
+           "line": 6.8,
+           "bar": 14,
+           "ours": 0.0265,
+           "crazy": 0.036,
+           "got": 2,
+           "boom": false,
+           "near": {
+            "bar": 9,
+            "ours": 0.2594,
+            "crazy": 0.272,
+            "hit": false
+           }
+          },
+          {
+           "player": 3155942,
+           "name": "Domantas Sabonis",
+           "team": "SAC",
+           "game_id": 401910083,
+           "opponent": "PHX",
+           "home": false,
+           "stat": "reb",
+           "line": 12.3,
+           "bar": 21,
+           "ours": 0.0273,
+           "crazy": 0.033,
+           "got": 11,
+           "boom": false,
+           "near": {
+            "bar": 15,
+            "ours": 0.2671,
+            "crazy": 0.275,
+            "hit": false
+           }
+          },
+          {
+           "player": 5174983,
+           "name": "Aday Mara",
+           "team": "OKC",
+           "game_id": 401910082,
+           "opponent": "BKN",
+           "home": true,
+           "stat": "reb",
+           "line": 7.9,
+           "bar": 16,
+           "ours": 0.0221,
+           "crazy": 0.032,
+           "got": 8,
+           "boom": false,
+           "near": {
+            "bar": 10,
+            "ours": 0.2912,
+            "crazy": 0.308,
+            "hit": false
+           }
+          }
+         ]
+        },
+        {
+         "day": 43,
+         "caught": 1,
+         "expected": 0.28,
+         "near_caught": 2,
+         "picks": [
+          {
+           "player": 4683678,
+           "name": "Scoot Henderson",
+           "team": "POR",
+           "game_id": 401910074,
+           "opponent": "MIN",
+           "home": true,
+           "stat": "pts",
+           "line": 13.8,
+           "bar": 28,
+           "ours": 0.02886,
+           "crazy": 0.038,
+           "got": 11,
+           "boom": false,
+           "near": {
+            "bar": 18,
+            "ours": 0.27084,
+            "crazy": 0.295,
+            "hit": false
+           }
+          },
+          {
+           "player": 6475,
+           "name": "Klay Thompson",
+           "team": "MIA",
+           "game_id": 401910070,
+           "opponent": "ATL",
+           "home": true,
+           "stat": "pts",
+           "line": 12.1,
+           "bar": 26,
+           "ours": 0.0288,
+           "crazy": 0.034,
+           "got": 27,
+           "boom": true,
+           "near": {
+            "bar": 16,
+            "ours": 0.27796,
+            "crazy": 0.293,
+            "hit": true
+           }
+          },
+          {
+           "player": 4066436,
+           "name": "De'Anthony Melton",
+           "team": "GS",
+           "game_id": 401910075,
+           "opponent": "UTAH",
+           "home": true,
+           "stat": "pts",
+           "line": 11.2,
+           "bar": 25,
+           "ours": 0.02728,
+           "crazy": 0.034,
+           "got": 13,
+           "boom": false,
+           "near": {
+            "bar": 15,
+            "ours": 0.28388,
+            "crazy": 0.304,
+            "hit": false
+           }
+          },
+          {
+           "player": 4437244,
+           "name": "Jalen Green",
+           "team": "PHX",
+           "game_id": 401910073,
+           "opponent": "LAC",
+           "home": true,
+           "stat": "pts",
+           "line": 14.5,
+           "bar": 29,
+           "ours": 0.0293,
+           "crazy": 0.034,
+           "got": 13,
+           "boom": false,
+           "near": {
+            "bar": 19,
+            "ours": 0.2616,
+            "crazy": 0.274,
+            "hit": false
+           }
+          },
+          {
+           "player": 4711272,
+           "name": "Reed Sheppard",
+           "team": "HOU",
+           "game_id": 401910072,
+           "opponent": "TOR",
+           "home": true,
+           "stat": "pts",
+           "line": 9.4,
+           "bar": 22,
+           "ours": 0.02822,
+           "crazy": 0.032,
+           "got": 12,
+           "boom": false,
+           "near": {
+            "bar": 13,
+            "ours": 0.28006,
+            "crazy": 0.291,
+            "hit": false
+           }
+          },
+          {
+           "player": 4397886,
+           "name": "Charles Bassey",
+           "team": "GS",
+           "game_id": 401910075,
+           "opponent": "UTAH",
+           "home": true,
+           "stat": "reb",
+           "line": 8.8,
+           "bar": 17,
+           "ours": 0.0284,
+           "crazy": 0.053,
+           "got": 6,
+           "boom": false,
+           "near": {
+            "bar": 12,
+            "ours": 0.2119,
+            "crazy": 0.236,
+            "hit": false
+           }
+          },
+          {
+           "player": 3102530,
+           "name": "Jusuf Nurkic",
+           "team": "UTAH",
+           "game_id": 401910075,
+           "opponent": "GS",
+           "home": false,
+           "stat": "reb",
+           "line": 8.7,
+           "bar": 17,
+           "ours": 0.0277,
+           "crazy": 0.038,
+           "got": 7,
+           "boom": false,
+           "near": {
+            "bar": 11,
+            "ours": 0.2992,
+            "crazy": 0.314,
+            "hit": false
+           }
+          },
+          {
+           "player": 3059318,
+           "name": "Joel Embiid",
+           "team": "PHI",
+           "game_id": 401910069,
+           "opponent": "MEM",
+           "home": true,
+           "stat": "reb",
+           "line": 7.7,
+           "bar": 15,
+           "ours": 0.0272,
+           "crazy": 0.037,
+           "got": 11,
+           "boom": false,
+           "near": {
+            "bar": 10,
+            "ours": 0.2662,
+            "crazy": 0.279,
+            "hit": true
+           }
+          },
+          {
+           "player": 4871145,
+           "name": "Josh Giddey",
+           "team": "CHI",
+           "game_id": 401910071,
+           "opponent": "NY",
+           "home": true,
+           "stat": "reb",
+           "line": 6.8,
+           "bar": 14,
+           "ours": 0.0265,
+           "crazy": 0.036,
+           "got": 4,
+           "boom": false,
+           "near": {
+            "bar": 9,
+            "ours": 0.2594,
+            "crazy": 0.272,
+            "hit": false
+           }
+          },
+          {
+           "player": 4278067,
+           "name": "Nic Claxton",
+           "team": "CHI",
+           "game_id": 401910071,
+           "opponent": "NY",
+           "home": true,
+           "stat": "reb",
+           "line": 4.8,
+           "bar": 11,
+           "ours": 0.0242,
+           "crazy": 0.033,
+           "got": 3,
+           "boom": false,
+           "near": {
+            "bar": 7,
+            "ours": 0.2347,
+            "crazy": 0.247,
+            "hit": false
+           }
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ]
+   }
+  }
+ }
+}

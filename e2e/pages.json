@@ -59,6 +59,17 @@
     "path": "/?view=crazy"
   },
   {
+    "name": "crazy-calls",
+    "path": "/?view=crazy",
+    "answers": "fixtures/crazy-calls.json"
+  },
+  {
+    "name": "crazy-calls-open",
+    "path": "/?view=crazy",
+    "answers": "fixtures/crazy-calls.json",
+    "click": "button.cz-strip"
+  },
+  {
     "name": "my-leagues",
     "path": "/"
   },

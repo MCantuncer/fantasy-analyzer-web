@@ -399,6 +399,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/book-compare/shown": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Shown Picks
+         * @description Anyone signed in (Our Estimates): every pick the page showed before tip-off, saved look by look with its
+         *     odds, our chance, the book's and its reasons (app/shownlog.py, Can 2026-12-04), so a pick the book pulled
+         *     before tip-off still counts. A night's picks, and over the latest nights: said and happened by kind,
+         *     place and chance, the picks gone before tip-off, and each reason scored on the shown player picks by
+         *     the reason ledger's rule (recorded only: the ledger's mutes still come from the whole board).
+         */
+        post: operations["shown_picks_api_book_compare_shown_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/book-compare/seeds": {
         parameters: {
             query?: never;
@@ -1275,6 +1299,28 @@ export interface paths {
          *     Kept a few minutes; lines follow the league's cache (injury tags within about 10 minutes).
          */
         post: operations["score_pregame_api_scores_pregame_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/book-compare/pregame": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Estimates Pregame
+         * @description Our call piece by piece for a game on Our Estimates (a bet's details, Can 2026-12-03: "shows
+         *     WHYs instead of only saying 60%"): the pre-game box as the line log's own public league sees it,
+         *     so the page needs no league and no ESPN cookies.
+         */
+        post: operations["estimates_pregame_api_book_compare_pregame_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3090,6 +3136,8 @@ export interface components {
             got?: number | null;
             /** Boom */
             boom?: boolean | null;
+            /** @description The call's near bar; None on a call of his beliefs */
+            near?: components["schemas"]["CrazyNear"] | null;
         };
         /** CrazyBoomBelief */
         CrazyBoomBelief: {
@@ -3121,6 +3169,12 @@ export interface components {
              * @description Booms Our chance expected of the same calls
              */
             expected: number;
+            /**
+             * Near Caught
+             * @description Calls that got their near bar
+             * @default 0
+             */
+            near_caught: number;
             /** Picks */
             picks: components["schemas"]["CrazyBoomPick"][];
         };
@@ -3173,6 +3227,8 @@ export interface components {
             got?: number | null;
             /** Boom */
             boom: boolean;
+            /** @description The call's near bar; None on a call of his beliefs */
+            near?: components["schemas"]["CrazyNear"] | null;
         };
         /** CrazyBoomRecord */
         CrazyBoomRecord: {
@@ -3210,6 +3266,8 @@ export interface components {
              * @description True only when the whole range is above zero
              */
             leading: boolean;
+            /** @description The same calls at their near bars */
+            near?: components["schemas"]["CrazyNearRecord"] | null;
             /**
              * By Night
              * @description Settled nights, newest first
@@ -3376,6 +3434,74 @@ export interface components {
              * @description ESPN season (the year it ends); the current one when unset
              */
             season?: number | null;
+        };
+        /**
+         * CrazyNear
+         * @description A call's near bar, his big night (app/booms.py NEAR): the smallest number Our chance gives 30% or less.
+         */
+        CrazyNear: {
+            /** Bar */
+            bar: number;
+            /**
+             * Ours
+             * @description Our chance he gets to the near bar
+             */
+            ours: number;
+            /**
+             * Crazy
+             * @description Crazy One's chance: Our chance with part of the watch's shift
+             */
+            crazy: number;
+            /**
+             * Hit
+             * @description He got it; None until settled or if he didn't play
+             */
+            hit?: boolean | null;
+        };
+        /**
+         * CrazyNearRecord
+         * @description The near bars of the record's calls: landed against what both chances said.
+         */
+        CrazyNearRecord: {
+            /** Nights */
+            nights: number;
+            /**
+             * Picks
+             * @description Settled calls with a near bar
+             */
+            picks: number;
+            /**
+             * Caught
+             * @description Calls that got their near bar
+             */
+            caught: number;
+            /**
+             * Expected
+             * @description Near bars Our chance expected of the same calls
+             */
+            expected: number;
+            /**
+             * Said
+             * @description Near bars Crazy One's chance expected
+             */
+            said: number;
+            /**
+             * Edge
+             * @description Near bars landed over expected, a night
+             */
+            edge?: number | null;
+            /**
+             * Edge Low
+             * @description 95% range, low end
+             */
+            edge_low?: number | null;
+            /** Edge High */
+            edge_high?: number | null;
+            /**
+             * Leading
+             * @description True only when the whole range is above zero
+             */
+            leading: boolean;
         };
         /**
          * CrazyOne
@@ -3834,6 +3960,24 @@ export interface components {
         ErrorReports: {
             /** Reports */
             reports: components["schemas"]["ErrorReport"][];
+        };
+        /** EstimatesPregameRequest */
+        EstimatesPregameRequest: {
+            /**
+             * Game Id
+             * @description The game's id, as /api/book-compare lists it
+             */
+            game_id: number;
+            /**
+             * Day
+             * @description Its day, when known (saves a search)
+             */
+            day?: number | null;
+            /**
+             * Season
+             * @description ESPN season year; the current one when unset
+             */
+            season?: number | null;
         };
         /** FeedBid */
         FeedBid: {
@@ -9224,6 +9368,219 @@ export interface components {
             /** @description The best deal with this team, if one holds up */
             best?: components["schemas"]["ShopDeal"] | null;
         };
+        /** ShownGone */
+        ShownGone: {
+            /**
+             * Picks
+             * @description Shown picks gone from the page before tip-off, settled or not
+             */
+            picks: number;
+            /** Bets */
+            bets: number;
+            /** Won */
+            won: number;
+            /** Said */
+            said: number | null;
+            /** Happened */
+            happened: number | null;
+        };
+        /** ShownGroup */
+        ShownGroup: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "player" | "game";
+            /**
+             * Where
+             * @enum {string}
+             */
+            where: "row" | "pool";
+            /**
+             * Band
+             * @description Our chance: 70%+, 60-70%, 50-60% or under 50%
+             */
+            band: string;
+            /**
+             * Bets
+             * @description Settled picks (won or lost)
+             */
+            bets: number;
+            /** Won */
+            won: number;
+            /**
+             * Said
+             * @description Our average chance on them
+             */
+            said: number | null;
+            /**
+             * Happened
+             * @description How often they landed
+             */
+            happened: number | null;
+        };
+        /**
+         * ShownPick
+         * @description One pick Our Estimates showed before tip-off, as it stood at the last look that had it (app/shownlog.py).
+         */
+        ShownPick: {
+            /** Key */
+            key: string;
+            /** Game Id */
+            game_id: number;
+            /** Tip */
+            tip: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "player" | "game";
+            /**
+             * Where
+             * @description row: the bet its row took; pool: one of its game's stub picks; held: an over the page held back
+             */
+            where: ("row" | "pool" | "held")[];
+            /**
+             * Name
+             * @description The player, or a match bet in words (PHI to win, BOS +4.5, Over 227.5)
+             */
+            name: string;
+            /**
+             * Team
+             * @description NBA team abbreviation: his team, or the team a match bet names; empty for a total
+             */
+            team: string;
+            /**
+             * Stat
+             * @description pts, reb, ast, stl, blk or three_pm; winner, margin, total or team_pts
+             */
+            stat: string;
+            /**
+             * N
+             * @description The rung (n+); a winner 0, a handicap the points its team gets, a total its line
+             */
+            n: number;
+            /**
+             * Side
+             * @enum {string}
+             */
+            side: "over" | "under";
+            /**
+             * Odd
+             * @description iddaa's odds at the last look that showed it
+             */
+            odd: number;
+            /**
+             * Ours
+             * @description Our chance as the page showed it
+             */
+            ours: number | null;
+            /**
+             * Book
+             * @description iddaa's chance, its cut taken out
+             */
+            book: number | null;
+            /**
+             * Line
+             * @description Our number: his line, or our call's margin, total or team points
+             */
+            line: number | null;
+            /**
+             * Open Odd
+             * @description The odds when it first showed
+             */
+            open_odd: number;
+            /**
+             * Open Ours
+             * @description Our chance when it first showed
+             */
+            open_ours: number | null;
+            /**
+             * First
+             * @description First look that showed it, ISO
+             */
+            first: string;
+            /**
+             * Last
+             * @description Last look before tip-off that showed it, ISO
+             */
+            last: string;
+            /** Looks */
+            looks: number;
+            /**
+             * Gone
+             * @description Not on the page at its game's last look before tip-off (pulled, shorter or moved)
+             */
+            gone: boolean;
+            /**
+             * Reasons
+             * @description [kind, change] of each reason that moved his line
+             */
+            reasons: (string | number)[][];
+            /**
+             * Result
+             * @description void: he sat out, or it landed on its line
+             */
+            result: ("won" | "lost" | "void") | null;
+            /**
+             * Actual
+             * @description What he got; a match bet: the margin, the total or the team's points
+             */
+            actual: number | null;
+        };
+        /** ShownPicks */
+        ShownPicks: {
+            /** Season */
+            season: number;
+            /** Day */
+            day: number | null;
+            /**
+             * Days
+             * @description Every night with saved shown picks
+             */
+            days: number[];
+            /**
+             * Nights
+             * @description Nights the record reads
+             */
+            nights: number;
+            /**
+             * Picks
+             * @description The day's picks, tip order then our chance
+             */
+            picks: components["schemas"]["ShownPick"][];
+            /**
+             * Groups
+             * @description Said and happened on the nights read, by kind, place and chance
+             */
+            groups: components["schemas"]["ShownGroup"][];
+            /** @description Picks a review rebuilt from the last look would have missed */
+            gone: components["schemas"]["ShownGone"];
+            /**
+             * Reasons
+             * @description Each reason scored on the shown player picks by the ledger's rule (app/ledger.py); recorded only, it mutes nothing
+             */
+            reasons: components["schemas"]["LedgerReason"][];
+        };
+        /** ShownRequest */
+        ShownRequest: {
+            /**
+             * Season
+             * @description ESPN season (the year it ends); the current one when unset
+             */
+            season?: number | null;
+            /**
+             * Day
+             * @description NBA day whose picks are listed; the latest when unset
+             */
+            day?: number | null;
+            /**
+             * Nights
+             * @description How many of the latest saved nights the record reads
+             * @default 30
+             */
+            nights: number;
+        };
         /** SignUpRequest */
         SignUpRequest: {
             /** Email */
@@ -12033,6 +12390,59 @@ export interface operations {
             };
         };
     };
+    shown_picks_api_book_compare_shown_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShownRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShownPicks"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Payment Required */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     seeds_record_api_book_compare_seeds_post: {
         parameters: {
             query?: never;
@@ -14242,6 +14652,77 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["PregameRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PregameBox"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Payment Required */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    estimates_pregame_api_book_compare_pregame_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EstimatesPregameRequest"];
             };
         };
         responses: {

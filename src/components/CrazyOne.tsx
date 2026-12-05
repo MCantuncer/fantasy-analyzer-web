@@ -27,8 +27,6 @@ import type { Dispatch, MouseEvent as ReactMouseEvent, ReactNode, RefObject, Set
 import { fetchCrazyMoonshots, fetchCrazyOne } from '../api/client'
 import { useMoonLook } from '../lib/useMoonLook'
 import type {
-  CrazyBoom,
-  CrazyBoomRecord,
   CrazyGame,
   CrazyMoonshot,
   CrazyMoonshots,
@@ -40,6 +38,8 @@ import type {
 } from '../api/client'
 import { SESSION_ABOUT, SESSION_LABEL, calledBy, sessionShown, sessionView } from '../lib/crazySessions'
 import type { SessionName } from '../lib/crazySessions'
+import { ENDING_WORD, ending, nightBars, recordBars } from '../lib/crazyBars'
+import type { Call, CallRecord, MoonBar } from '../lib/crazyBars'
 import {
   BOOM_BELIEFS,
   BOOM_WORDS,
@@ -109,6 +109,7 @@ import {
   tallies,
   topMoons,
   topWatch,
+  landedIn,
   triedIn,
   watchRecord,
   watchRings,
@@ -208,8 +209,9 @@ function World({ data: night, onDay }: { data: CrazyData; onDay: (d: number) => 
   const [sessionPick, setSessionPick] = useState<SessionName | null>(null)
   const session = sessionShown(night, sessionPick)
   const sessions = night.sessions ?? []
-  const data = sessionView(night, session)
-  const booms = data.booms ?? []
+  // every call and record reads near bar first; its moon bar rides along (lib/crazyBars)
+  const data = useMemo(() => nightBars(sessionView(night, session)), [night, session])
+  const booms = data.booms
   const [filter, setFilter] = useState<Filter>('all')
   const [picked, setPicked] = useState<string | null>(null)
   const [light, setLight] = useState<Light>(DARK)
@@ -403,7 +405,7 @@ function SessionDuel({
   return (
     <div className="cz-duel" role="group" aria-label="My record by look">
       {sessions.map((s) => {
-        const r = s.boom_record
+        const r = recordBars(s.boom_record)
         const on = s.name === shown
         return (
           <button
@@ -411,7 +413,7 @@ function SessionDuel({
             type="button"
             className={`cz-duel-r${on ? ' is-on' : ''}`}
             aria-pressed={on}
-            aria-label={`${SESSION_LABEL[s.name]}: ${r.caught} of ${r.picks} went off, Our chance expected ${r.expected.toFixed(1)}`}
+            aria-label={`${SESSION_LABEL[s.name]}: ${r.caught} of ${r.picks} went off${r.moon ? `, ${r.moon.caught} to the moon` : ''}, Our chance expected ${r.expected.toFixed(1)}`}
             onClick={() => onPick(s.name)}
           >
             <span className="cz-duel-n">{SESSION_LABEL[s.name]}</span>
@@ -423,6 +425,12 @@ function SessionDuel({
               {r.expected.toFixed(1)}
               <small>expected</small>
             </span>
+            {r.moon && (
+              <span className="cz-duel-m" aria-hidden="true">
+                <ArcMark w={18} />
+                <b className="num">{r.moon.caught}</b> to the moon
+              </span>
+            )}
           </button>
         )
       })}
@@ -443,7 +451,7 @@ interface Ctx {
   pinBelief: (key: string) => void
   showBelief: (key: string) => void
   pick: (id: string, reveal?: boolean) => void
-  current: CrazyBoom | null
+  current: Call | null
 }
 
 /** Is this call lit, dimmed or plain right now? */
@@ -763,7 +771,7 @@ function Sky({
   ctx,
 }: {
   data: CrazyData
-  booms: CrazyBoom[]
+  booms: Call[]
   filter: Filter
   onFilter: (f: Filter) => void
   ctx: Ctx
@@ -857,7 +865,7 @@ function Sky({
                     ['--r' as string]: `${size}px`,
                     ['--lift' as string]: `${tie?.lift ?? 0}px`,
                   }}
-                  aria-label={`${b.name}, ${STAT_WORD[b.stat]} ${b.bar}+: my chance ${pct(b.crazy)}, Our chance ${pct(b.ours)}${b.boom == null ? '' : b.boom ? ', told you' : ', he behaved'}`}
+                  aria-label={`${b.name}, ${STAT_WORD[b.stat]} ${b.bar}+: my chance ${pct(b.crazy)}, Our chance ${pct(b.ours)}${b.moon ? `, moon ${b.moon.bar}+` : ''}${said(b)}`}
                   aria-pressed={isPicked}
                   onClick={() => {
                     if (!window.matchMedia?.(STACKED).matches) return ctx.pick(s.id, true)
@@ -943,7 +951,7 @@ function Sky({
   )
 }
 
-function touchCount(key: string, booms: CrazyBoom[], games: CrazyGame[]): number {
+function touchCount(key: string, booms: Call[], games: CrazyGame[]): number {
   const t = touches(key, booms, games)
   return t.calls.length + t.games.length
 }
@@ -1107,17 +1115,43 @@ function Verdict({ hit, size = 16, seed = '' }: { hit: boolean; size?: number; s
   )
 }
 
-/** Small (rows): a pill. Big (the card): the word, the number, and the night drawn
-    as a run from zero to what the player got, past his boom bar or short of it. */
-function Result({ b, big }: { b: CrazyBoom; big?: boolean }) {
-  if (b.boom == null) return null
-  const hit = b.boom
-  const got = b.got ?? 0
-  const top = Math.max(b.bar, got) * 1.1 || 1
+/** ", told you" for a label read aloud: how a settled call ended, nothing while it is open. */
+function said(b: Pick<Call, 'boom' | 'moon'>): string {
+  const end = ending(b)
+  return end ? `, ${ENDING_WORD[end].toLowerCase()}` : ''
+}
+
+/** The far bar of a two-bar call: his arc onto the moon, the number, and both chances of it. */
+function MoonLine({ moon }: { moon: MoonBar }) {
   return (
-    <span className={`cz-res ${hit ? 'hit' : 'miss'}${big ? ' is-big' : ''}`}>
+    <p className="cz-moonline">
+      <span className="cz-moonline-at">
+        <ArcMark w={24} />
+        Moon <b className="num">{moon.bar}+</b>
+      </span>
+      <span className="cz-moonline-ch">
+        Our call <b className="num">{pct(moon.ours)}</b>
+        <span className="is-cz">
+          Crazy 1 <b className="num">{pct(moon.crazy)}</b>
+        </span>
+      </span>
+    </p>
+  )
+}
+
+/** Small (rows): the verdict and what he got. Big (the card): the word, the number, and the night drawn
+    as a run from zero to what the player got, past his bar or short of it, with the moon bar further out. */
+function Result({ b, big }: { b: Call; big?: boolean }) {
+  const end = ending(b)
+  if (end == null) return null
+  const hit = end !== 'miss'
+  const got = b.got ?? 0
+  const far = b.moon?.bar ?? b.bar
+  const top = Math.max(far, got) * 1.1 || 1
+  return (
+    <span className={`cz-res ${hit ? 'hit' : 'miss'}${end === 'moon' ? ' moon' : ''}${big ? ' is-big' : ''}`}>
       <Verdict hit={hit} size={big ? 20 : 14} seed={callId(b)} />
-      <span className="cz-res-w">{hit ? 'Told you' : 'He behaved'}</span>
+      <span className="cz-res-w">{ENDING_WORD[end]}</span>
       <span className="cz-res-dot"> · </span>
       <span className="cz-res-n">
         <span className="num">{b.got}</span> {STAT_WORD[b.stat]}
@@ -1126,12 +1160,22 @@ function Result({ b, big }: { b: CrazyBoom; big?: boolean }) {
         <span
           className="cz-res-run"
           aria-hidden="true"
-          style={{ ['--got' as string]: got / top, ['--bar' as string]: b.bar / top }}
+          style={{
+            ['--got' as string]: got / top,
+            ['--bar' as string]: b.bar / top,
+            ['--moon' as string]: far / top,
+          }}
         >
           <i className="run" />
           <i className="bar">
             <b className="num">{b.bar}+</b>
           </i>
+          {b.moon && (
+            <i className="bar is-moon">
+              <b className="num">{b.moon.bar}+</b>
+              <ArcMark w={16} />
+            </i>
+          )}
           <i className="end">
             <Verdict hit={hit} size={16} seed={callId(b)} />
           </i>
@@ -1142,7 +1186,7 @@ function Result({ b, big }: { b: CrazyBoom; big?: boolean }) {
 }
 
 /** The picked call, opened: his ceiling with both chances, and why Crazy 1 believes it. */
-function BoomCard({ call, booms, onPick }: { call: CrazyBoom; booms: CrazyBoom[]; onPick: (id: string) => void }) {
+function BoomCard({ call, booms, onPick }: { call: Call; booms: Call[]; onPick: (id: string) => void }) {
   const mine = booms.filter((b) => b.player === call.player && b.game_id === call.game_id)
   const gap = gapOf(call)
   const who = { id: call.player, name: call.name }
@@ -1190,6 +1234,7 @@ function BoomCard({ call, booms, onPick }: { call: CrazyBoom; booms: CrazyBoom[]
       <p className="cz-bc-gap">
         I see <b className="num">{signed(gap)}</b> points of chance more than Our call.
       </p>
+      {call.moon && <MoonLine moon={call.moon} />}
       <div className="cz-bc-why">
         <span className="cz-eyebrow">Why I think so</span>
         {call.beliefs.length === 0 ? (
@@ -1235,7 +1280,7 @@ function BoomCard({ call, booms, onPick }: { call: CrazyBoom; booms: CrazyBoom[]
 
 /** How far Crazy 1 leans past Our call, in the whole points the row shows (13% over 10% is +3). At 0 his number
     reads the same as ours: the call stays, but it speaks quietly. */
-const pastOurs = (b: Pick<CrazyBoom, 'ours' | 'crazy'>): number => Math.round(b.crazy * 100) - Math.round(b.ours * 100)
+const pastOurs = (b: Pick<Call, 'ours' | 'crazy'>): number => Math.round(b.crazy * 100) - Math.round(b.ours * 100)
 
 const stillMotion = (): boolean =>
   typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -1302,7 +1347,7 @@ const WHOLE = 'inset(0 0 0 0 round 18px)'
 
 /** Night strip: shut, the section is a tally (the mark, the count, and the faces: the ones he leans on hardest
     first, the echoes of Our call faded). Opened, each face flies to its row; the header folds them back in. */
-function Moonshots({ calls, ctx }: { calls: CrazyBoom[]; ctx: Ctx }) {
+function Moonshots({ calls, ctx }: { calls: Call[]; ctx: Ctx }) {
   const [open, setOpen] = useState(false)
   const [folding, setFolding] = useState(false)
   const sec = useRef<HTMLElement>(null)
@@ -1463,7 +1508,7 @@ function Moonshots({ calls, ctx }: { calls: CrazyBoom[]; ctx: Ctx }) {
     }
   }, [open])
 
-  const face = (b: CrazyBoom) => (
+  const face = (b: Call) => (
     <span key={callId(b)} className="cz-fly" data-fly={callId(b)}>
       <PlayerHead player={{ id: b.player, name: b.name }} size={40} team={b.team} />
     </span>
@@ -1545,7 +1590,7 @@ function Moonshots({ calls, ctx }: { calls: CrazyBoom[]; ctx: Ctx }) {
 }
 
 /** One call as a plain row that pulls open to its reasons; it lights its star while pointed at. */
-function BoomRow({ b, ctx, quiet = false }: { b: CrazyBoom; ctx: Ctx; quiet?: boolean }) {
+function BoomRow({ b, ctx, quiet = false }: { b: Call; ctx: Ctx; quiet?: boolean }) {
   const [open, setOpen] = useState(false)
   const id = callId(b)
   const look = callLook(id, b.game_id, ctx)
@@ -1576,6 +1621,12 @@ function BoomRow({ b, ctx, quiet = false }: { b: CrazyBoom; ctx: Ctx; quiet?: bo
             {STAT_WORD[b.stat]} line <span className="num">{b.line.toFixed(1)}</span>
           </small>
           <b className="num">Goes off {b.bar}+</b>
+          {b.moon && (
+            <small className="cz-row-moon">
+              <ArcMark w={16} />
+              Moon <span className="num">{b.moon.bar}+</span>
+            </small>
+          )}
         </span>
         {quiet ? <Echo crazy={b.crazy} ours={b.ours} /> : <Fills ours={b.ours} crazy={b.crazy} />}
         <span className="cz-gap num">
@@ -1599,7 +1650,7 @@ function BoomRow({ b, ctx, quiet = false }: { b: CrazyBoom; ctx: Ctx; quiet?: bo
           type="button"
           className="cz-row-tog"
           aria-expanded={open}
-          aria-label={`${b.name} · ${STAT_WORD[b.stat]} line ${b.line.toFixed(1)}, goes off ${b.bar}+`}
+          aria-label={`${b.name} · ${STAT_WORD[b.stat]} line ${b.line.toFixed(1)}, goes off ${b.bar}+${b.moon ? `, moon ${b.moon.bar}+` : ''}`}
           onClick={() => {
             setOpen(!open)
             ctx.pick(id)
@@ -1672,7 +1723,7 @@ function Breaks({ games, ctx }: { games: CrazyGame[]; ctx: Ctx }) {
 }
 
 /** Each belief as a card with two sides: the creed and who it touches tonight, and its seasons. */
-function Beliefs({ booms, games, ctx }: { booms: CrazyBoom[]; games: CrazyGame[]; ctx: Ctx }) {
+function Beliefs({ booms, games, ctx }: { booms: Call[]; games: CrazyGame[]; ctx: Ctx }) {
   const [myths, setMyths] = useState<MythKind | null>(null)
   const watching = watchNight(booms)
   return (
@@ -1930,7 +1981,7 @@ function SeasonTable({ b }: { b: BoomBelief }) {
 
 /** One mark per settled call, lit when it boomed; tap one to read it. One is always open, and the detail
     points up at it. */
-function BoomTally({ r }: { r: CrazyBoomRecord | null | undefined }) {
+function BoomTally({ r }: { r: CallRecord | null | undefined }) {
   const [only, setOnly] = useState<'all' | 'boom' | 'miss'>('all')
   const [read, setRead] = useState<string | null>(null)
   const all = marks(r)
@@ -1948,6 +1999,15 @@ function BoomTally({ r }: { r: CrazyBoomRecord | null | undefined }) {
           <div>
             <span className="num">{r?.picks ?? 0}</span>shots
           </div>
+          {r?.moon && (
+            <div className="is-moon">
+              <span className="num">
+                {r.moon.caught}
+                <ArcMark w={26} />
+              </span>
+              to the moon
+            </div>
+          )}
         </div>
         {all.length > 0 && (
           <div className="cz-seg" role="group" aria-label="Show calls">
@@ -1968,8 +2028,8 @@ function BoomTally({ r }: { r: CrazyBoomRecord | null | undefined }) {
               <li key={m.key}>
                 <button
                   type="button"
-                  className={`cz-mark ${m.boom ? 'boom' : 'miss'}`}
-                  aria-label={`${m.name} ${STAT_WORD[m.stat]}: ${m.boom ? 'told you' : 'he behaved'}`}
+                  className={`cz-mark ${m.boom ? 'boom' : 'miss'}${m.moon?.hit ? ' is-moon' : ''}`}
+                  aria-label={`${m.name} ${STAT_WORD[m.stat]}${said(m).replace(',', ':')}`}
                   aria-pressed={open?.key === m.key}
                   aria-haspopup="dialog"
                   data-mark={m.key}
@@ -1985,7 +2045,7 @@ function BoomTally({ r }: { r: CrazyBoomRecord | null | undefined }) {
               key={open.key}
               field={row.current}
               {...dotIn(row.current.querySelector(`[data-mark="${open.key}"]`), row.current)}
-              label={`${open.name}, ${STAT_WORD[open.stat]}: ${open.boom ? 'told you' : 'he behaved'}`}
+              label={`${open.name}, ${STAT_WORD[open.stat]}${said(open).replace(',', ':')}`}
               className={` cz-mp-md${open.boom ? ' is-cz' : ''}`}
               onClose={() => setRead(null)}
             >
@@ -2006,11 +2066,13 @@ type Mark = ReturnType<typeof marks>[number]
     territory or short of it, and the point he reached carries his verdict mark: the ringed ball or the halo and x. Under it, both chances as the boom card draws them. */
 function MarkDetail({ m }: { m: Mark }) {
   const got = m.got ?? 0
-  const top = Math.max(m.bar * 1.4, got * 1.18, 1)
+  const moon = m.moon
+  const top = Math.max(m.bar * 1.4, (moon?.bar ?? 0) * 1.3, got * 1.18, 1)
   const at = (v: number) => `${Math.min(100, (v / top) * 100)}%`
   // the number stays on its side of the boom bar's edge: inside his ground on a boom, short of it when he behaved
+  // (past the moon's edge when he went all the way)
   const gotAt = m.boom
-    ? `clamp(calc(${at(m.bar)} + 32px), ${at(got)}, calc(100% - 30px))`
+    ? `clamp(calc(${at(moon?.hit ? moon.bar : m.bar)} + 32px), ${at(got)}, calc(100% - 30px))`
     : `clamp(30px, ${at(got)}, calc(${at(m.bar)} - 32px))`
   const who = { id: m.player, name: m.name }
   const stat = STAT_WORD[m.stat]
@@ -2032,18 +2094,24 @@ function MarkDetail({ m }: { m: Mark }) {
           </small>
         </div>
         <span key={m.key} className="cz-md-say">
-          {m.boom ? 'Told you' : 'He behaved'}
+          {ENDING_WORD[ending(m) ?? 'miss']}
         </span>
       </header>
 
       <div
         className="cz-md-ruler"
         role="img"
-        aria-label={`${stat}: Our line ${m.line.toFixed(1)}, goes off ${m.bar}+, he got ${got}`}
+        aria-label={`${stat}: Our line ${m.line.toFixed(1)}, goes off ${m.bar}+${moon ? `, moon ${moon.bar}+` : ''}, he got ${got}`}
       >
         <span className="cz-md-land" style={{ left: at(m.bar) }}>
           <b className="num">{m.bar}+</b>
         </span>
+        {moon && (
+          <span className={`cz-md-moon${moon.hit ? ' is-hit' : ''}`} style={{ left: at(moon.bar) }}>
+            <ArcMark w={18} />
+            <b className="num">{moon.bar}+</b>
+          </span>
+        )}
         <span className="cz-md-got" style={{ left: gotAt }}>
           <b className="num">{got}</b>
         </span>
@@ -2062,12 +2130,13 @@ function MarkDetail({ m }: { m: Mark }) {
       </div>
 
       <Fills key={m.key} ours={m.ours} crazy={m.crazy} grow />
+      {moon && <MoonLine moon={moon} />}
     </section>
   )
 }
 
 /** Booms caught against what Our chance expected, and whether the gap is more than luck. */
-function LuckOrLead({ r }: { r: CrazyBoomRecord | null | undefined }) {
+function LuckOrLead({ r }: { r: CallRecord | null | undefined }) {
   const state = boomState(r)
   const range = r ? rangeMarks(r) : null
   const reach = r ? Math.max(r.caught, r.expected, 1) * 1.15 : 1
@@ -2131,6 +2200,17 @@ function LuckOrLead({ r }: { r: CrazyBoomRecord | null | undefined }) {
           ? 'Once my moonshots settle, this weighs what went off against what Our chance expected.'
           : BOOM_WORDS[state]}
       </p>
+      {r?.moon && (
+        <p className="cz-moonline is-rec">
+          <span className="cz-moonline-at">
+            <ArcMark w={24} />
+            To the moon <b className="num">{r.moon.caught}</b>
+          </span>
+          <span className="cz-moonline-ch">
+            Our chance said <b className="num">{r.moon.expected.toFixed(1)}</b>
+          </span>
+        </p>
+      )}
     </div>
   )
 }
@@ -2210,7 +2290,7 @@ function NumberRing({ seed }: { seed: string }) {
 /** Moonshots I missed: every number Our chance gave 3% or less, by stat and night. His two stats sit lit in his
  *  ink, the four he never calls on one dark slab, and the few he called carry his pen's ring. Under it, the
  *  least likely of them, each split into the minutes he got and what he did with them. */
-function MissedMoonshots({ record, session }: { record?: CrazyBoomRecord | null; session: SessionName }) {
+function MissedMoonshots({ record, session }: { record?: CallRecord | null; session: SessionName }) {
   const q = useQuery({
     queryKey: ['crazy-one-moonshots'],
     queryFn: fetchCrazyMoonshots,
@@ -2238,10 +2318,12 @@ function MissedMoonshots({ record, session }: { record?: CrazyBoomRecord | null;
   )
 }
 
-function MoonLedger({ data, record }: { data: CrazyMoonshots; record?: CrazyBoomRecord | null }) {
+function MoonLedger({ data, record }: { data: CrazyMoonshots; record?: CallRecord | null }) {
   const win = useMemo(() => moonWindow(data), [data])
   const tally = useMemo(() => tallies(win.rows), [win])
   const tried = useMemo(() => triedIn(record, win.days), [record, win])
+  // landed counts the nights "I called" counts
+  const landed = useMemo(() => landedIn(win.rows, tried.from), [win, tried])
   const dateOf = useMemo(() => new Map(win.days.map((d, i) => [d, win.dates[i] ?? ''])), [win])
   const [stat, setStat] = useState<MoonStat | null>(null)
   const [sel, setSel] = useState<string | null>(null)
@@ -2345,7 +2427,7 @@ function MoonLedger({ data, record }: { data: CrazyMoonshots; record?: CrazyBoom
           </div>
           <div className="is-cz">
             <b className="num">
-              {tally.all.called}
+              {landed}
               <NumberRing seed="moonshots-called" />
             </b>
             <span>landed</span>
@@ -2392,7 +2474,7 @@ function MoonLedger({ data, record }: { data: CrazyMoonshots; record?: CrazyBoom
               viewBox={`0 0 ${size.width} ${grid.height + axH}`}
               height={grid.height + axH}
               role="img"
-              aria-label={`${tally.all.count} moonshots by stat and night${range ? `, ${range}` : ''}; I called ${tried.count}, ${tally.all.called} landed`}
+              aria-label={`${tally.all.count} moonshots by stat and night${range ? `, ${range}` : ''}; I called ${tried.count}, ${landed} landed`}
             >
               <rect className="cz-bs-band-lit" x="0" y="0" width={size.width} height={2 * size.rowH} />
               <rect
@@ -2961,7 +3043,7 @@ function MoonPop({
 
 /** A star's card, opened at the star where his full card isn't beside the sky (phones and tablets): who,
  *  his line and the number that counts as going off, both chances, and after the final how it went. */
-function StarPop({ call, field, onClose }: { call: CrazyBoom; field: HTMLElement; onClose: () => void }) {
+function StarPop({ call, field, onClose }: { call: Call; field: HTMLElement; onClose: () => void }) {
   const star = field.querySelector<HTMLElement>(`[data-call="${callId(call)}"] .cz-star-dot`)
   const at = dotIn(star, field)
   const who = { id: call.player, name: call.name }
@@ -2969,7 +3051,7 @@ function StarPop({ call, field, onClose }: { call: CrazyBoom; field: HTMLElement
     <DotPop
       field={field}
       {...at}
-      label={`Moonshot: ${call.name}, ${STAT_WORD[call.stat]} ${call.bar}+`}
+      label={`Moonshot: ${call.name}, ${STAT_WORD[call.stat]} ${call.bar}+${call.moon ? `, moon ${call.moon.bar}+` : ''}`}
       className=" cz-sp is-cz"
       onClose={onClose}
     >
@@ -2994,10 +3076,11 @@ function StarPop({ call, field, onClose }: { call: CrazyBoom; field: HTMLElement
         </span>
       </p>
       <Fills key={callId(call)} ours={call.ours} crazy={call.crazy} grow />
+      {call.moon && <MoonLine moon={call.moon} />}
       {call.boom != null && (
         <p className="cz-sp-say">
           <Verdict hit={call.boom} size={20} seed={callId(call)} />
-          {call.boom ? 'Told you' : 'He behaved'}
+          {ENDING_WORD[ending(call) ?? 'miss']}
           {call.got != null && (
             <>
               {' '}

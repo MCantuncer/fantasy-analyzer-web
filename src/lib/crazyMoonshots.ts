@@ -288,6 +288,13 @@ export function triedIn(record: Pick<CrazyBoomRecord, 'by_night'> | null | undef
   return { count, from }
 }
 
+/** His calls that landed, counted over the same nights as "I called" (triedIn): a moonshot he called on a
+ *  night before his record starts keeps its ring in the grid and stays out of this count, so the two numbers
+ *  speak of the same calls (Can 2026-12-05: "30 I called since Dec 1" sat beside 2 landed since Nov 19). */
+export function landedIn(rows: Pick<CrazyMoonshot, 'day' | 'called'>[], from: number | null): number {
+  return rows.filter((m) => m.called && (from == null || m.day >= from)).length
+}
+
 export type PopSide = 'right' | 'left' | 'above' | 'below'
 const POP_EDGE = 12
 /** room the site header and the World's sticky bar can cover at the top of the screen */
