@@ -22,8 +22,8 @@ export interface Stub {
   /** The book prices player bets on this game. With none of them a pick, they all sit under the pools' floor
    *  (or over its odds cap): the stub says so, not that the bets are still to come. */
   priced: boolean
-  /** Its side bet and its total, when the book prices them; a side a Kupon took (Highest Confidence's winner or
-   *  handicap) stands in for the side the pool shows. */
+  /** Its winner and its total, when the book prices them and we call them 60% or likelier; a handicap a Kupon
+   *  still holds from before 2026-12-09 stands in for the winner until that Kupon lets go. */
   matches: PoolPick[]
 }
 
@@ -54,8 +54,8 @@ export function stubsOf(games: CompareGame[], lines: Line[], slots: CouponSlot[]
       if (at >= 0) players[at] = next
       else players.push(next)
     }
-    // a match bet a Kupon took shows in its stub: in place of the pool's bet on the same subject (the pool shows
-    // the side that pays most for our chance, Highest Confidence may take the likelier one)
+    // a match bet a Kupon took shows in its stub: in place of the pool's bet on the same subject (a held or saved
+    // Highest Confidence may still carry a handicap from before the pool's side became the winner)
     const matches = (pool?.matches ?? []).map(pick)
     for (const c of carried.values()) {
       if (c.leg.gameId !== game.game_id || c.leg.kind !== 'game' || matches.some((m) => keyOf(m.leg) === keyOf(c.leg))) continue

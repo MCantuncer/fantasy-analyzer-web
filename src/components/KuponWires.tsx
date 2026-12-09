@@ -258,7 +258,7 @@ function PickCard({ pick: p, state, marks = false }: { pick: PoolPick; state: Pi
             <FitName name={shortName(line.name)} />
           </PlayerInline>
         ) : matchBetParts(leg.bet).team ? (
-          // a match bet on a wire (Highest Confidence's winner or handicap): the team's logo where a face would be
+          // a match bet on a wire (Highest Confidence's winner; a handicap on a Kupon saved before 2026-12-09): the team's logo where a face would be
           <MatchBet bet={leg.bet} size={22} team />
         ) : (
           <span className="kw-pk-gm">{line.gameLabel}</span>
@@ -292,8 +292,8 @@ function PickCard({ pick: p, state, marks = false }: { pick: PoolPick; state: Pi
 const KUPON_TITLE: Record<CouponKind, string> = { safe: 'Highest Confidence', players: 'Players Only', matches: 'Matches Only', surprise: 'Surprise' }
 
 /** A match bet in its stub: the bet as the book writes it, its odds, our chance against the price. Lighter than
- *  a player pick while no Kupon takes it; Highest Confidence may take a winner or a handicap (Can 2026-12-01),
- *  which then carries its mark and full ink like a taken player pick. */
+ *  a player pick while no Kupon takes it; Highest Confidence may take a winner (Can 2026-12-01), which then
+ *  carries its mark and full ink like a taken player pick. */
 function BetRow({ pick: p, state }: { pick: PoolPick; state: PickState }) {
   const { leg } = p
   const taken = p.kupons.length > 0

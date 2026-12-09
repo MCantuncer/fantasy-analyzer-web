@@ -137,7 +137,7 @@ describe('ready-made coupons', () => {
     g[4] = { ...g[4], players: [scorer('Jayson Tatum', 'BOS', [[26, 1.9, 0.58]])] } // 1.10, at 58%
     const pool = poolOf(candidates(linesOf(night(g), NOW)))
     const inGame1 = pool.filter((c) => c.gameId === 1).map(legWords)
-    expect(POOL).toEqual({ players: 2, hi: 2.15, floor: 0.6 })
+    expect(POOL).toEqual({ players: 2, hi: 2.15, floor: 0.6, side: 'WIN' })
     expect(pool.every((c) => c.chance >= POOL.floor)).toBe(true)
     expect(inGame1).toEqual(['Joel Embiid 20+ points', 'Tyrese Maxey 18+ points'])
     expect(pool.every((c) => c.odd < POOL.hi)).toBe(true)
@@ -177,7 +177,7 @@ describe('ready-made coupons', () => {
     expect(couponsOf(linesOf(night(noProps.slice(0, 2)), NOW))[0].why).toBe('waiting')
   })
 
-  it('Highest Confidence takes winners and handicaps, never a total (Can 2026-12-01), one pick a game', () => {
+  it('Highest Confidence takes winners, never a handicap (Can 2026-12-09) or a total (2026-12-01), one pick a game', () => {
     const mar = (team: string, ours: number, book: number, pick: number, other: number): CompareMarket => ({
       ...win(team, 0, 0),
       market: 'margin',
@@ -201,14 +201,21 @@ describe('ready-made coupons', () => {
       ],
     })
     const g = SIX().map((x) => ({ ...x, players: [] }))
-    // game 1: a handicap we like more than the winner (DEN wins by 9, the book says 2.5: 68% at 1.85), and an
-    // under that pays even better (226 against 240.5 at 1.9: 80%), but no total goes on a Kupon
+    // game 1: a handicap that pays more for our chance than the winner (DEN wins by 9, the book says 2.5: 68% at
+    // 1.85, against 70% at 1.45), and an under that pays even better (226 against 240.5 at 1.9: 80%). The Kupon
+    // takes the winner: a handicap we call 60%+ lands about half the time, and no total goes on a Kupon
     g[1] = { ...g[1], markets: [win('DEN', 0.7, 1.45), mar('DEN', 9, 2.5, 1.85, 1.85), tot(226, 240.5)] }
     const safe = couponsOf(linesOf(night(g), NOW))[0]
     const legs = safe.coupon!.legs
     expect(legs.some((l) => l.stat === 'TOT')).toBe(false)
     expect(new Set(legs.map((l) => l.gameId)).size).toBe(legs.length)
-    expect(legs.find((l) => l.gameId === 2)?.bet).toBe('DEN −2.5')
+    expect(legs.some((l) => l.stat === 'MAR')).toBe(false)
+    expect(legs.every((l) => l.stat === 'WIN')).toBe(true)
+    // the game's stub shows the winner as its side bet, then the total; the handicap keeps its row only
+    expect(gamePools(linesOf(night(g), NOW)).get(2)!.matches.map((c) => c.bet)).toEqual(['DEN to win', 'Under 240.5'])
+    // a winner under the floor leaves the stub without a side bet, however sure the handicap reads
+    g[1] = { ...g[1], markets: [win('DEN', 0.58, 1.6), mar('DEN', 9, 2.5, 1.85, 1.85), tot(226, 240.5)] }
+    expect(gamePools(linesOf(night(g), NOW)).get(2)!.matches.map((c) => c.bet)).toEqual(['Under 240.5'])
     expect(legs.every(worthIt)).toBe(true)
     // Players Only and Surprise stay player bets
     const all = couponsOf(linesOf(night(SEVEN()), NOW))
