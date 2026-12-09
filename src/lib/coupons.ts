@@ -1,5 +1,5 @@
 // Ready-made iddaa coupons for a night (Can 2026-11-22): a few picks whose odds multiply, built from
-// iddaa's own priced player rungs and our chance for each; Highest Confidence also takes winner and handicap bets
+// iddaa's own priced player rungs and our chance for each; Highest Confidence also takes winner bets
 // (spec.games; the other kinds stay player bets, GAME_LEGS). Comparison only: nothing here feeds the model.
 //
 // Rules: only the book's own lines with odds over MIN_ODD; one player pick per game (iddaa won't take two
@@ -40,11 +40,12 @@ export interface CouponSpec {
    *  With too few such legs the slip stays empty (why 'untrusted'); it never falls back. */
   trusted?: boolean
   /** The match bets this kind may take while game bets are off the other Kupons (GAME_LEGS). Highest
-   *  Confidence takes the winner and the handicap (Can 2026-12-01: "we should be also good at match
-   *  predictions... even better"): on the live record they held (Nov 22-28 winners said 66% and won 63%,
-   *  handicaps said 56% and won 56%), and its trusted rule keeps only those worth their price. Totals stay
-   *  out until they earn it (they said 57% and won 41%; Can: "leave totals out... we should include them
-   *  too when we find that little tiny Pandora box"). */
+   *  Confidence takes the winner (Can 2026-12-01: "we should be also good at match predictions... even
+   *  better"), and its trusted rule keeps only those worth their price. It took the handicap too until
+   *  2026-12-09 (Can: "Winner replaces the handicap", see POOL): a Kupon is built from the games' stubs, and a
+   *  handicap we call 60%+ lands about half the time. Totals stay out until they earn it (they said 57% and
+   *  won 41%; Can: "leave totals out... we should include them too when we find that little tiny Pandora
+   *  box"). */
   games?: Stat[]
 }
 
@@ -61,7 +62,7 @@ export const COUPONS: CouponSpec[] = [
     only: null,
     perGame: 2,
     trusted: true,
-    games: ['WIN', 'MAR'],
+    games: ['WIN'],
   },
   { kind: 'players', title: 'Players Only', target: 4.5, lo: 4, hi: 5.5, min: 2, max: 5, only: 'player' },
   { kind: 'matches', title: 'Matches Only', target: 4.5, lo: 4, hi: 5.5, min: 2, max: 5, only: 'game', perGame: 2 },
@@ -351,7 +352,15 @@ export interface CouponSlot {
  *  likelier one on a tie), then the best POOL.players players of the game by that. Tested on the settled
  *  nights of Nov 22-27 (5 nights) against the whole board: Players Only landed 3 of 5 both ways (slips said 23% vs
  *  25%), Highest Confidence the same one slip. Ranking by our chance alone landed 0 of 5, a 2.65 cap 2 of
- *  5. Match bets: the side (winner or handicap, whichever pays more for our chance) and the total.
+ *  5. Match bets: the winner and the total. The side bet was the winner or the handicap, whichever paid
+ *  more for our chance, until 2026-12-09 (Can: "Winner replaces the handicap"). That rule favoured the handicap,
+ *  and a handicap or a total line is set to be a coin flip: we reach 60% there only by sitting 3.5 points or
+ *  more from the line, and the result keeps about a sixth of that. Every game of 2017-18 to 2026-27 replayed
+ *  against real closing lines, our own chance: handicaps called 60%+ said 64% and landed 51% (2,013; nine in
+ *  ten the underdog getting points), winners called 60%+ at odds over 1.33 said 66% and landed 62.5% (2,649,
+ *  56 to 68% by season); Dec 3-8 the stubs' match bets went 3 of 21. The handicap keeps its row on the game's
+ *  card and in the list. Totals called 60%+ said 64% and landed 53% (2,153) and stay while the search goes on
+ *  (/mnt/project-files/match-bets-dig).
  *  Floor (Can 2026-12-03: "eliminate weak ones and filter through", then "we can go with 60%"; he had believed
  *  a 59% stub, Queta 7+ rebounds, as a candidate): a pick enters a pool only when our own chance is POOL.floor
  *  or more, player or match bet. A player's pick is his best such rung; a game with none shows none. Nov 22 to
@@ -359,7 +368,7 @@ export interface CouponSlot {
  *  showed as a pick), 60%+ said 64% and landed 56% (151), 70%+ 7 of 9. On the five settled nights of Nov 22-27
  *  the pools went from 80 picks (said 59%, landed 53%) to 57 (said 63%, landed 58%); Players Only landed 2 of
  *  4 both ways. Surprise goes its own path and keeps its longer picks. */
-export const POOL = { players: 2, hi: 2.15, floor: 0.6 }
+export const POOL: { players: number; hi: number; floor: number; side: Stat } = { players: 2, hi: 2.15, floor: 0.6, side: 'WIN' }
 
 const value = (c: Pick<Leg, 'chance' | 'odd'>) => c.chance * c.odd
 const better = (a: Leg, b: Leg) => value(a) - value(b) || a.chance - b.chance
@@ -395,7 +404,7 @@ export interface GamePool {
   gameId: number
   /** Up to POOL.players player picks, best first. */
   players: Leg[]
-  /** The side bet (winner or handicap) and the total, when the book prices them. */
+  /** The winner and the total, when the book prices them and we call them POOL.floor or likelier. */
   matches: Leg[]
 }
 
@@ -409,7 +418,7 @@ export function gamePools(lines: Line[]): Map<number, GamePool> {
   const games = all.filter((c) => c.kind === 'game')
   for (const id of new Set(games.map((c) => c.gameId))) {
     const mine = games.filter((c) => c.gameId === id)
-    const side = mine.filter((c) => c.stat !== 'TOT').sort((a, b) => better(b, a))[0]
+    const side = mine.find((c) => c.stat === POOL.side)
     const total = mine.find((c) => c.stat === 'TOT')
     at(id).matches = [side, total].filter((c): c is Leg => c != null)
   }
@@ -419,7 +428,7 @@ export function gamePools(lines: Line[]): Map<number, GamePool> {
 /** The night's coupons, always in the same order (Can 2026-11-22: Surprise stays last); one the night
  *  can't fill keeps its place, with why. Highest Confidence and Players Only are built from the games'
  *  pools (poolOf), Surprise from every pick. Without `games` (GAME_LEGS) a kind takes only its own match
- *  bets (spec.games: Highest Confidence's winners and handicaps) and Matches Only is not built. */
+ *  bets (spec.games: Highest Confidence's winners) and Matches Only is not built. */
 export function couponsOf(lines: Line[], games = GAME_LEGS): CouponSlot[] {
   const every = candidates(lines, true)
   const inPools = poolOf(every)

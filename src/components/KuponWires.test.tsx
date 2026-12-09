@@ -153,8 +153,8 @@ describe('KuponWires', () => {
     // Isaac (1.50 x 60%) is third in ORL @ WSH, under Bane (1.74 x 70%) and Black (1.60 x 61%)
     expect(names(orl.querySelector('.kw-pl')!)).toEqual(['Bane', 'Black'])
     expect([...orl.querySelectorAll('.kw-pk-bt')].map((b) => b.textContent)).toEqual(['15+ pts', '10+ pts'])
-    // the side bet with the better value of winner and handicap, then the total
-    expect([...orl.querySelectorAll('.kw-mb-bt')].map((b) => b.textContent)).toEqual(['ORL −4.5', 'Over 219.5'])
+    // the winner (never the handicap, though ORL −4.5 pays more for our chance), then the total
+    expect([...orl.querySelectorAll('.kw-mb-bt')].map((b) => b.textContent)).toEqual(['ORL to win', 'Over 219.5'])
     expect(names(bkn)).toEqual(['White'])
     // a game the book has no player bets on says so, and still shows its match bets
     expect(names(por)).toEqual([])
