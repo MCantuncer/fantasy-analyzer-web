@@ -56,7 +56,9 @@ import {
 } from '../lib/playerCard'
 import type { FormTile, GarbageNight, GarbageTally } from '../lib/playerCard'
 import { teamColour, teamName } from '../lib/nbaTeams'
-import type { CardBet, CardPlayer, Deal, PlayerCardApi } from '../lib/playerCard'
+import type { CardAt, CardBet, CardPlayer, Deal, PlayerCardApi } from '../lib/playerCard'
+import { TAG_WORD, type PtsTag } from '../lib/scoutHand'
+import { ScoutHand } from './ScoutHand'
 import { teamLogoUrl } from '../lib/league'
 import { nextGameAside, viewerZone, weekView, zoneCity } from '../lib/cardWeek'
 import { CardWeek } from './CardWeek'
@@ -110,6 +112,7 @@ function extrasQuery(ref: LeagueRef, playerId: number, creds: Credentials | null
 export function PlayerCardHost({ leagueRef, creds, teams, myTeamId }: HostProps) {
   const [player, setPlayer] = useState<CardPlayer | null>(null)
   const [bet, setBet] = useState<CardBet | null>(null)
+  const [at, setAt] = useState<CardAt>(null)
   const client = useQueryClient()
   // The latest league and cookies for prefetches, without re-registering the host on each change.
   const ctx = useRef({ leagueRef, creds })
@@ -123,10 +126,11 @@ export function PlayerCardHost({ leagueRef, creds, teams, myTeamId }: HostProps)
     setPlayer(null) // a card from the last league never stays open
     if (leagueKey === null) return
     setPlayerCardHost({
-      open: (p: CardPlayer, opts?: { bet?: CardBet }) => {
+      open: (p: CardPlayer, opts?: { bet?: CardBet; at?: CardAt }) => {
         opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
         setPlayer({ id: p.id, name: p.name })
         setBet(opts?.bet ?? null)
+        setAt(opts?.at ?? null)
       },
       prefetch: (p: CardPlayer) => {
         const { leagueRef: ref, creds: c } = ctx.current
@@ -162,11 +166,12 @@ export function PlayerCardHost({ leagueRef, creds, teams, myTeamId }: HostProps)
   if (!player || !leagueRef) return null
   return (
     <PlayerSheet
-      key={`${leagueKey}:${player.id}:${bet ? 'bet' : ''}`}
+      key={`${leagueKey}:${player.id}:${bet ? 'bet' : ''}:${at ?? ''}`}
       onTeam={onTeam}
       stacked={!!onTeam || onManager}
       player={player}
       bet={bet}
+      at={at}
       leagueRef={leagueRef}
       creds={creds}
       teams={names}
@@ -188,11 +193,14 @@ export function PlayerLink({
   className,
   decorative = false,
   after,
+  at = null,
 }: {
   player: CardPlayer
   children?: ReactNode
   className?: string
   decorative?: boolean
+  /** Open his card scrolled to this part of it (Next game) instead of its top. */
+  at?: CardAt
   /** A mark that belongs to the name (an injury pill): inside the link, so it never wraps away from the name. */
   after?: ReactNode
 }) {
@@ -214,7 +222,7 @@ export function PlayerLink({
       tabIndex={decorative ? -1 : undefined}
       onPointerEnter={(e) => e.pointerType === 'mouse' && card.prefetch(player)}
       onPointerDown={() => card.prefetch(player)}
-      onClick={() => card.open(player)}
+      onClick={() => (at ? card.open(player, { at }) : card.open(player))}
     >
       {after ? (
         <>
@@ -317,6 +325,20 @@ interface SheetProps {
   onClose: () => void
   /** A Kupon bet the card opens on, with its own header and tabs. */
   bet?: CardBet | null
+  /** Open scrolled to Next game, once it has loaded. */
+  at?: CardAt
+}
+
+/** Scrolls the card's body so a section's title sits just under the sticky tabs. */
+function scrollToSection(sheet: HTMLElement | null, titleId: string) {
+  const title = sheet?.querySelector<HTMLElement>(`#${titleId}`)
+  const section = title?.closest<HTMLElement>('.pc-section')
+  const scroller = section?.closest<HTMLElement>('.pc-body')
+  if (!section || !scroller) return
+  const tabs = scroller.querySelector<HTMLElement>('.pc-tabs')
+  const top = section.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop
+  const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  scroller.scrollTo?.({ top: Math.max(0, top - (tabs?.offsetHeight ?? 0) - 12), behavior: still ? 'auto' : 'smooth' })
 }
 
 function PlayerSheet({
@@ -329,6 +351,7 @@ function PlayerSheet({
   myTeamId,
   onClose,
   bet = null,
+  at = null,
 }: SheetProps) {
   const titleId = useId()
   const dialog = useRef<HTMLDivElement>(null)
@@ -368,6 +391,18 @@ function PlayerSheet({
 
   const card = useMemo(() => (q.data ? withExtras(q.data, extras.data) : undefined), [q.data, extras.data])
   const [tab, setTab] = useState<CardTab>(bet?.tabs[0]?.id ?? 'log')
+  const tag = extras.data?.pts_tag ?? null
+  // Next game, under the sticky tabs: from the Steady / Swingy margin on a row, or the word in the header.
+  const toNext = useCallback(() => {
+    setTab('log')
+    requestAnimationFrame(() => scrollToSection(dialog.current, 'pc-next-title'))
+  }, [])
+  const landedNext = useRef(false)
+  useEffect(() => {
+    if (at !== 'next' || landedNext.current || !card || !extras.data) return
+    landedNext.current = true
+    toNext()
+  }, [at, card, extras.data, toNext])
   const tabIds = useId()
   const status = card ? healthStatus(card.injury_status) : null
   const abbrev = card?.pro_team ?? ''
@@ -431,6 +466,16 @@ function PlayerSheet({
                     </span>
                     <span className="pc-pill">{ownerText(card, teams, myTeamId)}</span>
                     <span className="pc-pill tnum">{card.percent_owned}% owned</span>
+                    {tag && (
+                      <button
+                        type="button"
+                        className="pc-handbtn"
+                        aria-label={`${TAG_WORD[tag]}, see his nights against our line`}
+                        onClick={toNext}
+                      >
+                        <ScoutHand tag={tag} />
+                      </button>
+                    )}
                   </div>
                 )}
               </div>
@@ -472,6 +517,8 @@ function PlayerSheet({
                     news={extras.isFetching && !extras.data ? 'loading' : extras.isError ? 'failed' : 'ready'}
                     onRetryNews={() => void extras.refetch()}
                     nextGame={extras.data?.next_game ?? null}
+                    spread={extras.data?.pts_spread ?? null}
+                    tag={tag}
                     tab={tab}
                     onTab={setTab}
                     tabsIds={bet ? tabIds : undefined}
@@ -622,6 +669,8 @@ interface BodyProps {
   onRetryNews: () => void
   /** His line for his next game, with the news; none while he is out. */
   nextGame: PlayerCardExtras['next_game']
+  spread: PlayerCardExtras['pts_spread']
+  tag: PtsTag | null
   tab: CardTab
   onTab: (tab: CardTab) => void
   /** A bet card draws the tab list itself (its own tabs first): the panels take its ids. */
@@ -659,7 +708,20 @@ function Section({
   )
 }
 
-function CardBody({ card, season, teams, myTeamId, news, onRetryNews, nextGame, tab, onTab, tabsIds }: BodyProps) {
+function CardBody({
+  card,
+  season,
+  teams,
+  myTeamId,
+  news,
+  onRetryNews,
+  nextGame,
+  spread,
+  tag,
+  tab,
+  onTab,
+  tabsIds,
+}: BodyProps) {
   const now = new Date()
   const showNext = useFeature('next_game')
   const injury = card.news.find((n) => n.kind === 'injury' || n.kind === 'return')
@@ -726,7 +788,7 @@ function CardBody({ card, season, teams, myTeamId, news, onRetryNews, nextGame, 
         {showNext
           ? nextGame && (
               <Section id="pc-next-title" title="Next game" aside={nextGameAside(week) ? <NextAside text={nextGameAside(week)} /> : undefined}>
-                <NextGameLine line={nextGame} />
+                <NextGameLine line={nextGame} spread={spread} tag={tag} />
               </Section>
             )
           : card.injury_status !== 'OUT' &&

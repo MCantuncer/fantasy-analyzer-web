@@ -44,8 +44,14 @@ const PICTURE = '<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><r
 
 
 /** `answers`: a fixtures file whose answers stand in for the recorded ones on this page (a night the recording
- *  doesn't hold, like Crazy 1's settled calls), keyed like the recording or by method and address alone. */
-export async function mockServer(page: Page, missing: Set<string> = new Set(), answers?: string) {
+ *  doesn't hold, like Crazy 1's settled calls), keyed like the recording or by method and address alone.
+ *  `edit`: changes a copy of an answer on its way out (a field the recording predates), by address. */
+export async function mockServer(
+  page: Page,
+  missing: Set<string> = new Set(),
+  answers?: string,
+  edit?: (path: string, body: unknown) => unknown,
+) {
   const own = answers ? load<{ responses: Record<string, { status: number; body: unknown }> }>(answers).responses : {}
   await page.route(/^https?:\/\/[^/]*(espncdn\.com|espn\.com)\//, (r) => r.fulfill({ status: 200, contentType: 'image/svg+xml', body: PICTURE }))
   await page.route(/accounts\.google\.com|paddle\.com/, (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: '' }))
@@ -61,7 +67,8 @@ export async function mockServer(page: Page, missing: Set<string> = new Set(), a
       missing.add(`${req.method()} ${url.pathname}`)
       return route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ detail: 'not recorded' }) })
     }
-    return route.fulfill({ status: hit.status, contentType: 'application/json', body: JSON.stringify(hit.body) })
+    const body = edit ? edit(url.pathname, structuredClone(hit.body)) : hit.body
+    return route.fulfill({ status: hit.status, contentType: 'application/json', body: JSON.stringify(body) })
   })
 }
 

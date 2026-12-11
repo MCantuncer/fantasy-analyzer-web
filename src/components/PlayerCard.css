@@ -283,6 +283,39 @@ button.pc-chip:focus-visible {
   gap: 4px 18px;
 }
 
+/* Steady or Swingy after "% owned" (ScoutHand), in white on the team's light: a button to Next game
+   with a 44px hit area around the word. */
+.pc-handbtn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.pc-handbtn::before {
+  content: '';
+  position: absolute;
+  inset: -12px -8px;
+}
+
+.pc-handbtn .hand {
+  --ink: rgb(255 255 255 / 0.94);
+  --rule: rgb(255 255 255 / 0.6);
+  --d: 100ms;
+  font-size: 15px;
+}
+
+.pc-handbtn:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+}
+
 .pc-pill {
   display: inline-flex;
   align-items: center;

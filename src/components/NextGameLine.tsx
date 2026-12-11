@@ -1,15 +1,26 @@
 // "Next game" on the player card: his line for his next game, the same one FA Targets shows
 // (NextGameSwap), on its own. The column heads in the site's order, then one row of numbers, one
-// per stat, never a range. Nothing to compare against, so nothing is bold. It uses NextGameSwap's
-// table styles (ng-) so the two read as one thing.
+// per stat, never a range. Nothing to compare against, so nothing is bold, except PTS when his spread
+// hangs from it (Spread.tsx). It uses NextGameSwap's table styles (ng-) so the two read as one thing.
 import { lineCells, LINE_LABELS, type NextGameLine as Line } from '../lib/nextGame'
 import { usePro } from '../lib/pro'
 import { ProMark } from './Pro'
+import type { PtsSpread, PtsTag } from '../lib/scoutHand'
+import { Spread } from './Spread'
 import './NextGameSwap.css'
 
-export function NextGameLine({ line }: { line: Line }) {
+/** With ``spread``, his last nights against our points line hang from the PTS figure (Spread.tsx). */
+export function NextGameLine({
+  line,
+  spread = null,
+  tag = null,
+}: {
+  line: Line
+  spread?: PtsSpread | null
+  tag?: PtsTag | null
+}) {
   return (
-    <div className="ng-well ng-single">
+    <div className={spread ? 'ng-well ng-single ng-has-spread' : 'ng-well ng-single'}>
       <table className="ng-table">
         <colgroup>
           {LINE_LABELS.map((l) => (
@@ -20,7 +31,7 @@ export function NextGameLine({ line }: { line: Line }) {
           <tr>
             {LINE_LABELS.map((l) => (
               <th key={l.key} scope="col" data-key={l.key}>
-                <span aria-hidden="true">{l.key}</span>
+                <span aria-hidden="true">{l.label}</span>
                 <span className="sr-only">{l.word}</span>
               </th>
             ))}
@@ -36,6 +47,7 @@ export function NextGameLine({ line }: { line: Line }) {
           </tr>
         </tbody>
       </table>
+      {spread && <Spread spread={spread} line={line.pts} tag={tag} />}
     </div>
   )
 }
@@ -63,7 +75,7 @@ export function NextGameLocked() {
         <thead>
           <tr>
             {LINE_LABELS.map((l) => (
-              <th key={l.key}>{l.key}</th>
+              <th key={l.key}>{l.label}</th>
             ))}
           </tr>
         </thead>

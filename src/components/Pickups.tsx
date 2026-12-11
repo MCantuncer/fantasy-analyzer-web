@@ -36,6 +36,8 @@ import { useTodayFeed, type TodaySource } from '../lib/useTodayFeed'
 import { rowSaid } from '../lib/hotRun'
 import { HotLine, HotStory } from './HotRun'
 import { NextGameSwap } from './NextGameSwap'
+import { tagSaid } from '../lib/scoutHand'
+import { ScoutHand } from './ScoutHand'
 import { ProLock } from './Pro'
 import { useFeature } from '../lib/pro'
 import './Pickups.css'
@@ -321,6 +323,7 @@ export function Pickups({ pickups, faab, waiverPriority, teams, week, today, lan
                       <span className="sr-only">Add </span>
                       <PlayerLink player={p.add}>
                         <NameWithSignals player={p.add} />
+                        {p.add.pts_tag && <span className="sr-only">{tagSaid(p.add.pts_tag)}</span>}
                       </PlayerLink>
                     </span>
                     <span className="fa-sub">
@@ -356,6 +359,15 @@ export function Pickups({ pickups, faab, waiverPriority, teams, week, today, lan
                         </span>
                       )}
                     </button>
+                    {/* Steady or Swingy in the corner under the face: a second way into his card, at Next game.
+                        Out of the tab order: the name already says it. */}
+                    {p.add.pts_tag && (
+                      <span className="fa-margin">
+                        <PlayerLink player={p.add} decorative at="next" className="fa-margin-link">
+                          <ScoutHand tag={p.add.pts_tag} />
+                        </PlayerLink>
+                      </span>
+                    )}
                     {(day || pending) && <DayHalf c={day} />}
                     <MoveHalf m={move} href={espn} name={p.add.name} />
                     <span className="sr-only">{day ? ticketSaid(day, move) : `${move.said}.`}</span>

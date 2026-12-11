@@ -6407,7 +6407,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "opponent" | "form" | "teammates_out" | "teammates_back" | "teammate_doubt" | "back_from_absence" | "heavy_minutes" | "recent_minutes" | "starter_switch" | "starting_five" | "coach_decision" | "home" | "away" | "favored" | "underdog" | "back_to_back" | "new_team" | "season_end" | "lopsided_games" | "blowout" | "overtime" | "rotation";
+            kind: "opponent" | "form" | "teammates_out" | "teammates_back" | "teammate_doubt" | "back_from_absence" | "heavy_minutes" | "recent_minutes" | "starter_switch" | "starting_five" | "feeder" | "coach_decision" | "home" | "away" | "favored" | "underdog" | "back_to_back" | "new_team" | "season_end" | "lopsided_games" | "blowout" | "overtime" | "rotation";
             /**
              * Text
              * @description What it is, in a few words: 'Against PHX', 'James out'
@@ -7022,6 +7022,13 @@ export interface components {
             };
             /** @description His line for his next game, as FA Targets shows it; none while he is out or when this league doesn't list him. Pro */
             next_game?: components["schemas"]["NextGameLine"] | null;
+            /**
+             * Pts Tag
+             * @description As PlayerRef.pts_tag
+             */
+            pts_tag?: ("steady" | "swingy") | null;
+            /** @description His last nights against our points line and his next game's likely low and high; with next_game, and only with 10+ nights. Pro */
+            pts_spread?: components["schemas"]["PtsSpread"] | null;
         };
         /** PlayerCardRequest */
         PlayerCardRequest: {
@@ -7343,6 +7350,11 @@ export interface components {
             hot_run?: components["schemas"]["HotRun"] | null;
             /** @description His line for his next game; none while he is out. Pro */
             next_game?: components["schemas"]["NextGameLine"] | null;
+            /**
+             * Pts Tag
+             * @description steady: lands close to our points line night after night; swingy: far above and below it (app/analysis/spread.py); none in between, under a 10-point line or with under 10 games this season
+             */
+            pts_tag?: ("steady" | "swingy") | null;
         };
         /** PlayerSeasonLine */
         PlayerSeasonLine: {
@@ -7712,6 +7724,57 @@ export interface components {
              * @description Your chance to take the category, 0 to 1; the one nearest 0.5 is the most open
              */
             chance?: number | null;
+        };
+        /** PtsNight */
+        PtsNight: {
+            /** Season */
+            season: number;
+            /**
+             * Did
+             * @description Points he scored
+             */
+            did: number;
+            /**
+             * Line
+             * @description Our points line for that night, as it stood at tip-off
+             */
+            line: number;
+            /**
+             * Z
+             * @description (did - line) over the usual miss at that line: the night sized for his line
+             */
+            z: number;
+        };
+        /**
+         * PtsSpread
+         * @description How far his nights land from our points line (app/analysis/spread.py).
+         */
+        PtsSpread: {
+            /**
+             * J
+             * @description His jumpiness: root mean square of z, pulled to 1.0; under 0.90 steady, 1.10+ swingy
+             */
+            j: number;
+            /**
+             * Width
+             * @description The usual miss, in points, at his next game's line
+             */
+            width: number;
+            /**
+             * Low
+             * @description Where his next game likely lands: line less j x width
+             */
+            low: number;
+            /**
+             * High
+             * @description line plus j x width
+             */
+            high: number;
+            /**
+             * Nights
+             * @description His last 30 nights across this season and last, oldest first
+             */
+            nights: components["schemas"]["PtsNight"][];
         };
         /** QuarterBet */
         QuarterBet: {

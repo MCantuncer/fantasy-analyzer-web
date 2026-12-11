@@ -17081,6 +17081,7 @@
               "recent_minutes",
               "starter_switch",
               "starting_five",
+              "feeder",
               "coach_decision",
               "home",
               "away",
@@ -18244,6 +18245,34 @@
             ],
             "description": "His line for his next game, as FA Targets shows it; none while he is out or when this league doesn't list him. Pro",
             "pro_feature": "next_game"
+          },
+          "pts_tag": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "steady",
+                  "swingy"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pts Tag",
+            "description": "As PlayerRef.pts_tag"
+          },
+          "pts_spread": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PtsSpread"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "His last nights against our points line and his next game's likely low and high; with next_game, and only with 10+ nights. Pro",
+            "pro_feature": "next_game"
           }
         },
         "type": "object",
@@ -18880,6 +18909,22 @@
             ],
             "description": "His line for his next game; none while he is out. Pro",
             "pro_feature": "next_game"
+          },
+          "pts_tag": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "steady",
+                  "swingy"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pts Tag",
+            "description": "steady: lands close to our points line night after night; swingy: far above and below it (app/analysis/spread.py); none in between, under a 10-point line or with under 10 games this season"
           }
         },
         "type": "object",
@@ -19596,6 +19641,79 @@
           "close"
         ],
         "title": "ProjectedCategory"
+      },
+      "PtsNight": {
+        "properties": {
+          "season": {
+            "type": "integer",
+            "title": "Season"
+          },
+          "did": {
+            "type": "number",
+            "title": "Did",
+            "description": "Points he scored"
+          },
+          "line": {
+            "type": "number",
+            "title": "Line",
+            "description": "Our points line for that night, as it stood at tip-off"
+          },
+          "z": {
+            "type": "number",
+            "title": "Z",
+            "description": "(did - line) over the usual miss at that line: the night sized for his line"
+          }
+        },
+        "type": "object",
+        "required": [
+          "season",
+          "did",
+          "line",
+          "z"
+        ],
+        "title": "PtsNight"
+      },
+      "PtsSpread": {
+        "properties": {
+          "j": {
+            "type": "number",
+            "title": "J",
+            "description": "His jumpiness: root mean square of z, pulled to 1.0; under 0.90 steady, 1.10+ swingy"
+          },
+          "width": {
+            "type": "number",
+            "title": "Width",
+            "description": "The usual miss, in points, at his next game's line"
+          },
+          "low": {
+            "type": "number",
+            "title": "Low",
+            "description": "Where his next game likely lands: line less j x width"
+          },
+          "high": {
+            "type": "number",
+            "title": "High",
+            "description": "line plus j x width"
+          },
+          "nights": {
+            "items": {
+              "$ref": "#/components/schemas/PtsNight"
+            },
+            "type": "array",
+            "title": "Nights",
+            "description": "His last 30 nights across this season and last, oldest first"
+          }
+        },
+        "type": "object",
+        "required": [
+          "j",
+          "width",
+          "low",
+          "high",
+          "nights"
+        ],
+        "title": "PtsSpread",
+        "description": "How far his nights land from our points line (app/analysis/spread.py)."
       },
       "QuarterBet": {
         "properties": {
