@@ -5530,7 +5530,7 @@ export interface components {
             date: string | null;
             /**
              * Bets
-             * @description Settled bets the page took (odds over 1.33)
+             * @description Settled bets the page took (odds over MIN_ODD, 1.24)
              */
             bets: number;
             /** Won */
@@ -7803,7 +7803,7 @@ export interface components {
             sides: components["schemas"]["QuarterSide"][];
             /**
              * Pick
-             * @description The side our number leans to; none when the book doesn't price it over 1.33
+             * @description The side our number leans to; none when the book doesn't price it over MIN_ODD (1.24)
              */
             pick: string | null;
             /**

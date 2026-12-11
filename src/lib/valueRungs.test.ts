@@ -68,10 +68,11 @@ describe('price and value', () => {
     expect(valueOf(price(3), 3)).toBeCloseTo(0, 10)
     expect(valueOf(0.3, 3) > 0).toBe(0.3 > price(3))
   })
-  it('a value rung needs value over 0 at odds over 1.33', () => {
-    expect(MIN_ODD).toBe(1.33)
-    expect(isValue(rung(5, 1.29, 0.84, null))).toBe(false)
-    expect(isValue(rung(5, 1.33, 0.84, null))).toBe(false)
+  it('a value rung needs value over 0 at odds over 1.24', () => {
+    expect(MIN_ODD).toBe(1.24)
+    expect(isValue(rung(5, 1.2, 0.84, null))).toBe(false)
+    expect(isValue(rung(5, 1.24, 0.84, null))).toBe(false)
+    expect(isValue(rung(5, 1.29, 0.84, null))).toBe(true) // 1.25-1.33 count since Can 2026-12-12
     expect(isValue(rung(6, 1.63, 0.72, null))).toBe(true)
     expect(isValue(rung(6, 1.63, 0.5, null))).toBe(false)
     expect(isValue(rung(6, 1.63, null, null))).toBe(false)
@@ -158,8 +159,8 @@ describe('the ladder note, from the rungs only', () => {
     expect(n.lead).toBe('Had 9: 3 of 4 rungs landed')
     expect(n.value).toBe('4 rungs beat their price; the best is 8+ at 2.91, value +0.31.')
   })
-  it('leaves out rungs at odds of 1.33 or lower', () => {
-    const n = ladderNote([rung(5, 1.29, 0.84, true), rung(6, 1.63, 0.5, true)], 9, 'book')
+  it('leaves out rungs at odds of 1.24 or lower', () => {
+    const n = ladderNote([rung(5, 1.2, 0.84, true), rung(6, 1.63, 0.5, true)], 9, 'book')
     expect(n.lead).toBe('Had 9: every rung landed')
     expect(n.value).toBe('No rung beat its price: −0.19 at 6+.')
   })
@@ -214,10 +215,10 @@ function nightOf(specs: Spec[], status: CompareGame['status'] = 'final'): BookCo
   }
 }
 
-// Sat 21 from the design, with the 1.29 and 1.31 rungs the server no longer sends.
+// Sat 21 from the design, with two rungs at 1.20 and 1.22 the server never sends (at or under MIN_ODD).
 const SAT: Spec[] = [
-  ['Cam Spencer', 'ast', 9, [[5, 1.29, 0.84], [6, 1.63, 0.72], [7, 2.11, 0.616], [8, 2.91, 0.45], [9, 4.07, 0.3], [10, 6.04, 0.19], [11, 4.9, 0.1]]],
-  ['Cam Spencer', 'pts', 16, [[12, 1.31, 0.8], [15, 1.7, 0.66], [18, 2.47, 0.47], [20, 3.33, 0.35]]],
+  ['Cam Spencer', 'ast', 9, [[5, 1.2, 0.84], [6, 1.63, 0.72], [7, 2.11, 0.616], [8, 2.91, 0.45], [9, 4.07, 0.3], [10, 6.04, 0.19], [11, 4.9, 0.1]]],
+  ['Cam Spencer', 'pts', 16, [[12, 1.22, 0.8], [15, 1.7, 0.66], [18, 2.47, 0.47], [20, 3.33, 0.35]]],
   ['Cam Spencer', 'three_pm', 2, [[3, 1.96, 0.56], [4, 3.4, 0.33]]],
   ['Donovan Clingan', 'blk', 4, [[4, 6.27, 0.19], [5, 15.1, 0.096]]],
   ['Donovan Clingan', 'reb', 13, [[14, 2.63, 0.43]]],
@@ -231,12 +232,12 @@ const SAT: Spec[] = [
 const satLines = linesOf(nightOf(SAT), new Date('2026-11-22T20:00:00Z'))
 
 describe('the night’s value picks', () => {
-  it('keeps value over 0 at odds over 1.33 only, biggest value first', () => {
+  it('keeps value over 0 at odds over 1.24 only, biggest value first', () => {
     const picks = picksOf(satLines)
-    expect(picks).toHaveLength(19) // 21 in the design, less the 1.29 and 1.31 rungs
+    expect(picks).toHaveLength(19) // 21 in the design, less the 1.20 and 1.22 rungs
     expect(picks[0].line.name).toBe('Donovan Clingan')
     expect(picks[0].rung.n).toBe(5)
-    expect(picks.every((p) => p.rung.odd > 1.33 && p.value > 0)).toBe(true)
+    expect(picks.every((p) => p.rung.odd > 1.24 && p.value > 0)).toBe(true)
   })
   it('sums the night: landed, said, net and without the biggest hit', () => {
     const s = nightSum(picksOf(satLines))
@@ -247,23 +248,23 @@ describe('the night’s value picks', () => {
     expect(s.withoutTop).toBeCloseTo(9.06 - 5.27, 2)
     expect(s.players).toBe(8)
   })
-  it('the best rung is the biggest value over 1.33, ties to the shorter odds', () => {
+  it('the best rung is the biggest value over 1.24, ties to the shorter odds', () => {
     const best = bestRung(satLines)
     expect(best?.value).toBe(picksOf(satLines)[0].value)
-    expect(best?.rung.odd).toBeGreaterThan(1.33)
+    expect(best?.rung.odd).toBeGreaterThan(1.24)
     expect(bestRung([])).toBeNull()
   })
-  it('the Tape keeps every priced rung in odds order, in bands over 1.33', () => {
+  it('the Tape keeps every priced rung in odds order, in bands over 1.24', () => {
     const tape = tapeOf(satLines)
-    expect(tape.length).toBe(20) // 22 rungs less the two at 1.33 or under
+    expect(tape.length).toBe(20) // 22 rungs less the two at 1.24 or under
     expect(tape.map((t) => t.odd)).toEqual([...tape.map((t) => t.odd)].sort((a, b) => a - b))
     const bands = tapeBands(tape)
-    expect(TAPE_BANDS[0]).toEqual({ name: '1.34–1.60', lo: 1.33, hi: 1.6 })
-    expect(bands[0].name).toBe('1.61–2.50') // the empty 1.34–1.60 band drops out
+    expect(TAPE_BANDS[0]).toEqual({ name: '1.25–1.60', lo: 1.24, hi: 1.6 })
+    expect(bands[0].name).toBe('1.61–2.50') // the empty 1.25–1.60 band drops out
     expect(bands.reduce((s, b) => s + b.items.length, 0)).toBe(tape.length)
     const at = (odd: number) => tapeBands([{ odd, value: -0.3, pick: null }])[0].name
-    expect(at(1.4)).toBe('1.34–1.60')
-    expect(at(1.6)).toBe('1.34–1.60') // a band's top belongs to it
+    expect(at(1.4)).toBe('1.25–1.60')
+    expect(at(1.6)).toBe('1.25–1.60') // a band's top belongs to it
     expect(at(1.61)).toBe('1.61–2.50')
     expect(at(12)).toBe('5.01–12.00')
     expect(at(12.5)).toBe('12.01+')

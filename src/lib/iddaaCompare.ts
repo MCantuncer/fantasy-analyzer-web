@@ -145,7 +145,7 @@ export interface QuarterBet {
   /** our number: points, or the home margin for winners and handicaps */
   ours: number
   sides: QuarterSide[]
-  /** the side we lean to; none when the book prices it at 1.33 or under */
+  /** the side we lean to; none when the book prices it at MIN_ODD or under */
   pick: string | null
   edge: number | null
   actual: number | null
@@ -411,8 +411,9 @@ const BAND_KEY: Record<Stat, string> = {
   TOT: 'total',
   TEAM: 'team_pts',
 }
-/** Can 2026-11-21: odds at or under 1.33 are the book closing a near-certainty, not a price to show. */
-export const MIN_ODD = 1.33
+/** Odds at or under this are the book closing a near-certainty, not a price to show (Can 2026-11-21 set
+ *  1.33; Can 2026-12-12: "odds over 1.24", so the surer rungs priced 1.25-1.33 count too). */
+export const MIN_ODD = 1.24
 
 /** The book's price beside its number: the rung nearest its line for a player (or its top rung when
  *  ours is past it), and for a game the side we lean to (our pick, or over/under the line). */
@@ -595,11 +596,11 @@ const heldUntil = () => new Date(HOLD_OVERS.to).toLocaleDateString('en-US', { mo
  *  oran... a battle, win or lose, no tie"; "we can give minimum X points, rebs, assists"; "target 1
  *  bet for each estimation with confidence score" and "bahsin kendi oranı", the bet's own odds). A
  *  player's is the floor our number backs: the book's highest priced rung at or under ours (ours 12.3
- *  takes 12+), won when he reaches it, with our chance he gets there as the confidence. Odds of 1.33
+ *  takes 12+), won when he reaches it, with our chance he gets there as the confidence. Odds of MIN_ODD
  *  and under are already gone, so a player whose floors are all that short gets no bet. Game lines
  *  take the side ours leans to on the book's own line (winner: our pick; handicap: our pick giving the
  *  points or the other team taking them; totals: over or under), only when the book prices that side
- *  over 1.33, with our chance it wins from GAME_SPREAD. */
+ *  over MIN_ODD, with our chance it wins from GAME_SPREAD. */
 export interface Barem {
   label: string // "12+", "Over 226.5", "PHI −4.5", "PHI to win"
   side: 'over' | 'under'
@@ -740,7 +741,7 @@ export function lostWhy(l: Line): string | null {
 
 /** Rows with both numbers, split into Ours above iddaa (biggest first) and the rest (biggest the
  *  other way first). All ranks by gap in bands; a single stat by the raw gap. */
-// lines with a book line to back come first (Can 2026-11-22: only the book's own lines above 1.33 count)
+// lines with a book line to back come first (Can 2026-11-22: only the book's own lines above MIN_ODD count)
 const callable = (l: Line) => (l.stat === 'WIN' || l.barem ? 0 : 1)
 
 export function ranked(lines: Line[], byBands: boolean): { above: Line[]; rest: Line[] } {

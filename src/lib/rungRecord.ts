@@ -18,7 +18,7 @@ export interface RecordBand {
   net: number
 }
 
-/** The odds band's name, e.g. "1.33–1.6" or "12+". */
+/** The odds band's name, e.g. "1.24–1.6" or "12+". */
 export function bandName(from: number, to: number | null): string {
   const f = (v: number) => String(Math.round(v * 100) / 100)
   return to == null ? `${f(from)}+` : `${f(from)}–${f(to)}`

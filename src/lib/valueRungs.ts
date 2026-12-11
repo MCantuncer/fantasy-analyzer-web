@@ -83,7 +83,7 @@ export function hadAt(desc: { n: number }[], actual: number): number {
   return i < 0 ? desc.length : i
 }
 
-/** The rungs that beat their price: our chance gives value over 0, at odds over 1.33. */
+/** The rungs that beat their price: our chance gives value over 0, at odds over MIN_ODD. */
 export function isValue(r: CompareRung): boolean {
   return r.ours != null && r.value != null && r.value > 0 && r.odd > MIN_ODD
 }
@@ -177,7 +177,7 @@ export interface Pick {
   price: number
 }
 
-/** Every rung the night priced (odds over 1.33, with our chance), for the Tape. */
+/** Every rung the night priced (odds over MIN_ODD, with our chance), for the Tape. */
 export interface TapeItem {
   odd: number
   value: number
@@ -190,7 +190,7 @@ export function rungsServed(data: BookCompare): boolean {
   return data.games.length > 0 && data.games.some((g) => g.players.some((p) => p.rungs !== undefined))
 }
 
-/** The night's value picks: rungs with value over 0 at odds over 1.33, biggest value first. */
+/** The night's value picks: rungs with value over 0 at odds over MIN_ODD, biggest value first. */
 export function picksOf(lines: Line[]): Pick[] {
   const out: Pick[] = []
   for (const l of lines) {
@@ -218,9 +218,9 @@ export function tapeOf(lines: Line[]): TapeItem[] {
 }
 
 /** The dot tape's odds bands, each from just over its floor up to and including its top: the
- *  first starts over the 1.33 floor (1.34–1.60), the last is open (12.01+). */
+ *  first starts over the MIN_ODD floor (1.25–1.60), the last is open (12.01+). */
 export const TAPE_BANDS: { name: string; lo: number; hi: number }[] = [
-  { name: '1.34–1.60', lo: MIN_ODD, hi: 1.6 },
+  { name: '1.25–1.60', lo: MIN_ODD, hi: 1.6 },
   { name: '1.61–2.50', lo: 1.6, hi: 2.5 },
   { name: '2.51–5.00', lo: 2.5, hi: 5 },
   { name: '5.01–12.00', lo: 5, hi: 12 },

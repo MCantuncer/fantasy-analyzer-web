@@ -69,7 +69,7 @@ function night(final: boolean, tally: CompareTally[] = []): BookCompare {
     game(3, [win('A3', 1.6, h(true))], [scorer('Jalen Brunson', 'A3', [[22, 1.47, 0.76], [27, 2.2, 0.45]], r(22))], final),
     game(4, [win('H4', 1.7, h(false))], [], final),
     game(5, [win('A5', 1.8, h(true))], [], final),
-    game(6, [win('H6', 1.1, h(true))], [], final), // 1.10: under 1.33, no bet
+    game(6, [win('H6', 1.1, h(true))], [], final), // 1.10: under 1.24, no bet
   ]
   return {
     season: 2027,

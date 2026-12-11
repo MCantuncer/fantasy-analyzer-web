@@ -156,7 +156,7 @@ describe('Game picks', () => {
   it('draws one match: the bets as lanes on number lines, our chance as a ring, No bet as one quiet line', async () => {
     const g = game(1, 'scheduled', '2099-11-22T22:00:00Z')
     g.markets = [
-      mk('winner', 'NY', 0.64, 0.58, odds2(1.3, 3.4)),
+      mk('winner', 'NY', 0.64, 0.58, odds2(1.2, 3.4)),
       mk('margin', 'NY', 2, 4.5, odds2(1.87, 1.93)),
       mk('total', '', 230, 226.5, [
         { side: 'under', odd: 1.9 },
@@ -177,7 +177,7 @@ describe('Game picks', () => {
     expect(lanes[0].querySelector('.ic-gs-line .side')).not.toBeNull()
     expect(lanes[1].querySelector('.ic-gs-ring')!.textContent).toBe('Our chance 58%') // the engine's own: Normal(3.5 / 17.5)
     expect(lanes[2]).toHaveClass('none')
-    expect(lanes[2].querySelector('.nb')!.textContent).toBe('No bet·NY odds 1.33 or less')
+    expect(lanes[2].querySelector('.nb')!.textContent).toBe('No bet·NY odds 1.24 or less')
     expect(lanes[2].querySelector('.nb .dot')).toHaveAttribute('aria-hidden', 'true')
     // the score call is a duel bar, said in words for screen readers
     expect(card.querySelector('.ic-gs-duel .ic-gs-track .fill')).not.toBeNull()
@@ -211,9 +211,9 @@ describe('Game picks', () => {
 
   it('lists the matches on a slate and shows one at a time, with Game N of M, ‹ › and the arrow keys', async () => {
     const first = game(1, 'scheduled', '2099-11-22T22:00:00Z')
-    first.markets = [mk('winner', 'NY', 0.64, 0.58, odds2(1.3, 3.4))]
+    first.markets = [mk('winner', 'NY', 0.64, 0.58, odds2(1.2, 3.4))]
     const second = { ...game(2, 'scheduled', '2099-11-22T23:00:00Z'), away: 'XYZ' }
-    second.markets = [mk('winner', 'NY', 0.64, 0.58, odds2(1.3, 3.4))]
+    second.markets = [mk('winner', 'NY', 0.64, 0.58, odds2(1.2, 3.4))]
     window.history.replaceState(null, '', '/?view=estimates')
     mount(night([first, second]))
     const section = (await screen.findByRole('heading', { level: 2, name: 'Game picks' })).closest('section')!
@@ -241,9 +241,9 @@ describe('Game picks', () => {
   })
   it("follows the wires: a game's head there puts it on stage, and the match on stage is the pressed one", async () => {
     const first = game(1, 'scheduled', '2099-11-22T22:00:00Z')
-    first.markets = [mk('winner', 'NY', 0.64, 0.58, odds2(1.3, 3.4))]
+    first.markets = [mk('winner', 'NY', 0.64, 0.58, odds2(1.2, 3.4))]
     const second = { ...game(2, 'scheduled', '2099-11-22T23:00:00Z'), away: 'XYZ' }
-    second.markets = [mk('winner', 'NY', 0.64, 0.58, odds2(1.3, 3.4))]
+    second.markets = [mk('winner', 'NY', 0.64, 0.58, odds2(1.2, 3.4))]
     window.history.replaceState(null, '', '/?view=estimates')
     mount(night([first, second]))
     const section = (await screen.findByRole('heading', { level: 2, name: 'Game picks' })).closest('section')!
@@ -269,7 +269,7 @@ describe('Game picks', () => {
   })
   it('on phones folds the slate into a switcher that opens a sheet; picking a match closes it', async () => {
     const first = game(1, 'scheduled', '2099-11-22T22:00:00Z')
-    first.markets = [mk('winner', 'NY', 0.64, 0.58, odds2(1.3, 3.4))]
+    first.markets = [mk('winner', 'NY', 0.64, 0.58, odds2(1.2, 3.4))]
     const done = { ...game(2, 'final', '2020-11-22T23:00:00Z'), away_score: 101, home_score: 110 }
     done.markets = [{ ...mk('total', '', 230, 226.5, [{ side: 'over', odd: 1.9 }, { side: 'under', odd: 1.9 }]), actual: 211, ours_hit: false, book_hit: true }]
     window.history.replaceState(null, '', '/?view=estimates')

@@ -15196,7 +15196,7 @@
           "bets": {
             "type": "integer",
             "title": "Bets",
-            "description": "Settled bets the page took (odds over 1.33)"
+            "description": "Settled bets the page took (odds over MIN_ODD, 1.24)"
           },
           "won": {
             "type": "integer",
@@ -19769,7 +19769,7 @@
               }
             ],
             "title": "Pick",
-            "description": "The side our number leans to; none when the book doesn't price it over 1.33"
+            "description": "The side our number leans to; none when the book doesn't price it over MIN_ODD (1.24)"
           },
           "edge": {
             "anyOf": [

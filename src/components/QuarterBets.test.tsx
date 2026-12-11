@@ -41,7 +41,7 @@ describe('QuarterBets', () => {
     fireEvent.click(fold)
     expect(fold).toHaveAttribute('aria-expanded', 'true')
     expect(screen.getAllByText('No line').length).toBeGreaterThan(0)
-    expect(screen.getByText(/No bet · odds 1.33 or less/)).toBeInTheDocument()
+    expect(screen.getByText(/No bet · odds 1.24 or less/)).toBeInTheDocument()
     expect(screen.getAllByLabelText('Won').length).toBe(4)
     expect(screen.getAllByText('Won').length).toBe(2) // the two edge slips
   })
