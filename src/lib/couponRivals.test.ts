@@ -64,7 +64,7 @@ const LINES = linesOf(
     ]),
     game(2, 'LAL', 'DEN', [
       scorer('Nikola Jokic', 'DEN', [
-        [22, 1.3, 0.81], // 1.30: too short to use
+        [22, 1.2, 0.81], // 1.20: too short to use
         [28, 2.1, 0.65],
       ]),
     ]),

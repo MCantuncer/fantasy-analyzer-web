@@ -76,7 +76,7 @@ function clubs(g: CompareGame): CSSProperties {
   return style as CSSProperties
 }
 
-/** The game's bets (a book line above 1.33), and once settled how many won. */
+/** The game's bets (a book line above MIN_ODD), and once settled how many won. */
 function betsOf(g: CompareGame, of: Of) {
   const bets = PICK_KINDS.map(([s]) => of(g, s)).filter((l): l is Line => !!l?.barem)
   const settled = bets.filter((l) => l.oursHit != null)

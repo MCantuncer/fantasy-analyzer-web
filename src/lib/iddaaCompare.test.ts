@@ -106,12 +106,12 @@ describe('iddaa vs Ours rows', () => {
     const [past] = linesOf(night([{ ...edey, ours: 14.2, gap: 3.8, actual: 13 }]), new Date())
     expect(past.barem?.label).toBe('13+') // ours past the top rung: settled on the top one
     expect(past.closer).toBe('ours')
-    const wemby = { ...player('Victor Wembanyama', 'reb', 12.3, 11.3, 19), rungs: [rung(9, 1.25), rung(11, 1.75), rung(12, 2.1), rung(14, 3.2)] }
+    const wemby = { ...player('Victor Wembanyama', 'reb', 12.3, 11.3, 19), rungs: [rung(9, 1.2), rung(11, 1.75), rung(12, 2.1), rung(14, 3.2)] }
     const [w] = linesOf(night([wemby]), new Date())
     expect([w.barem?.label, w.barem?.odd]).toEqual(['12+', 2.1]) // only the book's own rungs
     expect([w.oursHit, w.bookHit, w.closer]).toEqual([true, false, 'ours'])
     const [short] = linesOf(night([{ ...wemby, ours: 10.2, gap: -1.1 }]), new Date())
-    expect(short.barem).toBeNull() // the only rung under 10.2 is the 1.25: no call
+    expect(short.barem).toBeNull() // the only rung under 10.2 is the 1.20: no call
     expect(short.closer).toBeNull()
   })
 
@@ -171,11 +171,11 @@ describe('our game picks', () => {
       { book: 'PHI −4.5', ours: 'PHI −2' },
       { book: '226.5', ours: '230' },
     ])
-    data.games[0].markets[0].odds = odds2(1.3, 3.4)
-    expect(linesOf(data, new Date())[0].barem).toBeNull() // our side at 1.33 or less: no bet
-    expect(gameNoBet(linesOf(data, new Date())[0])).toBe('PHI odds 1.33 or less')
-    data.games[0].markets[2].odds = [{ side: 'under', odd: 3.1 }, { side: 'over', odd: 1.25 }]
-    expect(gameNoBet(linesOf(data, new Date())[2])).toBe('Odds 1.33 or less') // a real short over, outside the hold
+    data.games[0].markets[0].odds = odds2(1.24, 3.4)
+    expect(linesOf(data, new Date())[0].barem).toBeNull() // our side at 1.24 or less: no bet
+    expect(gameNoBet(linesOf(data, new Date())[0])).toBe('PHI odds 1.24 or less')
+    data.games[0].markets[2].odds = [{ side: 'under', odd: 3.1 }, { side: 'over', odd: 1.2 }]
+    expect(gameNoBet(linesOf(data, new Date())[2])).toBe('Odds 1.24 or less') // a real short over, outside the hold
     data.games[0].markets[1] = { ...data.games[0].markets[1], ours: 4.5, gap: 0 }
     expect(gameNoBet(linesOf(data, new Date())[1])).toBe('Ours matches the book')
   })
@@ -285,7 +285,7 @@ describe('the book price beside its number', () => {
     expect(playerPrice(rungs, 6.4, 8.2)).toEqual({ label: '8+', odd: 2.1, top: false, n: 8 }) // inside the rung
     expect(playerPrice([], 6.4, 9.9)).toBeNull()
   })
-  it('shows a game market on the side we lean to and drops prices of 1.33 and under', () => {
+  it('shows a game market on the side we lean to and drops prices of 1.24 and under', () => {
     const m = {
       market: 'total' as const, team: '', book_team: '', won: '', ours: 230, book: 226.5, actual: null, gap: 3.5,
       ours_hit: null, book_hit: null, closer: null,
@@ -293,7 +293,7 @@ describe('the book price beside its number', () => {
     }
     expect(marketPrice(m)).toEqual({ label: 'Over', odd: 1.9, top: false, fair: 0.5 })
     expect(marketPrice({ ...m, gap: -2 })).toEqual({ label: 'Under', odd: 1.9, top: false, fair: 0.5 })
-    expect(marketPrice({ ...m, market: 'winner', team: 'PHI', odds: [{ side: 'pick', odd: 1.33 }] })).toBeNull()
+    expect(marketPrice({ ...m, market: 'winner', team: 'PHI', odds: [{ side: 'pick', odd: 1.24 }] })).toBeNull()
     expect(odds(2)).toBe('2.00')
   })
 })

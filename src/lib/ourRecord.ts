@@ -32,7 +32,7 @@ export interface KuponCount {
 }
 
 export interface RungTally {
-  /** Every player rung iddaa prices over 1.33. */
+  /** Every player rung iddaa prices over MIN_ODD. */
   n: number
   /** Rungs with a result and both chances, and on how many each side's chance sat nearer it. */
   judged: number

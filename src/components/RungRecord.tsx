@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { ApiError, fetchBookRecord } from '../api/client'
-import { nightLabel } from '../lib/iddaaCompare'
+import { MIN_ODD, nightLabel } from '../lib/iddaaCompare'
 import type { BookCompare, BookRecord } from '../lib/iddaaCompare'
 import {
   EARLY_NIGHTS,
@@ -101,7 +101,7 @@ export function RunningRecord({ r, day = null }: { r: Read; day?: number | null 
     <div className="vr-rec">
       <p className="vr-rec-gloss">
         {r.since ? `All nights since ${r.since}` : `The last ${r.counted} saved nights`}: one unit on every rung that
-        beat its price at odds over 1.33, at the odds of our last look.
+        beat its price at odds over {MIN_ODD.toFixed(2)}, at the odds of our last look.
         {series && (
           <>
             {' '}

@@ -68,7 +68,7 @@ const SIX = () => [
   game(3, 'NYK', 'CHA', [win('NYK', 0.66, 1.6)], [scorer('Jalen Brunson', 'NYK', [[22, 1.47, 0.76], [27, 2.2, 0.45]])]),
   game(4, 'SAC', 'HOU', [win('HOU', 0.62, 1.7)]),
   game(5, 'BOS', 'ORL', [win('BOS', 0.58, 1.8)]),
-  game(6, 'UTA', 'OKC', [win('OKC', 0.9, 1.1)]), // 1.10: under 1.33, never used
+  game(6, 'UTA', 'OKC', [win('OKC', 0.9, 1.1)]), // 1.10: under 1.24, never used
 ]
 
 // SIX with a player in HOU too: each game's pool holds one rung a player, so four games reach 4.00
@@ -85,7 +85,7 @@ describe('ready-made coupons', () => {
     expect(pool.every((c) => c.kind === 'player')).toBe(true)
   })
 
-  it('with game bets back: our one bet on each game line too, never at 1.33 or under', () => {
+  it('with game bets back: our one bet on each game line too, never at 1.24 or under', () => {
     const pool = candidates(linesOf(night(SIX()), NOW), true)
     expect(pool.filter((c) => c.kind === 'player')).toHaveLength(7)
     expect(pool.filter((c) => c.kind === 'game').map((c) => c.bet)).toEqual([

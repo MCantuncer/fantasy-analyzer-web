@@ -581,7 +581,7 @@ function GameWhen({ g }: { g: CompareGame }) {
 }
 
 /** Why a player line has no bet: iddaa's lowest priced rung sits above ours, or every rung it prices
- *  is 1.33 or less. */
+ *  is MIN_ODD or less. */
 function noBetWhy(l: Line): { short: string; rung: number | null } {
   const low = l.rungs[0]
   return low ? { short: `Lowest rung ${low.n}+`, rung: low.n } : { short: `Odds ${MIN_ODD.toFixed(2)} or less`, rung: null }
@@ -1116,12 +1116,12 @@ function callWord(l: Line, side: 'ours' | 'book', ok: boolean): string {
  *  settled on and the book's odds there ("on 11+ · 1.85"). */
 function Verdict({ line: l }: { line: Line }) {
   if (!l.closer) {
-    // a final line with no duel: a player whose rungs under ours are all priced 1.33 or less
+    // a final line with no duel: a player whose rungs under ours are all priced MIN_ODD or less
     if (l.game.status !== 'final' || l.actual == null || l.barem || l.stat === 'WIN') return null
     return (
       <span className="ic-slot-vd none">
         <b>No call</b>
-        <span>odds 1.33 or less</span>
+        <span>odds {MIN_ODD.toFixed(2)} or less</span>
       </span>
     )
   }
@@ -1358,7 +1358,7 @@ function RowOpen({ line: l, settled }: { line: Line; settled: boolean }) {
         {l.rungs.length > 0 ? (
           <>
             <div className="ic-ladder-cap">
-              The book's rungs at odds over 1.33, its margin removed. Ours is the open bar, the book the ▲, the notch the
+              The book's rungs at odds over {MIN_ODD.toFixed(2)}, its margin removed. Ours is the open bar, the book the ▲, the notch the
               price (1 ÷ odds); ours past the notch is filled: the value.
             </div>
             <RungLadder line={l} />

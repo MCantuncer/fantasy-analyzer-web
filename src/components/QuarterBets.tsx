@@ -1,7 +1,7 @@
 import { useId, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { CaretDown, Check, Ticket, X } from '@phosphor-icons/react'
-import { odds } from '../lib/iddaaCompare'
+import { MIN_ODD, odds } from '../lib/iddaaCompare'
 import type { CompareGame, QuarterBet } from '../lib/iddaaCompare'
 import {
   gotText,
@@ -117,7 +117,7 @@ function EdgeSlip({ b, g }: { b: QuarterBet; g: Teams }) {
 
 /** A cell of the grid: the bet we lean to, our number in outline, its mini number line, our chance
  *  against what the price needs, its odds and value; after the game what happened and ✓ / ✗. A hole
- *  where the book has no line; "No bet" at 1.33 or under. `ph` names the quarter on phones (2 across). */
+ *  where the book has no line; "No bet" at MIN_ODD or under. `ph` names the quarter on phones (2 across). */
 function Cell({ b, g, head, ph }: { b: QuarterBet | null; g: Teams; head?: string; ph?: string }) {
   if (!b) {
     return (
@@ -177,7 +177,7 @@ function Cell({ b, g, head, ph }: { b: QuarterBet | null; g: Teams; head?: strin
         </>
       ) : (
         <span className="ic-gq-foot">
-          <span className="ic-gq-nobet">No bet · odds 1.33 or less</span>
+          <span className="ic-gq-nobet">No bet · odds {MIN_ODD.toFixed(2)} or less</span>
         </span>
       )}
     </div>
