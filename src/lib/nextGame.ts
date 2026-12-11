@@ -41,8 +41,11 @@ const PICK: Record<LineKey, { word: string; pick: (l: NextGameLine) => number | 
 /** STAT_COLUMNS order, with FG and FT as the percentages Can counts. */
 const KEYS: LineKey[] = ['MIN', ...CATEGORY_ORDER]
 
+/** How a head is written: threes as "3s", the rest as their key. */
+const HEAD: Partial<Record<LineKey, string>> = { '3PM': '3s' }
+
 /** The column heads, in the site's order, with their spoken words. */
-export const LINE_LABELS = KEYS.map((key) => ({ key, word: PICK[key].word }))
+export const LINE_LABELS = KEYS.map((key) => ({ key, label: HEAD[key] ?? key, word: PICK[key].word }))
 
 /** The line as ten cells in the site's column order. */
 export function lineCells(line: NextGameLine): LineCell[] {

@@ -1,0 +1,162 @@
+/* The spread (Spread.tsx), under Next game's one-row table in the same well. Every colour a light/dark token. */
+.spread {
+  position: relative;
+  margin-top: 8px;
+}
+
+.spread svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.spread .sp-lamp {
+  stop-color: rgb(var(--lamp));
+}
+
+.spread .sp-lt {
+  opacity: calc(0.2 * var(--lamp-a));
+}
+
+.spread .sp-ln {
+  stroke: var(--text-2);
+  stroke-width: 1.25;
+}
+
+.spread .sp-tie {
+  stroke: var(--ghost);
+  stroke-width: 1;
+  stroke-dasharray: 1 3;
+}
+
+.spread .sp-edge {
+  stroke: var(--text);
+  stroke-width: 1.5;
+}
+
+:root[data-theme='light'] .spread .sp-edge {
+  stroke-width: 1.25;
+}
+
+.spread .sp-st {
+  stroke: var(--ghost);
+  stroke-width: 1;
+  opacity: 0.6;
+}
+
+.spread .sp-dt {
+  fill: var(--text-2);
+}
+
+.spread .sp-dt.sp-far {
+  fill: var(--text);
+}
+
+.spread .sp-cap {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.spread .sp-ring {
+  fill: var(--fa-slip, var(--surface-2));
+  stroke: var(--text);
+  stroke-width: 1.5;
+}
+
+.spread .sp-ev {
+  font-family: var(--font-num);
+  font-size: 12.5px;
+  font-weight: 650;
+  fill: var(--text);
+}
+
+.spread .sp-hw {
+  pointer-events: none; /* the word names the drawing; the dots' tooltips are what a pointer is for */
+  font-family: var(--font-ui);
+  font-style: italic;
+  font-weight: 600;
+  fill: var(--text);
+}
+
+/* PTS is our line: the figure the spread hangs from. */
+.ng-has-spread .ng-nums td[data-key='PTS'] {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.spread .sp-lt,
+.spread .sp-edge,
+.spread .sp-st,
+.spread .sp-dt,
+.spread .sp-ring,
+.spread .sp-cap {
+  transform-box: view-box;
+}
+
+/* Arrival only, at rest by 1.6s: the tie drops from PTS, the ring lands, our line draws back from it, the
+   nights spring out of the line in date order, the light opens to its edges, the figures and the hand last. */
+@media (prefers-reduced-motion: no-preference) {
+  .spread .sp-tie {
+    animation: sp-fade 160ms linear 80ms backwards;
+  }
+
+  .spread .sp-ring {
+    animation: sp-pop 300ms var(--land) 200ms backwards;
+  }
+
+  .spread .sp-ln {
+    animation: sp-draw-l 420ms var(--stroke) 260ms backwards;
+  }
+
+  .spread .sp-st,
+  .spread .sp-dt,
+  .spread .sp-cap {
+    animation: sp-spring 340ms var(--land) calc(560ms + var(--i) * 14ms) backwards;
+  }
+
+  .spread .sp-lt,
+  .spread .sp-edge {
+    animation: sp-spring 480ms var(--arrive) 880ms backwards;
+  }
+
+  .spread .sp-ev {
+    animation: sp-fade 240ms linear 1240ms backwards;
+  }
+
+  .spread .sp-hw tspan {
+    animation: sp-fade 200ms linear calc(1180ms + var(--n) * 40ms) backwards;
+  }
+}
+
+@keyframes sp-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes sp-pop {
+  from {
+    transform: scale(0);
+  }
+}
+
+@keyframes sp-draw-l {
+  from {
+    clip-path: inset(0 0 0 100%);
+  }
+}
+
+@keyframes sp-spring {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@media (max-width: 640px) {
+  .spread .sp-ev {
+    font-size: 12px;
+  }
+}

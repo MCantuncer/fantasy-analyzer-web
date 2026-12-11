@@ -20,9 +20,13 @@ export interface CardBet {
   tabs: { id: string; label: string; panel: ReactNode }[]
 }
 
+/** Where in his card it opens: Next game, or the top. */
+export type CardAt = 'next' | null
+
 export interface PlayerCardApi {
-  /** With a bet, the card opens on that bet's first tab instead of his game log. */
-  open: (player: CardPlayer, opts?: { bet?: CardBet }) => void
+  /** With a bet, the card opens on that bet's first tab instead of his game log; with at 'next', it
+   * opens scrolled to Next game (the Steady / Swingy margin on FA rows). */
+  open: (player: CardPlayer, opts?: { bet?: CardBet; at?: CardAt }) => void
   /** Starts loading his card before the tap lands (hover, press), so it opens with data. */
   prefetch: (player: CardPlayer) => void
 }

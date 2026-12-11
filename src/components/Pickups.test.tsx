@@ -364,3 +364,37 @@ describe('Pickups landing', () => {
     vi.useRealTimers()
   })
 })
+
+describe('Pickups Steady / Swingy', () => {
+  const tagged = (tag: 'steady' | 'swingy' | null) =>
+    ({ ...pickup, add: { ...pickup.add, pts_tag: tag } }) as unknown as PickupIdea
+
+  it('writes the word in the corner under the face, and the name says it', () => {
+    const open = vi.fn()
+    act(() => setPlayerCardHost({ open, prefetch: () => {} }))
+    const { container } = render(<Pickups pickups={[tagged('swingy')]} faab={50} />)
+    const hand = container.querySelector('.fa-margin .hand') as HTMLElement
+    expect(hand).toHaveAttribute('data-k', 'swingy')
+    expect(hand.textContent).toBe('Swingy')
+    expect(within(container.querySelector('.fa-name') as HTMLElement).getByRole('button')).toHaveAccessibleName(
+      'Miles Bridges, swingy',
+    )
+    // A second way into his card, at Next game: out of the tab order and hidden from screen readers.
+    const margin = container.querySelector('.fa-margin button') as HTMLElement
+    expect(margin).toHaveAttribute('aria-hidden', 'true')
+    expect(margin).toHaveAttribute('tabindex', '-1')
+    fireEvent.click(margin)
+    expect(open).toHaveBeenLastCalledWith(expect.objectContaining({ id: 1 }), { at: 'next' })
+  })
+
+  it('leaves the corner empty for a player between the two', () => {
+    const { container } = render(<Pickups pickups={[tagged(null)]} faab={50} />)
+    expect(container.querySelector('.fa-margin')).toBeNull()
+    expect(container.querySelector('.hand')).toBeNull()
+  })
+
+  it('writes steady level', () => {
+    const { container } = render(<Pickups pickups={[tagged('steady')]} faab={50} />)
+    expect(container.querySelector('.fa-margin .hand')).toHaveAttribute('data-k', 'steady')
+  })
+})

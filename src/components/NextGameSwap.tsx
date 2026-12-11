@@ -119,7 +119,7 @@ export function NextGameSwap({ add, drop, byTrade = false, live = false }: Props
             <tr>
               {LINE_LABELS.map((l) => (
                 <th key={l.key} scope="col" data-key={l.key}>
-                  <span aria-hidden="true">{l.key}</span>
+                  <span aria-hidden="true">{l.label}</span>
                   <span className="sr-only">{l.word}</span>
                 </th>
               ))}

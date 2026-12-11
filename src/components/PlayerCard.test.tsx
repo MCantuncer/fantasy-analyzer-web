@@ -300,6 +300,31 @@ describe('PlayerCard next game', () => {
     }
   })
 
+  it('writes Steady / Swingy after % owned, hangs his nights from PTS, and the word leads to them', async () => {
+    const nights = Array.from({ length: 12 }, (_, i) => ({ season: 2027, did: 30 + (i % 2 ? 9 : -9), line: 30, z: i % 2 ? 1 : -1 }))
+    serve({ next_game, pts_tag: 'swingy', pts_spread: { j: 1.18, width: 8.9, low: 21.2, high: 42.2, nights } })
+    renderHost(<PlayerLink player={{ id: 7, name: 'Jaden McDaniels' }} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Jaden McDaniels' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Jaden McDaniels' })
+    const word = await within(dialog).findByRole('button', { name: 'Swingy, see his nights against our line' })
+    expect(word.querySelector('.hand')).toHaveAttribute('data-k', 'swingy')
+    expect(dialog.querySelector('.ng-single.ng-has-spread')).not.toBeNull()
+    expect(dialog.querySelectorAll('.spread .sp-dt')).toHaveLength(12)
+    expect(within(dialog).getByRole('img', { name: /^Swingy\. His last 12 nights against our points line: 0 were 10/ })).toBeInTheDocument()
+    expect(dialog.querySelector('.ng-single thead th[data-key="3PM"]')?.textContent).toBe('3sthrees made')
+    fireEvent.click(word) // scrolls to Next game: nothing to see in jsdom, but nothing breaks
+  })
+
+  it('opens at Next game from the margin, and has no word or nights for a player between the two', async () => {
+    serve({ next_game, pts_tag: null, pts_spread: null })
+    renderHost(<PlayerLink player={{ id: 7, name: 'Jaden McDaniels' }} decorative at="next" />)
+    fireEvent.click(document.querySelector('button.pc-link') as HTMLElement)
+    const dialog = await screen.findByRole('dialog', { name: 'Jaden McDaniels' })
+    await within(dialog).findByText('Next game')
+    expect(dialog.querySelector('.pc-handbtn')).toBeNull()
+    expect(dialog.querySelector('.spread')).toBeNull()
+  })
+
   it('has no next-game section while he has no line', async () => {
     serve({ next_game: null })
     renderHost(<PlayerLink player={{ id: 7, name: 'Jaden McDaniels' }} />)
