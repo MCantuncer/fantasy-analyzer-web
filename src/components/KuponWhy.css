@@ -243,7 +243,9 @@
   margin: 0;
 }
 
-.ic-kw-wf svg {
+/* Only the chart itself fills the width: a descendant selector also stretched every key's picture
+   (Safari sized Phosphor icons and the form line to their whole column, over their words). */
+.ic-kw-wf > svg {
   display: block;
   width: 100%;
   height: auto;
@@ -480,6 +482,11 @@
   color: var(--text-2);
 }
 
+/* Every picture keeps the size it is drawn at (then the column's zoom step), never the column's. */
+.ic-kw-keys .pic > * {
+  flex: none;
+}
+
 .ic-kw-keys .kt {
   max-width: 100%;
   font-size: clamp(10.5px, 14cqi, 12px);
@@ -505,6 +512,12 @@
   font-size: clamp(10px, 13cqi, 11.5px);
   line-height: 1.2;
   color: var(--muted);
+}
+
+/* Usual and Ours have minutes but no push: their minutes take the push's place at the foot, so every
+   picture and label starts on one line (a button centres what doesn't fill it). */
+.ic-kw-keys .kb > .mins:last-child {
+  margin-top: auto;
 }
 
 .ic-kw-keys .mins .nw {
