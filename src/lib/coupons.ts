@@ -348,8 +348,8 @@ export interface CouponSlot {
 
 /** Each game's own pool (Can 2026-11-30): every match shows its own picks, 2 players and 2 match bets, and
  *  Players Only and Highest Confidence are chosen from them; Surprise goes its own path.
- *  Player picks: per player the rung under POOL.hi odds that pays most for our chance (chance x odds, the
- *  likelier one on a tie), then the best POOL.players players of the game by that. Tested on the settled
+ *  Player picks: per player his surest rung under POOL.hi odds (Can 2026-12-12, see surer), then the game's
+ *  POOL.players surest players. Until then the rung that paid most for our chance (chance x odds). Tested on the settled
  *  nights of Nov 22-27 (5 nights) against the whole board: Players Only landed 3 of 5 both ways (slips said 23% vs
  *  25%), Highest Confidence the same one slip. Ranking by our chance alone landed 0 of 5, a 2.65 cap 2 of
  *  5. Match bets: the winner and the total. The side bet was the winner or the handicap, whichever paid
@@ -363,15 +363,19 @@ export interface CouponSlot {
  *  (/mnt/project-files/match-bets-dig).
  *  Floor (Can 2026-12-03: "eliminate weak ones and filter through", then "we can go with 60%"; he had believed
  *  a 59% stub, Queta 7+ rebounds, as a candidate): a pick enters a pool only when our own chance is POOL.floor
- *  or more, player or match bet. A player's pick is his best such rung; a game with none shows none. Nov 22 to
+ *  or more, player or match bet. A player's pick is his surest such rung; a game with none shows none. Nov 22 to
  *  Dec 2, every player rung iddaa priced: ours 50-60% said 54% and landed 54% (783, a coin flip the board
  *  showed as a pick), 60%+ said 64% and landed 56% (151), 70%+ 7 of 9. On the five settled nights of Nov 22-27
  *  the pools went from 80 picks (said 59%, landed 53%) to 57 (said 63%, landed 58%); Players Only landed 2 of
  *  4 both ways. Surprise goes its own path and keeps its longer picks. */
 export const POOL: { players: number; hi: number; floor: number; side: Stat } = { players: 2, hi: 2.15, floor: 0.6, side: 'WIN' }
 
-const value = (c: Pick<Leg, 'chance' | 'odd'>) => c.chance * c.odd
-const better = (a: Leg, b: Leg) => value(a) - value(b) || a.chance - b.chance
+/** Above 0 when a is the surer pick (Can 2026-12-12, "Surer rungs, real 75-85%"): our higher chance, the longer
+ *  odds on a tie. Until then a player's pick was the rung that paid most for our chance (chance x odds), which
+ *  drifts to the boldest rung just over the floor: 60%+ picks said 62% and landed 48% (Dec 3-10). Replay,
+ *  2018-19 to 2026-27, each season scored on a table built without it: the surest rung in 75-85% said 82.9%
+ *  and landed 82.8% (every season within 1.7 points; /mnt/project-files/surer-picks). */
+const surer = (a: Leg, b: Leg) => a.chance - b.chance || a.odd - b.odd
 
 /** A pick we call likely enough for a pool (POOL.floor). */
 export const strong = (c: Pick<Leg, 'chance'>) => c.chance >= POOL.floor - 1e-9
@@ -394,9 +398,9 @@ export function poolOf(cs: Leg[]): Leg[] {
     const game = byGame.get(c.gameId) ?? new Map<string, Leg>()
     byGame.set(c.gameId, game)
     const had = game.get(who(c.line))
-    if (!had || better(c, had) > 1e-12) game.set(who(c.line), c)
+    if (!had || surer(c, had) > 1e-12) game.set(who(c.line), c)
   }
-  for (const game of byGame.values()) out.push(...[...game.values()].sort((a, b) => better(b, a)).slice(0, POOL.players))
+  for (const game of byGame.values()) out.push(...[...game.values()].sort((a, b) => surer(b, a)).slice(0, POOL.players))
   return out
 }
 

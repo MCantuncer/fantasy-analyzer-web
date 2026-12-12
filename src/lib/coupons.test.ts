@@ -122,14 +122,15 @@ describe('ready-made coupons', () => {
     expect(couponsOf(linesOf(night(SIX()), NOW))[1].why).toBe('short')
   })
 
-  it("each game's pool: per player the rung that pays most for our chance under 2.15, the game's best two players", () => {
+  it("each game's pool: per player his surest rung under 2.15, the game's two surest players", () => {
     const g = SIX()
     g[0] = {
       ...g[0],
       players: [
-        scorer('Joel Embiid', 'PHI', [[20, 1.4, 0.8], [25, 1.9, 0.55], [30, 2.9, 0.3]]), // 1.12 at 20+
-        scorer('Tyrese Maxey', 'PHI', [[18, 1.5, 0.7], [24, 2.1, 0.52]]), // 1.092 at 24+, but that is under the floor: 1.05 at 18+
-        scorer('Paul George', 'PHI', [[12, 1.45, 0.7], [16, 2.0, 0.45]]), // 1.015 at 12+: third, left out
+        // Can 2026-12-12, "Surer rungs, real 75-85%": 20+ at 85%, though 25+ pays more for our chance (1.122 vs 1.105)
+        scorer('Joel Embiid', 'PHI', [[20, 1.3, 0.85], [25, 1.7, 0.66], [30, 2.9, 0.3]]),
+        scorer('Tyrese Maxey', 'PHI', [[18, 1.5, 0.7], [24, 2.1, 0.52]]), // 70% at 18+ (24+ is under the floor)
+        scorer('Paul George', 'PHI', [[12, 1.45, 0.7], [16, 2.0, 0.45]]), // 70% too, at shorter odds: third, left out
         scorer('Kelly Oubre', 'PHI', [[14, 2.6, 0.5]]), // 2.60: over the cap
       ],
     }
@@ -311,7 +312,7 @@ describe('ready-made coupons', () => {
     const under = SIX().map((g, i) => ({
       ...g,
       markets: g.markets.map((m) => ({ ...m, ours: 0.55 })),
-      players: i < 3 ? [scorer(`P${i}`, g.home, [[10, 1.45, 0.66], [12, 1.6, 0.6], [14, 1.9, 0.45]])] : g.players,
+      players: i < 3 ? [scorer(`P${i}`, g.home, [[10, 1.62, 0.6], [12, 1.9, 0.45]])] : g.players,
     }))
     const slots = couponsOf(linesOf(night(under), NOW))
     const safe = slots.find((s) => s.spec.kind === 'safe')!
