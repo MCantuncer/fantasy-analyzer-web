@@ -88,7 +88,7 @@ function Waterfall({ leg, chart, doubt }: { leg: Leg; chart: BuildChart; doubt: 
   }[] = [
     {
       key: 'usual',
-      pic: <PlayerHead player={{ id: leg.line.playerId ?? 0, name: leg.line.name }} size={26} />,
+      pic: <PlayerHead player={{ id: leg.line.playerId ?? 0, name: leg.line.name }} size={PIC} />,
       label: 'Usual',
       mins: chart.startMinutes != null ? `${f1(chart.startMinutes)} min` : undefined,
       push: '',
@@ -330,7 +330,7 @@ function keyOf(s: BuildStep, leg: Leg, doubt: BetWorld | null): { pic: ReactNode
     case 'opponent': {
       const pct = allowPct(s, leg)
       return {
-        pic: <TeamLogo abbrev={opp} size={24} fallback />,
+        pic: <TeamLogo abbrev={opp} size={LOGO} fallback />,
         label: `Allows ${pct > 0 ? '+' : pct < 0 ? '−' : ''}${Math.abs(pct)}%`,
       }
     }
@@ -340,7 +340,7 @@ function keyOf(s: BuildStep, leg: Leg, doubt: BetWorld | null): { pic: ReactNode
       const named = /^[^:]{1,16} (out|back)$/.test(s.text) ? s.text : SHORT[s.kind]
       const Icon = s.kind === 'teammates_out' ? UserMinus : UserPlus
       return {
-        pic: <Icon size={20} />,
+        pic: <Icon size={PIC} />,
         label: named,
       }
     }
@@ -359,7 +359,7 @@ function keyOf(s: BuildStep, leg: Leg, doubt: BetWorld | null): { pic: ReactNode
         label: 'Home',
       }
     case 'away':
-      return { pic: <TeamLogo abbrev={g.home} size={22} fallback />, label: 'Road' }
+      return { pic: <TeamLogo abbrev={g.home} size={LOGO} fallback />, label: 'Road' }
     case 'form':
       return { pic: <FormLine leg={leg} />, label: `${STAT_SHORT[leg.stat] ?? 'Stat'} / min` }
     case 'back_to_back':
@@ -373,11 +373,11 @@ function keyOf(s: BuildStep, leg: Leg, doubt: BetWorld | null): { pic: ReactNode
         label: 'Back-to-back',
       }
     case 'fit':
-      return { pic: <TeamLogo abbrev={team} size={22} fallback />, label: 'Team fit' }
+      return { pic: <TeamLogo abbrev={team} size={LOGO} fallback />, label: 'Team fit' }
     default: {
       const Icon = ICON[s.kind] ?? Clock
       return {
-        pic: <Icon size={20} />,
+        pic: <Icon size={PIC} />,
         label: SHORT[s.kind] ?? s.text,
       }
     }
@@ -433,6 +433,11 @@ function tipOf(s: BuildStep, leg: Leg, doubt: BetWorld | null = null): string {
   }
 }
 
+/** One size for every key's picture: faces and icons fill the same box, crests a touch smaller (a crest
+ *  is drawn to its edges, an icon has air around its glyph). The column's zoom step scales them alike. */
+const PIC = 26
+const LOGO = 24
+
 const ICON: Record<string, typeof Clock> = {
   starting_five: Sneaker,
   starter_switch: Sneaker,
@@ -451,7 +456,7 @@ const STAT_SHORT: Record<string, string> = { PTS: 'Pts', REB: 'Reb', AST: 'Ast',
 /** His stat a minute over his last games against his usual rate: the form block's picture. */
 function FormLine({ leg }: { leg: Leg }) {
   const { rates, usual } = rateOf(leg.line.build)
-  if (rates.length < 2 || usual == null) return <Clock size={20} />
+  if (rates.length < 2 || usual == null) return <Clock size={PIC} />
   const W = 52
   const H = 24
   const lo = Math.min(...rates, usual) - 0.01
